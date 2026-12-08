@@ -41,7 +41,7 @@ Brand stance, in the owner's words: an "edgy, underground esports media platform
 ## Capabilities and Constraints
 
 - Everything must be extensible and easy to configure: adding a game, a moment type, a video template, an output format or a destination should be a configuration or plugin entry, not a code rewrite.
-- Open decisions (record answers here when made): accounts and upload or VOD-link intake, storage, the render backend, which publishing platforms ship first and how scheduling works, whether videos play on the platform itself or link out to the published copies (and where view counts come from), which games follow Counter-Strike, pricing, product name, UI languages.
+- Open decisions (record answers here when made): accounts and upload or VOD-link intake, storage, the render backend, which publishing platforms ship first and how scheduling works, whether videos play on the platform itself or link out to the published copies (and where view counts come from), whether moments start kept (drop what you do not want) or undecided (keep or drop each one), whether the interface red should move to the logo's brighter red, which games follow Counter-Strike, pricing, product name, UI languages.
 - The repository name "lenqj-clips" is a working name, not a confirmed product name.
 
 ## Brand Commitments
@@ -55,6 +55,7 @@ Binding brief from the owner for every screen:
 - Minimal borders and separators.
 - Avoid: excessive rounded cards, generic gradients, excessive glassmorphism, typical SaaS dashboard aesthetics.
 - Built for future multi-game expansion: games are entries the platform reads, never hard-wired.
+- The logo is the anchor ("in jurul logoului asta ne invartim"): the LENQJ wordmark in `brand/lenqj-logo-black-red.svg`, heavy LENQ letters with a red J whose hook runs under the whole word. On the black interface the letters turn light (`brand/lenqj-logo-on-dark.svg`) and the J stays the logo's own red; the logo is never recoloured to the interface's darker red.
 
 ## Evidence on Hand
 
