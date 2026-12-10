@@ -59,7 +59,7 @@ Binding brief from the owner for every screen:
 - Almost entirely black interface, with a dark red accent.
 - Oversized uppercase typography and a strong visual hierarchy.
 - Industrial visual elements; subtle noise and grain textures.
-- Sharp rectangular video cards; high-contrast cinematic thumbnails.
+- Sharp rectangular video cards; high-contrast cinematic thumbnails made from real game frames, never drawn scenes ("vreau sa pui imagini reale frumoase").
 - Minimal borders and separators.
 - Avoid: excessive rounded cards, generic gradients, excessive glassmorphism, typical SaaS dashboard aesthetics.
 - Built for future multi-game expansion: games are entries the platform reads, never hard-wired.
@@ -67,7 +67,7 @@ Binding brief from the owner for every screen:
 
 ## Evidence on Hand
 
-None yet: no real demos, detected plays, users, testimonials, metrics or partner logos are in the repository. All interface content is synthetic sample data and must stay labeled as such; never present invented player counts, ratings, customers or detection accuracy as real.
+None yet: no real demos, detected plays, users, testimonials, metrics or partner logos are in the repository. All interface content is synthetic sample data and must stay labeled as such; never present invented player counts, ratings, customers or detection accuracy as real. The pictures in the design previews are official Valve screenshots of CS2, CS 1.6 and CS:Source, standing in for frames rendered from players' demos, and are labeled that way.
 
 ## Product Principles
 
