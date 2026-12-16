@@ -1,0 +1,302 @@
+---
+name: LENQJ
+description: Your best Counter-Strike plays, cut from your demos and shown like a broadcast replay.
+colors:
+  ember-red: "#B5121B"
+  ember-red-hover: "#C9161F"
+  logo-red: "#FF0000"
+  ground: "#161514"
+  surface: "#201E1C"
+  surface-raised: "#2A2725"
+  surface-hover: "#33302D"
+  hairline: "#4D4945"
+  outline: "#6E6A64"
+  loss-grey: "#7D7872"
+  ink: "#F6F5F2"
+  ink-soft: "#D2CFC9"
+  ink-muted: "#A29F98"
+  on-red: "#FFFFFF"
+  foil-rose: "#F3D8E5"
+  foil-gold: "#F4EAC4"
+  foil-mint: "#D3F0E4"
+  foil-blue: "#D8E0F7"
+typography:
+  display:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "58px"
+    fontWeight: 780
+    lineHeight: 1.02
+    letterSpacing: "-0.022em"
+    fontVariation: "'wdth' 108"
+  headline:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "48px"
+    fontWeight: 780
+    lineHeight: 1
+    letterSpacing: "-0.022em"
+    fontVariation: "'wdth' 108"
+  title:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "30px"
+    fontWeight: 780
+    lineHeight: 1.05
+    letterSpacing: "-0.022em"
+    fontVariation: "'wdth' 108"
+  title-sm:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.2
+  body:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: 1.5
+  label:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 650
+    lineHeight: 1.3
+  caption:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.4
+  numeric:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 650
+    fontFeature: "'tnum' 1"
+rounded:
+  bar: "2px"
+  xs: "6px"
+  sm: "8px"
+  md: "10px"
+  lg: "12px"
+  frame: "16px"
+  panel: "20px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  column-gap: "28px"
+  page-gutter: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ember-red}"
+    textColor: "{colors.on-red}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    padding: "0 20px"
+    height: "48px"
+  button-primary-hover:
+    backgroundColor: "{colors.ember-red-hover}"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    padding: "0 20px"
+    height: "48px"
+  chip:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-soft}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "36px"
+  chip-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "36px"
+  input:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "0 14px"
+    height: "48px"
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.panel}"
+    padding: "20px"
+  play-card-frame:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.frame}"
+    padding: "5px"
+  play-tag:
+    backgroundColor: "{colors.ember-red}"
+    textColor: "{colors.on-red}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.xs}"
+    padding: "0 8px"
+    height: "24px"
+  lower-third-name:
+    backgroundColor: "{colors.ember-red}"
+    textColor: "{colors.on-red}"
+    rounded: "{rounded.sm}"
+    padding: "0 14px 0 5px"
+    height: "36px"
+  lower-third-title:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.title}"
+    padding: "7px 22px 9px 14px"
+---
+
+# Design System: LENQJ
+
+## Overview
+
+**Creative North Star: "The Replay You Own"**
+
+Every play the system cuts from a demo is a card the player owns, and the interface shows it the way a big Counter-Strike broadcast shows a replay: the player's name in a red band, the play's title on an off-white plate, the round underneath, and the red hook of the LENQJ logo running under it all. The rest of the interface steps back so those cards and their real game frames carry the screen. It is the direction the owner chose as "C": the broadcast lower third of one candidate on the warm, rounded, keylined cards of another.
+
+The ground is a warm near-black, never blue-black; surfaces rise from it in warm greys, and corners are rounded throughout. One typeface, Hubot Sans, does everything: wide and heavy for titles, plain and medium for reading. The system is deliberately simple to use: each screen has one title and one red button, which is always the next step, and choices come before settings.
+
+The owner rejected two looks on the way here: the first brief's almost-black pages with oversized uppercase type, industrial grain and sharp rectangular cards ("mega low… old style"), and anything that reads as generated ("lookul de AI slop"). The owner also ruled out a corporate SaaS feel, a cold luxury feel and an empty, too-minimal page.
+
+**Key Characteristics:**
+- Warm near-black ground (#161514) with warm grey surfaces and rounded corners.
+- A 5px off-white keyline frame marks a play as yours; clips by others have none.
+- The broadcast lower third and the logo's J-hook are the signature.
+- Red appears only on the next action, play tags, the lower third and the J-hook.
+- Real game frames for every thumbnail; sample content is labeled.
+- Short, plain, serious copy in sentence case.
+
+## Colors
+
+One accent on warm neutrals: a deep ember red over a ground of warm charcoal, with off-white doing the work of "selected" and "yours".
+
+### Primary
+- **Ember Red** (#B5121B): the next action on a screen (Upload a demo, Pick your name, Download, Make this edit, Next, Link Steam), play tags on cards (Ace, 4K, 1v3), the name band of the lower third, the J-hook under the active nav item and tab, the count badge on My plays. White text on it passes 6.8:1.
+- **Ember Red Hover** (#C9161F): hover state of red buttons only.
+
+### Tertiary
+- **Foil** (#F3D8E5, #F4EAC4, #D3F0E4, #D8E0F7): a pale iridescent gradient that replaces the off-white keyline on the single best play of a set, with a moving holographic sheen on hover. Never used as a fill or a text colour.
+
+### Neutral
+- **Warm Charcoal Ground** (#161514): page background and the meta strip of the lower third.
+- **Ember Ash Surface** (#201E1C): side panels, cards of the Trust and Maps blocks, the round cells of a match.
+- **Raised Ash** (#2A2725): rows inside panels, hover on list rows, the "making your video" block, dividers on the ground.
+- **Hover Ash** (#33302D): hover on small icon buttons.
+- **Hairline** (#4D4945): progress tracks, the dashed drop zone, input borders.
+- **Outline** (#6E6A64): borders of outline buttons and unselected chips.
+- **Loss Grey** (#7D7872): loss bars and lost rounds in charts.
+- **Bone Ink** (#F6F5F2): primary text, the keyline frame of your plays, the title plate of the lower third, and every selected state (chips, style choices, win bars).
+- **Soft Ink** (#D2CFC9): secondary text, inactive nav items, meta lines.
+- **Muted Ink** (#A29F98): captions, counts, labels of tiles; at least 5.6:1 on every surface it sits on.
+- **Logo Red** (#FF0000): the J of the LENQJ wordmark and nothing else.
+
+### Named Rules
+**The Next Step Rule.** Red marks what to do next, never what is selected. A selected chip, tab label, style or colour turns Bone Ink; only one red button sits in any block.
+
+**The Logo Keeps Its Red Rule.** The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.
+
+**The Overlay Stays In The Video Rule.** The game-overlay colours in the video preview (T gold #EAD18A, CT blue #B9D5EC, crosshair green #5BFF7B, the kill-feed red #E0262F) belong to the picture of the video, never to the interface around it.
+
+## Typography
+
+**Display Font:** Hubot Sans (with system-ui, sans-serif), width 108, weight 780
+**Body Font:** Hubot Sans (with system-ui, sans-serif), width 100, weights 500 to 700
+
+**Character:** One variable family stretched wide and heavy for titles and the lower-third plate, plain and medium for reading; the width axis does the work that a second typeface would otherwise do.
+
+### Hierarchy
+- **Display** (780, 58px, 1.02, -0.022em): the homepage promise only ("Upload a demo. Get your best plays.").
+- **Headline** (780, 48px, 1): the one title of each signed-in screen (My plays, Stats, Studio, Link your matches) and a match name (Inferno 13–7).
+- **Title** (780, 30px, 1.05): section heads (Trending this week, Your plays · 7) and the play title on the lower-third plate; 34 to 40px for big stat values.
+- **Title Small** (700, 18px, 1.2): panel heads (Your plays, Your montage, Music, Trust).
+- **Body** (500, 15px, 1.5): sentences under titles and in panels, kept to one or two lines.
+- **Label** (650, 14px, 1.3): buttons, card titles, list titles, chips.
+- **Caption** (500, 12px, 1.4): meta lines under cards (Inferno, round 17 · AK-47), tile labels, the Sample content mark.
+
+### Named Rules
+**The Sentence Case Rule.** Titles, buttons and labels are sentence case. No all-caps labels and no letter-spaced eyebrows.
+
+**The Tabular Numbers Rule.** Scores, ratings, durations, counts and percentages use tabular figures so columns and timers never jitter.
+
+## Layout
+
+Screens are designed at 1440px wide with 48px side gutters and a 72px header. Each signed-in screen opens on its title and its one primary action; sections follow in a single column with roughly 56 to 64px between them. Work screens pair a fluid main column with a fixed side panel (380 to 420px, never growing with its content) separated by a 28px gap, so nothing jumps when a state changes. Play cards are 9:16 and run five to seven to a row; wide pictures (the player, fragmovies, demos) are 16:9. Long lists show a first page and a "Show more" button rather than scrolling inside boxes. Only the 1440px desktop layout is designed; narrower layouts are not designed yet.
+
+## Elevation & Depth
+
+Depth comes from warm tonal steps (ground, surface, raised ash) rather than shadows. Shadows appear on only two things: the off-white keyline cards, which float above the ground like printed cards, and menus that open over content. The play viewer dims and blurs the page behind it.
+
+### Shadow Vocabulary
+- **Card float** (`box-shadow: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)`): under every keyline or foil play card.
+- **Menu float** (`box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 22px 44px -16px rgba(0,0,0,.8)`): under the Download menu.
+- **Viewer scrim** (`background: rgba(14,13,12,.9); backdrop-filter: blur(14px)`): behind the play viewer.
+
+### Named Rules
+**The Cards Float, Panels Don't Rule.** Panels and rows sit flat on tonal steps; only cards and menus cast a shadow.
+
+## Shapes
+
+Everything is gently rounded and nothing is cut or angled. Buttons, inputs and rows use 12px; the play card's keyline frame uses 16px with an 11px picture inside; side panels use 20px; tags and thumbnails 6px; chips, badges and pills are fully round. The one recurring geometric signature is the logo's J-hook: a thin red line that runs under a word and turns up at its right end, used under the active nav item (2px, 5px corner) and as the 3px frame that wraps the lower third.
+
+## Components
+
+### Buttons
+- **Shape:** gently rounded (12px), 48px tall in the page and 52px as the full-width action of a side panel.
+- **Primary:** Ember Red fill, white label (650, 15px), 20px side padding. One per block, and only for the next step.
+- **Hover / Focus:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out.
+- **Outline:** transparent with a 1.5px Outline border and Bone Ink label; the border turns Bone Ink on hover. Used for every second choice (Watch clips, Cancel, Post to community, Show more).
+- **Text:** Soft Ink label that turns white and underlines on hover (Change the look, Clear, See them).
+- **Disabled:** stays visible, greyed on Raised Ash, and says why ("2 plays short").
+
+### Chips
+- **Style:** fully round, 1.5px Outline border, Soft Ink label with a Muted Ink count (All 48, Aces 2).
+- **State:** selected chips fill with Bone Ink and take the ground colour as text. Filters sit in one row above what they filter.
+
+### Cards / Containers
+- **Play card:** a 9:16 real game frame inside a 5px Bone Ink keyline (16px corners), a red play tag bottom left, the duration bottom right, the title (14px, 600) and a meta line underneath. On hover the card lifts 5px and its title underlines in red.
+- **Best play:** the same card with the Foil frame, a holographic sheen and a "Best play" pill.
+- **Community clip:** no keyline; the creator's name sits in a red band on the picture.
+- **Panel:** Ember Ash Surface, 20px corners, 20px padding, flat.
+
+### Inputs / Fields
+- **Style:** 48px tall, ground fill, 1.5px Hairline border, 12px corners, red caret.
+- **Focus:** 2px Bone Ink ring; the border lightens on hover.
+- **Error:** a warning icon and one plain sentence under the field ("This code stopped working. Paste the code of your newest match.").
+
+### Navigation
+- **Header:** 72px; the logo on the left, then Community, My plays, Stats, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in.
+- **Tabs:** label plus Muted Ink count; the active tab is Bone Ink with a 2px red bar under it.
+
+### Lower third (signature)
+The broadcast replay band on a picture: a red name band (36px, avatar 26px, name 17px at 750), an off-white plate with the play title in the Title style, a charcoal meta strip (13px, Soft Ink), and the 3px red J-hook line wrapping the plate's right and bottom edges. It wipes in from the left in three steps (0.6 to 0.8s, staggered 120ms) and is the system's one authored motion; with reduced motion it simply appears.
+
+### Progress and status
+Status is a short line of text with a 4px Bone Ink bar on a Hairline track: "Uploading · 64%", "Finding your plays · round 14 of 19". A demo that needs the player gets a red "Needs you" pill, a red outline on its row and the one red button (Pick your name). Nothing else on the page waits or spins.
+
+### Viewer
+A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and close buttons, the 16:9 picture with its lower third, a play and pause button, and one line with the source and the actions (Download, Follow).
+
+### Charts
+Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone Ink and losses Loss Grey, labelled in a legend and in hover tooltips. Meters (the trust estimate) are four flat steps with labels, never a colour alone.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** give each screen one title and one Ember Red (#B5121B) button: the next step.
+- **Do** put the 5px Bone Ink (#F6F5F2) keyline on the player's own plays only, and the Foil frame on the single best play of a set.
+- **Do** use real game frames for every thumbnail and label sample content as such.
+- **Do** keep copy short, plain and serious: "Upload a demo", "Finding your plays · round 14 of 19", "Needs you", "Make the video".
+- **Do** use tabular figures for every number and say what a stat is read from.
+- **Do** keep side panels at a fixed width so the page never shifts when a state changes.
+
+### Don't:
+- **Don't** make a selected state red; selection is Bone Ink.
+- **Don't** recolour the logo: its J stays #FF0000 and its letters turn light on dark.
+- **Don't** return to the rejected first look: all-caps oversized type, industrial grain, sharp rectangular cards.
+- **Don't** write corporate phrases or technical explanations (file formats, IDs, render details) into the interface.
+- **Don't** build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.
+- **Don't** draw Steam or FACEIT logos; name them in text.
+- **Don't** use game-overlay colours on interface elements.
