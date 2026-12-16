@@ -75,6 +75,7 @@ rounded:
   lg: "12px"
   frame: "16px"
   panel: "20px"
+  sheet: "22px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -84,6 +85,7 @@ spacing:
   xl: "20px"
   column-gap: "28px"
   page-gutter: "48px"
+  phone-gutter: "20px"
 components:
   button-primary:
     backgroundColor: "{colors.ember-red}"
@@ -147,6 +149,20 @@ components:
     textColor: "{colors.ground}"
     typography: "{typography.title}"
     padding: "7px 22px 9px 14px"
+  tab-bar:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.caption}"
+    padding: "4px 8px 22px"
+  bottom-sheet:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet} {rounded.sheet} 0 0"
+    padding: "10px 16px 30px"
+  play-card-frame-phone:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "4px"
 ---
 
 # Design System: LENQJ
@@ -223,7 +239,19 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 
 ## Layout
 
-Screens are designed at 1440px wide with 48px side gutters and a 72px header. Each signed-in screen opens on its title and its one primary action; sections follow in a single column with roughly 56 to 64px between them. Work screens pair a fluid main column with a fixed side panel (380 to 420px, never growing with its content) separated by a 28px gap, so nothing jumps when a state changes. Play cards are 9:16 and run five to seven to a row; wide pictures (the player, fragmovies, demos) are 16:9. Long lists show a first page and a "Show more" button rather than scrolling inside boxes. Only the 1440px desktop layout is designed; narrower layouts are not designed yet.
+Screens are designed at 1440px wide with 48px side gutters and a 72px header. Each signed-in screen opens on its title and its one primary action; sections follow in a single column with roughly 56 to 64px between them. Work screens pair a fluid main column with a fixed side panel (380 to 420px, never growing with its content) separated by a 28px gap, so nothing jumps when a state changes. Play cards are 9:16 and run five to seven to a row; wide pictures (the player, fragmovies, demos) are 16:9. Long lists show a first page and a "Show more" button rather than scrolling inside boxes.
+
+### Phone (390px)
+
+The phone has the same screens, in the same order, with the same words; only the arrangement changes.
+
+- **Frame:** one column with 20px gutters (14px for full-width panels), a 64px sticky header (logo, Sample content mark, red Upload) and the bottom tab bar. Every screen keeps 112px clear above the tab bar.
+- **Sheets for menus:** download formats, "Which player are you?" and the montage list open as bottom sheets over a dimmed page: a grab handle, 22px top corners, options at least 56px tall.
+- **The red action docks:** on work screens (the video look, an edit) the one red button sits full width at the bottom, above everything; in the montage picker a bar above the tab bar shows the count and the red Next.
+- **Cards:** play cards run three to a row with a 4px keyline; chips and carousels stay on one row and scroll sideways.
+- **Touch:** targets are at least 44px, input text is 16px so the page never zooms, long codes end in an ellipsis, and nothing needs hover.
+- **Formats:** Download lists 9:16 first on the phone and 16:9 first on desktop.
+- **Computer-only steps say so:** the FACEIT extension shows "Add it on your computer." instead of a button.
 
 ## Elevation & Depth
 
@@ -269,6 +297,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 ### Navigation
 - **Header:** 72px; the logo on the left, then Community, My plays, Stats, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in.
 - **Tabs:** label plus Muted Ink count; the active tab is Bone Ink with a 2px red bar under it.
+- **Tab bar (phone):** fixed at the bottom on the ground colour with a Hairline top border: Community, My plays, Stats, Studio, each a 24px icon over a 12px label. The current one is Bone Ink at 650 with the J-hook under its label; My plays carries the red count badge. Tapping the current tab goes back to its first view.
 
 ### Lower third (signature)
 The broadcast replay band on a picture: a red name band (36px, avatar 26px, name 17px at 750), an off-white plate with the play title in the Title style, a charcoal meta strip (13px, Soft Ink), and the 3px red J-hook line wrapping the plate's right and bottom edges. It wipes in from the left in three steps (0.6 to 0.8s, staggered 120ms) and is the system's one authored motion; with reduced motion it simply appears.
@@ -278,6 +307,8 @@ Status is a short line of text with a 4px Bone Ink bar on a Hairline track: "Upl
 
 ### Viewer
 A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and close buttons, the 16:9 picture with its lower third, a play and pause button, and one line with the source and the actions (Download, Follow).
+
+On the phone the viewer fills the screen: the picture covers it, a tap pauses, close and the counter sit at the top, previous and next on the right edge, and the lower third, the source line and the actions at the bottom over a dark fade, with a 3px red progress line under them.
 
 ### Charts
 Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone Ink and losses Loss Grey, labelled in a legend and in hover tooltips. Meters (the trust estimate) are four flat steps with labels, never a colour alone.
