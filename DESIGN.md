@@ -291,6 +291,8 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 - **Teammate's play:** no keyline, because it is not yours; small 9:16 thumbnails in the teammate's row, and their name in the lower third when it opens.
 - **Team montage:** a 16:9 frame without keyline, the faces of the players in it overlapping at top left, a play button, the duration and a tick per play.
 - **Panel:** Ember Ash Surface, 20px corners, 20px padding, flat.
+- **Ranked row:** a place in Muted Ink figures (26px column), a 132px 16:9 thumbnail with its duration, the title (15px, 650) over the creator and game, and the +rep count on the right. The player's own row carries the keyline on its thumbnail.
+- **Winner card:** a play card without keyline whose kind sits in a pill at top left ("Ace of the week"); on the phone it drops the duration to keep the pill clear.
 
 ### Inputs / Fields
 - **Style:** 48px tall, ground fill, 1.5px Hairline border, 12px corners, red caret.
@@ -314,6 +316,15 @@ Under the player's own plays of a demo, after a hairline: "Your team" (Title Sma
 ### The link's page
 What a teammate sees when they open their link, signed out: a header with only the logo and the Sample content mark; the title in their name ("mihu, you have 3 plays.", 64px), one line saying whose demo the plays came from, the red Sign in with Steam, an outline Sign in with FACEIT and the privacy line; their plays on the right as keyline cards, the best one in Foil, because they are theirs. After signing in the same page says "They’re yours, mihu." with their montage, the red Download, Post to community and Open My plays.
 
+### Community
+Three tabs under the title and search (Discover, Top this week, Challenge), in the Tabs style.
+
+- **+rep:** the one reaction, a fully round 44px toggle reading "+rep 61K". Not given, it is an outline; given, it fills with Bone Ink and takes the ground colour as text, never red; pressing it again takes it back. On your own clip it is only the count, and signed out it leads to sign in.
+- **Top this week:** the kind chips with their counts and one line ("Ranked by +rep. New week on Monday."); number one as a 16:9 picture with its lower third and a "No. 1 this week" pill, places 2 to 6 as ranked rows beside it, and the player's own best play of the week pinned under them ("Your best this week") with its place. Last week follows as six winner cards.
+- **Challenge:** a Surface panel with 24px corners: the challenge name at Display size, the rule in one sentence, the days left and the entries, the red "Enter this play", an outline Cancel and the line "Entering posts it to the community." On the right sit three of the player's own plays that fit ("Your AWP plays"), as keyline cards with a round check in the corner; the chosen one is ticked in Bone Ink and the others dim. Once entered, the panel names the entry and offers Change. Top entries are play cards with their places, and last week's winner is one row under them.
+- **Comments:** beside a community clip the viewer widens and a fixed 340px panel (Surface, 16px corners) holds who made it (42px portrait, name over followers) with Follow, the +rep toggle, the count ("8 comments") and the list, which scrolls inside the panel: initials or portrait, the name in 650 with its age in Muted Ink, the text under them. The field sits at the bottom with Post, which turns red once there is something to post and stays greyed while the field is empty. On the phone the row under the video holds Follow, +rep and a comments button with the count, and the comments open in a bottom sheet with the field at its foot.
+- **Player page:** a back link to Community, then the name block (a 152px portrait with 30px corners, the name at 60px, one line "268K followers · 6 clips · 1 video", the weeks won as chips with a tick, and the red Follow, which turns Bone Ink as "Following" with a tick) beside a 540px card of their best clip, its title under the picture. Clips follow in rows of six, then videos in rows of three. On the phone it is one column with Follow full width.
+
 ### Viewer
 A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and close buttons, the 16:9 picture with its lower third, a play and pause button, and one line with the source and the actions (Download, Follow). A teammate's play gets one sentence and their link instead ("Private until mihu posts it.", "Copy mihu’s link").
 
@@ -332,6 +343,7 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Do** use tabular figures for every number and say what a stat is read from.
 - **Do** keep side panels at a fixed width so the page never shifts when a state changes.
 - **Do** say where a play came from: "from zyr0" on a demo a teammate uploaded, the uploader's name on the page a link opens.
+- **Do** keep +rep the only reaction, and let it rank the week.
 
 ### Don't:
 - **Don't** make a selected state red; selection is Bone Ink.
@@ -342,3 +354,4 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Don't** draw Steam or FACEIT logos; name them in text.
 - **Don't** use game-overlay colours on interface elements.
 - **Don't** put Download or Post on someone else's play: a teammate's play offers only their link.
+- **Don't** add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.
