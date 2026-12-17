@@ -12,6 +12,7 @@ colors:
   hairline: "#4D4945"
   outline: "#6E6A64"
   loss-grey: "#7D7872"
+  death-grey: "#8A857E"
   ink: "#F6F5F2"
   ink-soft: "#D2CFC9"
   ink-muted: "#A29F98"
@@ -203,7 +204,8 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 - **Hover Ash** (#33302D): hover on small icon buttons.
 - **Hairline** (#4D4945): progress tracks, the dashed drop zone, input borders.
 - **Outline** (#6E6A64): borders of outline buttons and unselected chips.
-- **Loss Grey** (#7D7872): loss bars and lost rounds in charts.
+- **Loss Grey** (#7D7872): lost rounds in charts and the other players' bars in a ranking.
+- **Death Grey** (#8A857E): deaths on the positions plan and in its area bars; a step lighter than Loss Grey so a dot holds 4:1 on Raised Ash.
 - **Bone Ink** (#F6F5F2): primary text, the keyline frame of your plays, the title plate of the lower third, and every selected state (chips, style choices, win bars).
 - **Soft Ink** (#D2CFC9): secondary text, inactive nav items, meta lines.
 - **Muted Ink** (#A29F98): captions, counts, labels of tiles; at least 5.6:1 on every surface it sits on.
@@ -331,7 +333,15 @@ A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and c
 On the phone the viewer fills the screen: the picture covers it, a tap pauses, close and the counter sit at the top, previous and next on the right edge, and the lower third, the source line and the actions at the bottom over a dark fade, with a 3px red progress line under them.
 
 ### Charts
-Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone Ink and losses Loss Grey, labelled in a legend and in hover tooltips. Meters (the trust estimate) are four flat steps with labels, never a colour alone.
+One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Headshots), never a second scale. Grids are faint and reference lines dashed. Text in a chart wears the text inks, never a series colour. Every mark answers hover and focus with a small Hover Ash tooltip that is hidden at rest and fades in, and nothing the screen needs lives only in a tooltip.
+
+- **Progress:** every match is a 9px dot with a 2px surface ring, filled Bone Ink when won and open when lost; a 2px Bone Ink line is the average of the last five; the 1.00 average is a dashed line. A legend names all four. Hovering draws a vertical crosshair and a tooltip ("Inferno 13–7 · 1.52", "5 Dec · Win · Last 5: 1.29"); a dot opens its match.
+- **Histogram (reaction time):** seven Soft Ink bars with rounded tops, grown from one baseline, the median bin labelled above ("Median 512 ms") and each bar's tooltip giving its range and duels ("500–600 ms · 133 duels").
+- **Target (crosshair placement):** rings at 5°, 10° and 15° around a cross, a Bone Ink dot per duel, the median as a dashed ring with its label, and the 10° and 15° labels in small pills under the centre where few dots fall. One plain sentence of advice sits under it.
+- **Plan (positions):** a map drawn as Raised Ash areas with 10px corners, each named in Muted Ink, dots in Bone Ink for kills and Death Grey for deaths, the picked area lifted to Hover Ash and outlined in Bone Ink. The Areas list beside it (kills and deaths, a bar per area) picks the same area. On the phone only the picked area is named, in a Hover Ash pill.
+- **Ranking (friends):** a row per player with place, portrait, name and matches, an 8px bar and the value; the player's own row has a Bone Ink bar and a "You" pill, the rest Loss Grey. The picked friend's row has a Bone Ink outline.
+- **Head to head:** a three-column table (stat, you, them) in tabular figures; the better number is Bone Ink at 700, the other Muted Ink at 500. On the phone it opens in a bottom sheet, with hairlines at #3A3734 so they show on the sheet.
+- **Meters** (the trust estimate) are four flat steps with labels, never a colour alone.
 
 ## Do's and Don'ts
 
@@ -344,6 +354,8 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Do** keep side panels at a fixed width so the page never shifts when a state changes.
 - **Do** say where a play came from: "from zyr0" on a demo a teammate uploaded, the uploader's name on the page a link opens.
 - **Do** keep +rep the only reaction, and let it rank the week.
+- **Do** tie every stat to the plays behind it: a reaction time leads to "Your fastest", an area of the map to its plays, a match dot to its match.
+- **Do** say what is missing instead of drawing an empty chart: "Play two more matches on Overpass to see where you kill."
 
 ### Don't:
 - **Don't** make a selected state red; selection is Bone Ink.
@@ -355,3 +367,4 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Don't** use game-overlay colours on interface elements.
 - **Don't** put Download or Post on someone else's play: a teammate's play offers only their link.
 - **Don't** add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.
+- **Don't** put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (CS 1.6 has no ADR).
