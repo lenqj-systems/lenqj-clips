@@ -252,6 +252,7 @@ The phone has the same screens, in the same order, with the same words; only the
 - **Touch:** targets are at least 44px, input text is 16px so the page never zooms, long codes end in an ellipsis, and nothing needs hover.
 - **Formats:** Download lists 9:16 first on the phone and 16:9 first on desktop.
 - **Computer-only steps say so:** the FACEIT extension shows "Add it on your computer." instead of a button.
+- **Your team:** the teammate rows drop their thumbnails; the team montage runs full width under them, and the page a teammate's link opens stacks in one column.
 
 ## Elevation & Depth
 
@@ -277,7 +278,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 - **Hover / Focus:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out.
 - **Outline:** transparent with a 1.5px Outline border and Bone Ink label; the border turns Bone Ink on hover. Used for every second choice (Watch clips, Cancel, Post to community, Show more).
 - **Text:** Soft Ink label that turns white and underlines on hover (Change the look, Clear, See them).
-- **Disabled:** stays visible, greyed on Raised Ash, and says why ("2 plays short").
+- **Disabled:** stays visible and says why. A filled button greys on Raised Ash with the reason on it ("2 plays short"); an outline button dims to a Hairline border and a Muted Ink label, with the reason in the line under it ("Post it once mihu and kapa have theirs.").
 
 ### Chips
 - **Style:** fully round, 1.5px Outline border, Soft Ink label with a Muted Ink count (All 48, Aces 2).
@@ -287,6 +288,8 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 - **Play card:** a 9:16 real game frame inside a 5px Bone Ink keyline (16px corners), a red play tag bottom left, the duration bottom right, the title (14px, 600) and a meta line underneath. On hover the card lifts 5px and its title underlines in red.
 - **Best play:** the same card with the Foil frame, a holographic sheen and a "Best play" pill.
 - **Community clip:** no keyline; the creator's name sits in a red band on the picture.
+- **Teammate's play:** no keyline, because it is not yours; small 9:16 thumbnails in the teammate's row, and their name in the lower third when it opens.
+- **Team montage:** a 16:9 frame without keyline, the faces of the players in it overlapping at top left, a play button, the duration and a tick per play.
 - **Panel:** Ember Ash Surface, 20px corners, 20px padding, flat.
 
 ### Inputs / Fields
@@ -305,8 +308,14 @@ The broadcast replay band on a picture: a red name band (36px, avatar 26px, name
 ### Progress and status
 Status is a short line of text with a 4px Bone Ink bar on a Hairline track: "Uploading · 64%", "Finding your plays · round 14 of 19". A demo that needs the player gets a red "Needs you" pill, a red outline on its row and the one red button (Pick your name). Nothing else on the page waits or spins.
 
+### Your team
+Under the player's own plays of a demo, after a hairline: "Your team" (Title Small) and one line ("Their plays stay private until they post them."). One row per teammate, at least 76px: a 44px avatar, the name over the play count ("3 plays", "No plays") in a fixed 150px column, up to three 34×60 thumbnails, and on the right one of: "Has them" with a tick in Soft Ink when they are on the platform, an outline "Copy link" that turns to "Link copied" with a tick, or nothing when they have no plays. The team montage sits in a fixed 520px column beside the rows: "Team montage", one line ("9 plays · 4 players"), an outline Download (the red stays with the player's own montage above) and Post to community, disabled with its reason until every player in it has their plays.
+
+### The link's page
+What a teammate sees when they open their link, signed out: a header with only the logo and the Sample content mark; the title in their name ("mihu, you have 3 plays.", 64px), one line saying whose demo the plays came from, the red Sign in with Steam, an outline Sign in with FACEIT and the privacy line; their plays on the right as keyline cards, the best one in Foil, because they are theirs. After signing in the same page says "They’re yours, mihu." with their montage, the red Download, Post to community and Open My plays.
+
 ### Viewer
-A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and close buttons, the 16:9 picture with its lower third, a play and pause button, and one line with the source and the actions (Download, Follow).
+A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and close buttons, the 16:9 picture with its lower third, a play and pause button, and one line with the source and the actions (Download, Follow). A teammate's play gets one sentence and their link instead ("Private until mihu posts it.", "Copy mihu’s link").
 
 On the phone the viewer fills the screen: the picture covers it, a tap pauses, close and the counter sit at the top, previous and next on the right edge, and the lower third, the source line and the actions at the bottom over a dark fade, with a 3px red progress line under them.
 
@@ -322,6 +331,7 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Do** keep copy short, plain and serious: "Upload a demo", "Finding your plays · round 14 of 19", "Needs you", "Make the video".
 - **Do** use tabular figures for every number and say what a stat is read from.
 - **Do** keep side panels at a fixed width so the page never shifts when a state changes.
+- **Do** say where a play came from: "from zyr0" on a demo a teammate uploaded, the uploader's name on the page a link opens.
 
 ### Don't:
 - **Don't** make a selected state red; selection is Bone Ink.
@@ -331,3 +341,4 @@ Thin bars on one axis with a reference line at 1.00 (the average); wins are Bone
 - **Don't** build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.
 - **Don't** draw Steam or FACEIT logos; name them in text.
 - **Don't** use game-overlay colours on interface elements.
+- **Don't** put Download or Post on someone else's play: a teammate's play offers only their link.
