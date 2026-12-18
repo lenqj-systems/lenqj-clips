@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-12-17T10:38:22Z",
+ "generatedAt": "2026-12-18T06:28:20Z",
  "title": "Design System: LENQJ",
  "extensions": {
   "colorMeta": {
@@ -217,9 +217,9 @@
    "name": "Outline Button",
    "kind": "button",
    "refersTo": "button-outline",
-   "description": "Every second choice.",
-   "html": "<button class=\"ds-btn-outline\">Watch clips</button>",
-   "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:12px;background:transparent;border:1.5px solid #6E6A64;color:#F6F5F2;font:650 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:border-color .15s}.ds-btn-outline:hover{border-color:#F6F5F2;color:#FFFFFF}.ds-btn-outline:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}"
+   "description": "Every second choice. Holding a state (Posted, or Share while its panel is open), it fills with Bone Ink; on hover it brightens to white and keeps its dark label.",
+   "html": "<div style=\"display:flex;gap:12px\"><button class=\"ds-btn-outline\">Watch clips</button><button class=\"ds-btn-outline\" aria-pressed=\"true\">Posted</button></div>",
+   "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:12px;background:transparent;border:1.5px solid #6E6A64;color:#F6F5F2;font:650 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:border-color .15s}.ds-btn-outline:hover{border-color:#F6F5F2;color:#FFFFFF}.ds-btn-outline:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-btn-outline[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-btn-outline[aria-pressed=true]:hover{background:#FFFFFF;border-color:#FFFFFF;color:#161514}"
   },
   {
    "name": "Filter Chips",
@@ -297,7 +297,7 @@
    "refersTo": "rep-toggle",
    "description": "The one reaction on a community clip: outline until given, Bone Ink once given, never red. Pressing again takes it back; it ranks the week.",
    "html": "<div class=\"ds-rep-wrap\"><button class=\"ds-rep\" aria-pressed=\"false\">+rep <span>61K</span></button><button class=\"ds-rep\" aria-pressed=\"true\">+rep <span>61K</span></button></div>",
-   "css": ".ds-rep-wrap{display:flex;gap:12px;padding:16px;background:#201E1C}.ds-rep{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:transparent;border:1.5px solid #6E6A64;color:#F6F5F2;font:700 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-rep span{font-weight:600;font-variant-numeric:tabular-nums}.ds-rep:hover{border-color:#F6F5F2}.ds-rep[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-rep:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}"
+   "css": ".ds-rep-wrap{display:flex;gap:12px;padding:16px;background:#201E1C}.ds-rep{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:transparent;border:1.5px solid #6E6A64;color:#F6F5F2;font:700 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-rep span{font-weight:600;font-variant-numeric:tabular-nums}.ds-rep:hover{border-color:#F6F5F2}.ds-rep[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-rep:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-rep[aria-pressed=true]:hover{background:#FFFFFF;border-color:#FFFFFF;color:#161514}"
   },
   {
    "name": "Ranked Row",
@@ -322,6 +322,30 @@
    "description": "What a chart mark says on hover or focus: two short lines in Hover Ash, hidden at rest and faded in. It repeats what the mark shows; nothing the screen needs lives only here.",
    "html": "<div class=\"ds-tip-wrap\"><button class=\"ds-tip-mark\" aria-describedby=\"ds-tip-1\"></button><span class=\"ds-tip\" id=\"ds-tip-1\" role=\"tooltip\"><b>Inferno 13–7 · 1.52</b><small>5 Dec · Win · Last 5: 1.29</small></span></div>",
    "css": ".ds-tip-wrap{position:relative;display:flex;justify-content:center;padding:72px 16px 16px;background:#201E1C}.ds-tip-mark{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#F6F5F2;box-shadow:0 0 0 2px #201E1C;cursor:pointer}.ds-tip-mark:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-tip{position:absolute;bottom:40px;left:50%;display:none;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#33302D;color:#F6F5F2;font:650 13px/1.3 \"Hubot Sans\", system-ui, sans-serif;white-space:nowrap;transform:translate(-50%,0);pointer-events:none}.ds-tip small{font-size:12px;font-weight:500;color:#D2CFC9}.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{display:flex;animation:ds-tip-in .15s ease-out}@keyframes ds-tip-in{from{opacity:0;transform:translate(-50%,4px)}}@media (prefers-reduced-motion:reduce){.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{animation:none}}"
+  },
+  {
+   "name": "Format Tiles",
+   "kind": "custom",
+   "refersTo": "format-tile",
+   "description": "Link or Story, side by side at the top of the Share panel. Each tile draws the shape it makes; the chosen one gets a Bone Ink ring, a Raised Ash fill and a ticked check. Never red.",
+   "html": "<div class=\"ds-fmt\" role=\"group\" aria-label=\"Format\"><button class=\"ds-fmt-t\" aria-pressed=\"true\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:22px;height:14px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Link</b><small>Chats and Discord</small></span></button><button class=\"ds-fmt-t\" aria-pressed=\"false\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:14px;height:24px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Story</b><small>9:16 for Instagram</small></span></button></div>",
+   "css": ".ds-fmt{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:316px;padding:16px;background:#201E1C}.ds-fmt-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:14px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1.5px #4D4945;color:#F6F5F2;text-align:left;font:500 15px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-fmt-t:hover{box-shadow:inset 0 0 0 1.5px #6E6A64}.ds-fmt-t[aria-pressed=true]{background:#2A2725;box-shadow:inset 0 0 0 1.5px #F6F5F2}.ds-fmt-t:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-fmt-shape{display:grid;place-items:center;width:26px;height:26px}.ds-fmt-shape i{display:block;box-sizing:border-box;border:2px solid #F6F5F2;border-radius:4px}.ds-fmt-dot{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:transparent}.ds-fmt-t[aria-pressed=true] .ds-fmt-dot{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-fmt-l{display:flex;flex-direction:column;gap:2px;min-width:0}.ds-fmt-l b{font-weight:650}.ds-fmt-l small{font-size:13px;line-height:1.35;color:#A29F98}"
+  },
+  {
+   "name": "Switch",
+   "kind": "custom",
+   "refersTo": "switch-on",
+   "description": "One setting on the Sharing page: the label over one plain line, and a track that is Bone Ink when on and Hairline when off. Never red.",
+   "html": "<div class=\"ds-sw-wrap\"><button class=\"ds-sw\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-sw-t\"><b>Stats</b><small>Rating, K/D, ADR, headshots and win rate.</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button><button class=\"ds-sw\" role=\"switch\" aria-checked=\"false\"><span class=\"ds-sw-t\"><b>Trust</b><small>Our estimate.</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button></div>",
+   "css": ".ds-sw-wrap{width:340px;padding:4px 20px;background:#201E1C}.ds-sw{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:64px;padding:12px 0;box-sizing:border-box;border:0;border-top:1px solid #2A2725;background:transparent;color:#F6F5F2;text-align:left;font:500 15px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-sw:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-sw-t{display:flex;flex-direction:column;gap:3px;min-width:0}.ds-sw-t b{font-weight:650}.ds-sw-t small{font-size:13px;line-height:1.4;color:#A29F98}.ds-sw-k{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:#4D4945}.ds-sw-k i{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:999px;background:#FFFFFF}.ds-sw[aria-checked=true] .ds-sw-k{background:#F6F5F2}.ds-sw[aria-checked=true] .ds-sw-k i{left:24px;background:#161514}"
+  },
+  {
+   "name": "Story Card",
+   "kind": "custom",
+   "refersTo": "story-card",
+   "description": "A play as it leaves the platform: 9:16, the logo on top, a smaller lower third, and the address of the player's page at the bottom. A real frame fills it; a gradient stands in here.",
+   "html": "<div class=\"ds-story\" role=\"img\" aria-label=\"Story: Ace through banana, by frostbyte\"><span class=\"ds-story-logo\">LENQ<em>J</em></span><span class=\"ds-story-lt\"><span class=\"ds-story-name\">frostbyte</span><span class=\"ds-story-title\">Ace through banana</span><span class=\"ds-story-meta\">Inferno, round 17 · AK-47 · 5 kills</span></span><span class=\"ds-story-url\">lenqj.gg/frostbyte</span></div>",
+   "css": ".ds-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:180px;aspect-ratio:9/16;padding:14px 12px 12px;box-sizing:border-box;border-radius:16px;overflow:hidden;background:linear-gradient(170deg,#6E6A64 0%,#2A2725 62%,#161514 100%);color:#F6F5F2;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-story-logo{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#F6F5F2}.ds-story-logo em{font-style:normal;color:#FF0000}.ds-story-lt{position:relative;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;margin-top:auto;padding:0 6px 6px 0}.ds-story-lt::after{content:\"\";position:absolute;left:24px;right:0;top:10px;bottom:0;border-right:2px solid #B5121B;border-bottom:2px solid #B5121B;border-bottom-right-radius:8px;pointer-events:none}.ds-story-name{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px 5px 0 0;background:#B5121B;color:#FFFFFF;font-size:9px;font-weight:750}.ds-story-title{align-self:stretch;padding:3px 8px 4px 7px;border-radius:0 5px 0 0;background:#F6F5F2;color:#161514;font-size:13px;font-weight:780;line-height:1.1}.ds-story-meta{align-self:stretch;padding:4px 7px;border-radius:0 0 5px 5px;background:#161514;color:#D2CFC9;font-size:8px}.ds-story-url{margin-top:10px;font-size:9px;font-weight:650;color:#F6F5F2;font-variant-numeric:tabular-nums}"
   }
  ],
  "narrative": {
@@ -377,7 +401,9 @@
    "Do say where a play came from: \"from zyr0\" on a demo a teammate uploaded, the uploader's name on the page a link opens.",
    "Keep +rep the only reaction, and let it rank the week.",
    "Tie every stat to the plays behind it: a reaction time leads to \"Your fastest\", an area of the map to its plays, a match dot to its match.",
-   "Say what is missing instead of drawing an empty chart: \"Play two more matches on Overpass to see where you kill.\""
+   "Say what is missing instead of drawing an empty chart: \"Play two more matches on Overpass to see where you kill.\"",
+   "Keep the heading order on every screen: the screen's title, then each block (a demo's header is a heading around its toggle), then its parts.",
+   "Put the player's name and the address of their page on anything that leaves the platform: the story carries both."
   ],
   "donts": [
    "Don't make a selected state red; selection is Bone Ink.",
@@ -387,7 +413,7 @@
    "Don't build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.",
    "Don't draw Steam or FACEIT logos; name them in text.",
    "Don't use game-overlay colours on interface elements.",
-   "Don't put Download or Post on someone else's play: a teammate's play offers only their link.",
+   "Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.",
    "Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.",
    "Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (CS 1.6 has no ADR)."
   ]

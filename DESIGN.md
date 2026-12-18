@@ -164,6 +164,33 @@ components:
     backgroundColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "4px"
+  button-outline-pressed:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    padding: "0 20px"
+    height: "48px"
+  format-tile:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "14px"
+    padding: "14px"
+  format-tile-selected:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "14px"
+    padding: "14px"
+  switch-on:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    width: "46px"
+    height: "26px"
+  switch-off:
+    backgroundColor: "{colors.hairline}"
+    rounded: "{rounded.pill}"
+    width: "46px"
+    height: "26px"
 ---
 
 # Design System: LENQJ
@@ -279,6 +306,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 - **Primary:** Ember Red fill, white label (650, 15px), 20px side padding. One per block, and only for the next step.
 - **Hover / Focus:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out.
 - **Outline:** transparent with a 1.5px Outline border and Bone Ink label; the border turns Bone Ink on hover. Used for every second choice (Watch clips, Cancel, Post to community, Show more).
+- **Pressed:** an outline button that holds a state (Posted, or Share while its panel is open) fills with Bone Ink and takes the ground colour as text; on hover it brightens to white and keeps its dark label.
 - **Text:** Soft Ink label that turns white and underlines on hover (Change the look, Clear, See them).
 - **Disabled:** stays visible and says why. A filled button greys on Raised Ash with the reason on it ("2 plays short"); an outline button dims to a Hairline border and a Muted Ink label, with the reason in the line under it ("Post it once mihu and kapa have theirs.").
 
@@ -300,6 +328,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, inputs and r
 - **Style:** 48px tall, ground fill, 1.5px Hairline border, 12px corners, red caret.
 - **Focus:** 2px Bone Ink ring; the border lightens on hover.
 - **Error:** a warning icon and one plain sentence under the field ("This code stopped working. Paste the code of your newest match.").
+- **Switch:** a row at least 64px tall under a hairline: the label (15px, 650) over one Muted Ink line on the left, a 46×26 track with an 18px knob on the right. On, the track is Bone Ink and the knob takes the ground colour, on the right; off, the track is Hairline and the knob white, on the left. Never red.
 
 ### Navigation
 - **Header:** 72px; the logo on the left, then Community, My plays, Stats, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in.
@@ -332,6 +361,14 @@ A dialog over the dimmed, blurred page: a counter (6 of 7), previous, next and c
 
 On the phone the viewer fills the screen: the picture covers it, a tap pauses, close and the counter sit at the top, previous and next on the right edge, and the lower third, the source line and the actions at the bottom over a dark fade, with a 3px red progress line under them.
 
+### Sharing
+- **Share panel:** Share sits with the actions under one of the player's own plays, never a teammate's. It widens the viewer to 1360px and opens a fixed 340px Surface panel beside the picture: "Share", then two format tiles side by side, Link ("Chats and Discord") and Story ("9:16 for Instagram"), each with the outline of the shape it makes. The chosen tile gets a Bone Ink ring, a Raised Ash fill and a ticked round check. Link shows the address in a ground-coloured field, the red Copy link (it turns to "Link copied" with a tick) and "Anyone with the link can watch it." Story turns the picture into the story it will download and offers the red Download story. Under both, after a hairline: Post to, a row per platform (YouTube: Post, then Posting, then Posted; TikTok, not linked: Link) and the text link Post automatically. The panel opens on the format used last.
+- **Story card:** the play as a 9:16 picture with 16px corners: the logo at the top, a smaller lower third without its entrance, and the address of the player's page at the bottom. While it covers the picture, the picture's own lower third, play button and duration are left out, so nothing is read twice.
+- **Public play page:** what a link opens, signed out: a header with the logo, the Sample content mark, Sign in and the red Upload a demo; the play large with its lower third and controls; the title and one line ("48K views · Posted 2 days ago · CS2"); who made it with Follow, then +rep, Copy link and the comments with "Sign in to comment". Beside it, More from frostbyte as rows (thumbnail, title, views and when) and a closing panel: "Your demos have plays like this." with the red Upload a demo. Everything that needs an account leads to sign in.
+- **Public profile:** the player page of Community, with the stats the player chose to show in a Surface card ("CS2 · 21 matches") under the best play. On a player's own page the cards carry no name band and the rows say when, not who.
+- **Sharing page:** three Surface cards with 20px corners. Your page: the avatar, the address, one line, outline Copy link and View page, the Stats and Trust switches, then "Plays show there once you post them." Post automatically: a block per platform with its name, one line ("Linked as frostbyte", "Not linked", "Signing in") and either a "Linked" pill with a tick or an outline Link; a linked platform adds two switches (Best play from each demo, Montage from each demo) and a text Unlink. Posted: a row per post with a 96×54 thumbnail, the title, where and when, and its state: Live with a tick, Posting with a 4px bar and its percent, or "Couldn’t post" with a warning icon and an outline Try again.
+- **Phone:** Share is an icon in the viewer's top bar. The panel becomes a bottom sheet in the same order, with the story as a small card beside its line; the public pages and Sharing are one column.
+
 ### Charts
 One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Headshots), never a second scale. Grids are faint and reference lines dashed. Text in a chart wears the text inks, never a series colour. Every mark answers hover and focus with a small Hover Ash tooltip that is hidden at rest and fades in, and nothing the screen needs lives only in a tooltip.
 
@@ -356,6 +393,8 @@ One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Heads
 - **Do** keep +rep the only reaction, and let it rank the week.
 - **Do** tie every stat to the plays behind it: a reaction time leads to "Your fastest", an area of the map to its plays, a match dot to its match.
 - **Do** say what is missing instead of drawing an empty chart: "Play two more matches on Overpass to see where you kill."
+- **Do** keep the heading order on every screen: the screen's title, then each block (a demo's header is a heading around its toggle), then its parts (Your montage, Your team).
+- **Do** put the player's name and the address of their page on anything that leaves the platform: the story carries both.
 
 ### Don't:
 - **Don't** make a selected state red; selection is Bone Ink.
@@ -365,6 +404,6 @@ One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Heads
 - **Don't** build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.
 - **Don't** draw Steam or FACEIT logos; name them in text.
 - **Don't** use game-overlay colours on interface elements.
-- **Don't** put Download or Post on someone else's play: a teammate's play offers only their link.
+- **Don't** put Download, Share or Post on someone else's play: a teammate's play offers only their link.
 - **Don't** add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.
 - **Don't** put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (CS 1.6 has no ADR).
