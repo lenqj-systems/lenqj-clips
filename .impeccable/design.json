@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-12-18T18:34:40Z",
+ "generatedAt": "2026-12-19T22:39:50Z",
  "title": "Design System: LENQJ",
  "extensions": {
   "colorMeta": {
@@ -386,6 +386,38 @@
    "description": "A player to add when making a team: the whole row is the toggle, with a round check that fills Bone Ink when picked.",
    "html": "<ul class=\"ds-check\" aria-label=\"Players\"><li><button aria-pressed=\"true\" aria-label=\"zyr0, 24 matches with you, in the team\"><span class=\"ds-check-avi\">Z</span><span class=\"ds-check-who\"><b>zyr0</b><small>24 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button></li><li><button aria-pressed=\"false\" aria-label=\"mihu, 24 matches with you, not in the team\"><span class=\"ds-check-avi\">M</span><span class=\"ds-check-who\"><b>mihu</b><small>24 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"></span></button></li></ul>",
    "css": ".ds-check{list-style:none;margin:0;padding:8px;width:360px;background:#161514}.ds-check button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 10px 6px 8px;border:0;border-radius:14px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-check button:hover{background:#201E1C}.ds-check button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-check-avi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:700}.ds-check-who{flex:1;display:flex;flex-direction:column;gap:2px}.ds-check-who b{font-size:16px;font-weight:650}.ds-check-who small{font-size:13px;color:#A29F98}.ds-check-box{display:grid;place-items:center;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:#161514;font-size:15px;font-weight:800}.ds-check button[aria-pressed=\"true\"] .ds-check-box{background:#F6F5F2;border-color:#F6F5F2}"
+  },
+  {
+   "name": "Free Videos Counter",
+   "kind": "custom",
+   "refersTo": "quota-readout",
+   "description": "How many free Studio videos are left this month: three segments, Bone Ink for each left and Hairline for each used, the count as a status line and a Premium link with an arrow. Sits beside the Studio heading.",
+   "html": "<div class=\"ds-quota\"><span class=\"ds-quota-segs\" aria-hidden=\"true\"><i class=\"on\"></i><i class=\"on\"></i><i></i></span><span role=\"status\">2 of 3 free videos left this month</span><a href=\"#\">Premium<svg width=\"15\" height=\"15\" viewBox=\"0 0 20 20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10h12M11 5l5 5-5 5\"/></svg></a></div>",
+   "css": ".ds-quota{display:inline-flex;align-items:center;gap:12px;padding:12px 16px;background:#161514;color:#D2CFC9;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-quota-segs{display:flex;gap:4px}.ds-quota-segs i{display:block;width:20px;height:6px;border-radius:3px;background:#4D4945}.ds-quota-segs i.on{background:#F6F5F2}.ds-quota a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#D2CFC9;font-weight:600;text-decoration:none}.ds-quota a:hover{color:#F6F5F2}.ds-quota a:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px;border-radius:6px}"
+  },
+  {
+   "name": "Limit Panel",
+   "kind": "custom",
+   "refersTo": "limit-panel",
+   "description": "Takes the place of the button that would make a new video when no free videos are left: one line with the date, the red Get Premium and an outline Make it on 1 January. Saving turns it into a Raised Ash note with Undo.",
+   "html": "<div class=\"ds-limit\"><p><b>No free videos left.</b> Your next one comes on 1&nbsp;January.</p><a class=\"ds-limit-go\" href=\"#\">Get Premium</a><button class=\"ds-limit-later\" type=\"button\">Make it on 1&nbsp;January</button></div>",
+   "css": ".ds-limit{display:flex;flex-direction:column;gap:10px;width:300px;padding:20px;background:#201E1C;border-radius:20px;font:500 14px/1.45 \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9}.ds-limit p{margin:0 0 4px;text-wrap:pretty}.ds-limit b{color:#F6F5F2;font-weight:700}.ds-limit-go{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:#B5121B;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none}.ds-limit-go:hover{background:#9E0F17}.ds-limit-later{height:48px;border-radius:12px;background:transparent;border:1.5px solid #6E6A64;color:#F6F5F2;font:650 15px \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-limit-later:hover{background:#2A2725}.ds-limit a:focus-visible,.ds-limit button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}"
+  },
+  {
+   "name": "Intro Card",
+   "kind": "custom",
+   "refersTo": "intro-card",
+   "description": "The player's own intro on a Premium video: portrait and name in Display, the team and rating under it, on the ground colour at 90% with a 2.5px Bone Ink keyline, over the play dimmed to 50%.",
+   "html": "<div class=\"ds-intro\" role=\"img\" aria-label=\"Your intro: frostbyte, Late Round, 1.07 rating\"><span class=\"ds-intro-avi\"></span><span class=\"ds-intro-txt\"><b>frostbyte</b><small><span class=\"ds-intro-tag\">LTR</span>Late Round<i></i>1.07 rating</small></span></div>",
+   "css": ".ds-intro{display:inline-flex;align-items:center;gap:18px;padding:16px 28px 16px 16px;border-radius:22px;background:rgba(22,21,20,.9);box-shadow:inset 0 0 0 2.5px #F6F5F2,0 24px 48px -18px rgba(0,0,0,.8);font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-intro-avi{width:72px;height:72px;border-radius:16px;background:#33302D}.ds-intro-txt{display:flex;flex-direction:column;gap:8px}.ds-intro-txt b{font-size:44px;line-height:.95;font-weight:800;letter-spacing:-.02em;color:#F6F5F2}.ds-intro-txt small{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;color:#D2CFC9;font-variant-numeric:tabular-nums}.ds-intro-tag{padding:2px 5px;border-radius:5px;background:#F6F5F2;color:#161514;font-size:10px;font-weight:800}.ds-intro-txt i{width:4px;height:4px;border-radius:999px;background:#6E6A64}"
+  },
+  {
+   "name": "Plan Card",
+   "kind": "custom",
+   "refersTo": "plan-card",
+   "description": "The player's subscription: the plan with an Active or Ending pill, the next payment, Studio videos used this month, the card with Change, switch to yearly and Cancel Premium, which asks first.",
+   "html": "<section class=\"ds-plan\" aria-labelledby=\"ds-plan-h\"><div class=\"ds-plan-top\"><h2 id=\"ds-plan-h\">Your plan</h2><span class=\"ds-plan-pill\">Active</span></div><p class=\"ds-plan-price\">Premium · €4.99 a month</p><p class=\"ds-plan-next\" role=\"status\">Next payment on 18&nbsp;January.</p><div class=\"ds-plan-use\"><span>Studio videos</span><span>7 of 30 this month</span></div><span class=\"ds-plan-bar\" aria-hidden=\"true\"><span style=\"width:23%\"></span></span><div class=\"ds-plan-card\"><span>Card ending 4242</span><button type=\"button\">Change</button></div><button class=\"ds-plan-switch\" type=\"button\">Switch to yearly · save €9.89</button><button class=\"ds-plan-cancel\" type=\"button\">Cancel Premium</button></section>",
+   "css": ".ds-plan{display:flex;flex-direction:column;width:360px;padding:24px 26px 20px;box-sizing:border-box;border-radius:20px;background:#201E1C;color:#F6F5F2;font:500 14px/1.45 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-plan-top{display:flex;align-items:center;justify-content:space-between}.ds-plan h2{margin:0;font-size:20px;font-weight:700}.ds-plan-pill{padding:3px 10px;border-radius:999px;background:#F6F5F2;color:#161514;font-size:12px;font-weight:700}.ds-plan-price{margin:14px 0 0;font-size:16px;font-weight:650}.ds-plan-next{margin:4px 0 0;color:#A29F98}.ds-plan-use{display:flex;justify-content:space-between;margin-top:20px}.ds-plan-use span+span{color:#D2CFC9}.ds-plan-bar{display:block;height:4px;margin-top:8px;border-radius:999px;background:#33302D;overflow:hidden}.ds-plan-bar span{display:block;height:100%;background:#F6F5F2}.ds-plan-card{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:6px;border-top:1px solid #2A2725}.ds-plan button{font:600 14px \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9;background:transparent;border:0;min-height:44px;cursor:pointer}.ds-plan button:hover{color:#F6F5F2}.ds-plan .ds-plan-switch{margin-top:10px;height:48px;border:1.5px solid #6E6A64;border-radius:12px;color:#F6F5F2;font-weight:650}.ds-plan .ds-plan-switch:hover{background:#2A2725}.ds-plan button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px;border-radius:8px}"
   }
  ],
  "narrative": {
