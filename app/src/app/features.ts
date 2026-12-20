@@ -78,6 +78,7 @@ export const features = createRegistry<FeatureDefinition>('feature', [
     title: 'Community',
     audience: 'public',
     nav: { order: 1, icon: 'people' },
+    slots: { clipActions: lazy(() => import('../features/community/ClipActions')) },
     page: lazy(() => import('../features/community/CommunityPage')),
   },
   {
@@ -111,7 +112,10 @@ export const features = createRegistry<FeatureDefinition>('feature', [
     title: 'Team',
     audience: 'signedIn',
     nav: { order: 4, icon: 'flag' },
-    slots: { matchSection: lazy(() => import('../features/team/TeamSection')) },
+    slots: {
+      matchSection: lazy(() => import('../features/team/TeamSection')),
+      watchActions: lazy(() => import('../features/team/TeamWatchActions')),
+    },
     page: lazy(() => import('../features/team/TeamPage')),
   },
   { id: 'team-stats', path: '/team/stats', title: 'Team stats', audience: 'signedIn', page: lazy(() => import('../features/team/TeamStatsPage')) },
