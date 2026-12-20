@@ -309,7 +309,7 @@
    "name": "Bottom Sheet",
    "kind": "dialog",
    "refersTo": "bottom-sheet",
-   "description": "Phone menus and short choices (download formats, which player you are, your montage) rise from the bottom over a dimmed page.",
+   "description": "Phone menus and short choices (download formats, your montage) rise from the bottom over a dimmed page.",
    "html": "<div class=\"ds-sheet\" role=\"dialog\" aria-label=\"Download\"><span class=\"ds-grab\"></span><button>9:16 · TikTok, Shorts, Reels</button><button>16:9 · YouTube</button></div>",
    "css": ".ds-sheet{display:flex;flex-direction:column;gap:6px;padding:10px 16px 30px;border-radius:22px 22px 0 0;background:#2A2725;color:#F6F5F2;font:600 15px/1.2 \"Hubot Sans\", system-ui, sans-serif}.ds-grab{display:block;width:40px;height:5px;margin:0 auto 12px;border-radius:999px;background:#6E6A64}.ds-sheet button{min-height:56px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left}.ds-sheet button:hover{background:#33302D}"
   },
@@ -333,7 +333,7 @@
    "name": "Ranked Row",
    "kind": "custom",
    "refersTo": "ranked-row",
-   "description": "A place in the week's top: the place, a 16:9 thumbnail with its duration, the title over the creator and game, and the +rep count. Your own row keeps the keyline.",
+   "description": "A place in the week's top: the place, a 16:9 thumbnail with its duration, the title over the creator and map, and the +rep count. Your own row keeps the keyline.",
    "html": "<button class=\"ds-rank\"><span class=\"ds-rank-n\">2</span><span class=\"ds-rank-pic\"><small>0:31</small></span><span class=\"ds-rank-t\"><b>Deagle 4K through the Mirage smoke</b><small>sl1ce · CS2</small></span><span class=\"ds-rank-rep\">49K <small>+rep</small></span></button>",
    "css": ".ds-rank{display:grid;grid-template-columns:26px 132px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:8px;border:0;border-radius:12px;background:#161514;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-rank:hover{background:#201E1C}.ds-rank:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-rank-n{color:#A29F98;font-weight:650;font-variant-numeric:tabular-nums;text-align:center}.ds-rank-pic{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-rank-pic small{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:999px;background:rgba(22,21,20,.8);font-size:11px;font-weight:650}.ds-rank-t{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-rank-t b{font-size:15px;font-weight:650}.ds-rank-t small{font-size:13px;color:#A29F98}.ds-rank-rep{font-weight:700;font-variant-numeric:tabular-nums}.ds-rank-rep small{color:#A29F98;font-weight:500}"
   },
@@ -414,7 +414,7 @@
    "kind": "custom",
    "refersTo": "check-row",
    "description": "A player to add when making a team: the whole row is the toggle, with a round check that fills Bone Ink when picked.",
-   "html": "<ul class=\"ds-check\" aria-label=\"Players\"><li><button aria-pressed=\"true\" aria-label=\"zyr0, 24 matches with you, in the team\"><span class=\"ds-check-avi\">Z</span><span class=\"ds-check-who\"><b>zyr0</b><small>24 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button></li><li><button aria-pressed=\"false\" aria-label=\"mihu, 24 matches with you, not in the team\"><span class=\"ds-check-avi\">M</span><span class=\"ds-check-who\"><b>mihu</b><small>24 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"></span></button></li></ul>",
+   "html": "<ul class=\"ds-check\" aria-label=\"Players\"><li><button aria-pressed=\"true\" aria-label=\"zyr0, 21 matches with you, in the team\"><span class=\"ds-check-avi\">Z</span><span class=\"ds-check-who\"><b>zyr0</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button></li><li><button aria-pressed=\"false\" aria-label=\"mihu, 21 matches with you, not in the team\"><span class=\"ds-check-avi\">M</span><span class=\"ds-check-who\"><b>mihu</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"></span></button></li></ul>",
    "css": ".ds-check{list-style:none;margin:0;padding:8px;width:360px;background:#161514}.ds-check button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 10px 6px 8px;border:0;border-radius:14px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-check button:hover{background:#201E1C}.ds-check button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-check-avi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:700}.ds-check-who{flex:1;display:flex;flex-direction:column;gap:2px}.ds-check-who b{font-size:16px;font-weight:650}.ds-check-who small{font-size:13px;color:#A29F98}.ds-check-box{display:grid;place-items:center;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:#161514;font-size:15px;font-weight:800}.ds-check button[aria-pressed=\"true\"] .ds-check-box{background:#F6F5F2;border-color:#F6F5F2}"
   },
   {
@@ -457,7 +457,7 @@
    "Warm near-black ground (#161514) with warm grey surfaces and rounded corners.",
    "A 5px off-white keyline frame marks a play as yours; clips by others have none.",
    "The broadcast lower third and the logo's J-hook are the signature.",
-   "Red appears only on the next action, the lower third and the J-hook, the \"Needs you\" pill and the count badge on My plays.",
+   "Red appears only on the next action, the lower third and the J-hook, and the count badge on My plays.",
    "Buttons, chips and tags are pills: red for the next step, a quiet tonal fill for every other choice, a dark pill for tags on pictures.",
    "Real game frames for every thumbnail; sample content is labeled.",
    "Short, plain, serious copy in sentence case."
@@ -509,7 +509,7 @@
    "Do make every button, chip and tag a pill, and give every second choice the same quiet tonal fill.",
    "Do put the 5px Bone Ink (#F6F5F2) keyline on the player's own plays only, and the Foil frame on the single best play of a set.",
    "Do use real game frames for every thumbnail and label sample content as such.",
-   "Do keep copy short, plain and serious: \"Upload a demo\", \"Finding your plays · round 14 of 19\", \"Needs you\", \"Make the video\".",
+   "Do keep copy short, plain and serious: \"Upload a demo\", \"Finding your plays · round 14 of 19\", \"This isn’t a CS2 demo.\", \"Make the video\".",
    "Do use tabular figures for every number and say what a stat is read from.",
    "Do keep side panels at a fixed width so the page never shifts when a state changes.",
    "Do say where a play came from: \"from zyr0\" on a demo a teammate uploaded, the uploader's name on the page a link opens.",
@@ -530,7 +530,8 @@
    "Don't use game-overlay colours on interface elements.",
    "Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.",
    "Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.",
-   "Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (CS 1.6 has no ADR)."
+   "Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (leave it out).",
+   "Don't show a game picker, game filter or game label while CS2 is the only game; a clip names its map instead."
   ]
  }
 }

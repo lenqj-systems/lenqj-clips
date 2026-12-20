@@ -233,5 +233,6 @@ Don't:
 - Don't use game-overlay colours on interface elements.
 - Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.
 - Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.
-- Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (CS 1.6 has no ADR).
+- Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (leave it out).
+- Don't show a game picker, game filter or game label while CS2 is the only game; a clip names its map instead.
 Full: .impeccable/design-full.md (read a section when you need its detail)
