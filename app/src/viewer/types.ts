@@ -1,9 +1,14 @@
 import type { Creator, DownloadTarget, Picture } from '../domain/types'
 
-/** What the viewer can do with an item: yours can be downloaded (and a montage posted); someone else's creator followed. */
+/**
+ * What the viewer can do with an item: yours can be downloaded (and a montage posted); a community
+ * clip's creator followed; a video that is someone else's and not public (a teammate's play) only watched.
+ * Areas add their own buttons to each kind through slots (app/slots.ts).
+ */
 export type ViewerActions =
   | { kind: 'own'; download: DownloadTarget; montage?: { id: string; posted: boolean } }
   | { kind: 'community'; creator: Creator }
+  | { kind: 'watch' }
 
 /** One video in the viewer, whatever it is: a play, a montage, a community clip. */
 export interface ViewerItem {

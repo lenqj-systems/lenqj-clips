@@ -147,6 +147,14 @@ function Actions({ item }: { item: ViewerItem }) {
     return (
       <div className={styles.actions}>
         <FollowButton creator={actions.creator} size="md" />
+        <Slot name="clipActions" props={{ item, creator: actions.creator }} />
+      </div>
+    )
+  }
+  if (actions.kind === 'watch') {
+    return (
+      <div className={styles.actions}>
+        <Slot name="watchActions" props={{ item }} />
       </div>
     )
   }

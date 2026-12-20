@@ -1,11 +1,15 @@
 import type { MatchStats } from '../../domain/types'
 import { asset } from '../assets'
 import { createRegistry } from '../registry'
-import type { GameDefinition, MapDefinition, PlayKindDefinition, SourceDefinition, StatDefinition } from './types'
+import type { GameDefinition, MapDefinition, MapZone, PlayKindDefinition, SourceDefinition, StatDefinition } from './types'
 
 // Map frames are sample stand-ins (official screenshots, see public/sample/SOURCES.md) until the server
 // sends a frame from the player's own demo.
 const frame = (name: string, focus = '50% 50%') => ({ src: asset(`sample/${name}.webp`), focus })
+
+/** Areas as [name, x, y, w, h] on a 100 x 100 grid, radar orientation; ids come from the names. */
+const plan = (areas: readonly (readonly [string, number, number, number, number])[]): MapZone[] =>
+  areas.map(([name, x, y, w, h]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, x, y, w, h }))
 
 const maps: MapDefinition[] = [
   {
@@ -13,12 +17,39 @@ const maps: MapDefinition[] = [
     name: 'Inferno',
     pictures: [frame('c04', '62% 50%'), frame('c06', '45% 50%'), frame('c07', '60% 50%'), frame('c05', '60% 50%'), frame('c02', '30% 50%')],
     spots: ['in banana', 'in apartments', 'in mid', 'from the pit', 'on B site', 'through arch'],
+    plan: plan([
+      ['T spawn', 4, 66, 38, 28],
+      ['Banana', 28, 28, 11, 36],
+      ['B site', 16, 4, 38, 22],
+      ['CT', 56, 4, 36, 16],
+      ['Arch', 58, 22, 10, 16],
+      ['Mid', 44, 40, 26, 14],
+      ['Second mid', 44, 56, 22, 13],
+      ['Apartments', 44, 71, 34, 14],
+      ['Balcony', 69, 56, 12, 10],
+      ['A site', 72, 22, 24, 32],
+      ['Pit', 82, 56, 14, 18],
+    ]),
   },
   {
     id: 'mirage',
     name: 'Mirage',
     pictures: [frame('c14', '40% 50%'), frame('c17')],
     spots: ['on A site', 'from window', 'from palace', 'in connector', 'in the market'],
+    plan: plan([
+      ['T spawn', 80, 34, 16, 28],
+      ['Mid', 44, 40, 34, 12],
+      ['Window', 28, 36, 14, 14],
+      ['Connector', 44, 54, 10, 14],
+      ['Jungle', 28, 56, 14, 12],
+      ['A site', 24, 72, 32, 22],
+      ['Ramp', 58, 64, 12, 18],
+      ['Palace', 72, 70, 20, 22],
+      ['CT', 4, 58, 18, 24],
+      ['B site', 4, 4, 26, 24],
+      ['Apartments', 32, 6, 46, 14],
+      ['Market', 4, 30, 20, 24],
+    ]),
   },
   {
     id: 'anubis',

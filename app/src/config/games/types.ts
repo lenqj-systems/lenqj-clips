@@ -1,6 +1,16 @@
 import type { GameId, MapId, MatchStats, Picture, PlayKindId, SourceId } from '../../domain/types'
 import type { Registry } from '../registry'
 
+/** An area of a map's plan, on a 100 x 100 grid in radar orientation. */
+export interface MapZone {
+  id: string
+  name: string
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 export interface MapDefinition {
   id: MapId
   name: string
@@ -8,6 +18,11 @@ export interface MapDefinition {
   pictures: readonly Picture[]
   /** Places on the map, for the titles of plays: "in banana", "on B site". */
   spots: readonly string[]
+  /**
+   * The map drawn as areas, for where kills happened (stats, picking kills). A map without one
+   * shows its areas as a list instead.
+   */
+  plan?: readonly MapZone[]
 }
 
 export interface PlayKindDefinition {
