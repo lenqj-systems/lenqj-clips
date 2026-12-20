@@ -1,0 +1,39 @@
+import { cx } from './cx'
+import styles from './Choice.module.css'
+
+export interface ChipOption<T extends string> {
+  value: T
+  label: string
+  count?: number
+}
+
+interface ChipsProps<T extends string> {
+  /** What the chips choose, for screen readers: "Time range", "Kind of play". */
+  label: string
+  options: readonly ChipOption<T>[]
+  value: T
+  onChange: (value: T) => void
+  /** On a phone, keep them on one row and scroll sideways. */
+  scroll?: boolean
+  className?: string
+}
+
+/** One choice from a row of chips. They sit above what they filter. */
+export function Chips<T extends string>({ label, options, value, onChange, scroll = false, className }: ChipsProps<T>) {
+  return (
+    <div role="group" aria-label={label} className={cx(styles.chips, scroll && styles.scroll, className)}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          className={styles.chip}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+          {option.count !== undefined && <span className={cx(styles.count, 'num')}>{option.count}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}

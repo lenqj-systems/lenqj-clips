@@ -1,0 +1,108 @@
+/* Chips: filters and ranges. Tonal when not chosen, Bone Ink when chosen. Never red. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--tonal);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform 160ms var(--ease);
+}
+
+.chip:hover {
+  background: var(--tonal-hover);
+  color: #fff;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.count {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.chip[aria-pressed='true'] .count {
+  color: var(--hover);
+}
+
+/* Tabs: label and count; the current one is Bone Ink with a red bar under it. */
+.tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+  transition: color var(--fast) var(--ease);
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip:active {
+    transform: none;
+  }
+}

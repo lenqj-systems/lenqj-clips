@@ -1,0 +1,141 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform 160ms var(--ease);
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* The next step: the one red button of a block. */
+.next {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--on-red);
+}
+
+.next:hover:not(:disabled) {
+  background: var(--red-hover);
+  border-color: var(--red-hover);
+}
+
+/* Every other choice: a faint ink fill and no line. */
+.tonal {
+  background: var(--tonal);
+  color: var(--ink);
+}
+
+.tonal:hover:not(:disabled) {
+  background: var(--tonal-hover);
+  color: #fff;
+}
+
+/* A tonal button that holds a state (Posted) fills with Bone Ink. */
+.tonal[aria-pressed='true'],
+.tonal[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.tonal[aria-pressed='true']:hover,
+.tonal[aria-expanded='true']:hover {
+  background: #fff;
+  color: var(--ground);
+}
+
+.text {
+  height: auto;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.text:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.text:active:not(:disabled) {
+  transform: none;
+}
+
+.sm {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.lg {
+  height: 52px;
+  font-size: 16px;
+}
+
+.block {
+  width: 100%;
+}
+
+/* Disabled stays visible; the reason sits on it or under it. */
+.next:disabled {
+  background: var(--raised);
+  border-color: var(--raised);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.tonal:disabled {
+  background: var(--tonal-dim);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.round {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--tonal);
+  color: var(--ink);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform 160ms var(--ease);
+}
+
+.round:hover {
+  background: var(--tonal-hover);
+  color: #fff;
+}
+
+.round:active {
+  transform: scale(0.97);
+}

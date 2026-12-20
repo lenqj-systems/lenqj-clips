@@ -1,0 +1,68 @@
+/** How numbers, times and sizes read in the interface. Sentence case, tabular figures, no jargon. */
+
+const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+
+/** 101 → "1:41". */
+export function duration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** 2_400_000 → "2.4M", 988_000 → "988K". */
+export function compact(value: number): string {
+  return compactFormat.format(value)
+}
+
+/** "2026-12-05" → "5 Dec". */
+export function shortDate(isoDate: string): string {
+  return dayMonth.format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
+}
+
+/** An ISO time → "14:02", in the player's own time zone. */
+export function clockTime(iso: string): string {
+  return clock.format(new Date(iso))
+}
+
+/** 182_000_000 → "182 MB". */
+export function fileSize(bytes: number): string {
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`
+  if (bytes >= 1_000_000) return `${Math.round(bytes / 1_000_000)} MB`
+  return `${Math.max(1, Math.round(bytes / 1_000))} KB`
+}
+
+/** "18 min ago", "2 h ago", "Yesterday", "3 days ago", "2 weeks ago", "1 month ago". */
+export function ago(iso: string, now: number = Date.now()): string {
+  const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000))
+  if (minutes < 1) return 'Just now'
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.floor(hours / 24)
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return `${days} days ago`
+  if (days < 28) {
+    const weeks = Math.floor(days / 7)
+    return weeks === 1 ? '1 week ago' : `${weeks} weeks ago`
+  }
+  const months = Math.max(1, Math.floor(days / 30))
+  return months === 1 ? '1 month ago' : `${months} months ago`
+}
+
+/** count(1, 'play') → "1 play"; count(7, 'play') → "7 plays". */
+export function count(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+/** 13, 7 → "13–7", with an en dash. */
+export function score(us: number, them: number): string {
+  return `${us}–${them}`
+}
+
+const listFormat = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
+
+/** "Steam and FACEIT", "A, B, and C". */
+export function list(items: readonly string[]): string {
+  return listFormat.format(items)
+}

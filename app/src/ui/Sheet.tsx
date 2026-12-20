@@ -1,0 +1,49 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import styles from './Sheet.module.css'
+
+interface SheetProps {
+  open: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+}
+
+/** A panel that rises from the bottom of a phone screen: menus, choices. Escape or a tap outside closes it. */
+export function Sheet({ open, onClose, title, children }: SheetProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    if (open && !node.open) node.showModal()
+    if (!open && node.open) node.close()
+  }, [open])
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      className={styles.sheet}
+      onCancel={(event) => {
+        // Escape closes this sheet only, not a dialog it was opened from.
+        event.preventDefault()
+        event.stopPropagation()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      {open && (
+        <>
+          <div aria-hidden="true" className={styles.handle} />
+          <h2 id={titleId} className={`${styles.title} t-title-sm`}>
+            {title}
+          </h2>
+          {children}
+        </>
+      )}
+    </dialog>
+  )
+}

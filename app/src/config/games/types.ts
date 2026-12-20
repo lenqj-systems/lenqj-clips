@@ -1,0 +1,51 @@
+import type { GameId, MapId, MatchStats, Picture, PlayKindId, SourceId } from '../../domain/types'
+import type { Registry } from '../registry'
+
+export interface MapDefinition {
+  id: MapId
+  name: string
+  /** Frames that stand for the map where a demo has none of its own yet. */
+  pictures: readonly Picture[]
+  /** Places on the map, for the titles of plays: "in banana", "on B site". */
+  spots: readonly string[]
+}
+
+export interface PlayKindDefinition {
+  id: PlayKindId
+  /** One play: "Ace". */
+  label: string
+  /** The filter chip: "Aces". */
+  plural: string
+}
+
+export interface SourceDefinition {
+  id: SourceId
+  name: string
+}
+
+/** A number shown for a match, read from what its demo carries. */
+export interface StatDefinition {
+  id: string
+  label: string
+  /** The value as shown, or undefined when the demo does not carry it (the stat is then left out). */
+  read(stats: MatchStats): string | undefined
+}
+
+export interface GameDefinition {
+  id: GameId
+  name: string
+  /** How the interface names it in a sentence: "Drop a CS2 demo here". */
+  shortName: string
+  demoFiles: {
+    /** File name endings the game's demos come in, lower case. */
+    extensions: readonly string[]
+    /** Where players get them, under the drop zone. */
+    hint: string
+  }
+  roundsPerHalf: number
+  maps: Registry<MapDefinition>
+  playKinds: Registry<PlayKindDefinition>
+  sources: Registry<SourceDefinition>
+  /** The numbers shown under a match's montage, in order. */
+  matchStats: readonly StatDefinition[]
+}

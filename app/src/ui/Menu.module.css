@@ -1,0 +1,93 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* On a computer: a small raised list under the button. */
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 248px;
+  padding: 6px;
+  border-radius: var(--r-row);
+  background: var(--raised);
+  box-shadow: var(--shadow-menu);
+}
+
+.start {
+  left: 0;
+}
+
+.up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.end {
+  right: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--tonal-hover);
+  outline: none;
+}
+
+.detail {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* On a phone the same choices sit in a sheet as full-width rows. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.list .item {
+  min-height: 56px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-row);
+  background: var(--tonal);
+  font-size: 16px;
+}
+
+.list .detail {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    animation: drop 0.22s var(--ease);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

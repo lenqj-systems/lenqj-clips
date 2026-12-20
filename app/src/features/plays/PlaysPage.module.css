@@ -1,0 +1,523 @@
+/* Page head */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  padding: 48px 0 28px;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+a.linked:hover {
+  color: #fff;
+}
+
+.tabs {
+  margin-bottom: 28px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.aside {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.more {
+  align-self: center;
+}
+
+/* Drop zone */
+.drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1.5px dashed var(--hairline);
+  border-radius: var(--r-frame);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.dragging {
+  border-color: var(--ink);
+  border-style: solid;
+  background: var(--tonal-dim);
+}
+
+.dropIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tonal);
+  color: var(--ink);
+}
+
+.dropText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dropHint {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* In progress */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) 112px;
+  grid-template-areas: 'thumb text status action';
+  gap: 20px;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 16px 12px 12px;
+  border-radius: var(--r-row);
+  background: var(--surface);
+}
+
+.rowThumb {
+  grid-area: thumb;
+}
+
+.fileBox {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink-soft);
+}
+
+.rowText {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMeta {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.rowStatus {
+  grid-area: status;
+  min-width: 0;
+}
+
+.rowAction {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.refused {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Demos */
+.demoList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.demos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo {
+  border-radius: var(--r-panel);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.demoOpen {
+  background: var(--surface);
+}
+
+.demoHeading {
+  margin: 0;
+  font: inherit;
+}
+
+.demoButton {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto 32px;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.demo:not(.demoOpen) .demoButton:hover {
+  background: var(--tonal-dim);
+}
+
+.demoText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.demoTitle {
+  font-size: 24px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.demoMeta {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.demoSummary {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+.chevron {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.demoBody {
+  padding: 6px 20px 28px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.montage {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-frame);
+  background: transparent;
+  transition: transform 0.45s var(--ease);
+}
+
+.montage:hover,
+.montage:focus-visible {
+  transform: translateY(-4px);
+}
+
+.montageShade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgb(22 21 20 / 0), rgb(22 21 20 / 0.55));
+}
+
+.montagePlay {
+  position: absolute;
+  bottom: 20px;
+  left: 18px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.montageLength {
+  position: absolute;
+  right: 12px;
+  bottom: 20px;
+}
+
+/* Where one play ends and the next begins. */
+.ticks {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  border-top: 2px solid rgb(246 245 242 / 0.85);
+}
+
+.tick {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 8px;
+  background: rgb(246 245 242 / 0.85);
+}
+
+.montageText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.private {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--raised);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat dt {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 22px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.01em;
+}
+
+.playGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* All plays */
+.allPlays {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.allGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1100px) {
+  .summaryRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .playGrid,
+  .allGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .head {
+    padding: 28px 0 16px;
+  }
+
+  .tabs {
+    margin-bottom: 20px;
+  }
+
+  .panel {
+    gap: 32px;
+  }
+
+  .row {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb text text'
+      'status status action';
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .rowAction:empty {
+    display: none;
+  }
+
+  .demoButton {
+    grid-template-columns: 92px minmax(0, 1fr) 32px;
+    gap: 14px;
+    padding: 8px 8px 8px 6px;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: block;
+  }
+
+  .demoTitle {
+    font-size: 20px;
+  }
+
+  .demoBody {
+    padding: 4px 8px 16px;
+  }
+
+  .demoOpen {
+    margin-inline: calc(var(--s2) * -1);
+  }
+
+  .buttons {
+    width: 100%;
+  }
+
+  .buttons > * {
+    flex: 1;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stat dd {
+    font-size: 19px;
+  }
+
+  .playGrid,
+  .allGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .montage:hover,
+  .montage:focus-visible {
+    transform: none;
+  }
+}

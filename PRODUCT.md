@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: React + TypeScript + Vite, chosen by Claude on the owner's request ("your recommendation"). Reason: the owner's first requirement is that everything can be extended and configured without rewrites, so the app is built around typed configuration and plugin registries (games, play types, video templates, output formats, publish destinations) behind a data adapter that runs on mock data until the highlight backend is connected. Runs locally; hosting is undecided.
+delegated: React + TypeScript + Vite, chosen by Claude on the owner's request ("your recommendation"). Reason: the owner's first requirement is that everything can be extended and configured without rewrites, so the app is built around typed configuration and plugin registries (games, play types, video templates, output formats, publish destinations) behind a data adapter that runs on mock data until the highlight backend is connected. Runs locally; hosting is undecided. The app lives in `app/`; its README says how to add a page, a game, a video format, a place to post, or the real server. Built so far, on sample data: the homepage, sign-in, Community, My plays and the video viewer, for computers and phones.
 
 ## Users
 

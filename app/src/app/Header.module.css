@@ -1,0 +1,119 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--header-h);
+  border-bottom: 1px solid var(--raised);
+  background: var(--ground);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  height: 100%;
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+  padding: 6px 0;
+  border-radius: 4px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  transition: color var(--fast) var(--ease);
+}
+
+.link:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.link[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* The current page is underlined with the logo's J-hook. */
+.label {
+  position: relative;
+}
+
+.link[aria-current='page'] .label::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: -8px;
+  left: -2px;
+  height: 11px;
+  border: 0 solid var(--red);
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 7px;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+
+.sample {
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.signIn {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.signIn:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.account {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition: transform 160ms var(--ease);
+}
+
+.account:active {
+  transform: scale(0.97);
+}
+
+.account[aria-expanded='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .bar {
+    gap: 16px;
+  }
+
+  .end {
+    gap: 14px;
+  }
+}

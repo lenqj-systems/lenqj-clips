@@ -1,0 +1,37 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .pill {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+}
+
+/* On pictures: tags and durations sit in a dark pill. */
+.scrim {
+  background: var(--scrim);
+  color: var(--ink);
+}
+
+/* "Best play", "New": the off-white of what stands out. */
+.bone {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.lg {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 13px;
+}

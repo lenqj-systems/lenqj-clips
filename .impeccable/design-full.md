@@ -154,8 +154,7 @@ components:
     backgroundColor: "{colors.ember-red}"
     textColor: "{colors.on-red}"
     rounded: "{rounded.sm}"
-    padding: "0 14px 0 5px"
-    height: "36px"
+    padding: "5px 14px 5px 5px"
   lower-third-title:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"
@@ -220,7 +219,7 @@ The owner rejected two looks on the way here: the first brief's almost-black pag
 - Warm near-black ground (#161514) with warm grey surfaces and rounded corners.
 - A 5px off-white keyline frame marks a play as yours; clips by others have none.
 - The broadcast lower third and the logo's J-hook are the signature.
-- Red appears only on the next action, the lower third and the J-hook, and the count badge on My plays.
+- Red appears only on the next action, the lower third and the J-hook, the count badge on My plays, and the fill of a progress bar.
 - Buttons, chips and tags are pills: red for the next step, a quiet tonal fill for every other choice, a dark pill for tags on pictures.
 - Real game frames for every thumbnail; sample content is labeled.
 - Short, plain, serious copy in sentence case.
@@ -230,7 +229,7 @@ The owner rejected two looks on the way here: the first brief's almost-black pag
 One accent on warm neutrals: a deep ember red over a ground of warm charcoal, with off-white doing the work of "selected" and "yours".
 
 ### Primary
-- **Ember Red** (#B5121B): the next action on a screen (Upload a demo, Download, Make this edit, Next, Link Steam), the name band of the lower third, the J-hook under the active nav item and tab, the count badge on My plays, and the mark of a round that holds one of the player's plays. White text on it passes 6.8:1.
+- **Ember Red** (#B5121B): the next action on a screen (Upload a demo, Download, Make this edit, Next, Link Steam), the name band of the lower third, the J-hook under the active nav item and tab, the count badge on My plays, the mark of a round that holds one of the player's plays, and the fill of every progress bar (upload, reading a demo, playback). White text on it passes 6.8:1.
 - **Ember Red Hover** (#C9161F): hover state of red buttons only.
 
 ### Tertiary
@@ -240,8 +239,8 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 - **Warm Charcoal Ground** (#161514): page background and the meta strip of the lower third.
 - **Ember Ash Surface** (#201E1C): side panels, cards of the Trust and Maps blocks, the round cells of a match.
 - **Raised Ash** (#2A2725): rows inside panels, hover on list rows, the "making your video" block, dividers on the ground.
-- **Hover Ash** (#33302D): hover on small icon buttons.
-- **Hairline** (#4D4945): progress tracks, the dashed drop zone, input borders.
+- **Hover Ash** (#33302D): hover on small icon buttons, and the track of every progress bar.
+- **Hairline** (#4D4945): the dashed drop zone, input borders.
 - **Outline** (#6E6A64): rings of unselected checks and radio dots, Loss pills and loss squares, and the other kills in a rounds strip; never the border of a button or chip.
 - **Tonal Fill** (rgba(246,245,242,.08)): every secondary button and unselected chip. It rises to **Tonal Hover** (rgba(246,245,242,.14)) under the pointer and drops to **Tonal Dim** (rgba(246,245,242,.05)) when the button is disabled.
 - **Picture Scrim** (rgba(22,21,20,.8)): the dark pill under tags and durations on pictures.
@@ -363,7 +362,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags,
 The broadcast replay band on a picture: a red name band (the 26px avatar with 5px of red around it, 36px in all; name 17px at 750), an off-white plate with the play title in the Title style, a charcoal meta strip (13px, Soft Ink), and the 3px red J-hook line wrapping the plate's right and bottom edges. It wipes in from the left in three steps (0.6 to 0.8s, staggered 120ms) and is the system's one authored motion; with reduced motion it simply appears.
 
 ### Progress and status
-Status is a short line of text with a 4px Bone Ink bar on a Hairline track: "Uploading · 64%", "Finding your plays · round 14 of 19". A file that is not a CS2 demo stays in the list with a warning mark, one plain line in Bone Ink ("This isn’t a CS2 demo.") and a tonal Remove; it is never red. Nothing else on the page waits or spins.
+Status is a short line of text with a 4px Ember Red bar on a Hover Ash track: "Uploading · 64%", "Finding your plays · round 14 of 19". A file that is not a CS2 demo stays in the list with a warning mark, one plain line in Bone Ink ("This isn’t a CS2 demo.") and a tonal Remove; it is never red. Nothing else on the page waits or spins.
 
 ### Your team
 Under the player's own plays of a demo, after a hairline: "Your team" (Title Small) and one line ("Their plays stay private until they post them."). One row per teammate, at least 76px: a 44px avatar, the name over the play count ("3 plays", "No plays") in a fixed 150px column, up to three 34×60 thumbnails, and on the right one of: "Has them" with a tick in Soft Ink when they are on the platform, a tonal "Copy link" that turns to "Link copied" with a tick, or nothing when they have no plays. The team montage sits in a fixed 520px column beside the rows: "Team montage", one line ("9 plays · 4 players"), a tonal Download (the red stays with the player's own montage above) and Post to community, disabled with its reason until every player in it has their plays.

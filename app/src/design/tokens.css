@@ -1,0 +1,83 @@
+/* LENQJ design tokens, from DESIGN.md. Components read these; nothing hard-codes a colour. */
+:root {
+  /* Accent: red marks the next step, never what is selected. */
+  --red: #b5121b;
+  --red-hover: #c9161f;
+  --logo-red: #ff0000; /* the wordmark's J and nothing else */
+  --on-red: #ffffff;
+
+  /* Warm neutrals */
+  --ground: #161514;
+  --surface: #201e1c;
+  --raised: #2a2725;
+  --hover: #33302d;
+  --hairline: #4d4945;
+  --outline: #6e6a64;
+  --tonal: rgba(246, 245, 242, 0.08);
+  --tonal-hover: rgba(246, 245, 242, 0.14);
+  --tonal-dim: rgba(246, 245, 242, 0.05);
+  --scrim: rgba(22, 21, 20, 0.8);
+  --veil: rgba(14, 13, 12, 0.9);
+
+  /* Ink */
+  --ink: #f6f5f2; /* Bone Ink: text, the keyline of your plays, every selected state */
+  --ink-soft: #d2cfc9;
+  --ink-muted: #a29f98;
+
+  /* The best play's frame */
+  --foil: linear-gradient(125deg, #f6f5f2 0%, #f3d8e5 22%, #f4eac4 40%, #d3f0e4 58%, #d8e0f7 78%, #f6f5f2 100%);
+  --sheen: linear-gradient(118deg, rgb(255 255 255 / 0) 40%, rgb(255 120 190 / 0.24) 46%, rgb(255 228 140 / 0.22) 50%,
+      rgb(130 255 215 / 0.22) 54%, rgb(140 175 255 / 0.24) 58%, rgb(255 255 255 / 0) 64%);
+
+  /* Type */
+  --font: 'Hubot Sans Variable', system-ui, sans-serif;
+  --wide: 108%;
+
+  /* Shape */
+  --r-bar: 2px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-row: 14px;
+  --r-frame: 16px;
+  --r-panel: 20px;
+  --r-sheet: 22px;
+  --r-pill: 999px;
+
+  /* Space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 28px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s14: 56px;
+  --s18: 72px;
+  --gutter: 48px;
+  --column-gap: 28px;
+  --header-h: 72px;
+  --tabbar-h: 0px;
+  --page-max: 1440px;
+  --page-end: 104px; /* space between a page and the footer */
+
+  /* Depth: only cards and menus cast a shadow */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 18px 36px -14px rgb(0 0 0 / 0.75);
+  --shadow-menu: 0 1px 2px rgb(0 0 0 / 0.4), 0 22px 44px -16px rgb(0 0 0 / 0.8);
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 180ms;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 20px;
+    --header-h: 64px;
+    --page-end: 64px;
+  }
+}

@@ -154,8 +154,7 @@ components:
     backgroundColor: "{colors.ember-red}"
     textColor: "{colors.on-red}"
     rounded: "{rounded.sm}"
-    padding: "0 14px 0 5px"
-    height: "36px"
+    padding: "5px 14px 5px 5px"
   lower-third-title:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"

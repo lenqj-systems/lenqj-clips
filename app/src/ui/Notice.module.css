@@ -1,0 +1,35 @@
+/* One short line at the bottom of the screen, for a moment: "Link copied." */
+.region {
+  position: fixed;
+  inset: auto 0 calc(var(--s6) + var(--tabbar-h) + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.notice {
+  max-width: 520px;
+  padding: 12px 20px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: var(--shadow-menu);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notice {
+    animation: rise 0.3s var(--ease);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

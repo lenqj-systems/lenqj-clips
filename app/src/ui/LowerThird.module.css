@@ -1,0 +1,157 @@
+/* The broadcast replay band: red name band, off-white plate, charcoal meta, the red J-hook around them. */
+.lt {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 78%;
+  padding: 0 12px 12px 0;
+  text-align: left;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px 5px 5px;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.nameText {
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.plate {
+  align-self: stretch;
+  padding: 7px 22px 9px 14px;
+  border-radius: 0 var(--r-sm) 0 0;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.title {
+  font-size: 30px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+}
+
+.meta {
+  align-self: stretch;
+  padding: 8px 14px;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  background: var(--ground);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.hook {
+  position: absolute;
+  inset: 18px 0 0 40px;
+  border-right: 3px solid var(--red);
+  border-bottom: 3px solid var(--red);
+  border-bottom-right-radius: 14px;
+  pointer-events: none;
+}
+
+/* Smaller: on phone cards and small frames. */
+.md {
+  max-width: 100%;
+  padding: 0 10px 10px 0;
+}
+
+.md .name {
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 7px 7px 0 0;
+}
+
+.md .nameText {
+  font-size: 15px;
+}
+
+.md .plate {
+  padding: 6px 16px 8px 12px;
+  border-radius: 0 7px 0 0;
+}
+
+.md .title {
+  font-size: 22px;
+}
+
+.md .meta {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.md .hook {
+  inset: 16px 0 0 34px;
+}
+
+/* The one authored motion: the band wipes in from the left in three steps. */
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate .name {
+    animation: wipe 0.6s var(--ease) 0.25s both;
+  }
+
+  .animate .plate {
+    animation: wipe 0.8s var(--ease) 0.37s both;
+  }
+
+  .animate .meta {
+    animation: wipe 0.8s var(--ease) 0.49s both;
+  }
+
+  .animate .hook {
+    animation: wipe 0.8s var(--ease) 0.49s both;
+  }
+}
+
+@media (max-width: 720px) {
+  .lt:not(.md) {
+    max-width: 100%;
+    padding: 0 10px 10px 0;
+  }
+
+  .lt:not(.md) .title {
+    font-size: 22px;
+  }
+
+  .lt:not(.md) .nameText {
+    font-size: 15px;
+  }
+
+  .lt:not(.md) .name {
+    padding: 4px 12px 4px 4px;
+  }
+
+  .lt:not(.md) .plate {
+    padding: 6px 16px 8px 12px;
+  }
+
+  .lt:not(.md) .meta {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .lt:not(.md) .hook {
+    inset: 16px 0 0 34px;
+  }
+}
