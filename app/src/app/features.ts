@@ -1,7 +1,10 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { generatePath } from 'react-router-dom'
 import { createRegistry } from '../config/registry'
+import type { Player } from '../domain/types'
 import { NewPlaysBadge } from '../features/plays/NewPlaysBadge'
 import type { IconName } from '../ui/icons'
+import type { FeatureSlots } from './slots'
 
 /** Who a page is for. Visitors of the wrong kind are sent where they belong. */
 export type Audience = 'public' | 'signedIn' | 'signedOut'
@@ -29,6 +32,10 @@ export interface FeatureDefinition {
   sections?: readonly PageSection[]
   /** Where a signed-in player goes instead of a page for visitors. */
   signedInPath?: string
+  /** Listed in the account menu, in this order; `params` fills the address from the player. */
+  account?: { order: number; label: string; params?: (player: Player) => Record<string, string> }
+  /** Parts this area adds to shared screens (slots.ts). */
+  slots?: FeatureSlots
   page: LazyExoticComponent<ComponentType>
 }
 
@@ -82,6 +89,97 @@ export const features = createRegistry<FeatureDefinition>('feature', [
     Badge: NewPlaysBadge,
     page: lazy(() => import('../features/plays/PlaysPage')),
   },
+
+  // Stats
+  {
+    id: 'stats',
+    path: '/stats',
+    title: 'Stats',
+    audience: 'signedIn',
+    nav: { order: 3, icon: 'bars' },
+    page: lazy(() => import('../features/stats/StatsPage')),
+  },
+  { id: 'stats-positions', path: '/stats/positions', title: 'Positions', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsPositionsPage')) },
+  { id: 'stats-friends', path: '/stats/friends', title: 'Friends', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsFriendsPage')) },
+  { id: 'stats-aim', path: '/stats/aim', title: 'Aim', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsAimPage')) },
+  { id: 'stats-match', path: '/stats/matches/:matchId', title: 'Match', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsMatchPage')) },
+
+  // Team
+  {
+    id: 'team',
+    path: '/team',
+    title: 'Team',
+    audience: 'signedIn',
+    nav: { order: 4, icon: 'flag' },
+    slots: { matchSection: lazy(() => import('../features/team/TeamSection')) },
+    page: lazy(() => import('../features/team/TeamPage')),
+  },
+  { id: 'team-stats', path: '/team/stats', title: 'Team stats', audience: 'signedIn', page: lazy(() => import('../features/team/TeamStatsPage')) },
+  { id: 'team-match', path: '/team/matches/:matchId', title: 'Team match', audience: 'signedIn', page: lazy(() => import('../features/team/TeamMatchPage')) },
+  { id: 'team-new', path: '/team/new', title: 'Make a team', audience: 'signedIn', page: lazy(() => import('../features/team/TeamNewPage')) },
+  { id: 'team-join', path: '/team/join/:code', title: 'Join a team', audience: 'public', page: lazy(() => import('../features/team/TeamJoinPage')) },
+  { id: 'claim', path: '/claim/:code', title: 'Your plays', audience: 'public', page: lazy(() => import('../features/team/ClaimPage')) },
+
+  // Studio and Premium
+  {
+    id: 'studio',
+    path: '/studio',
+    title: 'Studio',
+    audience: 'signedIn',
+    nav: { order: 5, icon: 'cut' },
+    slots: { videoActions: lazy(() => import('../features/studio/EditVideoAction')) },
+    page: lazy(() => import('../features/studio/StudioPage')),
+  },
+  { id: 'studio-edit', path: '/studio/edits/:editId', title: 'Edit', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioEditPage')) },
+  { id: 'studio-montage', path: '/studio/montage', title: 'Montage', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioMontagePage')) },
+  { id: 'studio-match', path: '/studio/matches/:matchId', title: 'Pick kills', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioMatchPage')) },
+  { id: 'studio-setup', path: '/studio/setup', title: 'Set up the video', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioSetupPage')) },
+  { id: 'studio-advanced', path: '/studio/setup/advanced', title: 'Camera, sound and skins', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioAdvancedPage')) },
+  { id: 'studio-loadout', path: '/studio/loadout', title: 'Loadout', audience: 'signedIn', page: lazy(() => import('../features/studio/StudioLoadoutPage')) },
+  { id: 'premium', path: '/premium', title: 'Premium', audience: 'public', page: lazy(() => import('../features/premium/PremiumPage')) },
+  {
+    id: 'plan',
+    path: '/settings/plan',
+    title: 'Your plan',
+    audience: 'signedIn',
+    account: { order: 4, label: 'Your plan' },
+    page: lazy(() => import('../features/premium/PlanPage')),
+  },
+
+  // Matches coming in, and videos leaving the platform
+  {
+    id: 'connect',
+    path: '/connect',
+    title: 'Link your matches',
+    audience: 'signedIn',
+    account: { order: 2, label: 'Linked accounts' },
+    page: lazy(() => import('../features/connect/ConnectPage')),
+  },
+  {
+    id: 'sharing',
+    path: '/settings/sharing',
+    title: 'Sharing',
+    audience: 'signedIn',
+    account: { order: 3, label: 'Sharing' },
+    slots: { videoActions: lazy(() => import('../features/sharing/ShareAction')) },
+    page: lazy(() => import('../features/sharing/SharingPage')),
+  },
+  { id: 'play-public', path: '/p/:playId', title: 'Play', audience: 'public', page: lazy(() => import('../features/sharing/PublicPlayPage')) },
+
+  // The community beyond the feed, and players' public pages
+  { id: 'community-top', path: '/community/top', title: 'Top of the week', audience: 'public', page: lazy(() => import('../features/community/CommunityTopPage')) },
+  { id: 'community-challenge', path: '/community/challenge', title: 'Challenge', audience: 'public', page: lazy(() => import('../features/community/CommunityChallengePage')) },
+  { id: 'clip', path: '/clips/:clipId', title: 'Clip', audience: 'public', page: lazy(() => import('../features/community/ClipPage')) },
+  { id: 'creator', path: '/creators/:creatorId', title: 'Creator', audience: 'public', page: lazy(() => import('../features/community/CreatorPage')) },
+  {
+    // A player's public page sits at the root, as in "lenqj.gg/frostbyte"; any fixed address wins over it.
+    id: 'profile',
+    path: '/:handle',
+    title: 'Profile',
+    audience: 'public',
+    account: { order: 1, label: 'Your page', params: (player) => ({ handle: player.id }) },
+    page: lazy(() => import('../features/profile/ProfilePage')),
+  },
 ])
 
 export function visibleTo(audience: Audience, signedIn: boolean): boolean {
@@ -97,9 +195,25 @@ export function navFor(signedIn: boolean): FeatureDefinition[] {
     .map(({ feature }) => feature)
 }
 
-/** A feature's address, or undefined while it does not exist. */
-export function pathTo(id: string): string | undefined {
-  return features.find(id)?.path
+/**
+ * A feature's address, or undefined while it does not exist. An address with parts to fill
+ * ("/stats/matches/:matchId") needs `params`.
+ */
+export function pathTo(id: string, params?: Record<string, string>): string | undefined {
+  const path = features.find(id)?.path
+  return path && params ? generatePath(path, params) : path
+}
+
+/** The account menu's pages for this player, in order. */
+export function accountLinks(player: Player): { id: string; label: string; to: string }[] {
+  return features
+    .list()
+    .flatMap((feature) => (feature.account ? [{ feature, account: feature.account }] : []))
+    .sort((a, b) => a.account.order - b.account.order)
+    .flatMap(({ feature, account }) => {
+      const to = pathTo(feature.id, account.params?.(player))
+      return to ? [{ id: feature.id, label: account.label, to }] : []
+    })
 }
 
 /** Where the logo takes a signed-in player: the first page in their navigation. */

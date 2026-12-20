@@ -30,7 +30,7 @@ describe('the site', () => {
   })
 
   it('says so when a page does not exist', async () => {
-    renderApp('/stats')
+    renderApp('/nope/deeper')
     expect(await findHeading('Nothing here.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
   })

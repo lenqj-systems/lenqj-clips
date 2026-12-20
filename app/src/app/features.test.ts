@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { features, navFor, pathTo, safeReturn, signedInHome, visibleTo, visitorLinks } from './features'
+import { accountLinks, features, navFor, pathTo, safeReturn, signedInHome, visibleTo, visitorLinks } from './features'
 
 describe('features', () => {
   it('shows each page to the people it is for', () => {
@@ -12,7 +12,7 @@ describe('features', () => {
   })
 
   it('builds the navigation from the list, in order', () => {
-    expect(navFor(true).map((feature) => feature.id)).toEqual(['community', 'plays'])
+    expect(navFor(true).map((feature) => feature.id)).toEqual(['community', 'plays', 'stats', 'team', 'studio'])
     expect(navFor(false).map((feature) => feature.id)).toEqual(['community'])
   })
 
@@ -30,7 +30,22 @@ describe('features', () => {
 
   it('gives no address for a page that does not exist yet', () => {
     expect(pathTo('plays')).toBe('/plays')
-    expect(pathTo('stats')).toBeUndefined()
+    expect(pathTo('nowhere')).toBeUndefined()
+  })
+
+  it('fills the parts of an address', () => {
+    expect(pathTo('stats-match', { matchId: 'm 1' })).toBe('/stats/matches/m%201')
+    expect(pathTo('profile', { handle: 'frostbyte' })).toBe('/frostbyte')
+  })
+
+  it('lists the account menu in order, with the player in their own address', () => {
+    const player = { id: 'frostbyte', name: 'frostbyte' }
+    expect(accountLinks(player).map((link) => [link.label, link.to])).toEqual([
+      ['Your page', '/frostbyte'],
+      ['Linked accounts', '/connect'],
+      ['Sharing', '/settings/sharing'],
+      ['Your plan', '/settings/plan'],
+    ])
   })
 
   it('gives every page its own address', () => {

@@ -1,4 +1,5 @@
 import { gameForFile, games } from '../../config/games'
+import { providers } from '../../config/providers'
 import type {
   Clip,
   CommunityFeed,
@@ -9,6 +10,7 @@ import type {
   Match,
   Montage,
   Play,
+  ProviderId,
   Session,
   Showcase,
   TrendingPeriod,
@@ -27,6 +29,14 @@ import {
   SAMPLE_SHOWCASE_MATCH,
   SAMPLE_TRENDING,
 } from './seed'
+import { createSampleConnections } from './areas/connections'
+import { createSamplePlan } from './areas/plan'
+import { createSampleSharing } from './areas/sharing'
+import { createSampleSocial } from './areas/social'
+import { createSampleStats } from './areas/stats'
+import { createSampleStudio } from './areas/studio'
+import { createSampleTeam } from './areas/team'
+import type { SampleContext } from './context'
 import { cutPlays, hash } from './simulate'
 
 export interface SampleAdapterOptions {
@@ -180,8 +190,30 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   }
   start()
 
+  // ---------------------------------------------------------------- what the areas share
+  const linked = new Set<ProviderId>(['steam', 'faceit'])
+  const disposers: (() => void)[] = []
+  const ctx: SampleContext = {
+    emit,
+    isSignedIn: () => signedIn,
+    player,
+    library: () => ({ matches, plays }),
+    community: {
+      creator: (id) => creators.get(id),
+      creators: () => [...creators.values()],
+      clip: (id) => (SAMPLE_CLIPS.some((c) => c.id === id) ? clipOf(id) : undefined),
+      clips: () => SAMPLE_CLIPS.map((c) => clipOf(c.id)),
+    },
+    linked,
+    startedAt,
+    tickMs,
+    paused: Boolean(options.paused),
+    onDispose: (stopArea) => void disposers.push(stopArea),
+  }
+
   // ---------------------------------------------------------------- answers
-  const session = (): Session | null => (signedIn ? { player, linked: ['steam', 'faceit'] } : null)
+  const session = (): Session | null =>
+    signedIn ? { player, linked: providers.list().flatMap((p) => (linked.has(p.id) ? [p.id] : [])) } : null
   const answer = <T>(value: T) => Promise.resolve(value)
 
   return {
@@ -291,7 +323,18 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       return answer(undefined)
     },
 
-    dispose: stop,
+    stats: createSampleStats(ctx),
+    team: createSampleTeam(ctx),
+    studio: createSampleStudio(ctx),
+    plan: createSamplePlan(ctx),
+    connections: createSampleConnections(ctx),
+    sharing: createSampleSharing(ctx),
+    social: createSampleSocial(ctx),
+
+    dispose() {
+      stop()
+      for (const stopArea of disposers) stopArea()
+    },
   }
 }
 

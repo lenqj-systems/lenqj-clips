@@ -1,3 +1,4 @@
+import { Slot } from '../../app/Slot'
 import { games } from '../../config/games'
 import { useAdapter } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
@@ -77,6 +78,7 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
           </li>
         ))}
       </ul>
+      <Slot name="matchSection" props={{ match, plays, player }} />
     </div>
   )
 }

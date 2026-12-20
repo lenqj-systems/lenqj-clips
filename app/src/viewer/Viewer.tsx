@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { Slot } from '../app/Slot'
 import { duration } from '../domain/format'
 import { DownloadButton } from '../parts/DownloadButton'
 import { FollowButton } from '../parts/FollowButton'
@@ -11,7 +12,7 @@ import { LowerThird } from '../ui/LowerThird'
 import { Picture } from '../ui/Picture'
 import { Pill } from '../ui/Pill'
 import { usePhone } from '../ui/useMediaQuery'
-import type { ViewerActions, ViewerItem } from './types'
+import type { ViewerItem } from './types'
 import styles from './Viewer.module.css'
 
 interface ViewerProps {
@@ -79,7 +80,7 @@ export function Viewer({ items, index, onMove, onClose }: ViewerProps) {
         </div>
         <div className={styles.info}>
           <p className={styles.line}>{item.line}</p>
-          <Actions actions={item.actions} />
+          <Actions item={item} />
         </div>
       </div>
     </dialog>
@@ -140,7 +141,8 @@ function Stage({ item }: { item: ViewerItem }) {
   )
 }
 
-function Actions({ actions }: { actions: ViewerActions }) {
+function Actions({ item }: { item: ViewerItem }) {
+  const { actions } = item
   if (actions.kind === 'community') {
     return (
       <div className={styles.actions}>
@@ -152,6 +154,7 @@ function Actions({ actions }: { actions: ViewerActions }) {
     <div className={styles.actions}>
       <DownloadButton target={actions.download} align="end" />
       {actions.montage && <MontagePost id={actions.montage.id} posted={actions.montage.posted} />}
+      <Slot name="videoActions" props={{ item, target: actions.download }} />
     </div>
   )
 }

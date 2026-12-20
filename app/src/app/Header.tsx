@@ -5,7 +5,7 @@ import { Logo } from '../ui/logo/Logo'
 import { Menu } from '../ui/Menu'
 import { Avatar } from '../ui/Picture'
 import { usePhone } from '../ui/useMediaQuery'
-import { navFor, pathTo, signedInHome, visitorLinks } from './features'
+import { accountLinks, navFor, pathTo, signedInHome, visitorLinks } from './features'
 import styles from './Header.module.css'
 import { useSessionState } from './session'
 import { useUpload } from './upload'
@@ -86,11 +86,8 @@ function AccountMenu() {
       label={player.name}
       align="end"
       items={[
-        {
-          id: 'sign-out',
-          label: 'Sign out',
-          onSelect: () => navigate(pathTo('sign-out') ?? '/'),
-        },
+        ...accountLinks(player).map((link) => ({ id: link.id, label: link.label, onSelect: () => navigate(link.to) })),
+        { id: 'sign-out', label: 'Sign out', onSelect: () => navigate(pathTo('sign-out') ?? '/') },
       ]}
       trigger={(props) => (
         <button type="button" {...props} className={styles.account} aria-label={`${player.name}, account`}>
