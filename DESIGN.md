@@ -217,7 +217,7 @@ Rules:
 - The Next Step Rule. Red marks what to do next, never what is selected.
 - The Quiet Second Choice Rule. Every choice that is not the next step is a tonal pill: a faint ink fill and no line.
 - The Logo Keeps Its Red Rule. The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.
-- (+5 more)
+- (+7 more)
 Elevation:
 - Card float: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)
 - Menu float: 0 1px 2px rgba(0,0,0,.4), 0 22px 44px -16px rgba(0,0,0,.8)
@@ -235,4 +235,5 @@ Don't:
 - Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.
 - Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (leave it out).
 - Don't show a game picker, game filter or game label while CS2 is the only game; a clip names its map instead.
+- Don't put a placeholder black on a picture's frame or a shadow on a preview of a finished video: the black belongs to the picture, and previews are flat.
 Full: .impeccable/design-full.md (read a section when you need its detail)
