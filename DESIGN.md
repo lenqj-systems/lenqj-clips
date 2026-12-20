@@ -11,6 +11,10 @@ colors:
   surface-hover: "#33302D"
   hairline: "#4D4945"
   outline: "#6E6A64"
+  tonal: "rgba(246,245,242,.08)"
+  tonal-hover: "rgba(246,245,242,.14)"
+  tonal-dim: "rgba(246,245,242,.05)"
+  scrim: "rgba(22,21,20,.8)"
   loss-grey: "#7D7872"
   death-grey: "#8A857E"
   ink: "#F6F5F2"
@@ -92,20 +96,27 @@ components:
     backgroundColor: "{colors.ember-red}"
     textColor: "{colors.on-red}"
     typography: "{typography.label}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.pill}"
     padding: "0 20px"
     height: "48px"
   button-primary-hover:
     backgroundColor: "{colors.ember-red-hover}"
-  button-outline:
-    backgroundColor: "transparent"
+  button-tonal:
+    backgroundColor: "{colors.tonal}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.pill}"
     padding: "0 20px"
     height: "48px"
+  button-tonal-hover:
+    backgroundColor: "{colors.tonal-hover}"
+  button-row:
+    backgroundColor: "{colors.tonal}"
+    textColor: "{colors.ink}"
+    rounded: "14px"
+    padding: "12px 14px"
   chip:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.tonal}"
     textColor: "{colors.ink-soft}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
@@ -133,10 +144,10 @@ components:
     rounded: "{rounded.frame}"
     padding: "5px"
   play-tag:
-    backgroundColor: "{colors.ember-red}"
-    textColor: "{colors.on-red}"
+    backgroundColor: "{colors.scrim}"
+    textColor: "{colors.ink}"
     typography: "{typography.caption}"
-    rounded: "{rounded.xs}"
+    rounded: "{rounded.pill}"
     padding: "0 8px"
     height: "24px"
   lower-third-name:
@@ -164,11 +175,11 @@ components:
     backgroundColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "4px"
-  button-outline-pressed:
+  button-tonal-pressed:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"
     typography: "{typography.label}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.pill}"
     padding: "0 20px"
     height: "48px"
   format-tile:
@@ -209,7 +220,8 @@ The owner rejected two looks on the way here: the first brief's almost-black pag
 - Warm near-black ground (#161514) with warm grey surfaces and rounded corners.
 - A 5px off-white keyline frame marks a play as yours; clips by others have none.
 - The broadcast lower third and the logo's J-hook are the signature.
-- Red appears only on the next action, play tags, the lower third and the J-hook.
+- Red appears only on the next action, the lower third and the J-hook, the "Needs you" pill and the count badge on My plays.
+- Buttons, chips and tags are pills: red for the next step, a quiet tonal fill for every other choice, a dark pill for tags on pictures.
 - Real game frames for every thumbnail; sample content is labeled.
 - Short, plain, serious copy in sentence case.
 
@@ -218,7 +230,7 @@ The owner rejected two looks on the way here: the first brief's almost-black pag
 One accent on warm neutrals: a deep ember red over a ground of warm charcoal, with off-white doing the work of "selected" and "yours".
 
 ### Primary
-- **Ember Red** (#B5121B): the next action on a screen (Upload a demo, Pick your name, Download, Make this edit, Next, Link Steam), play tags on cards (Ace, 4K, 1v3), the name band of the lower third, the J-hook under the active nav item and tab, the count badge on My plays. White text on it passes 6.8:1.
+- **Ember Red** (#B5121B): the next action on a screen (Upload a demo, Pick your name, Download, Make this edit, Next, Link Steam), the name band of the lower third, the J-hook under the active nav item and tab, the count badge on My plays, the "Needs you" pill, and the mark of a round that holds one of the player's plays. White text on it passes 6.8:1.
 - **Ember Red Hover** (#C9161F): hover state of red buttons only.
 
 ### Tertiary
@@ -230,7 +242,9 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 - **Raised Ash** (#2A2725): rows inside panels, hover on list rows, the "making your video" block, dividers on the ground.
 - **Hover Ash** (#33302D): hover on small icon buttons.
 - **Hairline** (#4D4945): progress tracks, the dashed drop zone, input borders.
-- **Outline** (#6E6A64): borders of outline buttons and unselected chips.
+- **Outline** (#6E6A64): rings of unselected checks and radio dots, Loss pills and loss squares, and the other kills in a rounds strip; never the border of a button or chip.
+- **Tonal Fill** (rgba(246,245,242,.08)): every secondary button and unselected chip. It rises to **Tonal Hover** (rgba(246,245,242,.14)) under the pointer and drops to **Tonal Dim** (rgba(246,245,242,.05)) when the button is disabled.
+- **Picture Scrim** (rgba(22,21,20,.8)): the dark pill under tags and durations on pictures.
 - **Loss Grey** (#7D7872): lost rounds in charts and the other players' bars in a ranking.
 - **Death Grey** (#8A857E): deaths on the positions plan and in its area bars; a step lighter than Loss Grey so a dot holds 4:1 on Raised Ash.
 - **Bone Ink** (#F6F5F2): primary text, the keyline frame of your plays, the title plate of the lower third, and every selected state (chips, style choices, win bars).
@@ -240,6 +254,8 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 
 ### Named Rules
 **The Next Step Rule.** Red marks what to do next, never what is selected. A selected chip, tab label, style or colour turns Bone Ink; only one red button sits in any block.
+
+**The Quiet Second Choice Rule.** Every choice that is not the next step is a tonal pill: a faint ink fill and no line. Lines stay for fields, the keyline of the player's own plays and the rings of unselected checks.
 
 **The Logo Keeps Its Red Rule.** The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.
 
@@ -265,6 +281,8 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 **The Sentence Case Rule.** Titles, buttons and labels are sentence case. No all-caps labels and no letter-spaced eyebrows.
 
 **The Tabular Numbers Rule.** Scores, ratings, durations, counts and percentages use tabular figures so columns and timers never jitter.
+
+**The Balanced Lines Rule.** Titles balance their lines (`text-wrap: balance`) and paragraphs avoid a lone last word (`text-wrap: pretty`).
 
 ## Layout
 
@@ -298,27 +316,27 @@ Depth comes from warm tonal steps (ground, surface, raised ash) rather than shad
 
 ## Shapes
 
-Everything is gently rounded and nothing is cut or angled. Buttons, inputs and rows use 12px; the play card's keyline frame uses 16px with an 11px picture inside; side panels use 20px; tags and thumbnails 6px; chips, badges and pills are fully round. The one recurring geometric signature is the logo's J-hook: a thin red line that runs under a word and turns up at its right end, used under the active nav item (2px, 5px corner) and as the 3px frame that wraps the lower third.
+Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags, badges and pills are fully round. Inputs and rows use 12px, and the rows and select fields that act as buttons (Fine-tune; Camera, sound and skins; the phone's pickers) keep 14px. The play card's keyline frame uses 16px with an 11px picture inside; side panels use 20px; thumbnails 6px. The one recurring geometric signature is the logo's J-hook: a thin red line that runs under a word and turns up at its right end, used under the active nav item (2px, 5px corner) and as the 3px frame that wraps the lower third.
 
 ## Components
 
 ### Buttons
-- **Shape:** gently rounded (12px), 48px tall in the page and 52px as the full-width action of a side panel.
+- **Shape:** fully round, 48px tall in the page and 52px as the full-width action of a side panel. Rows and select fields that act as buttons (Fine-tune; Camera, sound and skins; the phone's format and player pickers) keep their 14px corners.
 - **Primary:** Ember Red fill, white label (650, 15px), 20px side padding. One per block, and only for the next step.
-- **Hover / Focus:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out.
-- **Outline:** transparent with a 1.5px Outline border and Bone Ink label; the border turns Bone Ink on hover. Used for every second choice (Watch clips, Cancel, Post to community, Show more).
-- **Pressed:** an outline button that holds a state (Posted, or Share while its panel is open) fills with Bone Ink and takes the ground colour as text; on hover it brightens to white and keeps its dark label.
+- **Hover / Focus / Press:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out. Fills and colours ease over 180ms (`cubic-bezier(.16,1,.3,1)`), and a button or chip shrinks to 97% while pressed; with reduced motion it does not shrink.
+- **Tonal:** a Tonal Fill with no visible line (the 1.5px border stays, transparent, so nothing moves) and a Bone Ink label; under the pointer the fill rises to Tonal Hover and the label turns white. Over video on the phone the fill stays dark (rgba(22,21,20,.6)). Used for every second choice (Watch clips, Cancel, Post to community, Show more, Add all, Copy link).
+- **Pressed:** a tonal button that holds a state (Posted, or Share while its panel is open) fills with Bone Ink and takes the ground colour as text; on hover it brightens to white and keeps its dark label.
 - **Text:** Soft Ink label that turns white and underlines on hover (Change the look, Clear, See them).
-- **Disabled:** stays visible and says why. A filled button greys on Raised Ash with the reason on it ("2 plays short"); an outline button dims to a Hairline border and a Muted Ink label, with the reason in the line under it ("Post it once mihu and kapa have theirs.").
+- **Disabled:** stays visible and says why. A filled button greys on Raised Ash with the reason on it ("2 plays short"); a tonal button drops to Tonal Dim with a Muted Ink label, with the reason in the line under it ("Post it once mihu and kapa have theirs.").
 
 ### Chips
-- **Style:** fully round, 1.5px Outline border, Soft Ink label with a Muted Ink count (All 48, Aces 2).
+- **Style:** fully round, a Tonal Fill with no line, Soft Ink label with a Muted Ink count (All 48, Aces 2); under the pointer the fill rises and the label turns white.
 - **State:** selected chips fill with Bone Ink and take the ground colour as text. Filters sit in one row above what they filter.
 
 ### Cards / Containers
-- **Play card:** a 9:16 real game frame inside a 5px Bone Ink keyline (16px corners), a red play tag bottom left, the duration bottom right, the title (14px, 600) and a meta line underneath. On hover the card lifts 5px and its title underlines in red.
+- **Play card:** a 9:16 real game frame inside a 5px Bone Ink keyline (16px corners), the kind of play (Ace, 4K, 1v3) bottom left and the duration bottom right, both in Picture Scrim pills, the title (14px, 600) and a meta line underneath. On hover the card lifts 5px and its title underlines in red.
 - **Best play:** the same card with the Foil frame, a holographic sheen and a "Best play" pill.
-- **Community clip:** no keyline; the creator's name sits in a red band on the picture.
+- **Community clip:** no keyline; the creator's name sits in a Picture Scrim pill on the picture. The red name band belongs to the lower third alone.
 - **Teammate's play:** no keyline, because it is not yours; small 9:16 thumbnails in the teammate's row, and their name in the lower third when it opens.
 - **Team montage:** a 16:9 frame without keyline, the faces of the players in it overlapping at top left, a play button, the duration and a tick per play.
 - **Panel:** Ember Ash Surface, 20px corners, 20px padding, flat.
@@ -344,17 +362,17 @@ The broadcast replay band on a picture: a red name band (36px, avatar 26px, name
 Status is a short line of text with a 4px Bone Ink bar on a Hairline track: "Uploading · 64%", "Finding your plays · round 14 of 19". A demo that needs the player gets a red "Needs you" pill, a red outline on its row and the one red button (Pick your name). Nothing else on the page waits or spins.
 
 ### Your team
-Under the player's own plays of a demo, after a hairline: "Your team" (Title Small) and one line ("Their plays stay private until they post them."). One row per teammate, at least 76px: a 44px avatar, the name over the play count ("3 plays", "No plays") in a fixed 150px column, up to three 34×60 thumbnails, and on the right one of: "Has them" with a tick in Soft Ink when they are on the platform, an outline "Copy link" that turns to "Link copied" with a tick, or nothing when they have no plays. The team montage sits in a fixed 520px column beside the rows: "Team montage", one line ("9 plays · 4 players"), an outline Download (the red stays with the player's own montage above) and Post to community, disabled with its reason until every player in it has their plays.
+Under the player's own plays of a demo, after a hairline: "Your team" (Title Small) and one line ("Their plays stay private until they post them."). One row per teammate, at least 76px: a 44px avatar, the name over the play count ("3 plays", "No plays") in a fixed 150px column, up to three 34×60 thumbnails, and on the right one of: "Has them" with a tick in Soft Ink when they are on the platform, a tonal "Copy link" that turns to "Link copied" with a tick, or nothing when they have no plays. The team montage sits in a fixed 520px column beside the rows: "Team montage", one line ("9 plays · 4 players"), a tonal Download (the red stays with the player's own montage above) and Post to community, disabled with its reason until every player in it has their plays.
 
 ### The link's page
-What a teammate sees when they open their link, signed out: a header with only the logo and the Sample content mark; the title in their name ("mihu, you have 3 plays.", 64px), one line saying whose demo the plays came from, the red Sign in with Steam, an outline Sign in with FACEIT and the privacy line; their plays on the right as keyline cards, the best one in Foil, because they are theirs. After signing in the same page says "They’re yours, mihu." with their montage, the red Download, Post to community and Open My plays.
+What a teammate sees when they open their link, signed out: a header with only the logo and the Sample content mark; the title in their name ("mihu, you have 3 plays.", 64px), one line saying whose demo the plays came from, the red Sign in with Steam, a tonal Sign in with FACEIT and the privacy line; their plays on the right as keyline cards, the best one in Foil, because they are theirs. After signing in the same page says "They’re yours, mihu." with their montage, the red Download, Post to community and Open My plays.
 
 ### Community
 Three tabs under the title and search (Discover, Top this week, Challenge), in the Tabs style.
 
-- **+rep:** the one reaction, a fully round 44px toggle reading "+rep 61K". Not given, it is an outline; given, it fills with Bone Ink and takes the ground colour as text, never red; pressing it again takes it back. On your own clip it is only the count, and signed out it leads to sign in.
+- **+rep:** the one reaction, a fully round 44px toggle reading "+rep 61K". Not given, it is a tonal pill; given, it fills with Bone Ink and takes the ground colour as text, never red; pressing it again takes it back. On your own clip it is only the count, and signed out it leads to sign in.
 - **Top this week:** the kind chips with their counts and one line ("Ranked by +rep. New week on Monday."); number one as a 16:9 picture with its lower third and a "No. 1 this week" pill, places 2 to 6 as ranked rows beside it, and the player's own best play of the week pinned under them ("Your best this week") with its place. Last week follows as six winner cards.
-- **Challenge:** a Surface panel with 24px corners: the challenge name at Display size, the rule in one sentence, the days left and the entries, the red "Enter this play", an outline Cancel and the line "Entering posts it to the community." On the right sit three of the player's own plays that fit ("Your AWP plays"), as keyline cards with a round check in the corner; the chosen one is ticked in Bone Ink and the others dim. Once entered, the panel names the entry and offers Change. Top entries are play cards with their places, and last week's winner is one row under them.
+- **Challenge:** a Surface panel with 24px corners: the challenge name at Display size, the rule in one sentence, the days left and the entries, the red "Enter this play", a tonal Cancel and the line "Entering posts it to the community." On the right sit three of the player's own plays that fit ("Your AWP plays"), as keyline cards with a round check in the corner; the chosen one is ticked in Bone Ink and the others dim. Once entered, the panel names the entry and offers Change. Top entries are play cards with their places, and last week's winner is one row under them.
 - **Comments:** beside a community clip the viewer widens and a fixed 340px panel (Surface, 16px corners) holds who made it (42px portrait, name over followers) with Follow, the +rep toggle, the count ("8 comments") and the list, which scrolls inside the panel: initials or portrait, the name in 650 with its age in Muted Ink, the text under them. The field sits at the bottom with Post, which turns red once there is something to post and stays greyed while the field is empty. On the phone the row under the video holds Follow, +rep and a comments button with the count, and the comments open in a bottom sheet with the field at its foot.
 - **Player page:** a back link to Community, then the name block (a 152px portrait with 30px corners, the name at 60px, one line "268K followers · 6 clips · 1 video", the weeks won as chips with a tick, and the red Follow, which turns Bone Ink as "Following" with a tick) beside a 540px card of their best clip, its title under the picture. Clips follow in rows of six, then videos in rows of three. On the phone it is one column with Follow full width.
 
@@ -368,14 +386,14 @@ On the phone the viewer fills the screen: the picture covers it, a tap pauses, c
 - **Story card:** the play as a 9:16 picture with 16px corners: the logo at the top, a smaller lower third without its entrance, and the address of the player's page at the bottom. While it covers the picture, the picture's own lower third, play button and duration are left out, so nothing is read twice.
 - **Public play page:** what a link opens, signed out: a header with the logo, the Sample content mark, Sign in and the red Upload a demo; the play large with its lower third and controls; the title and one line ("48K views · Posted 2 days ago · CS2"); who made it with Follow, then +rep, Copy link and the comments with "Sign in to comment". Beside it, More from frostbyte as rows (thumbnail, title, views and when) and a closing panel: "Your demos have plays like this." with the red Upload a demo. Everything that needs an account leads to sign in.
 - **Public profile:** the player page of Community, with the stats the player chose to show in a Surface card ("CS2 · 21 matches") under the best play. On a player's own page the cards carry no name band and the rows say when, not who.
-- **Sharing page:** three Surface cards with 20px corners. Your page: the avatar, the address, one line, outline Copy link and View page, the Stats and Trust switches, then "Plays show there once you post them." Post automatically: a block per platform with its name, one line ("Linked as frostbyte", "Not linked", "Signing in") and either a "Linked" pill with a tick or an outline Link; a linked platform adds two switches (Best play from each demo, Montage from each demo) and a text Unlink. Posted: a row per post with a 96×54 thumbnail, the title, where and when, and its state: Live with a tick, Posting with a 4px bar and its percent, or "Couldn’t post" with a warning icon and an outline Try again.
+- **Sharing page:** three Surface cards with 20px corners. Your page: the avatar, the address, one line, tonal Copy link and View page, the Stats and Trust switches, then "Plays show there once you post them." Post automatically: a block per platform with its name, one line ("Linked as frostbyte", "Not linked", "Signing in") and either a "Linked" pill with a tick or a tonal Link; a linked platform adds two switches (Best play from each demo, Montage from each demo) and a text Unlink. Posted: a row per post with a 96×54 thumbnail, the title, where and when, and its state: Live with a tick, Posting with a 4px bar and its percent, or "Couldn’t post" with a warning icon and a tonal Try again.
 - **Phone:** Share is an icon in the viewer's top bar. The panel becomes a bottom sheet in the same order, with the story as a small card beside its line; the public pages and Sharing are one column.
 
 ### Advanced Studio
 - **Match cards:** From a match lists the player's matches four to a row: the match's picture, a Won, Lost or Draw pill, the title and one line ("CS2 · FACEIT · 5 Dec · 27 kills"); a card with picks carries a white "5 picked" pill. Eight show, then Show more.
 - **Rounds strip:** a button per round, split into the two halves with their score above. Each shows its number, five 10x6px pips from the bottom up (Bone Ink for kills in the cut, Outline Grey for the other kills, Hover Ash for none), a 4px bar (Bone Ink won, Hairline lost) and a 10px Ember Red square when the round holds one of the player's plays. The open round is Raised Ash with a 1.5px Bone Ink ring; a round without kills is disabled, its number in Outline Grey. A legend under the strip names all five marks, and the play's name is in each round's label, not on the strip.
 - **Kill markers:** on the plan of the map, each kill of the open round is a 26px numbered circle with a 2px Bone Ink ring and a 3px ground halo: Ground with a Bone Ink number until picked, then Bone Ink with a Ground number. Markers sit inside their area, never over an area's name and never closer than 30px; the other rounds' kills are 6px dots (Bone Ink once picked, Outline Grey otherwise) and the areas with kills this round turn Hover Ash with a bolder name. A marker and its row pick the same kill, and maps without a plan show the round's picture and the list alone.
-- **Kill rows:** the number in the same circle, the weapon, one line (victim · headshot · area) and a check that fills Bone Ink when picked; Add all becomes Remove all. The round's play sits above the rows as a red tag, its name and a Watch button.
+- **Kill rows:** the number in the same circle, the weapon, one line (victim · headshot · area) and a check that fills Bone Ink when picked; Add all becomes Remove all. The round's play sits above the rows as one button: its kind in a tonal pill, a play icon and its name.
 - **Your cut:** a 420px Surface panel beside the picker: a row per round (thumbnail, "Round 8", "3 kills · M4A1-S", a remove button), Clear, the music chips, the length ("10 kills · 0:37") and Next, red only from two kills. Empty, it is a dashed box: "Pick 2 or more kills" and "They play in match order."
 - **Camera, sound and skins:** a third level behind Fine-tune, with a Back to Fine-tune button: a row of chips per setting (Camera, Intro, Slow motion, Game sound, Skins) and "Edit your loadout". The Fine-tune row shows the current choice in words ("First person, game sound full, skins as played"). The video's length follows the intro and slow motion, and a line under the player names what only the finished video shows ("Third person, slow motion and your loadout show in the finished video."). Skins are not offered for CS 1.6.
 - **Loadout:** two columns of Surface cards (Agents, Knife and gloves, Rifles, Pistols); a row per item with its skin under the name (Muted Ink when Default) opens the item's skins as chips, and Back to default clears them. One line says when the loadout shows.
@@ -384,24 +402,24 @@ On the phone the viewer fills the screen: the picture covers it, a tap pauses, c
 ### Teams
 - **Team mark:** the tag (up to four letters, Display font) on a Bone Ink square with rounded corners, in ground-coloured letters. The other team's mark is Hover Ash with Bone Ink letters, and an opponent without a tag shows a people icon. While the name is empty the preview shows a dashed Outline square and "Team name" in Muted Ink.
 - **Make a team:** Name and Tag fields side by side (the tag follows the name until the player types one), then the players as whole-row toggles: a 44px avatar, the name over "24 matches with you", and a 28px round check on the right, Bone Ink with a dark tick when picked and an Outline ring when not. The red Make the team shows only once there is a name and two players; until then it is a grey button marked disabled, with one status line saying what is missing ("Add a name.", "Add at least two players."). A preview card beside the form (above it on the phone) shows the mark, name, player count, faces and the last 30 days as three numbers that follow the picks. Once made: "Late Round is ready.", "Invite sent" for players already on the platform, a Copy link for each of the others, and the red Open the team page.
-- **Team page head:** the mark, the name at Headline size and one line ("5 players · 11–5 in the last 30 days"), with an outline Invite on the right that opens the team's link and Copy link (a bottom sheet on the phone). Overview and Stats tabs sit under it.
+- **Team page head:** the mark, the name at Headline size and one line ("5 players · 11–5 in the last 30 days"), with a tonal Invite on the right that opens the team's link and Copy link (a bottom sheet on the phone). Overview and Stats tabs sit under it.
 - **Results strip:** the last 30 days as one square per match, oldest first, Bone Ink for a win and an Outline ring for a loss, with the record on the right ("11–5") and the first and last dates under it. The strip is read as one labelled picture.
 - **Map rows:** the map name, an 8px bar with a 2px Outline tick at 50%, and won–lost; on Stats each row adds the CT and T rounds won. **Rounds won** groups the same rows under small Muted Ink headings (By side, After the first kill, By buy), each ending in "79% · 134 of 170".
 - **Matches table:** a 16:9 thumbnail, the title over source and date (a scrim reads "vs Grey Harbor · Scrim · 26 Nov"), the best player (avatar, name and rating, "You" for the player), the faces of the players with plays and their count, and the result as a Win pill (Bone Ink) or a Loss pill (outlined).
 - **Score heading:** on one match, both marks and names around the score in tabular figures (60px on desktop, 46px on the phone), with an Outline Grey dash read as "to", then a Win or Loss pill and one line (map · Scrim · date).
 - **First-kill dot:** in a match's rounds strip each round shows its number, an 8px dot (filled Bone Ink for our first kill, an open Muted Ink ring for theirs) and a won or lost bar. A round that holds a play is a button with an inset 1.5px Ember Red outline that opens it; a legend names all five marks.
 - **Team montage on a match:** not made, the 16:9 picture dims to 40% with the faces and the expected length, one line ("7 plays from 5 players.") and the red Make the montage; while it is cut, "Cutting 7 plays…" over the progress bar; made, the picture plays, and Download (red) and Post to community sit under it, with the reason it waits and the missing player's Copy link ("Post it once d4n joins.").
-- **Invite page:** like the link's page: the mark, "d4n, join Late Round." at 64px, the faces of who is in beside two lines (who, and the record), the red Sign in with Steam, an outline Sign in with FACEIT, and three of the player's own plays from team matches as keyline cards, the best one in Foil. Signed in it reads "You’re in, d4n.", says how many plays are now in My plays, and offers the red Open the team page and an outline Open My plays.
+- **Invite page:** like the link's page: the mark, "d4n, join Late Round." at 64px, the faces of who is in beside two lines (who, and the record), the red Sign in with Steam, a tonal Sign in with FACEIT, and three of the player's own plays from team matches as keyline cards, the best one in Foil. Signed in it reads "You’re in, d4n.", says how many plays are now in My plays, and offers the red Open the team page and a tonal Open My plays.
 - **Phone:** the head keeps the mark, name and Invite in one row; a match opens on the score, its numbers and the montage before the plays; plays run three to a row with the player and round under each; Make the team docks above the tab bar with its status line.
 
 ### Premium
-- **Plans:** one comparison sheet in three columns (340px of labels, then Free and Premium). The label column opens with "Premium" at 56px, one line ("More videos. Your own intro. No mark.") and the Monthly / Yearly switch ("2 months free" beside Yearly), and ends with the always-free line after a check. Each plan's column is headed by the same play as it comes out on that plan: Free with the lower third, the Lenqj mark and a "1080p · 30" tag; Premium with the player's intro card and "1440p · 60". Under the picture: the plan's name, the price in Display figures with its unit (yearly adds "€4.17 a month" under it), then the action: Free's is a disabled "Your plan", Premium's the red Get Premium with "Cancel anytime." under it. The Premium column sits on Smoke Grey with rounded corners and its values are Bone Ink at 650 after a check; Free's are Soft Ink. Hairline rules separate the rows. Get Premium reads "Opening checkout" and is marked busy until the payment page takes over.
-- **Done:** the Premium picture, "You’re Premium." at Headline size, what is now on as a list with checks, the red Open Studio and an outline Set your intro.
+- **Plans:** one comparison sheet in three columns (340px of labels, then Free and Premium). The label column opens with "Premium" at 56px, one line ("More videos. Your own intro. No mark.") and the Monthly / Yearly switch ("2 months free" beside Yearly), and ends with the always-free line after a check. Each plan's column is headed by the same play as it comes out on that plan: Free with the lower third, the Lenqj mark and a "1080p · 30" tag; Premium with the player's intro card and "1440p · 60". Under the picture: the plan's name, the price in Display figures with its unit (yearly adds "€4.17 a month" under it), then the action: Free's is "Your plan", a quiet pill with a faint line that is not a button, Premium's the red Get Premium with "Cancel anytime." under it. The Premium column sits on Smoke Grey with rounded corners and its values are Bone Ink at 650 after a check; Free's are Soft Ink. Hairline rules separate the rows. Get Premium reads "Opening checkout" and is marked busy until the payment page takes over.
+- **Done:** the Premium picture, "You’re Premium." at Headline size, what is now on as a list with checks, the red Open Studio and a tonal Set your intro.
 - **Free videos counter (Studio):** three 20x6 segments (18x6 on the phone), Bone Ink for each free video left and Hairline for each used, the count as a status line ("2 of 3 free videos left this month"; with none: "No free videos left · next on 1 January") and a text link, Premium with an arrow icon. Right of the Studio heading on desktop, under it on the phone. A date never breaks across two lines.
-- **Limit panel:** in place of the button that would make a new video: one line ("**No free videos left.** Your next one comes on 1 January."), the red Get Premium (52px, full width) and an outline "Make it on 1 January" (48px). Saving turns it into a Raised Ash note with a check, "Saved for 1 January" over "We’ll make it then." and an outline Undo. Changing a video already made never shows it. On the phone it docks at the bottom like the action it replaces.
+- **Limit panel:** in place of the button that would make a new video: one line ("**No free videos left.** Your next one comes on 1 January."), the red Get Premium (52px, full width) and a tonal "Make it on 1 January" (48px). Saving turns it into a Raised Ash note with a check, "Saved for 1 January" over "We’ll make it then." and a tonal Undo. Changing a video already made never shows it. On the phone it docks at the bottom like the action it replaces.
 - **Intro and outro cards:** the player's intro is a 96px portrait (20px corners) beside the name in Display at 60px, with the team mark and name and the rating under it; the outro centres an 84px round portrait over the name, the page address and the score. Both sit on the ground colour at 90% with a 2.5px Bone Ink keyline and 22px corners, over the player's best play dimmed to 50%, with the 1440p · 60 tag. Intro and Outro are a two-way switch above the picture; a switch per line sits under it, and any change says "Saved. Your next videos use it."
-- **Plan card:** Smoke Grey with 20px corners: "Your plan" with an Active pill (Bone Ink) or an Ending pill (outlined), the plan and price, the next payment as a status line, Studio videos used as a 4px bar ("7 of 30 this month"), the card with a text Change ("Opening the payment page" while it opens), an outline "Switch to yearly · save €9.89" (then "Stay on monthly") and a text Cancel Premium. Cancelling asks first: "Cancel Premium?", what stays until the end of the period and what Free means, a red Cancel Premium and an outline Keep it. Once cancelled the pill reads Ending and the red Keep Premium takes the buttons' place.
-- **Receipts:** rows of date and amount with an outline PDF button that turns into "Downloaded" with a check.
+- **Plan card:** Smoke Grey with 20px corners: "Your plan" with an Active pill (Bone Ink) or an Ending pill (outlined), the plan and price, the next payment as a status line, Studio videos used as a 4px bar ("7 of 30 this month"), the card with a text Change ("Opening the payment page" while it opens), a tonal "Switch to yearly · save €9.89" (then "Stay on monthly") and a text Cancel Premium. Cancelling asks first: "Cancel Premium?", what stays until the end of the period and what Free means, a red Cancel Premium and a tonal Keep it. Once cancelled the pill reads Ending and the red Keep Premium takes the buttons' place.
+- **Receipts:** rows of date and amount with a tonal PDF button that turns into "Downloaded" with a check.
 - **Phone:** the plans show the Premium picture, the price and the billing switch, then Free and Premium as two columns under each row's label; Get Premium docks above the tab bar with "Cancel anytime." under it. The subscription puts the plan first, then the intro and outro, then the receipts.
 
 ### Charts
@@ -419,6 +437,7 @@ One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Heads
 
 ### Do:
 - **Do** give each screen one title and one Ember Red (#B5121B) button: the next step.
+- **Do** make every button, chip and tag a pill, and give every second choice the same quiet tonal fill.
 - **Do** put the 5px Bone Ink (#F6F5F2) keyline on the player's own plays only, and the Foil frame on the single best play of a set.
 - **Do** use real game frames for every thumbnail and label sample content as such.
 - **Do** keep copy short, plain and serious: "Upload a demo", "Finding your plays · round 14 of 19", "Needs you", "Make the video".
@@ -433,6 +452,7 @@ One axis per chart; a row of chips switches the measure (Rating, K/D, ADR, Heads
 
 ### Don't:
 - **Don't** make a selected state red; selection is Bone Ink.
+- **Don't** outline a button or chip in grey, or colour a tag red: second choices are tonal, and tags sit in a dark pill.
 - **Don't** recolour the logo: its J stays #FF0000 and its letters turn light on dark.
 - **Don't** return to the rejected first look: all-caps oversized type, industrial grain, sharp rectangular cards.
 - **Don't** write corporate phrases or technical explanations (file formats, IDs, render details) into the interface.

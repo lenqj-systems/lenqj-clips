@@ -66,6 +66,7 @@ The owner's first brief (almost all black, oversized uppercase type, industrial 
 
 - Red stays the accent ("Roșul ca accent"): the interface red marks the next action and the brand accents. A selected option is not red.
 - Avoid: a corporate SaaS look, a cold luxury-brand look, and an empty, too-minimal page.
+- Modern, not loud ("modernizeaza putin"): buttons, chips and tags are pills, every second choice is a quiet tonal fill, and tags on pictures are dark pills, so red is left to the next step and the broadcast accents.
 - Direction C is locked (the owner's "combina-le cumva pe ambele", then "da"): the broadcast lower third and the logo's J-hook line on warm, rounded cards with an off-white frame that marks a play as yours. The direction contract lives in the app's surface brief.
 - The simplest flow ("o directie usoara pentru useri, ux cat mai simplist"): one screen per job, one primary action per block, choices before settings.
 - Copy (the owner's words: "nu vreau texte corporate, vreau texte minimale pentru o platforma serioasa, fara explicatii tehnice, totul trebuie sa aiba sens"): short, plain and serious; no corporate phrases, no technical explanations (file formats, IDs, builds, render details), and every line has to make sense to a player.
