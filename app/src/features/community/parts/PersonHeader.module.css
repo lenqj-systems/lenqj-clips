@@ -1,0 +1,132 @@
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 8px 0 64px;
+}
+
+.withAside {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+}
+
+/* The portrait beside the name block; the wins and Follow under the name. */
+.person {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  grid-template-areas:
+    'portrait text'
+    'portrait more';
+  gap: 0 28px;
+  align-items: center;
+  align-content: center;
+}
+
+.portrait {
+  grid-area: portrait;
+  align-self: center;
+}
+
+.text {
+  grid-area: text;
+  align-self: end;
+  min-width: 0;
+}
+
+.more {
+  grid-area: more;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.name {
+  font-size: 60px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.wins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.win {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--tonal);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .withAside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone: the name beside a smaller portrait, then the wins and a full-width Follow. */
+@media (max-width: 720px) {
+  .top {
+    gap: 28px;
+    padding: 0 0 40px;
+  }
+
+  .person {
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-areas:
+      'portrait text'
+      'more more';
+    gap: 0 16px;
+  }
+
+  .text {
+    align-self: center;
+  }
+
+  .more {
+    align-items: stretch;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .wins {
+    align-self: flex-start;
+  }
+
+  .name {
+    font-size: 40px;
+  }
+
+  .line {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .follow {
+    display: flex;
+    flex-direction: column;
+  }
+}

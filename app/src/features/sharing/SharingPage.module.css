@@ -1,0 +1,262 @@
+.head {
+  padding: 48px 0 28px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 18px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.cardTitle {
+  font-size: 28px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+
+.line {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Your page */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.whoText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.address {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.switches {
+  margin-top: 22px;
+}
+
+.note {
+  padding: 14px 0 8px;
+  border-top: 1px solid var(--raised);
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* Post automatically: a block per site */
+.platforms {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.platform {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.platform + .platform {
+  border-top: 1px solid var(--raised);
+  padding-top: 22px;
+}
+
+.platformHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+.platformText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.platformName {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.autoSwitch {
+  min-height: 56px;
+  padding: 10px 0;
+}
+
+.unlink {
+  border-top: 1px solid var(--raised);
+  padding-top: 4px;
+}
+
+.linkRow {
+  margin-top: 6px;
+}
+
+/* Posted */
+.posted {
+  margin-top: 56px;
+}
+
+.posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--raised);
+}
+
+.post {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--raised);
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+.postText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.postTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.postState {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  flex: none;
+}
+
+.live,
+.failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.posting {
+  display: block;
+  width: 180px;
+}
+
+@media (max-width: 720px) {
+  .head {
+    padding: 24px 0 20px;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-inline: -6px;
+  }
+
+  .card {
+    padding: 22px 18px 14px;
+  }
+
+  .cardTitle {
+    font-size: 24px;
+  }
+
+  .who {
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .address {
+    font-size: 17px;
+  }
+
+  .pageButtons > * {
+    flex: 1;
+  }
+
+  .posted {
+    margin-top: 40px;
+  }
+
+  .post {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .thumb {
+    width: 96px;
+  }
+
+  /* The state goes under the title, so the title keeps the width. */
+  .post {
+    flex-wrap: wrap;
+  }
+
+  .postText {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Under the title, lined up with it: the thumbnail's width and the gap. */
+  .postState {
+    flex-basis: calc(100% - 110px);
+    margin-left: 110px;
+    justify-content: flex-start;
+  }
+
+  .posting {
+    width: 100%;
+  }
+}

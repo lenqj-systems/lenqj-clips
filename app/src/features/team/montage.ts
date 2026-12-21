@@ -1,0 +1,42 @@
+import { count, shortDate } from '../../domain/format'
+import type { Team, TeamMontage } from '../../domain/team'
+import type { ViewerItem } from '../../viewer/types'
+import { watchMontageItem } from './items'
+
+function sameDay(iso: string, now: number): boolean {
+  return iso.slice(0, 10) === new Date(now).toISOString().slice(0, 10)
+}
+
+/** "Made today", "Made 29 Nov", "Posted 17 Nov", or "Cutting…" while it is being made. */
+export function madeLine(montage: Pick<TeamMontage, 'status' | 'madeAt' | 'posted' | 'postedAt'>, now = Date.now()): string {
+  if (montage.status === 'cutting') return 'Cutting…'
+  const [verb, at] = montage.posted && montage.postedAt ? ['Posted', montage.postedAt] : ['Made', montage.madeAt]
+  return `${verb} ${sameDay(at, now) ? 'today' : shortDate(at)}`
+}
+
+/** "10 plays · 5 players · Made today". */
+export function montageMeta(montage: TeamMontage, now = Date.now()): string {
+  return [count(montage.playIds.length, 'play'), count(montage.players.length, 'player'), madeLine(montage, now)].join(' · ')
+}
+
+/** Who is in a team montage, as faces: the team's members in its order. */
+export function montagePeople(team: Pick<Team, 'members'>, montage: Pick<TeamMontage, 'players'>) {
+  return team.members.filter((member) => montage.players.includes(member.name))
+}
+
+/** A team montage in the viewer: the player watches, downloads and posts it from there. */
+export function teamMontageItem(team: Pick<Team, 'name'>, montage: TeamMontage): ViewerItem {
+  return watchMontageItem(
+    {
+      id: montage.id,
+      title: montage.title,
+      picture: montage.picture,
+      durationSec: montage.durationSec,
+      playCount: montage.playIds.length,
+      name: team.name,
+      players: montage.players.length,
+      line: `${team.name} · ${count(montage.matchIds.length, 'match', 'matches')}`,
+    },
+    { kind: 'team' },
+  )
+}

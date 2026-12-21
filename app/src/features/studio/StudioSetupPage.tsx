@@ -1,6 +1,6 @@
-import { PagePlaceholder } from '../../app/PagePlaceholder'
+import { SetupScreen } from './parts/SetupScreen'
 
-/** Placeholder: the studio area replaces this page. */
+/** Set up the video for a play, a montage, an edit or a cut: /studio/setup?play=p6. */
 export default function StudioSetupPage() {
-  return <PagePlaceholder title="Set up the video" />
+  return <SetupScreen level="setup" />
 }

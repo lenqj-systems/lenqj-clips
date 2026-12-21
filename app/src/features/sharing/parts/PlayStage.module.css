@@ -1,0 +1,133 @@
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r-frame);
+  background: #000;
+}
+
+.zoom {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zoom {
+    animation: drift var(--length) linear forwards;
+    animation-play-state: paused;
+  }
+
+  .stage[data-playing='true'] .zoom {
+    animation-play-state: running;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.surface:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The round play button: bottom right on a computer, while it is still. */
+.play {
+  position: absolute;
+  right: 24px;
+  bottom: 34px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.play[data-shown='false'] {
+  opacity: 0;
+}
+
+.stage:hover .play[data-shown='false'],
+.surface:focus-visible ~ .play[data-shown='false'] {
+  opacity: 1;
+}
+
+.band {
+  position: absolute;
+  bottom: 30px;
+  left: 24px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.duration {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 4px;
+  background: rgb(246 245 242 / 0.22);
+  pointer-events: none;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 0 50%;
+}
+
+/* A phone shows the play upright, edge to edge, with the button a little above the middle, clear of the name band. */
+@media (max-width: 720px) {
+  .stage {
+    aspect-ratio: 9 / 16;
+    max-height: calc(100dvh - var(--header-h) - 96px);
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+  }
+
+  .play {
+    top: 42%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 76px;
+    height: 76px;
+    background: var(--scrim);
+    color: var(--ink);
+    box-shadow: none;
+    translate: -50% -50%;
+  }
+
+  .band {
+    right: 14px;
+    bottom: 22px;
+    left: 14px;
+  }
+}

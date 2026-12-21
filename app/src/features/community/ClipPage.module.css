@@ -1,0 +1,264 @@
+/* The clip and what goes with it on the left, more from its creator on the right. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 36px;
+  align-items: start;
+  padding-top: 32px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-frame);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.keyline {
+  padding: 5px;
+}
+
+.length {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.band {
+  position: absolute;
+  bottom: 26px;
+  left: 24px;
+}
+
+/* Play: a Bone disc at the bottom right. */
+.play {
+  position: absolute;
+  right: 24px;
+  bottom: 26px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: var(--shadow-card);
+  transition: scale var(--fast) var(--ease);
+}
+
+.video:hover .play,
+.video:focus-visible .play {
+  scale: 1.06;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 0 18px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.title {
+  font-size: clamp(28px, 1.6vw + 14px, 38px);
+  text-wrap: balance;
+}
+
+.line {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* Who made it and what you can do with it. */
+.by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 0 32px;
+}
+
+.creator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.creatorText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-right: 6px;
+}
+
+.creatorName {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+a.creatorName:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.followers {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.field {
+  max-width: 640px;
+}
+
+/* More from the creator, then for a visitor the way in. */
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.asideTitle {
+  margin-bottom: 14px;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 24px 24px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.inviteTitle {
+  font-size: 30px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone: the clip 9:16 from edge to edge, the play button in its middle, everything else stacked. */
+@media (max-width: 720px) {
+  .page {
+    gap: 48px;
+    padding-top: 0;
+  }
+
+  .video {
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+  }
+
+  .length {
+    top: 12px;
+    right: 12px;
+  }
+
+  .band {
+    bottom: 24px;
+    left: 16px;
+  }
+
+  .play {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 76px;
+    height: 76px;
+    background: var(--scrim);
+    color: var(--ink);
+    box-shadow: none;
+    translate: -50% -50%;
+  }
+
+  .head {
+    padding: 24px 0 16px;
+  }
+
+  .by {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 0 28px;
+  }
+
+  .creatorText {
+    flex: 1;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .comments .field {
+    align-self: stretch;
+    max-width: none;
+  }
+
+  .inviteTitle {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+
+  .video:hover .play,
+  .video:focus-visible .play {
+    scale: 1;
+  }
+}

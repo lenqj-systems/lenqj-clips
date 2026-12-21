@@ -8,19 +8,17 @@ import { Icon } from '../../ui/Icon'
 import { Keyline } from '../../ui/Keyline'
 import { Frame, Picture } from '../../ui/Picture'
 import { CommunitySections } from './CommunitySections'
+import { CommunityFrame } from './parts/CommunityFrame'
 import styles from './CommunityPage.module.css'
 
 /** What everyone posted. Open to visitors; a signed-in player lands here. */
 export default function CommunityPage() {
   const { session } = useSessionState()
   return (
-    <div className="page">
-      <header className={styles.head}>
-        <h1 className="t-headline">Community</h1>
-      </header>
+    <CommunityFrame>
       {session && <NewPlays />}
       <CommunitySections />
-    </div>
+    </CommunityFrame>
   )
 }
 

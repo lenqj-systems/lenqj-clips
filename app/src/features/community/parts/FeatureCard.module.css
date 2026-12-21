@@ -1,0 +1,68 @@
+.feature {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-row);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.keyline {
+  padding: 4px;
+  border-radius: var(--r-row);
+}
+
+.badge,
+.length {
+  position: absolute;
+  top: 14px;
+}
+
+.badge {
+  left: 14px;
+}
+
+.length {
+  right: 14px;
+}
+
+.band {
+  position: absolute;
+  bottom: 26px;
+  left: 24px;
+  transition: translate var(--fast) var(--ease);
+}
+
+.feature:hover .band,
+.feature:focus-visible .band {
+  translate: 0 -2px;
+}
+
+@media (max-width: 720px) {
+  .badge,
+  .length {
+    top: 10px;
+  }
+
+  .badge {
+    left: 10px;
+  }
+
+  .length {
+    right: 10px;
+  }
+
+  .band {
+    bottom: 16px;
+    left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    transition: none;
+  }
+}

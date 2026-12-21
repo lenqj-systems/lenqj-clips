@@ -1,6 +1,135 @@
-import { PagePlaceholder } from '../../app/PagePlaceholder'
+import { Link, useParams } from 'react-router-dom'
+import { pathTo } from '../../app/features'
+import { useSessionState } from '../../app/session'
+import { usePageTitle } from '../../app/usePageTitle'
+import { games } from '../../config/games'
+import { useLibrary } from '../../data/hooks'
+import { won } from '../../domain/stats'
+import { count, duration, score, shortDate } from '../../domain/format'
+import { matchTitle, playsOf, sourceName } from '../../domain/library'
+import type { Play } from '../../domain/types'
+import { Button } from '../../ui/Button'
+import { cx } from '../../ui/cx'
+import { Icon } from '../../ui/Icon'
+import { Section } from '../../ui/Section'
+import { usePhone } from '../../ui/useMediaQuery'
+import { useViewer } from '../../viewer/context'
+import { montageItem, playItem } from '../../viewer/items'
+import { SUMMARY_MEASURES } from './measures'
+import frame from './StatsFrame.module.css'
+import styles from './parts/Match.module.css'
+import { MoreLink, PlayGrid } from './parts/PlayGrid'
+import { ResultPill } from './parts/ResultPill'
+import { RoundsStrip } from './parts/RoundsStrip'
+import { Scoreboard } from './parts/Scoreboard'
+import { Tiles, type Tile } from './parts/Tiles'
+import { StatsQuiet } from './StatsFrame'
+import { useMatchStats, useStatsOverview } from './useStats'
 
-/** Placeholder: the stats area replaces this page. */
+const measure = (id: string) => SUMMARY_MEASURES.find(([key]) => key === id)?.[1]
+
+/** One match in depth: the player's numbers against their average, every round, both teams, and its plays. */
 export default function StatsMatchPage() {
-  return <PagePlaceholder title="Match" />
+  const { matchId = '' } = useParams()
+  const { session } = useSessionState()
+  const library = useLibrary()
+  const detail = useMatchStats(matchId)
+  const viewer = useViewer()
+  const phone = usePhone()
+  const match = library.data?.matches.find((m) => m.id === matchId)
+  const overview = useStatsOverview(match?.gameId ?? games.list()[0]?.id ?? 'cs2')
+  usePageTitle(match ? `${matchTitle(match)} · Stats` : 'Stats')
+  const stats = pathTo('stats') ?? '/'
+
+  const back = (
+    <Link to={stats} className={styles.back}>
+      <Icon name="back" size={16} />
+      Stats
+    </Link>
+  )
+
+  if (!session || library.loading) return null
+  if (!match || !library.data) {
+    return (
+      <div className={cx('page', frame.root)}>
+        {back}
+        <StatsQuiet>This match isn’t in your stats.</StatsQuiet>
+      </div>
+    )
+  }
+
+  const lib = library.data
+  const player = session.player
+  const plays = playsOf(match, lib.plays)
+  const average = overview.data?.summary
+  const win = won(match)
+  const s = match.stats
+  const vsAverage = (id: 'rating' | 'adr' | 'headshots', value: number | undefined): Tile['change'] => {
+    const m = measure(id)
+    const mean = average?.[id]
+    if (!m || value === undefined || mean === undefined) return undefined
+    return { text: m.change(value - mean), up: value >= mean }
+  }
+  const headshots = s.headshotKills === undefined || s.kills === 0 ? undefined : (s.headshotKills / s.kills) * 100
+  const tiles: Tile[] = [
+    ...(s.rating === undefined ? [] : [{ label: 'Rating', value: s.rating.toFixed(2), change: vsAverage('rating', s.rating) }]),
+    { label: 'K–D', value: score(s.kills, s.deaths) },
+    ...(s.adr === undefined ? [] : [{ label: 'ADR', value: String(s.adr), change: vsAverage('adr', s.adr) }]),
+    ...(headshots === undefined ? [] : [{ label: 'Headshots', value: `${Math.round(headshots)}%`, change: vsAverage('headshots', headshots) }]),
+    ...(s.kast === undefined ? [] : [{ label: 'KAST', value: `${s.kast}%` }]),
+  ].map((tile) => (tile.change ? tile : { label: tile.label, value: tile.value }))
+  const items = plays.map((play) => playItem(play, match, player))
+  const watch = (play: Play) => viewer.open(items, Math.max(0, plays.indexOf(play)))
+  const montage = montageItem(match, player)
+  const myPlays = pathTo('plays')
+
+  const boardBlock = detail.data && <Scoreboard team={detail.data.team} opponents={detail.data.opponents} score={match.score} />
+  const playsBlock =
+    plays.length > 0 ? (
+      <Section
+        title={`Your plays · ${plays.length}`}
+        className={styles.plays}
+        aside={
+          <span className={styles.aside}>
+            {montage && match.montage && (
+              <Button
+                size="sm"
+                icon="play"
+                onClick={() => viewer.open([montage], 0)}
+                aria-label={`Watch your montage, ${count(match.montage.playIds.length, 'play', 'plays')}, ${duration(match.montage.durationSec)}`}
+              >
+                Montage · {duration(match.montage.durationSec)}
+              </Button>
+            )}
+            {myPlays && <MoreLink to={myPlays}>My plays</MoreLink>}
+          </span>
+        }
+      >
+        <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} meta={(play) => `Round ${play.round} · ${play.weapon}`} />
+      </Section>
+    ) : (
+      <p className={styles.none}>No plays in this match.</p>
+    )
+
+  return (
+    <div className={cx('page', frame.root)}>
+      {back}
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>{matchTitle(match)}</h1>
+        <ResultPill win={win} large />
+      </div>
+      <p className={styles.meta}>
+        {sourceName(match.gameId, match.sourceId)} · {shortDate(match.playedOn)}
+      </p>
+      <Tiles tiles={tiles} framed caption={average ? 'Change: this match against your average' : undefined} className={styles.tiles} />
+
+      {detail.data && (
+        <RoundsStrip rounds={detail.data.rounds} roundsPerHalf={games.get(match.gameId).roundsPerHalf} plays={plays} onWatch={watch} />
+      )}
+      {detail.error !== undefined && !detail.data && <StatsQuiet>The rounds didn’t load. Refresh the page to try again.</StatsQuiet>}
+
+      {phone ? playsBlock : boardBlock}
+      {phone ? boardBlock : playsBlock}
+    </div>
+  )
 }

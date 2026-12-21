@@ -1,6 +1,6 @@
-import { PagePlaceholder } from '../../app/PagePlaceholder'
+import { SetupScreen } from './parts/SetupScreen'
 
-/** Placeholder: the studio area replaces this page. */
+/** Camera, sound and skins for the same video: /studio/setup/advanced?play=p6. */
 export default function StudioAdvancedPage() {
-  return <PagePlaceholder title="Camera, sound and skins" />
+  return <SetupScreen level="advanced" />
 }

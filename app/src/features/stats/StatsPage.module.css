@@ -1,0 +1,25 @@
+.panels {
+  padding-top: var(--s7);
+}
+
+.second {
+  padding-top: var(--s6);
+}
+
+.section {
+  padding-top: 44px;
+}
+
+@media (max-width: 720px) {
+  .panels {
+    padding-top: 22px;
+  }
+
+  .second {
+    padding-top: 14px;
+  }
+
+  .section {
+    padding-top: 34px;
+  }
+}

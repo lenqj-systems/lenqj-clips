@@ -1,0 +1,45 @@
+.page {
+  padding-top: 28px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color var(--fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.shelves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s18);
+}
+
+.empty {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-top: 12px;
+  }
+
+  .back {
+    margin-bottom: 8px;
+  }
+
+  .shelves {
+    gap: var(--s12);
+  }
+}

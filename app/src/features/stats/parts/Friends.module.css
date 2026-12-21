@@ -1,0 +1,308 @@
+/* Friends: the player ranked with the friends who follow them back, and one of them beside the player. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-top: var(--s6);
+}
+
+.who {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  align-items: start;
+  gap: var(--s6);
+  padding-top: var(--s5);
+}
+
+.ranking {
+  --pad: 10px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1.1fr) minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--r-row);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.row {
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+button.row:hover {
+  background: var(--raised);
+}
+
+button.row[aria-pressed='true'] {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.place {
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Initials on Hover, as on the boards; two classes so the shared avatar's own colour gives way. */
+.row .avatar,
+.versusHead .avatar {
+  background: var(--hover);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.who2 {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.matches {
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.track {
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--loss);
+}
+
+.fillYou {
+  background: var(--ink);
+}
+
+.value {
+  font-size: 16px;
+  font-weight: 650;
+  text-align: right;
+}
+
+/* You vs a friend */
+.versus {
+  --pad: 22px 24px;
+}
+
+.versusHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.versusHead h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.table {
+  width: calc(100% + 20px);
+  margin: 18px -10px 0;
+  border-collapse: separate;
+  border-spacing: 10px 0;
+  table-layout: fixed;
+}
+
+.table col.figureCol {
+  width: 84px;
+}
+
+.table th,
+.table td {
+  padding: 12px 0;
+  border-top: 1px solid var(--raised);
+  font-weight: 500;
+}
+
+.table thead th {
+  padding: 0 0 10px;
+  border-top: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: right;
+}
+
+.table tbody th {
+  color: var(--ink-soft);
+  font-size: 15px;
+  text-align: left;
+}
+
+.table td {
+  color: var(--ink-muted);
+  font-size: 16px;
+  text-align: right;
+}
+
+.table td.better {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.together {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--raised);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.done {
+  margin-top: 18px;
+}
+
+/* In the sheet the lines sit on the sheet's surface. */
+.inSheet .table {
+  margin-top: 6px;
+}
+
+.inSheet .table col.figureCol {
+  width: 78px;
+}
+
+.inSheet .table th,
+.inSheet .table td,
+.inSheet .together {
+  border-color: var(--sheet-line);
+}
+
+@media (max-width: 720px) {
+  .filters {
+    display: block;
+    padding-top: var(--s4);
+  }
+
+  .who {
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .layout {
+    display: block;
+    padding-top: 12px;
+  }
+
+  .ranking {
+    --pad-phone: 6px;
+  }
+
+  .row {
+    grid-template-columns: 18px 36px minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 62px;
+    padding: 8px 10px;
+  }
+
+  button.row[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .place {
+    font-size: 13px;
+  }
+
+  .who2 {
+    gap: 7px;
+  }
+
+  .name {
+    font-size: 15px;
+  }
+
+  .you {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .track {
+    height: 4px;
+  }
+
+  .figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 64px;
+  }
+
+  .matches {
+    font-size: 12px;
+  }
+}

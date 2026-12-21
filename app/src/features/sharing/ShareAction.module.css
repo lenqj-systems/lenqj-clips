@@ -1,0 +1,39 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* A Surface panel above the button, lined up with its right edge. */
+.panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 40;
+  width: 340px;
+  /* As tall as the room above the button allows, so both formats fit on most screens. */
+  max-height: min(760px, calc(100dvh - 100px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: rise 220ms var(--ease) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

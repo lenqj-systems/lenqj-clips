@@ -1,0 +1,706 @@
+/* Premium: the plans, the plan in settings. */
+
+.plans {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
+  padding-top: 34px;
+}
+
+/* A row of the plans table lays its cells straight into the grid. */
+.row {
+  display: contents;
+}
+
+.loadError {
+  padding-top: 40px;
+  color: var(--ink-soft);
+}
+
+.sample {
+  margin-top: 18px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.labelHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 0 28px;
+}
+
+.sub {
+  max-width: 30ch;
+  color: var(--ink-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.switchRow {
+  margin-top: 14px;
+}
+
+.always {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 30ch;
+  margin-top: auto;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.always svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.colHead {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 28px;
+}
+
+.premiumCol {
+  background: var(--surface);
+}
+
+.premiumHead {
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+}
+
+.planName {
+  margin-top: 22px;
+  font-size: 28px;
+  font-weight: 780;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 40px;
+  font-weight: 780;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.unit {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+  font-stretch: normal;
+  letter-spacing: 0;
+}
+
+.priceNote {
+  min-height: 20px;
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.quiet {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  margin-top: 18px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--hover);
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.premiumCol > button,
+.premiumCol > a {
+  margin-top: 18px;
+}
+
+.cancelAnytime {
+  min-height: 18px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.inlineLink {
+  color: var(--ink-soft);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--fast) var(--ease);
+}
+
+.inlineLink:hover {
+  color: var(--ink);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-top: 1px solid var(--raised);
+  font-size: 16px;
+}
+
+.cellLabel {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.cellValue {
+  padding: 0 20px;
+  color: var(--ink-soft);
+}
+
+.cellPremium {
+  border-top-color: var(--hover);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cellEnd {
+  padding-bottom: 12px;
+}
+
+.cellLast {
+  min-height: 72px;
+  padding-bottom: 12px;
+  border-radius: 0 0 var(--r-panel) var(--r-panel);
+}
+
+/* The frames at the head of each column. */
+.frame {
+  position: relative;
+}
+
+.frameTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.frameShade {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ground) 50%, transparent);
+}
+
+.frameShadeFree {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ground) 15%, transparent),
+    color-mix(in srgb, var(--ground) 55%, transparent)
+  );
+}
+
+.mark {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  display: flex;
+  opacity: 0.82;
+}
+
+/* The lower third at half size, as it sits in a 1080p frame this small. */
+.third {
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  width: 150%;
+  transform: scale(0.5);
+  transform-origin: 0 100%;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* The intro card: the player's name over their best play. */
+.introCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 12px;
+  border-radius: var(--r-lg);
+  background: var(--scrim);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  white-space: nowrap;
+}
+
+.introName {
+  font-size: 34px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.introLine {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.small .introCard {
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+}
+
+.small .introName {
+  font-size: 22px;
+}
+
+.small .introLine {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.xl .introCard {
+  gap: 18px;
+  padding: 16px 28px 16px 16px;
+  border-radius: var(--r-panel);
+}
+
+.xl .introName {
+  font-size: 48px;
+}
+
+.xl .introLine {
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+/* The outro card: the player, their page and the score, centred. */
+.outroCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 32px;
+  border-radius: var(--r-lg);
+  background: var(--scrim);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.outroName {
+  font-size: 34px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.outroLine {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.outroLineSoft {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.small .outroCard {
+  gap: 6px;
+  padding: 14px 20px;
+}
+
+.small .outroName {
+  font-size: 24px;
+}
+
+.small .outroLine,
+.small .outroLineSoft {
+  font-size: 12px;
+}
+
+.xl .outroCard {
+  gap: 12px;
+  padding: 26px 40px;
+  border-radius: var(--r-panel);
+}
+
+.xl .outroName {
+  font-size: 46px;
+}
+
+.xl .outroLine {
+  font-size: 19px;
+}
+
+.xl .outroLineSoft {
+  font-size: 18px;
+}
+
+/* Done */
+.done {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 48px;
+  align-items: center;
+  padding: 56px 0 24px;
+}
+
+.gains {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gains li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  border-top: 1px solid var(--raised);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Your plan */
+.manage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 32px;
+  align-items: start;
+  padding-bottom: 24px;
+}
+
+.manageHead {
+  padding: 34px 0 30px;
+}
+
+.freeOnly {
+  max-width: 440px;
+}
+
+.freeAction {
+  margin-top: 22px;
+}
+
+.brand {
+  min-width: 0;
+}
+
+.brandTitle {
+  font-size: 28px;
+  font-weight: 780;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.receiptsTitle {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.centered {
+  justify-content: center;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin-top: 14px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px 20px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.lineOutline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.planLine {
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.planNext {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.usage {
+  margin-top: 20px;
+}
+
+.usageRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.usageBar {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+}
+
+.usageBar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.cardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 6px;
+  border-top: 1px solid var(--raised);
+  font-size: 14px;
+}
+
+.cardActions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.confirm {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--raised);
+}
+
+.confirmTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.confirmText {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirmButtons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.confirmButtons > * {
+  flex: 1;
+}
+
+.confirmStack {
+  flex-direction: column;
+}
+
+.receipts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receipt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-top: 1px solid var(--raised);
+  font-size: 14px;
+}
+
+.receipt > :first-child {
+  flex: 1;
+}
+
+.note {
+  min-height: 20px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* Phone: the Premium video first, then Free and Premium side by side, a row at a time. */
+.phonePlans {
+  padding-top: 22px;
+}
+
+.phoneFrame {
+  margin-top: 18px;
+}
+
+.phonePrice {
+  margin-top: 20px;
+  font-size: 36px;
+}
+
+.phoneSwitch {
+  margin-top: 8px;
+}
+
+.phoneTable {
+  margin-top: 28px;
+}
+
+.phoneTableHead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.phoneTableHead > :first-child {
+  color: var(--ink-muted);
+}
+
+.phoneRow {
+  padding: 12px 0;
+  border-top: 1px solid var(--raised);
+}
+
+.phoneRowName {
+  margin-bottom: 6px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.phoneRowValues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  font-size: 15px;
+}
+
+.phoneRowValues > :first-child {
+  color: var(--ink-soft);
+}
+
+.phoneRowValues > :last-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.phoneAlways {
+  margin-top: 18px;
+}
+
+.phoneAlways .always {
+  max-width: none;
+  font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+  .plans {
+    grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .done,
+  .manage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .done {
+    padding-top: 24px;
+  }
+
+  .manageHead {
+    padding: 20px 0 20px;
+  }
+
+  .switches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .introName {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 20px 18px 16px;
+  }
+}

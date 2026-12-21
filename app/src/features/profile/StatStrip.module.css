@@ -1,0 +1,54 @@
+/* Five numbers on a Surface strip, hairlines between them; three across on a phone. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 20px 0;
+  border-radius: var(--r-row);
+  background: var(--surface);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 28px;
+}
+
+.item + .item {
+  border-left: 1px solid var(--raised);
+}
+
+.label {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.value {
+  margin: 0;
+  font-size: 34px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+@media (max-width: 720px) {
+  .strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 0;
+    padding: 18px 16px;
+  }
+
+  .item {
+    padding: 0;
+  }
+
+  .item + .item {
+    border-left: 0;
+  }
+
+  .value {
+    font-size: 28px;
+  }
+}

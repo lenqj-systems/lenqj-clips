@@ -1,0 +1,138 @@
+/* A row of headline numbers, with how each changed. Hairlines between them, never boxes. */
+.block {
+  padding: 24px 0 22px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.framed {
+  padding: 20px 0;
+  border-top: 1px solid var(--raised);
+  border-bottom: 1px solid var(--raised);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  margin: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 var(--s6);
+  border-left: 1px solid var(--raised);
+}
+
+.tile:first-child {
+  border-left-color: transparent;
+}
+
+.label {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.value {
+  font-size: 44px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1;
+}
+
+.framed .value {
+  font-size: 40px;
+}
+
+.change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.caption {
+  margin: 14px 0 0 var(--s6);
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .block,
+  .framed {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .block {
+    margin-top: var(--s5);
+  }
+
+  .framed {
+    margin-top: 18px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(var(--tiles-phone), minmax(0, 1fr));
+    border-top: 1px solid var(--raised);
+  }
+
+  .tile {
+    gap: 5px;
+    padding: 14px 0 14px 12px;
+    border-bottom: 1px solid var(--raised);
+  }
+
+  .framed .tile {
+    padding-block: 12px;
+  }
+
+  .tiles[data-phone='3'] .tile:nth-child(3n + 1),
+  .tiles[data-phone='2'] .tile:nth-child(2n + 1) {
+    border-left-color: transparent;
+  }
+
+  .tiles[data-phone='3'] .tile:nth-child(3n + 2),
+  .tiles[data-phone='2'] .tile:nth-child(2n + 2) {
+    border-left-color: var(--raised);
+  }
+
+  .label {
+    font-size: 13px;
+  }
+
+  .data {
+    gap: 4px;
+  }
+
+  .value {
+    font-size: 28px;
+  }
+
+  .framed .value {
+    font-size: 26px;
+  }
+
+  .change {
+    gap: 3px;
+    min-height: 18px;
+    font-size: 12px;
+  }
+
+  .caption {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}

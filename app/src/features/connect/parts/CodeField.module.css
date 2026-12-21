@@ -1,0 +1,83 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+  font-size: 13px;
+}
+
+/* 48px, ground fill, 1.5px hairline border, 12px corners, red caret. */
+.input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  transition: border-color var(--fast) var(--ease);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--outline);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--ink);
+}
+
+.input:disabled {
+  color: var(--ink-soft);
+}
+
+/* Keeps its line even when empty, so a problem appearing never moves the page. */
+.message {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 20px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.message > svg {
+  flex: none;
+}
+
+/* A phone does not zoom into a field whose text is 16px. */
+@media (max-width: 720px) {
+  .input {
+    padding: 0 14px;
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+}

@@ -1,0 +1,14 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The field stays at the sheet's foot while the comments scroll. */
+.field {
+  position: sticky;
+  bottom: calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));
+  margin-inline: calc(-1 * var(--s5));
+  padding: 12px var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
+  background: var(--surface);
+}

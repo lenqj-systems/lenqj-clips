@@ -1,6 +1,91 @@
-import { PagePlaceholder } from '../../app/PagePlaceholder'
+import { useSessionState } from '../../app/session'
+import { useLibrary } from '../../data/hooks'
+import { matchTitle } from '../../domain/library'
+import { cx } from '../../ui/cx'
+import { usePhone } from '../../ui/useMediaQuery'
+import { placementAdvice } from './aim'
+import { AIM_MEASURES } from './measures'
+import aimStyles from './parts/Aim.module.css'
+import { CrosshairTarget } from './parts/CrosshairTarget'
+import panel from './parts/Panel.module.css'
+import { PlayGrid, TitleLine } from './parts/PlayGrid'
+import { ReactionHistogram } from './parts/ReactionHistogram'
+import { Tiles, type Tile } from './parts/Tiles'
+import { StatsEmpty, StatsFrame, StatsQuiet } from './StatsFrame'
+import { useAim, useStatsGame } from './useStats'
 
-/** Placeholder: the stats area replaces this page. */
+/** Aim: how fast the player reacts, where their crosshair sits, and the plays where they were quickest. */
 export default function StatsAimPage() {
-  return <PagePlaceholder title="Aim" />
+  const { session } = useSessionState()
+  const game = useStatsGame()
+  const aim = useAim(game)
+  const library = useLibrary()
+  const phone = usePhone()
+
+  const body = () => {
+    if (aim.error !== undefined && !aim.data) return <StatsQuiet>Your aim didn’t load. Refresh the page to try again.</StatsQuiet>
+    if (aim.loading || library.loading || !library.data || !session) return null
+    const data = aim.data
+    if (!data) return <StatsEmpty />
+
+    const lib = library.data
+    const tiles: Tile[] = data.measures.map(({ id, value, previous }) => {
+      const measure = AIM_MEASURES[id]
+      const delta = previous === undefined ? undefined : value - previous
+      return {
+        label: measure.label,
+        value: measure.format(value),
+        ...(delta === undefined ? {} : { change: { text: measure.change(delta), up: delta >= 0 } }),
+      }
+    })
+    const reaction = new Map(data.fastest.map((entry) => [entry.playId, entry.reactionMs]))
+    const fastest = data.fastest.flatMap((entry) => lib.plays[entry.playId] ?? [])
+    const marks = data.placement.marks
+
+    return (
+      <>
+        <Tiles
+          tiles={tiles}
+          phoneColumns={2}
+          caption={data.changeSize ? `Change: your last ${data.changeSize} matches against the ${data.changeSize} before` : undefined}
+        />
+        <div className={aimStyles.row}>
+          <section aria-labelledby="stats-reaction" className={cx(panel.panel, aimStyles.reaction)}>
+            <h2 id="stats-reaction" className={panel.title}>
+              Reaction time
+            </h2>
+            <p className={cx(panel.sub, 'num')}>From first sight to first damage · {data.duels} duels</p>
+            <ReactionHistogram bins={data.reactionBins} medianMs={data.medianMs} />
+          </section>
+          <section aria-labelledby="stats-placement" className={cx(panel.panel, aimStyles.placement)}>
+            <h2 id="stats-placement" className={panel.title}>
+              Crosshair placement
+            </h2>
+            <p className={panel.sub}>Where enemies show up around your crosshair</p>
+            <CrosshairTarget marks={marks} medianDegrees={data.placement.medianDegrees} />
+            <p className={aimStyles.insight}>{placementAdvice(marks)}</p>
+          </section>
+        </div>
+        {fastest.length > 0 && (
+          <section aria-labelledby="stats-fastest" className={aimStyles.fastest}>
+            <TitleLine id="stats-fastest" title="Your fastest" line={phone ? undefined : 'Plays where you reacted quickest'} />
+            <div className={aimStyles.grid}>
+              <PlayGrid
+                plays={fastest}
+                library={lib}
+                player={session.player}
+                label="Your fastest"
+                meta={(play) => {
+                  const match = lib.matches.find((m) => m.id === play.matchId)
+                  return `${reaction.get(play.id) ?? ''} ms${match ? ` · ${matchTitle(match)}` : ''}`
+                }}
+              />
+            </div>
+          </section>
+        )}
+      </>
+    )
+  }
+
+  return <StatsFrame title="Stats · Aim">{body()}</StatsFrame>
 }

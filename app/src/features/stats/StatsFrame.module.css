@@ -1,0 +1,121 @@
+/* The Stats pages: the player's head, the four views as tabs, and the greys only charts use. */
+.root {
+  /* Chart greys: other players' bars and lost rounds (Loss Grey), deaths on the plan (Death Grey),
+     lines inside a sheet. Mixed from the tokens until they become tokens of their own. */
+  --loss: color-mix(in srgb, var(--outline) 70%, var(--ink-muted));
+  --death: color-mix(in srgb, var(--outline) 50%, var(--ink-muted));
+  --sheet-line: color-mix(in srgb, var(--hover) 73%, var(--hairline));
+  padding-bottom: var(--page-end);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  padding-top: 34px;
+}
+
+.portrait {
+  box-shadow: 0 0 0 2px var(--hover);
+}
+
+.name {
+  margin: 0;
+  font-size: 48px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1;
+}
+
+.span {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s7);
+  margin-top: 22px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--fast) var(--ease);
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+.tab[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.tab[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.quiet {
+  padding: var(--s10) 0;
+  color: var(--ink-muted);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+  padding: var(--s10) 0;
+}
+
+.empty p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .head {
+    gap: 14px;
+    padding-top: 22px;
+  }
+
+  .name {
+    font-size: 32px;
+  }
+
+  .span {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .tabs {
+    gap: var(--s6);
+    margin-top: var(--s4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+}

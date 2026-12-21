@@ -1,0 +1,158 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 36px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.crest {
+  align-self: flex-start;
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title p {
+  font-size: 15px;
+}
+
+/* Overview and Stats: tabs that are addresses. Bone Ink and a red bar on the current one. */
+.nav {
+  display: flex;
+  gap: 36px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+  transition: color var(--fast) var(--ease);
+}
+
+.navLink:hover {
+  color: var(--ink);
+}
+
+.navLink[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.navLink[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto -4px -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red);
+}
+
+/* The invite: a panel under the button. */
+.invite {
+  position: relative;
+  flex: none;
+}
+
+.invitePanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 360px;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  box-shadow: var(--shadow-menu);
+}
+
+.inviteBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.url {
+  overflow: hidden;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--ground);
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+
+.failed {
+  padding-top: 40px;
+}
+
+/* No team yet */
+.none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 56px;
+}
+
+.none p {
+  max-width: 460px;
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+@media (max-width: 720px) {
+  .none {
+    padding-top: 32px;
+  }
+
+  .head {
+    gap: 20px;
+    padding-top: 24px;
+  }
+
+  .top {
+    align-items: center;
+    gap: 16px;
+  }
+
+  .crest {
+    align-self: center;
+  }
+
+  .title {
+    gap: 6px;
+  }
+
+  .title p {
+    font-size: 13px;
+  }
+
+  .nav {
+    gap: 40px;
+  }
+
+  .inviteBody {
+    padding-bottom: 8px;
+  }
+}

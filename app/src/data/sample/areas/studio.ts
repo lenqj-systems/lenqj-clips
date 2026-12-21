@@ -1,8 +1,431 @@
+import { games } from '../../../config/games'
+import { count, duration, score } from '../../../domain/format'
+import { matchTitle } from '../../../domain/library'
+import {
+  DEFAULT_SETTINGS,
+  type Edit,
+  type EditSlot,
+  type FeedKill,
+  type MatchKills,
+  type StudioVideo,
+  type VideoJob,
+  type VideoRef,
+  type VideoSettings,
+  cutLength,
+} from '../../../domain/studio'
+import type { Match, Play } from '../../../domain/types'
 import type { StudioData } from '../../areas/studio'
 import type { SampleContext } from '../context'
+import { NEXT_VIDEOS, planStoreFor } from './planStore'
+import { SAMPLE_KILLS } from './studioKills'
+import { EDIT_KINDS, SAMPLE_EDITS, SAMPLE_LOADOUT_GROUPS, SAMPLE_LOADOUT_PICKS, SAMPLE_MUSIC, type SeedEdit, waveOf } from './studioSeed'
 
-/** The Studio area's sample answers, kept in memory. */
+interface VideoState {
+  settings?: VideoSettings
+  everyVideo: boolean
+  /** What the made video has: its look, and what is in it. */
+  made?: { settings: VideoSettings; content: string }
+  job: VideoJob
+  /** The making took one of the month's videos, given back if it is cancelled. */
+  charged: boolean
+  later: boolean
+  timer?: ReturnType<typeof setInterval>
+}
+
+/** One key per screen's video, whatever is in it. */
+function refKey(ref: VideoRef): string {
+  switch (ref.kind) {
+    case 'play':
+      return `play:${ref.playId}`
+    case 'montage':
+      return `montage:${ref.montageId}`
+    case 'edit':
+      return `edit:${ref.editId}`
+    case 'mix':
+      return 'mix'
+    case 'cut':
+      return `cut:${ref.matchId}`
+  }
+}
+
+const sorted = (ids: readonly string[]) => [...ids].sort().join(',')
+const zoneIdOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+/** Best play first, then the most kills; otherwise the library's order. */
+function strongestFirst(plays: readonly Play[]): Play[] {
+  return plays
+    .map((play, index) => ({ play, index }))
+    .sort((a, b) => Number(b.play.best) - Number(a.play.best) || b.play.kills - a.play.kills || a.index - b.index)
+    .map(({ play }) => play)
+}
+
+/** Fills an edit's spots: the rarest kind chooses first; a swap moves a spot to its next play. */
+function fillEdit(seed: SeedEdit, plays: readonly Play[], offsets: readonly number[]): Edit {
+  const strong = strongestFirst(plays)
+  const fitting = (kind: SeedEdit['slots'][number]) => strong.filter((play) => EDIT_KINDS[kind].fits(play))
+  const order = seed.slots.map((_, i) => i).sort((a, b) => fitting(seed.slots[a]!).length - fitting(seed.slots[b]!).length)
+  const used = new Set<string>()
+  const slots: EditSlot[] = seed.slots.map((kind) => ({ label: EDIT_KINDS[kind].label, noun: EDIT_KINDS[kind].noun, swappable: false }))
+  for (const i of order) {
+    const kind = seed.slots[i]!
+    const free = fitting(kind).filter((play) => !used.has(play.id))
+    const pick = free[(offsets[i] ?? 0) % Math.max(1, free.length)]
+    if (!pick) continue
+    used.add(pick.id)
+    slots[i] = { ...slots[i]!, playId: pick.id, swappable: free.length > 1 }
+  }
+  const kinds = [...new Set(seed.slots)]
+  const lacking = kinds.find((kind) => fitting(kind).length < seed.slots.filter((k) => k === kind).length)
+  return {
+    id: seed.id,
+    name: seed.name,
+    genre: seed.genre,
+    bpm: seed.bpm,
+    lengthSec: seed.lengthSec,
+    picture: seed.picture,
+    wave: waveOf(seed.id),
+    slots,
+    short: lacking && {
+      have: fitting(lacking).length,
+      need: seed.slots.filter((k) => k === lacking).length,
+      noun: EDIT_KINDS[lacking].noun,
+    },
+  }
+}
+
+/** The sample's Studio: edits filled from the library, drafts and videos kept in memory. */
 export function createSampleStudio(ctx: SampleContext): StudioData {
-  void ctx
-  return {}
+  const plan = planStoreFor(ctx)
+  const offsets = new Map<string, number[]>()
+  let mix: { playIds: string[]; music: string } = { playIds: [], music: SAMPLE_MUSIC[0].id }
+  const cuts = new Map<string, { killIds: string[]; music: string }>()
+  const videos = new Map<string, VideoState>()
+  let defaults: VideoSettings = DEFAULT_SETTINGS
+  let picks: Record<string, string> = { ...SAMPLE_LOADOUT_PICKS }
+
+  const changed = () => ctx.emit('studio')
+  const stopAll = () => videos.forEach((video) => clearInterval(video.timer))
+  ctx.onDispose(stopAll)
+
+  const library = () => ctx.library()
+  const allPlays = () => {
+    const { matches, plays } = library()
+    return matches.flatMap((match) => match.playIds.map((id) => plays[id]).filter((play): play is Play => play !== undefined))
+  }
+  const matchOf = (id: string) => library().matches.find((match) => match.id === id)
+  const musicName = (id: string) => SAMPLE_MUSIC.find((music) => music.id === id)?.name ?? ''
+
+  const edit = (id: string) => {
+    const seed = SAMPLE_EDITS.find((e) => e.id === id)
+    return seed && fillEdit(seed, allPlays(), offsets.get(id) ?? [])
+  }
+
+  const roundKills = (match: Match, round: number): FeedKill[] => {
+    const seed = SAMPLE_KILLS[match.id]
+    const kills = seed?.rounds[round - 1]?.[2] ?? []
+    return kills.map(([weapon = 0, victim = 0, headshot = 0]) => ({
+      weapon: seed?.weapons[weapon] ?? '',
+      victim: seed?.victims[victim] ?? '',
+      headshot: headshot === 1,
+    }))
+  }
+
+  const killsOf = (matchId: string): MatchKills | undefined => {
+    const match = matchOf(matchId)
+    const seed = SAMPLE_KILLS[matchId]
+    if (!match || !seed) return undefined
+    const hasPlan = Boolean(games.find(match.gameId)?.maps.find(match.mapId)?.plan)
+    return {
+      matchId,
+      rounds: seed.rounds.map(([won, playId, kills], i) => ({
+        n: i + 1,
+        won: won === 1,
+        side: seed.sides[i] === 'C' ? 'CT' : 'T',
+        playId: playId || undefined,
+        kills: kills.map(([weapon = 0, victim = 0, headshot = 0, area = 0, x, y], k) => {
+          const name = seed.areas[area] ?? ''
+          return {
+            id: `r${i + 1}k${k + 1}`,
+            n: k + 1,
+            weapon: seed.weapons[weapon] ?? '',
+            victim: seed.victims[victim] ?? '',
+            headshot: headshot === 1,
+            area: name,
+            ...(hasPlan && x !== undefined && y !== undefined ? { zoneId: zoneIdOf(name), x, y } : {}),
+          }
+        }),
+      })),
+    }
+  }
+
+  /** What is in a video, for knowing whether it was made before: other plays make it a new video. */
+  const contentOf = (ref: VideoRef): string | undefined => {
+    switch (ref.kind) {
+      case 'play':
+        return library().plays[ref.playId] ? `play:${ref.playId}` : undefined
+      case 'montage':
+        return library().matches.some((m) => m.montage?.id === ref.montageId) ? `montage:${ref.montageId}` : undefined
+      case 'edit': {
+        const filled = edit(ref.editId)?.slots.flatMap((slot) => (slot.playId ? [slot.playId] : []))
+        return filled && filled.length > 0 ? `edit:${ref.editId}:${sorted(filled)}` : undefined
+      }
+      case 'mix':
+        return mix.playIds.length > 0 ? `mix:${sorted(mix.playIds)}` : undefined
+      case 'cut': {
+        const cut = cuts.get(ref.matchId)
+        return cut && cut.killIds.length > 0 ? `cut:${ref.matchId}:${sorted(cut.killIds)}` : undefined
+      }
+    }
+  }
+
+  const stateOf = (ref: VideoRef): VideoState => {
+    const key = refKey(ref)
+    let video = videos.get(key)
+    if (!video) {
+      video = { everyVideo: false, job: { state: 'idle' }, charged: false, later: false }
+      videos.set(key, video)
+    }
+    return video
+  }
+
+  /** What a video shows before its look: the title, the line under it and the preview's overlays. */
+  const describe = (ref: VideoRef): Omit<StudioVideo, 'ref' | 'settings' | 'everyVideo' | 'made' | 'job' | 'later'> | undefined => {
+    const { plays } = library()
+    const playsOf = (ids: readonly string[]) => ids.map((id) => plays[id]).filter((play): play is Play => play !== undefined)
+    const fromPlays = (list: Play[]) => {
+      const first = strongestFirst(list)[0]
+      const match = first && matchOf(first.matchId)
+      return {
+        kills: list.reduce((sum, play) => sum + play.kills, 0),
+        feed: first && match ? roundKills(match, first.round) : [],
+        weapon: first?.weapon ?? '',
+        picture: first?.picture,
+      }
+    }
+    switch (ref.kind) {
+      case 'play': {
+        const play = plays[ref.playId]
+        const match = play && matchOf(play.matchId)
+        if (!play || !match) return undefined
+        return {
+          title: play.title,
+          meta: `${matchTitle(match)} · round ${play.round} · ${play.weapon} · ${duration(play.durationSec)}`,
+          picture: play.picture,
+          baseSec: play.durationSec,
+          kills: play.kills,
+          feed: roundKills(match, play.round),
+          plate: `${count(play.kills, 'kill')} · round ${play.round} · ${score(match.score.us, match.score.them)}`,
+          weapon: play.weapon,
+        }
+      }
+      case 'montage': {
+        const match = library().matches.find((m) => m.montage?.id === ref.montageId)
+        const montage = match?.montage
+        if (!match || !montage) return undefined
+        const parts = fromPlays(playsOf(montage.playIds))
+        return {
+          title: matchTitle(match),
+          meta: `Montage · ${count(montage.playIds.length, 'play')} · ${duration(montage.durationSec)}`,
+          picture: montage.picture,
+          baseSec: montage.durationSec,
+          kills: parts.kills,
+          feed: parts.feed,
+          plate: `${count(montage.playIds.length, 'play')} · ${score(match.score.us, match.score.them)}`,
+          weapon: parts.weapon,
+        }
+      }
+      case 'edit': {
+        const filled = edit(ref.editId)
+        if (!filled) return undefined
+        const parts = fromPlays(playsOf(filled.slots.flatMap((slot) => (slot.playId ? [slot.playId] : []))))
+        return {
+          title: filled.name,
+          meta: `${filled.genre} · ${filled.bpm} BPM · ${duration(filled.lengthSec)} · ${count(filled.slots.length, 'play')}`,
+          picture: filled.picture,
+          baseSec: filled.lengthSec,
+          kills: parts.kills,
+          feed: parts.feed,
+          plate: `${filled.name} · ${filled.genre}`,
+          weapon: parts.weapon,
+        }
+      }
+      case 'mix': {
+        const list = playsOf(mix.playIds)
+        if (list.length === 0) return undefined
+        const parts = fromPlays(list)
+        const length = list.reduce((sum, play) => sum + play.durationSec, 0)
+        return {
+          title: 'Your montage',
+          meta: `${count(list.length, 'play')} · ${duration(length)} · ${musicName(mix.music)}`,
+          picture: parts.picture ?? list[0]!.picture,
+          baseSec: length,
+          kills: parts.kills,
+          feed: parts.feed,
+          plate: `${count(list.length, 'play')} · ${count(parts.kills, 'kill')}`,
+          weapon: parts.weapon,
+        }
+      }
+      case 'cut': {
+        const match = matchOf(ref.matchId)
+        const cut = cuts.get(ref.matchId)
+        const all = killsOf(ref.matchId)
+        if (!match || !cut || cut.killIds.length === 0 || !all) return undefined
+        const picked = new Set(cut.killIds)
+        const rounds = all.rounds.filter((round) => round.kills.some((kill) => picked.has(kill.id)))
+        const kills = rounds.flatMap((round) => round.kills.filter((kill) => picked.has(kill.id)))
+        const length = cutLength(rounds.length, kills.length)
+        const best = strongestFirst(playsOf(match.playIds))[0]
+        return {
+          title: matchTitle(match),
+          meta: `${count(kills.length, 'kill')} · ${count(rounds.length, 'round')} · ${duration(length)} · ${musicName(cut.music)}`,
+          picture: best?.picture ?? match.picture,
+          baseSec: length,
+          kills: kills.length,
+          feed: kills.slice(0, 4).map(({ victim, weapon, headshot }) => ({ victim, weapon, headshot })),
+          plate: `${count(kills.length, 'kill')} · ${score(match.score.us, match.score.them)}`,
+          weapon: kills[0]?.weapon ?? '',
+        }
+      }
+    }
+  }
+
+  /** What is in a video changed: a made one is no longer this video, and making stops. */
+  const contentChanged = (ref: VideoRef) => {
+    const video = videos.get(refKey(ref))
+    if (!video) return
+    clearInterval(video.timer)
+    video.timer = undefined
+    if (video.job.state !== 'idle') video.job = { state: 'idle' }
+  }
+
+  return {
+    getEdits: () => Promise.resolve(SAMPLE_EDITS.map((seed) => fillEdit(seed, allPlays(), offsets.get(seed.id) ?? []))),
+    swapEditPlay: (editId, slot) => {
+      const list = [...(offsets.get(editId) ?? [])]
+      list[slot] = (list[slot] ?? 0) + 1
+      offsets.set(editId, list)
+      contentChanged({ kind: 'edit', editId })
+      changed()
+      return Promise.resolve()
+    },
+
+    getDrafts: () =>
+      Promise.resolve({
+        mix: { playIds: [...mix.playIds], music: mix.music },
+        cuts: Object.fromEntries([...cuts].map(([id, cut]) => [id, { killIds: [...cut.killIds], music: cut.music }])),
+        music: SAMPLE_MUSIC,
+      }),
+    setMix: (playIds, music) => {
+      const { plays } = library()
+      const next = playIds.filter((id, i) => plays[id] && playIds.indexOf(id) === i)
+      if (sorted(next) !== sorted(mix.playIds)) contentChanged({ kind: 'mix' })
+      mix = { playIds: next, music }
+      changed()
+      return Promise.resolve()
+    },
+    getMatchKills: (matchId) => Promise.resolve(killsOf(matchId)),
+    setCut: (matchId, killIds, music) => {
+      const known = new Set(killsOf(matchId)?.rounds.flatMap((round) => round.kills.map((kill) => kill.id)))
+      const next = [...new Set(killIds)].filter((id) => known.has(id))
+      if (sorted(next) !== sorted(cuts.get(matchId)?.killIds ?? [])) contentChanged({ kind: 'cut', matchId })
+      cuts.set(matchId, { killIds: next, music })
+      changed()
+      return Promise.resolve()
+    },
+
+    getVideo: (ref) => {
+      const base = describe(ref)
+      if (!base) return Promise.resolve(undefined)
+      const video = stateOf(ref)
+      const content = contentOf(ref)
+      const automatic = ref.kind === 'play' || ref.kind === 'montage'
+      // Plays and montages are made as they come in, with the player's look for every video.
+      const made = video.made && video.made.content === content ? video.made.settings : automatic ? defaults : undefined
+      const job: VideoJob = video.job.state === 'idle' && automatic ? { state: 'ready' } : video.job
+      return Promise.resolve({
+        ref,
+        ...base,
+        settings: video.settings ?? defaults,
+        everyVideo: video.everyVideo,
+        made,
+        job: job.state === 'ready' && !made ? { state: 'idle' } : job,
+        later: video.later,
+      })
+    },
+    saveVideo: (ref, settings, everyVideo) => {
+      const video = stateOf(ref)
+      video.settings = settings
+      video.everyVideo = everyVideo
+      if (everyVideo) defaults = settings
+      changed()
+      return Promise.resolve()
+    },
+    makeVideo: (ref) => {
+      const content = contentOf(ref)
+      if (!content) return Promise.reject(new Error('Nothing to make yet.'))
+      const video = stateOf(ref)
+      if (video.job.state === 'making') return Promise.resolve({ kind: 'making' })
+      // A play or a match's montage is made already; a new look for it is free.
+      const paid = ref.kind === 'play' || ref.kind === 'montage' ? 'free' : plan.charge(content)
+      if (paid === 'limit') return Promise.resolve({ kind: 'limit', nextFree: NEXT_VIDEOS })
+      const settings = video.settings ?? defaults
+      video.charged = paid === 'charged'
+      video.later = false
+      video.job = { state: 'making', progress: 0 }
+      if (!ctx.paused) {
+        const step = Math.max(10, Math.round(ctx.tickMs / 4))
+        video.timer = setInterval(() => {
+          if (video.job.state !== 'making') return
+          const progress = Math.min(1, video.job.progress + 0.125)
+          if (progress < 1) {
+            video.job = { state: 'making', progress }
+          } else {
+            clearInterval(video.timer)
+            video.timer = undefined
+            video.job = { state: 'ready' }
+            video.made = { settings, content }
+          }
+          changed()
+        }, step)
+      }
+      ctx.emit('studio', 'plan')
+      return Promise.resolve({ kind: 'making' })
+    },
+    cancelVideo: (ref) => {
+      const video = stateOf(ref)
+      if (video.job.state !== 'making') return Promise.resolve()
+      clearInterval(video.timer)
+      video.timer = undefined
+      video.job = { state: 'idle' }
+      if (video.charged) {
+        const content = contentOf(ref)
+        if (content) plan.state.made.delete(content)
+        plan.state.used = Math.max(0, plan.state.used - 1)
+        video.charged = false
+      }
+      ctx.emit('studio', 'plan')
+      return Promise.resolve()
+    },
+    setMakeLater: (ref, later) => {
+      stateOf(ref).later = later
+      changed()
+      return Promise.resolve()
+    },
+    requestVideoDownload: () => Promise.resolve({ kind: 'sample' }),
+
+    getLoadout: () => Promise.resolve({ groups: SAMPLE_LOADOUT_GROUPS, picks: { ...picks } }),
+    setLoadoutSkin: (slotId, skin) => {
+      const slot = SAMPLE_LOADOUT_GROUPS.flatMap((group) => group.slots).find((s) => s.id === slotId)
+      if (!slot) return Promise.reject(new Error(`No loadout slot ${slotId}.`))
+      const rest = Object.fromEntries(Object.entries(picks).filter(([id]) => id !== slotId))
+      picks = skin && skin !== slot.options[0] && slot.options.includes(skin) ? { ...rest, [slotId]: skin } : rest
+      changed()
+      return Promise.resolve()
+    },
+    resetLoadout: () => {
+      picks = {}
+      changed()
+      return Promise.resolve()
+    },
+  }
 }

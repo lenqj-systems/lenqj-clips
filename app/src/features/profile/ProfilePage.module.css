@@ -1,0 +1,29 @@
+.page {
+  padding-top: 40px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s18);
+}
+
+.matches {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.empty {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-top: 24px;
+  }
+
+  .sections {
+    gap: var(--s12);
+  }
+}

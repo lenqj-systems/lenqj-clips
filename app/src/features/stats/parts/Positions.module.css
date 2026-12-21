@@ -1,0 +1,336 @@
+/* Positions: where the player kills and dies, by area of the map. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-top: var(--s6);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: start;
+  gap: var(--s6);
+  padding-top: var(--s5);
+}
+
+.map {
+  --pad: var(--s5);
+}
+
+/* Beats the shared plan's own size and dots, whatever order the styles load in. */
+.planBox > [role='group'] {
+  width: 100%;
+}
+
+.planBox .kill,
+.planBox .death {
+  box-shadow: 0 0 0 2px var(--raised);
+}
+
+.planBox .kill {
+  background: var(--ink);
+}
+
+.planBox .death {
+  background: var(--death);
+}
+
+.planBox .inPicked {
+  box-shadow: 0 0 0 2px var(--hover);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s4) 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.key {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.keyDeath {
+  background: var(--death);
+}
+
+/* Areas */
+.areas {
+  --pad: 18px 14px 14px;
+}
+
+.columns,
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px 52px;
+  align-items: center;
+  gap: 10px;
+}
+
+.columns {
+  align-items: baseline;
+  padding: 0 12px 10px;
+}
+
+.columns span {
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.area:hover {
+  background: var(--raised);
+}
+
+.area[aria-pressed='true'] {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.areaName {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.areaName > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.areaName small {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.track {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.fillDeath {
+  background: var(--death);
+}
+
+.figure {
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.figureOn {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* The picked area's plays */
+.zone {
+  padding-top: 40px;
+}
+
+.zoneGrid {
+  margin-top: var(--s5);
+}
+
+.none {
+  margin: var(--s5) 0 0;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+/* A map with too few matches */
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+  margin-top: var(--s5);
+  --pad: 44px 48px;
+}
+
+.lockedMap {
+  margin: 0;
+  font-size: 44px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1;
+}
+
+.progress {
+  width: min(100%, 420px);
+}
+
+.progressTrack {
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+}
+
+.progress p {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.more {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.lockedButton {
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .filters {
+    display: block;
+    padding-top: var(--s4);
+  }
+
+  .choices {
+    flex-wrap: nowrap;
+    margin: 10px calc(var(--gutter) * -1) 0;
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .choices::-webkit-scrollbar {
+    display: none;
+  }
+
+  .choices > [role='group'] {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 14px;
+  }
+
+  .map {
+    --pad-phone: 10px;
+  }
+
+  .planBox > [role='group'] {
+    aspect-ratio: 1;
+  }
+
+  .planBox .kill,
+  .planBox .death {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+  }
+
+  .legend {
+    margin: 12px 4px 2px;
+  }
+
+  .key {
+    width: 8px;
+    height: 8px;
+  }
+
+  .areas {
+    --pad-phone: 14px 6px 8px;
+  }
+
+  .columns {
+    padding-bottom: 8px;
+  }
+
+  .columns span {
+    font-size: 12px;
+  }
+
+  .zone {
+    padding-top: 30px;
+  }
+
+  .zoneGrid {
+    margin-top: 14px;
+  }
+
+  .locked {
+    align-items: stretch;
+    gap: 14px;
+    margin-top: 14px;
+    --pad-phone: 26px 20px 22px;
+  }
+
+  .lockedMap {
+    font-size: 36px;
+  }
+
+  .lockedButton {
+    margin-top: 4px;
+  }
+}

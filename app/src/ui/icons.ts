@@ -25,6 +25,12 @@ export const ICONS = {
   flag: '<path d="M5 17.5V3"/><path d="M5 3.8h10l-2.2 3.6L15 11H5"/>',
   cut: '<circle cx="5.5" cy="14.5" r="2.5"/><circle cx="14.5" cy="14.5" r="2.5"/><path d="M7.3 12.6L15 3.5M12.7 12.6L5 3.5"/>',
   out: '<path d="M11 3.5h5.5V9M16.5 3.5L9 11"/><path d="M14 12v4.5H3.5V6H8"/>',
+  share: '<path d="M10 12.5V3.2M6.6 6.4L10 3l3.4 3.4"/><path d="M4.5 10.5v4.7c0 .8.7 1.5 1.5 1.5h8c.8 0 1.5-.7 1.5-1.5v-4.7"/>',
+  screen: '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5h6M10 13.5v3"/>',
+  swap: '<path d="M4 7h11M12 4l3 3-3 3"/><path d="M16 13H5M8 10l-3 3 3 3"/>',
+  reset: '<path d="M4 10a6 6 0 1 0 1.8-4.3"/><path d="M4 3.5v3.2h3.2"/>',
+  comment: '<path d="M4.5 4h11c.8 0 1.5.7 1.5 1.5v7c0 .8-.7 1.5-1.5 1.5H9l-3.5 3v-3h-1c-.8 0-1.5-.7-1.5-1.5v-7C3 4.7 3.7 4 4.5 4z"/>',
+  shield: '<path d="M10 2.5l6 2.2v4.6c0 4-2.6 6.7-6 8.2-3.4-1.5-6-4.2-6-8.2V4.7z"/>',
 } as const
 
 export type IconName = keyof typeof ICONS

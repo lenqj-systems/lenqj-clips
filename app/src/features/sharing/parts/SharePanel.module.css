@@ -1,0 +1,198 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.heading {
+  margin-bottom: 14px;
+  font-size: 26px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+
+/* Two format tiles side by side: the chosen one is Raised Ash with a Bone Ink ring and a ticked check. */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--r-row);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.tile:hover {
+  border-color: var(--outline);
+}
+
+.tile[aria-checked='true'] {
+  border-color: var(--ink);
+  background: var(--raised);
+}
+
+.shape {
+  display: block;
+  margin-bottom: 14px;
+  border: 1.8px solid currentColor;
+  border-radius: 4px;
+}
+
+.wide {
+  width: 22px;
+  height: 13px;
+  margin-top: 4px;
+}
+
+.tall {
+  width: 13px;
+  height: 22px;
+  margin-top: -2px;
+  margin-bottom: 11px;
+}
+
+.check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--r-pill);
+}
+
+.tile[aria-checked='true'] .check {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.tileLabel {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.tileUse {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* What the chosen format does */
+.format {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--ground);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.address > svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.addressText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.small {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.story {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.storyLine {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* Post to: a row per site */
+.postTo {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--raised);
+}
+
+.postToTitle {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowName {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.rowLine {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.auto {
+  align-self: flex-start;
+  margin-top: 2px;
+  border-top: 0;
+}

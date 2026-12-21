@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { pathTo } from '../../app/features'
 import { useHashScroll } from '../../app/useHashScroll'
 import { useCommunity } from '../../data/hooks'
 import { ago, compact, duration } from '../../domain/format'
@@ -6,7 +8,6 @@ import type { Clip, Creator, TrendingPeriod } from '../../domain/types'
 import { FollowButton } from '../../parts/FollowButton'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { ClipCard } from '../../ui/ClipCard'
-import { LowerThird } from '../../ui/LowerThird'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Section } from '../../ui/Section'
@@ -14,6 +15,7 @@ import { useNow } from '../../ui/useNow'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { clipItem, clipLine } from '../../viewer/items'
+import { FeatureCard } from './parts/FeatureCard'
 import styles from './CommunitySections.module.css'
 
 const PERIODS: readonly ChipOption<TrendingPeriod>[] = [
@@ -68,30 +70,7 @@ export function CommunitySections() {
 
       <Section id="fragmovies" title="Fragmovies">
         <div className={styles.fragmovies}>
-          {top && (
-            <button
-              type="button"
-              className={styles.feature}
-              onClick={() => open(data?.fragmovies ?? [], 0)}
-              aria-label={`Watch ${top.title} by ${top.creator.name}, ${clipLine(top)}, ${duration(top.durationSec)}`}
-            >
-              <Frame ratio="16 / 9" radius="var(--r-row)">
-                <Picture picture={top.picture} alt="" />
-                <Pill numeric className={styles.featureDuration}>
-                  {duration(top.durationSec)}
-                </Pill>
-                <LowerThird
-                  name={top.creator.name}
-                  avatar={top.creator.avatar}
-                  title={top.title}
-                  meta={clipLine(top)}
-                  size={phone ? 'md' : 'lg'}
-                  animate={false}
-                  className={styles.band}
-                />
-              </Frame>
-            </button>
-          )}
+          {top && <FeatureCard clip={top} meta={clipLine(top)} onOpen={() => open(data?.fragmovies ?? [], 0)} />}
           <ol className={styles.ranked}>
             {rest.map((clip, index) => (
               <li key={clip.id}>
@@ -149,7 +128,9 @@ export function CommunitySections() {
   )
 }
 
+/** A creator's portrait and name open their page; Follow sits over that link. */
 function CreatorCard({ creator }: { creator: Creator }) {
+  const to = pathTo('creator', { creatorId: creator.id })
   return (
     <li className={styles.creator}>
       <Frame ratio="1 / 1" radius="var(--r-row)">
@@ -162,11 +143,21 @@ function CreatorCard({ creator }: { creator: Creator }) {
         )}
       </Frame>
       <div className={styles.creatorRow}>
-        <div>
-          <p className={styles.creatorName}>{creator.name}</p>
+        <div className={styles.creatorText}>
+          <p className={styles.creatorName}>
+            {to ? (
+              <Link to={to} className={styles.creatorLink}>
+                {creator.name}
+              </Link>
+            ) : (
+              creator.name
+            )}
+          </p>
           <p className={`${styles.creatorMeta} num`}>{compact(creator.followers)} followers</p>
         </div>
-        <FollowButton creator={creator} />
+        <span className={styles.follow}>
+          <FollowButton creator={creator} />
+        </span>
       </div>
     </li>
   )

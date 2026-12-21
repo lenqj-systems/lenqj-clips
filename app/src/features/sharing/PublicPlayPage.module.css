@@ -1,0 +1,323 @@
+/* The video and its conversation on the left, more from the player on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 36px;
+  align-items: start;
+  padding-top: 28px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 0 20px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.title {
+  font-size: 36px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+
+.views {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.small {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* Who made it, then what a viewer can do */
+.byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding: 20px 0 8px;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ownerLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ownerLink:hover .ownerName {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.ownerText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ownerName {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.repCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 4px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+/* Comments */
+.comments {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.commentsTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.commentList {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.commentText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.commentHead {
+  line-height: 1.3;
+}
+
+.commentName {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.commentBody {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.commentSignIn {
+  margin-top: 6px;
+}
+
+/* More from the player */
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.moreTitle {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.moreList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moreRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.moreRow:hover .moreName {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.moreThumb {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 168px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+.moreDuration {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+
+.moreText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.moreName {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 24px 24px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.ctaTitle {
+  font-size: 30px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 96px;
+}
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .layout {
+    gap: 40px;
+    padding-top: 0;
+  }
+
+  .titles {
+    padding: 18px 0 16px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .views {
+    font-size: 14px;
+  }
+
+  .byline {
+    padding-top: 16px;
+  }
+
+  .owner {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* +rep and Copy link share the row. */
+  .actions {
+    width: 100%;
+  }
+
+  .actions > * {
+    flex: 1;
+  }
+
+  .repCount {
+    justify-content: center;
+  }
+
+  .commentSignIn {
+    align-self: stretch;
+  }
+
+  .moreThumb {
+    width: 128px;
+  }
+
+  .moreName {
+    font-size: 15px;
+  }
+
+  .cta {
+    padding: 22px 18px 18px;
+  }
+
+  .ctaTitle {
+    font-size: 26px;
+  }
+
+  .missing {
+    padding-top: 48px;
+  }
+}

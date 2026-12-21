@@ -1,0 +1,56 @@
+/* A panel of Stats: a chart, a list of bars. Surface, 20px corners, no shadow. A panel that needs
+   other insets sets --pad (and --pad-phone), so it never depends on which stylesheet loads last. */
+.panel {
+  min-width: 0;
+  padding: var(--pad, 22px 26px);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sub {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.sub b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Chips a size down, inside a panel or beside a heading. */
+.chips > button {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: var(--pad-phone, 18px 16px);
+    border-radius: 18px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .sub {
+    font-size: 13px;
+  }
+
+  .chips > button {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}

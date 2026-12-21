@@ -19,38 +19,6 @@
   align-items: start;
 }
 
-.feature {
-  position: relative;
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-row);
-  background: transparent;
-  color: inherit;
-  text-align: left;
-}
-
-.feature .band {
-  position: absolute;
-  bottom: 26px;
-  left: 24px;
-}
-
-.featureDuration {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-
-.feature:hover .band,
-.feature:focus-visible .band {
-  translate: 0 -2px;
-}
-
-.band {
-  transition: translate var(--fast) var(--ease);
-}
-
 .ranked {
   display: flex;
   flex-direction: column;
@@ -128,10 +96,48 @@
 }
 
 .creator {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+}
+
+/* The name's link covers the whole card; Follow sits above it. */
+.creatorLink {
+  color: inherit;
+}
+
+.creatorLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-row);
+}
+
+.creatorLink:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.creatorLink:focus-visible {
+  outline: none;
+}
+
+.creatorLink:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.creatorText {
+  min-width: 0;
+}
+
+.follow {
+  position: relative;
+  z-index: 1;
 }
 
 .creatorPicture {
@@ -229,11 +235,6 @@
 
   .creatorName {
     font-size: 18px;
-  }
-
-  .feature .band {
-    bottom: 16px;
-    left: 12px;
   }
 
   .row {

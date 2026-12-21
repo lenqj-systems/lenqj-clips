@@ -1,0 +1,355 @@
+/* Page head */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 48px 0 28px;
+}
+
+.lede {
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+/* Two providers side by side: the codes card is the wider one. */
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 28px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+
+.brings {
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+/* The codes */
+.form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 24px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.formButtons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.textLink:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.checking {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  background: var(--raised);
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+/* Linked: the newest match, the switch, then the quiet actions */
+.latest {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: var(--r-row);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+a.latest {
+  transition: background-color var(--fast) var(--ease);
+}
+
+a.latest:hover {
+  background: var(--hover);
+  text-decoration: none;
+}
+
+.latestPicture {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #000;
+}
+
+.latestText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.latestTitle {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.latestLine {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.latestLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding-right: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.latestLink:hover {
+  color: #fff;
+}
+
+.latestGo {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.switch {
+  margin-top: 18px;
+}
+
+.quiet {
+  display: flex;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--raised);
+}
+
+/* The extension */
+.extensionStart {
+  margin-top: 24px;
+}
+
+.added {
+  margin-top: 24px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.extensionEnd {
+  margin-top: 12px;
+}
+
+.elsewhere {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.elsewhere > svg {
+  flex: none;
+}
+
+/* Upload stays open */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 26px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.footLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.footLink:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding-right: 8px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .head {
+    gap: 10px;
+    padding: 2px 0 22px;
+  }
+
+  .lede {
+    font-size: 15px;
+  }
+
+  /* The cards reach 14px from the screen's edges, as on the board. */
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-inline: -6px;
+  }
+
+  .card {
+    padding: 22px 18px;
+  }
+
+  .cardTitle {
+    font-size: 26px;
+  }
+
+  .brings {
+    margin-top: 6px;
+  }
+
+  .form {
+    margin-top: 20px;
+  }
+
+  .fields {
+    gap: 12px;
+  }
+
+  .formEnd {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .textLink {
+    align-self: flex-start;
+  }
+
+  .formButtons {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .submit {
+    width: 100%;
+  }
+
+  .latest {
+    gap: 12px;
+    margin-top: 20px;
+    padding: 10px 12px 10px 10px;
+  }
+
+  .latestPicture {
+    width: 80px;
+    border-radius: var(--r-sm);
+  }
+
+  .switch {
+    margin-top: 14px;
+  }
+
+  .quiet {
+    gap: 22px;
+    padding-top: 4px;
+  }
+
+  .quiet > button {
+    font-size: 15px;
+  }
+
+  .added {
+    margin-top: 16px;
+  }
+
+  .foot {
+    display: block;
+    padding-top: 24px;
+  }
+
+  .footLink {
+    display: flex;
+    width: fit-content;
+  }
+}

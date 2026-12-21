@@ -1,0 +1,534 @@
+/* Pieces shared by the Studio and Premium screens. */
+
+/* A side panel: Surface, 20px corners, flat. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding: 22px 22px 24px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 32px;
+}
+
+.panelTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* "‹ Studio" above a page title. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-left: -4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color var(--fast) var(--ease);
+}
+
+.back:hover {
+  color: #fff;
+}
+
+/* Page head: back link, title and the line under it. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 28px 0 28px;
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+}
+
+/* Studio's sections as tabs: links, the current one Bone Ink with a red bar. */
+.nav {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--raised);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 550;
+  transition: color var(--fast) var(--ease);
+}
+
+.navLink:hover {
+  color: #fff;
+}
+
+.navLink[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.navLink[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red);
+}
+
+.intro {
+  margin-bottom: 24px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* Free videos left: three segments, Bone Ink left, Hairline used. */
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.counterRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+}
+
+.segment {
+  width: 20px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--hairline);
+}
+
+.segment[data-left='true'] {
+  background: var(--ink);
+}
+
+.counterText {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.premiumLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.premiumLink:hover {
+  color: #fff;
+}
+
+/* The limit moment. */
+.limit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.limitText {
+  margin: 0 0 4px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.limitText strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--r-row);
+  background: var(--raised);
+}
+
+.savedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.savedText span:last-child {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Making a video. */
+.make {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.makeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.makeRow > :first-child {
+  flex: 1;
+}
+
+.note {
+  min-height: 20px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Phone: the next step stays at the bottom, above the tab bar. */
+.dock {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--gutter) 14px;
+  border-top: 1px solid var(--raised);
+  background: var(--ground);
+}
+
+.dockSpace {
+  height: 96px;
+}
+
+/* A two-way choice in one track: Monthly / Yearly, Intro / Outro. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.segmentedOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 650;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.segmentedOption:hover {
+  color: #fff;
+}
+
+.segmentedOption[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.segmentedNote {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.segmentedOption[aria-checked='true'] .segmentedNote {
+  color: var(--hover);
+}
+
+/* A switch row: title and note on the left, the 46 x 26 switch on the right. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--raised);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.switchTitle {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.switchNote {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.switchTrack {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--hairline);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.switchKnob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  transition:
+    transform var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.switchRow[aria-checked='true'] .switchTrack {
+  background: var(--ink);
+}
+
+.switchRow[aria-checked='true'] .switchKnob {
+  background: var(--ground);
+  transform: translateX(20px);
+}
+
+.switchRow:focus-visible .switchTrack {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The waveform of a track, with the plays' spots marked on it. */
+.wave {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  position: relative;
+}
+
+.bar {
+  flex: 1;
+  min-width: 1px;
+  border-radius: 2px;
+  background: var(--hairline);
+}
+
+.marks {
+  position: relative;
+  height: 26px;
+}
+
+.mark {
+  position: absolute;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mark[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.markLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--red);
+}
+
+.markLine[data-empty='true'] {
+  background: var(--outline);
+}
+
+.markLine[data-on='true'] {
+  background: var(--ink);
+}
+
+/* A row in a list of plays or kills: thumbnail, text, action. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: var(--r-row);
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMeta {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumb {
+  flex: none;
+  width: 56px;
+}
+
+.num {
+  flex: none;
+  width: 22px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 18px;
+  border: 1.5px dashed var(--hairline);
+  border-radius: var(--r-row);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.empty strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color var(--fast) var(--ease);
+}
+
+.alignCenter {
+  align-self: center;
+}
+
+.textButton:hover {
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .head {
+    padding: 16px 0 20px;
+  }
+
+  .counter {
+    align-items: flex-start;
+  }
+
+  .segment {
+    width: 18px;
+  }
+
+  .panel {
+    padding: 18px 16px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchKnob {
+    transition: none;
+  }
+}

@@ -1,0 +1,280 @@
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { pathTo } from '../../../app/features'
+import { platforms } from '../../../config/destinations'
+import { useAdapter } from '../../../data/hooks'
+import type { PlatformStatus, PostStatus } from '../../../domain/sharing'
+import type { DownloadTarget, Player } from '../../../domain/types'
+import { Button, ButtonLink } from '../../../ui/Button'
+import { cx } from '../../../ui/cx'
+import { Icon } from '../../../ui/Icon'
+import { useNotice } from '../../../ui/notice'
+import type { ViewerItem } from '../../../viewer/types'
+import { StatusPill } from '../../connect/parts/StatusPill'
+import { useKeepFocus } from '../../connect/parts/useKeepFocus'
+import { usePublicAddress } from '../usePublicAddress'
+import { useShare } from '../useSharing'
+import { CopyLinkButton } from './CopyLinkButton'
+import styles from './SharePanel.module.css'
+import { StoryCard } from './StoryCard'
+
+export type ShareFormat = 'link' | 'story'
+
+const FORMATS: readonly { id: ShareFormat; label: string; use: string }[] = [
+  { id: 'link', label: 'Link', use: 'Chats and Discord' },
+  { id: 'story', label: 'Story', use: '9:16 for Instagram' },
+]
+
+const LAST_FORMAT_KEY = 'lenqj.share.format'
+
+/** The panel opens on the format used last. */
+function lastFormat(): ShareFormat {
+  try {
+    return window.localStorage.getItem(LAST_FORMAT_KEY) === 'story' ? 'story' : 'link'
+  } catch {
+    return 'link'
+  }
+}
+
+function rememberFormat(format: ShareFormat) {
+  try {
+    window.localStorage.setItem(LAST_FORMAT_KEY, format)
+  } catch {
+    // Remembering is a nicety; without storage the panel opens on Link.
+  }
+}
+
+interface SharePanelProps {
+  item: ViewerItem
+  target: DownloadTarget
+  player: Player
+  /** The story's width: a miniature in the phone's sheet. */
+  storyWidth: number
+  /** The panel's own heading; a sheet has its title already. */
+  heading?: string
+  headingId?: string
+}
+
+/** Share one of the player's own videos: its link or its story, then the sites it can go to. */
+export function SharePanel({ item, target, player, storyWidth, heading, headingId }: SharePanelProps) {
+  const adapter = useAdapter()
+  const notice = useNotice()
+  const [format, setFormat] = useState<ShareFormat>(lastFormat)
+  const [downloading, setDownloading] = useState(false)
+  const tiles = useRef<(HTMLButtonElement | null)[]>([])
+  const link = usePublicAddress(pathTo('play-public', { playId: target.id }))
+  const page = usePublicAddress(pathTo('profile', { handle: player.id }))
+  const sharingPath = pathTo('sharing')
+  // Download story and Post turn off or give way once pressed: the focus stays in the panel, so
+  // Escape still closes the panel and not the viewer.
+  const [keepRef, arm] = useKeepFocus<HTMLDivElement>()
+
+  const choose = (next: ShareFormat) => {
+    setFormat(next)
+    rememberFormat(next)
+  }
+
+  // The format tiles are one choice: the arrows move it, as in any group of radio buttons.
+  const onTilesKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
+    if (!keys.includes(event.key)) return
+    event.preventDefault()
+    const at = FORMATS.findIndex((f) => f.id === format)
+    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+    const nextIndex = (at + step + FORMATS.length) % FORMATS.length
+    const next = FORMATS[nextIndex]
+    if (!next) return
+    choose(next.id)
+    tiles.current[nextIndex]?.focus()
+  }
+
+  const publish = () => {
+    adapter.sharing.publish(target).catch(() => notice('The link doesn’t open yet. Try again.'))
+  }
+
+  const downloadStory = () => {
+    arm()
+    setDownloading(true)
+    adapter.sharing.requestStory(target).then(
+      (result) => {
+        setDownloading(false)
+        if (result.kind === 'ready') {
+          const anchor = document.createElement('a')
+          anchor.href = result.url
+          anchor.download = ''
+          anchor.click()
+        } else notice('Sample content: no file to download.')
+        publish()
+      },
+      () => {
+        setDownloading(false)
+        notice('The story didn’t download. Try again.')
+      },
+    )
+  }
+
+  return (
+    <div ref={keepRef} tabIndex={-1} className={styles.panel}>
+      {heading && (
+        <h2 id={headingId} className={styles.heading}>
+          {heading}
+        </h2>
+      )}
+
+      <div role="radiogroup" aria-label="Share as" className={styles.tiles} onKeyDown={onTilesKeyDown}>
+        {FORMATS.map((option, index) => {
+          const on = option.id === format
+          return (
+            <button
+              key={option.id}
+              ref={(node) => {
+                tiles.current[index] = node
+              }}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on ? 0 : -1}
+              className={styles.tile}
+              onClick={() => choose(option.id)}
+            >
+              <span aria-hidden="true" className={cx(styles.shape, option.id === 'story' ? styles.tall : styles.wide)} />
+              <span aria-hidden="true" className={styles.check}>
+                {on && <Icon name="check" size={12} stroke={2.6} />}
+              </span>
+              <span className={styles.tileLabel}>{option.label}</span>
+              <span className={styles.tileUse}>{option.use}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {format === 'link' ? (
+        <div className={styles.format}>
+          {link && (
+            <>
+              <p className={styles.address}>
+                <Icon name="link" size={16} />
+                <span className={styles.addressText}>{link.label}</span>
+              </p>
+              <CopyLinkButton url={link.url} variant="next" block withIcon={false} onCopied={publish} />
+            </>
+          )}
+          <p className={styles.small}>Anyone with the link can watch it.</p>
+        </div>
+      ) : (
+        <div className={styles.format}>
+          <div className={styles.story}>
+            <StoryCard
+              picture={item.picture}
+              name={item.band.name}
+              avatar={item.band.avatar}
+              title={item.title}
+              meta={item.band.meta}
+              address={page?.label ?? player.name}
+              width={storyWidth}
+            />
+            <p className={styles.storyLine}>With your name and link on it.</p>
+          </div>
+          <Button variant="next" block icon="download" disabled={downloading} aria-busy={downloading || undefined} onClick={downloadStory}>
+            {downloading ? 'Downloading story' : 'Download story'}
+          </Button>
+        </div>
+      )}
+
+      <PostTo target={target} sharingPath={sharingPath} arm={arm} />
+
+      {sharingPath && (
+        <ButtonLink to={sharingPath} variant="text" iconEnd="arrow" className={styles.auto}>
+          Post automatically
+        </ButtonLink>
+      )}
+    </div>
+  )
+}
+
+/** A row per site: post there, or link it first on Sharing. */
+function PostTo({ target, sharingPath, arm }: { target: DownloadTarget; sharingPath: string | undefined; arm: () => void }) {
+  const adapter = useAdapter()
+  const notice = useNotice()
+  const share = useShare(target)
+  const titleId = useId()
+  const rows = share.data?.platforms ?? []
+
+  const post = (platform: string) => {
+    arm()
+    adapter.sharing.postTo(platform, target).catch(() => notice('That didn’t post. Try again.'))
+  }
+
+  return (
+    <section aria-labelledby={titleId} className={styles.postTo}>
+      <h3 id={titleId} className={styles.postToTitle}>
+        Post to
+      </h3>
+      <ul className={styles.rows}>
+        {platforms().map((destination) => {
+          const row = rows.find((r) => r.platform === destination.id)
+          if (!row) return null
+          const line = rowLine(row.status, row.post, row.account, destination.platform)
+          return (
+            <li key={destination.id} className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowName}>{destination.name}</span>
+                <span className={styles.rowLine}>{line}</span>
+              </span>
+              <RowAction
+                name={destination.name}
+                status={row.status}
+                post={row.post}
+                sharingPath={sharingPath}
+                onPost={() => post(destination.id)}
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function rowLine(
+  status: PlatformStatus,
+  post: PostStatus | undefined,
+  account: string | undefined,
+  copy: { uploading: string; live: string },
+): string {
+  if (status === 'signing-in') return 'Signing in'
+  if (status === 'off') return 'Not linked'
+  if (post?.kind === 'posting') return copy.uploading
+  if (post?.kind === 'live') return copy.live
+  if (post?.kind === 'failed') return 'Couldn’t post'
+  return account ? `Linked as ${account}` : 'Linked'
+}
+
+interface RowActionProps {
+  name: string
+  status: PlatformStatus
+  post: PostStatus | undefined
+  sharingPath: string | undefined
+  onPost: () => void
+}
+
+function RowAction({ name, status, post, sharingPath, onPost }: RowActionProps) {
+  if (status === 'signing-in') return null
+  if (status === 'off')
+    return sharingPath ? (
+      <ButtonLink to={sharingPath} size="sm" aria-label={`Link ${name}`}>
+        Link
+      </ButtonLink>
+    ) : null
+  if (post?.kind === 'live') return <StatusPill tone="on">Posted</StatusPill>
+  if (post?.kind === 'posting')
+    return (
+      <Button size="sm" disabled aria-busy="true">
+        Posting
+      </Button>
+    )
+  return (
+    <Button size="sm" aria-label={`${post?.kind === 'failed' ? 'Try again on' : 'Post to'} ${name}`} onClick={onPost}>
+      {post?.kind === 'failed' ? 'Try again' : 'Post'}
+    </Button>
+  )
+}

@@ -1,6 +1,18 @@
-/**
- * Premium: The player's plan: free videos left this month, Premium, and the subscription.
- * The Premium area fills this in; screens reach it as `adapter.plan`.
- */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- grows with the Premium screens
-export interface PlanData {}
+import type { Billing, Brand, Plan } from '../../domain/plan'
+import type { DownloadResult } from '../../domain/types'
+
+/** The player's plan: Premium, its payments and receipts, the intro and outro. Told on the 'plan' topic. */
+export interface PlanData {
+  /** The plan and its prices. Signed out, the Free plan with nothing used. */
+  getPlan(): Promise<Plan>
+  /** Opens the payment page and answers once Premium is paid. */
+  checkout(billing: Billing): Promise<void>
+  /** Opens the payment page for a new card and answers when the player is back. */
+  changeCard(): Promise<void>
+  /** Monthly Premium turns yearly at the next payment, or stays monthly. */
+  setYearlyNext(yearly: boolean): Promise<void>
+  /** Premium ends at the next payment date, or renews again. */
+  setEnding(ending: boolean): Promise<void>
+  setBrand(brand: Brand): Promise<void>
+  requestReceipt(receiptId: string): Promise<DownloadResult>
+}

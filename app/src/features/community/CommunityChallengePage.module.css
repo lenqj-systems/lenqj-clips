@@ -1,0 +1,263 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s18);
+}
+
+/* The panel, and on a phone the leader right under it. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The challenge on a Surface panel: what counts on the left, the leader or your plays on the right. */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 48px;
+  align-items: center;
+  padding: 40px 40px 40px 48px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.panelPicking {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.title {
+  text-wrap: balance;
+}
+
+.rule {
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.small {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.entered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.statusIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.play {
+  font-weight: 750;
+}
+
+.side {
+  min-width: 0;
+}
+
+/* The player's plays to choose from. */
+.picks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 14px;
+  padding: 0;
+}
+
+.pickRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* The best entries: six tall cards across; a sideways row on a phone. */
+.entries {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Last week's winner, one row on a Surface. */
+.last {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  max-width: 760px;
+  padding: 10px 24px 10px 10px;
+  border: 0;
+  border-radius: var(--r-frame);
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.last:hover {
+  background: var(--raised);
+}
+
+.lastText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lastTitle {
+  font-size: 26px;
+  font-stretch: var(--wide);
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.lastLine {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.last:hover .lastTitle,
+.last:focus-visible .lastTitle {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* On a phone the choice rises in a sheet. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet .pickRow {
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sheet .small {
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .panel,
+  .panelPicking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: var(--s12);
+  }
+
+  .panel {
+    padding: 24px 20px;
+    border-radius: var(--r-frame);
+  }
+
+  .about {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .rule {
+    font-size: 16px;
+  }
+
+  .action {
+    align-items: stretch;
+    margin-top: 12px;
+  }
+
+  .entries {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .entries::-webkit-scrollbar {
+    display: none;
+  }
+
+  .entries > * {
+    flex: 0 0 148px;
+    scroll-snap-align: start;
+  }
+
+  .last {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 14px;
+    padding: 8px 14px 8px 8px;
+  }
+
+  .lastTitle {
+    font-size: 20px;
+  }
+
+  .lastLine {
+    font-size: 13px;
+  }
+}

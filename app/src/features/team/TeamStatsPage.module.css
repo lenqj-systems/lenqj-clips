@@ -1,0 +1,259 @@
+.empty {
+  padding-top: 32px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.span {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.tiles {
+  margin-top: 24px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 28px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 26px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.players {
+  margin-top: 24px;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Maps: name and record, the matches won as a bar, its share, then rounds won on each side. */
+.mapRow {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr) 56px 64px 64px;
+  gap: 16px;
+  align-items: center;
+  min-height: 63px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.mapHead {
+  min-height: 24px;
+  border-bottom: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.mapText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowLabel {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rowSub {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.right {
+  text-align: right;
+}
+
+.strong {
+  font-weight: 750;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.foot {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* Rounds won: a group a question, a row an answer. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+
+.groupLabel {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rateRow {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 128px;
+  gap: 16px;
+  align-items: center;
+  min-height: 42px;
+  border-bottom: 1px solid var(--raised);
+}
+
+.rate {
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Players */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  height: 54px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table thead th {
+  height: 36px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.table th:first-child {
+  width: 40%;
+  text-align: left;
+}
+
+.you th,
+.you td {
+  background: var(--raised);
+}
+
+.you th:first-child {
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+
+.you td:last-child {
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.whoName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 18px;
+  }
+
+  .span {
+    font-size: 13px;
+  }
+
+  .tiles {
+    margin-top: 16px;
+  }
+
+  .panels {
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .mapRow {
+    grid-template-columns: 104px minmax(0, 1fr) 84px;
+    gap: 12px;
+    min-height: 60px;
+  }
+
+  .mapRow > :last-child {
+    text-align: right;
+  }
+
+  .rowLabel {
+    font-size: 15px;
+  }
+
+  .rowSub {
+    font-size: 12px;
+  }
+
+  .rateRow {
+    grid-template-columns: 96px minmax(0, 1fr) 106px;
+    gap: 10px;
+  }
+
+  .rate {
+    font-size: 13px;
+  }
+
+  .players {
+    margin-top: 16px;
+  }
+
+  .table th,
+  .table td {
+    height: 46px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .table th:first-child {
+    width: auto;
+  }
+
+  .who {
+    gap: 10px;
+  }
+}
