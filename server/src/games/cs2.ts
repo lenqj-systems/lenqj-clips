@@ -28,6 +28,7 @@ const MAPS: Readonly<Record<string, string>> = { dust2: 'Dust II' }
 /** Where players say it another way than the demo parser. */
 const WEAPONS: Readonly<Record<string, string>> = {
   M4A1: 'M4A1-S',
+  'Desert Eagle': 'Deagle',
   'Zeus x27': 'Zeus',
   'CZ75 Auto': 'CZ75',
   'R8 Revolver': 'R8',

@@ -20,8 +20,13 @@ describe('the words for a match and a play', () => {
   })
 
   it('puts a play in its round, with its weapon when the demo has one', () => {
-    expect(roundFacts({ round: 17, weapon: 'AK-47' })).toEqual(['Round 17', 'AK-47'])
-    expect(roundFacts({ round: 17, weapon: '' })).toEqual(['Round 17'])
+    const play = { title: 'Ace through banana', round: 17, weapon: 'AK-47' }
+    expect(roundFacts(play)).toEqual(['Round 17', 'AK-47'])
+    expect(roundFacts({ ...play, weapon: '' })).toEqual(['Round 17'])
+  })
+
+  it('does not say the weapon again when the play is named by it', () => {
+    expect(roundFacts({ title: '3K with the AK-47', round: 12, weapon: 'AK-47' })).toEqual(['Round 12'])
   })
 
   it('names a map the site does not know yet by its id', () => {

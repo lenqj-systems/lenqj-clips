@@ -9,8 +9,13 @@ export function matchTitle(match: Pick<Match, 'gameId' | 'mapId' | 'score'>): st
 }
 
 /** A play inside its match: "Round 17" and "AK-47". */
-export function roundFacts(play: Pick<Play, 'round' | 'weapon'>): string[] {
-  return known(`Round ${play.round}`, play.weapon)
+export function roundFacts(play: Pick<Play, 'round' | 'weapon' | 'title'>): string[] {
+  return known(`Round ${play.round}`, weaponFact(play))
+}
+
+/** The weapon, unless the play is named by it: "3K with the AK-47" does not say it twice. */
+export function weaponFact(play: Pick<Play, 'weapon' | 'title'>): string | undefined {
+  return play.title.includes(play.weapon) ? undefined : play.weapon
 }
 
 /** "FACEIT, 5 Dec": where a match was played and when, one phrase. */

@@ -254,10 +254,14 @@ export class Community {
     }
   }
 
-  /** What the band over a video says under its title: "Inferno, round 17", "AK-47", "5 kills"; or "Montage", "7 plays". */
+  /**
+   * What the band over a video says under its title: "Inferno, round 17", "AK-47", "5 kills"; or "Montage", "7 plays".
+   * A play named by its weapon does not say it twice.
+   */
   #facts(row: PostedRow, match: MatchRow): string[] {
     if (row.kind === 'montage') return ['Montage', count(this.#playsIn(row), 'play')]
-    return known(`${mapName(match)}, round ${row.round}`, row.weapon, row.kills > 0 && count(row.kills, 'kill'))
+    const weapon = !row.title.includes(row.weapon) && row.weapon
+    return known(`${mapName(match)}, round ${row.round}`, weapon, row.kills > 0 && count(row.kills, 'kill'))
   }
 
   #playsIn(row: PostedRow): number {

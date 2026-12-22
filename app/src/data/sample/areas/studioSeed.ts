@@ -118,7 +118,7 @@ export const SAMPLE_LOADOUT_GROUPS: Loadout['groups'] = [
   {
     name: 'Pistols',
     slots: [
-      { id: 'deagle', name: 'Desert Eagle', options: ['Default', 'Blaze', 'Printstream', 'Code Red', 'Kumicho Dragon'] },
+      { id: 'deagle', name: 'Deagle', options: ['Default', 'Blaze', 'Printstream', 'Code Red', 'Kumicho Dragon'] },
       { id: 'usp', name: 'USP-S', options: ['Default', 'Kill Confirmed', 'Neo-Noir', 'Printstream', 'Orion'] },
       { id: 'glock', name: 'Glock-18', options: ['Default', 'Fade', 'Water Elemental', 'Vogue', 'Neo-Noir'] },
     ],

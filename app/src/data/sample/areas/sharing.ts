@@ -1,6 +1,6 @@
 import { autoPosts, destinations, platforms } from '../../../config/destinations'
-import { count } from '../../../domain/format'
-import { mapName, matchTitle } from '../../../domain/library'
+import { count, known } from '../../../domain/format'
+import { mapName, matchTitle, weaponFact } from '../../../domain/library'
 import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard } from '../../../domain/sharing'
 import type { Creator, DownloadTarget, Match, Play } from '../../../domain/types'
 import type { SharingData } from '../../areas/sharing'
@@ -128,7 +128,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       return montage ? ['Montage', count(montage.playIds.length, 'play')] : []
     }
     const { play } = video
-    return [`${mapName(play.gameId, play.mapId)}, round ${play.round}`, play.weapon, count(play.kills, 'kill')]
+    return known(`${mapName(play.gameId, play.mapId)}, round ${play.round}`, weaponFact(play), count(play.kills, 'kill'))
   }
 
   const publicCount = (kind: DownloadTarget['kind']) => ctx.publicVideos.list().filter((v) => findVideo(v.id)?.kind === kind).length

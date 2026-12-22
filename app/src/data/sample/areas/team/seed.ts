@@ -36,7 +36,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
         plays: [
           mp('h1', '3K', '3K in banana', 2, 'AK-47', 13, pic('c04', '28% 50%'), 3, ['3k']),
           mp('h2', '3K', '3K in apartments', 5, 'AK-47', 14, pic('c05', '35% 50%'), 3, ['3k']),
-          mp('h3', 'Deagle', 'Deagle double on A', 13, 'Desert Eagle', 8, pic('c06', '75% 50%'), 2, ['pistol']),
+          mp('h3', 'Deagle', 'Deagle double on A', 13, 'Deagle', 8, pic('c06', '75% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -94,7 +94,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'mihu',
         plays: [
-          mp('w1', 'Deagle', 'Deagle double on B', 8, 'Desert Eagle', 8, pic('c03', '20% 50%'), 2, ['pistol']),
+          mp('w1', 'Deagle', 'Deagle double on B', 8, 'Deagle', 8, pic('c03', '20% 50%'), 2, ['pistol']),
         ],
       },
       { name: 'kapa', plays: [] },
@@ -120,7 +120,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
         name: 'mihu',
         plays: [
           mp('inf1-mihu0', '3K', '3K on long A', 5, 'AK-47', 12, pic('c10', '11% 50%'), 3, ['3k']),
-          mp('inf1-mihu1', 'Deagle', 'Deagle double at the toilets', 11, 'Desert Eagle', 9, pic('c09', '34% 50%'), 2, ['pistol']),
+          mp('inf1-mihu1', 'Deagle', 'Deagle double at the toilets', 11, 'Deagle', 9, pic('c09', '34% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -217,7 +217,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'kapa',
         plays: [
-          mp('anc-kapa0', 'Deagle', 'Deagle double in mid', 18, 'Desert Eagle', 7, pic('c18', '20% 50%'), 2, ['pistol']),
+          mp('anc-kapa0', 'Deagle', 'Deagle double in mid', 18, 'Deagle', 7, pic('c18', '20% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -248,7 +248,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'kapa',
         plays: [
-          mp('vtg3-kapa1', 'Deagle', 'Deagle double from the pit', 8, 'Desert Eagle', 9, pic('c05', '67% 50%'), 2, ['pistol']),
+          mp('vtg3-kapa1', 'Deagle', 'Deagle double from the pit', 8, 'Deagle', 9, pic('c05', '67% 50%'), 2, ['pistol']),
           mp('vtg3-kapa0', '1v2', '1v2 in mid', 18, 'AK-47', 16, pic('c07', '44% 50%'), 2, ['clutch']),
         ],
       },
@@ -340,7 +340,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'kapa',
         plays: [
-          mp('vtg4-kapa1', 'Deagle', 'Deagle double in mid', 18, 'Desert Eagle', 9, pic('c07', '44% 50%'), 2, ['pistol']),
+          mp('vtg4-kapa1', 'Deagle', 'Deagle double in mid', 18, 'Deagle', 9, pic('c07', '44% 50%'), 2, ['pistol']),
           mp('vtg4-kapa0', '3K', '3K in apartments', 22, 'AK-47', 15, pic('c06', '6% 50%'), 3, ['3k']),
         ],
       },
@@ -373,7 +373,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
         name: 'd4n',
         plays: [
           mp('anb3-d4n0', 'AWP', 'AWP double in mid', 5, 'AWP', 10, pic('c03', '29% 50%'), 2, ['awp']),
-          mp('anb3-d4n1', 'Deagle', 'Deagle double in A main', 17, 'Desert Eagle', 7, pic('c08', '57% 50%'), 2, ['pistol']),
+          mp('anb3-d4n1', 'Deagle', 'Deagle double in A main', 17, 'Deagle', 7, pic('c08', '57% 50%'), 2, ['pistol']),
         ],
       },
     ],
@@ -410,20 +410,20 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'zyr0',
         plays: [
-          mp('anc2-zyr00', 'Deagle', 'Deagle double on B ramp', 22, 'Desert Eagle', 7, pic('c18', '87% 50%'), 2, ['pistol']),
+          mp('anc2-zyr00', 'Deagle', 'Deagle double on B ramp', 22, 'Deagle', 7, pic('c18', '87% 50%'), 2, ['pistol']),
         ],
       },
       {
         name: 'mihu',
         plays: [
           mp('anc2-mihu0', '1v2', '1v2 in mid', 19, 'M4A1-S', 21, pic('c18', '20% 50%'), 2, ['clutch']),
-          mp('anc2-mihu1', 'Deagle', 'Deagle double in A main', 25, 'Desert Eagle', 9, pic('c18', '43% 50%'), 2, ['pistol']),
+          mp('anc2-mihu1', 'Deagle', 'Deagle double in A main', 25, 'Deagle', 9, pic('c18', '43% 50%'), 2, ['pistol']),
         ],
       },
       {
         name: 'kapa',
         plays: [
-          mp('anc2-kapa0', 'Deagle', 'Deagle double at donut', 9, 'Desert Eagle', 7, pic('c18', '66% 50%'), 2, ['pistol']),
+          mp('anc2-kapa0', 'Deagle', 'Deagle double at donut', 9, 'Deagle', 7, pic('c18', '66% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -449,7 +449,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'kapa',
         plays: [
-          mp('vtg5-kapa0', 'Deagle', 'Deagle double in mid', 18, 'Desert Eagle', 8, pic('c07', '44% 50%'), 2, ['pistol']),
+          mp('vtg5-kapa0', 'Deagle', 'Deagle double in mid', 18, 'Deagle', 8, pic('c07', '44% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -467,7 +467,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'zyr0',
         plays: [
-          mp('inf3-zyr00', 'Deagle', 'Deagle double under monster', 19, 'Desert Eagle', 7, pic('c09', '78% 50%'), 2, ['pistol']),
+          mp('inf3-zyr00', 'Deagle', 'Deagle double under monster', 19, 'Deagle', 7, pic('c09', '78% 50%'), 2, ['pistol']),
         ],
       },
       {
@@ -485,7 +485,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'd4n',
         plays: [
-          mp('inf3-d4n1', 'Deagle', 'Deagle double in connector', 3, 'Desert Eagle', 7, pic('c09', '80% 50%'), 2, ['pistol']),
+          mp('inf3-d4n1', 'Deagle', 'Deagle double in connector', 3, 'Deagle', 7, pic('c09', '80% 50%'), 2, ['pistol']),
           mp('inf3-d4n0', '4K', 'Four on B site', 15, 'M4A4', 19, pic('c10', '57% 50%'), 4, ['4k']),
         ],
       },
@@ -527,7 +527,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
       {
         name: 'd4n',
         plays: [
-          mp('vtg6-d4n0', 'Deagle', 'Deagle double from the pit', 4, 'Desert Eagle', 9, pic('c05', '67% 50%'), 2, ['pistol']),
+          mp('vtg6-d4n0', 'Deagle', 'Deagle double from the pit', 4, 'Deagle', 9, pic('c05', '67% 50%'), 2, ['pistol']),
         ],
       },
     ],
@@ -552,7 +552,7 @@ export const SAMPLE_TEAM_DEMOS: Readonly<Record<string, SeedDemoTeam>> = {
         name: 'kapa',
         plays: [
           mp('mrg5-kapa1', '4K', 'Four in connector', 2, 'AK-47', 18, pic('c17', '57% 50%'), 4, ['4k']),
-          mp('mrg5-kapa0', 'Deagle', 'Deagle double from palace', 12, 'Desert Eagle', 9, pic('c14', '24% 50%'), 2, ['pistol']),
+          mp('mrg5-kapa0', 'Deagle', 'Deagle double from palace', 12, 'Deagle', 9, pic('c14', '24% 50%'), 2, ['pistol']),
         ],
       },
       { name: 'd4n', plays: [] },

@@ -10,7 +10,7 @@ export function killLine(play: Pick<Play, 'kills' | 'durationSec'>): string {
 }
 
 /** What the band says of a play: "Round 17", "AK-47" and "5 kills in 21 seconds". */
-export function playFacts(play: Pick<Play, 'round' | 'weapon' | 'kills' | 'durationSec'>): string[] {
+export function playFacts(play: Pick<Play, 'round' | 'weapon' | 'title' | 'kills' | 'durationSec'>): string[] {
   return [...roundFacts(play), killLine(play)]
 }
 

@@ -566,7 +566,7 @@ const GEN: readonly { tag: string; title: string; weapons: readonly string[]; ki
   { tag: '3K', title: '3K {}', weapons: ['AK-47', 'M4A1-S'], kills: 3, kinds: ['3k'], secs: [12, 16] },
   { tag: '1v2', title: '1v2 {}', weapons: ['AK-47', 'M4A1-S'], kills: 2, kinds: ['clutch'], secs: [15, 21] },
   { tag: 'AWP', title: 'AWP double {}', weapons: ['AWP'], kills: 2, kinds: ['awp'], secs: [8, 10] },
-  { tag: 'Deagle', title: 'Deagle double {}', weapons: ['Desert Eagle'], kills: 2, kinds: ['pistol'], secs: [7, 9] },
+  { tag: 'Deagle', title: 'Deagle double {}', weapons: ['Deagle'], kills: 2, kinds: ['pistol'], secs: [7, 9] },
   { tag: '4K', title: 'Four {}', weapons: ['AK-47', 'M4A4'], kills: 4, kinds: ['4k'], secs: [16, 20] },
 ]
 

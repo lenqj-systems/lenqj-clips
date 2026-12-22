@@ -327,7 +327,7 @@ export const SAMPLE_PLAYS: readonly SeedPlay[] = [
     kinds: ['3k', 'pistol'],
     title: 'Deagle 3K on a force buy',
     round: 14,
-    weapon: 'Desert Eagle',
+    weapon: 'Deagle',
     kills: 3,
     durationSec: 10,
     picture: pic('c06', '45% 50%'),

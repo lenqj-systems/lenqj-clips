@@ -4,7 +4,7 @@
  */
 
 /** Kills per weapon in every match, in this order. */
-export const SEED_WEAPONS: readonly string[] = ['AK-47', 'M4A4 / M4A1-S', 'AWP', 'Desert Eagle', 'USP-S', 'Glock-18', 'Other']
+export const SEED_WEAPONS: readonly string[] = ['AK-47', 'M4A4 / M4A1-S', 'AWP', 'Deagle', 'USP-S', 'Glock-18', 'Other']
 
 /** A scoreboard row: name, kills, deaths, assists, ADR, headshot %, KAST %, rating. */
 export type SeedRow = readonly [string, number, number, number, number, number, number, number]

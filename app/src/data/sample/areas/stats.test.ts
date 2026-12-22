@@ -61,7 +61,7 @@ describe('sample stats', () => {
       ['AK-47', 133],
       ['M4A4 / M4A1-S', 84],
       ['AWP', 59],
-      ['Desert Eagle', 34],
+      ['Deagle', 34],
       ['USP-S', 30],
       ['Glock-18', 19],
       ['Other', 43],

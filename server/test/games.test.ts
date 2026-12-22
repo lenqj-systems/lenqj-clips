@@ -15,6 +15,7 @@ describe('what a play is called', () => {
     [['ace', 'clutch1v2'], [kill(), kill(), kill(), kill(), kill()], 'Ace', 'Ace with the AK-47', ['ace', 'clutch']],
     [['4k'], [kill(), kill(), kill(), kill({ weapon: 'M4A1' })], '4K', '4K with the AK-47', ['4k']],
     [['3k'], [kill({ weapon: 'M4A1' }), kill({ weapon: 'M4A1' }), kill()], '3K', '3K with the M4A1-S', ['3k']],
+    [['3k'], [kill({ weapon: 'Desert Eagle', weaponType: 'pistol' }), kill({ weapon: 'Desert Eagle', weaponType: 'pistol' }), kill()], '3K', '3K with the Deagle', ['3k', 'pistol']],
     [['3k'], [kill({ headshot: true }), kill({ headshot: true }), kill({ headshot: true })], '3K', '3K, all headshots', ['3k']],
     [['clutch1v3'], [kill(), kill()], '1v3', '1v3 clutch with the AK-47', ['clutch']],
     [['3k'], [kill(), kill({ throughSmoke: true }), kill()], '3K', '3K through smoke', ['3k']],

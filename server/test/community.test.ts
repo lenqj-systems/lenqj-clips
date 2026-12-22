@@ -220,8 +220,32 @@ describe('people', () => {
     await post(threeKill)
     await post(montage)
     const page = await visitor.get<PublicVideoPage>(`/api/videos/${ace}`)
-    expect(page).toMatchObject({ video: { facts: ['Inferno, round 12', 'AK-47', '5 kills'], owner: { id: 'frostbyte' } }, more: [{ id: threeKill, kind: 'play' }] })
+    expect(page).toMatchObject({ video: { facts: ['Inferno, round 12', '5 kills'], owner: { id: 'frostbyte' } }, more: [{ id: threeKill, kind: 'play' }] })
     expect(await viewer.get<PublicVideoPage>(`/api/videos/${montage}`)).toMatchObject({ video: { kind: 'montage', facts: ['Montage', '2 plays'] } })
+  })
+})
+
+describe('the line about a video', () => {
+  it('names the weapon only when the play is not already named by it', async () => {
+    const KILL = { weapon: 'AK-47', weaponType: 'rifle', headshot: false, wallbang: false, noScope: false, throughSmoke: false }
+    const smoke = { ...KILL, throughSmoke: true }
+    const { browser, match } = await playerWithMatch(startServer(), FROSTBYTE, 'frostbyte', {
+      plays: [
+        { key: 'r04_3k', round: 4, labels: ['3k'], durationSec: 10, kills: [smoke, smoke, smoke] },
+        { key: 'r09_3k', round: 9, labels: ['3k'], durationSec: 12, kills: [KILL, KILL, KILL] },
+      ],
+    })
+    const said = await Promise.all(
+      match.playIds.map(async (id) => {
+        await browser.send('PUT', `/api/videos/${id}/post`, { on: true })
+        const { video } = await browser.get<PublicVideoPage>(`/api/videos/${id}`)
+        return [video.title, video.facts]
+      }),
+    )
+    expect(said).toEqual([
+      ['3K through smoke', ['Inferno, round 4', 'AK-47', '3 kills']],
+      ['3K with the AK-47', ['Inferno, round 9', '3 kills']],
+    ])
   })
 })
 
