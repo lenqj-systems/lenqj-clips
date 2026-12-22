@@ -1,0 +1,14 @@
+[Highlights]
+# SteamID64 of the player whose highlights get recorded.
+steam_id =
+
+# Leave empty for the defaults: demos\, clips\ and videos\ inside this folder.
+demos_folder =
+clips_folder =
+videos_folder =
+
+# Leave empty for the default CS Demo Manager install location.
+csdm_path =
+
+# Accent colour of the logo, intro, outro and watermark. Leave empty for green (#2CE87A).
+accent_color =

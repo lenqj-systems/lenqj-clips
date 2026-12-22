@@ -1,0 +1,134 @@
+"""Builds one branded video per match: intro, highlights, summary, outro.
+
+The animations come from the Remotion project in video/; FFmpeg joins them with
+the gameplay clips and adds the watermark.
+"""
+
+import json
+import logging
+import tempfile
+from pathlib import Path
+
+VIDEO_DIR = Path(__file__).resolve().parent / 'video'
+CACHE_DIR = VIDEO_DIR / 'out'
+REMOTION = VIDEO_DIR / 'node_modules/@remotion/cli/remotion-cli.js'
+# Must match the composition lengths in video/src/index.tsx.
+INTRO_SECONDS, SUMMARY_SECONDS, OUTRO_SECONDS = 2.5, 5, 6.5
+DEFAULT_ACCENT = '#2CE87A'
+
+
+def build_summary(match, steam_id, moments):
+    player = next(p for p in match['players'] if p['steamId'] == steam_id)
+    mine, theirs = match['teamA'], match['teamB']
+    if theirs['name'] == player['teamName']:
+        mine, theirs = theirs, mine
+    if mine['score'] > theirs['score']:
+        result = 'Victorie'
+    elif mine['score'] < theirs['score']:
+        result = 'Înfrângere'
+    else:
+        result = 'Egal'
+
+    def text(label):
+        return label.replace('clutch', 'CLUTCH ') if label.startswith('clutch') else label.upper()
+
+    return {
+        'map': match['mapName'],
+        'result': result,
+        'score': [mine['score'], theirs['score']],
+        'player': player['name'],
+        'kills': player['killCount'],
+        'deaths': player['deathCount'],
+        'assists': player['assistCount'],
+        'headshots': round(player['headshotPercentage']),
+        'adr': round(player['averageDamagePerRound']),
+        'highlights': [f"R{m.round_number} {' + '.join(map(text, m.labels))}" for m in moments],
+    }
+
+
+def _remotion(run, command, composition, target, *options):
+    result = run(['node', REMOTION, command, 'src/index.tsx', composition, target,
+                  '--log=error', *options], cwd=VIDEO_DIR)
+    if result.returncode != 0 or not target.exists():
+        raise RuntimeError(f'Rendering {composition} failed.')
+
+
+def _shared_assets(run, accent):
+    """Intro, outro and watermark are identical for every match, so render once per colour."""
+    sources = [p for folder in ('src', 'public') for p in (VIDEO_DIR / folder).rglob('*')]
+    newest = max(p.stat().st_mtime for p in sources if p.is_file())
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    assets = []
+    for composition, name, command, options in (
+        ('Intro', 'intro.mp4', 'render', ('--muted', '--crf=16')),
+        ('Outro', 'outro.mp4', 'render', ('--muted', '--crf=16')),
+        ('Overlay', 'overlay.png', 'still', ('--image-format=png',)),
+    ):
+        target = CACHE_DIR / f'{accent[1:]}-{name}'
+        if not target.exists() or target.stat().st_mtime < newest:
+            logging.info('Rendering %s', composition)
+            target.unlink(missing_ok=True)
+            _remotion(run, command, composition, target, *options,
+                      '--props=' + json.dumps({'accent': accent}))
+        assets.append(target)
+    return assets
+
+
+def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target):
+    segments = [(intro, INTRO_SECONDS), *((c, None) for c in clips),
+                (summary, SUMMARY_SECONDS), (outro, OUTRO_SECONDS)]
+    command = [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y']
+    for path, _ in segments:
+        command += ['-i', path]
+    command += ['-i', watermark]
+
+    marks = ''.join(f'[wm{i}]' for i in range(len(clips)))
+    # The watermark is a transparent full-frame image.
+    filters = [f'[{len(segments)}:v]scale=1920:1080:out_color_matrix=bt709:out_range=tv,format=yuva420p,'
+               f'split={len(clips)}{marks}']
+    clip_number = 0
+    for i, (_, silent_seconds) in enumerate(segments):
+        # Everything ends up limited-range BT.709. The recorded clips carry no
+        # color tags, so say what they are; the animations are tagged already.
+        source = 'in_color_matrix=bt709:in_range=tv:' if silent_seconds is None else ''
+        video = (f'[{i}:v]scale=1920:1080:{source}out_color_matrix=bt709:out_range=tv,'
+                 f'fps=60,setsar=1,format=yuv420p')
+        if silent_seconds is None:
+            filters.append(f'{video}[base{i}]')
+            filters.append(f'[base{i}][wm{clip_number}]overlay=0:0,format=yuv420p[v{i}]')
+            filters.append(f'[{i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]')
+            clip_number += 1
+        else:
+            filters.append(f'{video}[v{i}]')
+            filters.append(f'anullsrc=r=44100:cl=stereo,atrim=duration={silent_seconds}[a{i}]')
+    joined = ''.join(f'[v{i}][a{i}]' for i in range(len(segments)))
+    filters.append(f'{joined}concat=n={len(segments)}:v=1:a=1[v][a]')
+
+    return command + [
+        '-filter_complex', ';'.join(filters), '-map', '[v]', '-map', '[a]',
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+        '-color_range', 'tv', '-colorspace', 'bt709',
+        '-color_primaries', 'bt709', '-color_trc', 'bt709',
+        '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', target,
+    ]
+
+
+def build_video(clips, summary, target, ffmpeg, run, accent=DEFAULT_ACCENT):
+    if not REMOTION.exists():
+        raise RuntimeError('Remotion is not installed: run "npm install" in the video folder.')
+    intro, outro, watermark = _shared_assets(run, accent)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Work in a scratch folder so a failed run leaves no partial video behind.
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        folder = Path(folder)
+        props = folder / 'summary.json'
+        props.write_text(json.dumps({**summary, 'accent': accent}), encoding='utf-8')
+        summary_video = folder / 'summary.mp4'
+        _remotion(run, 'render', 'Summary', summary_video,
+                  '--muted', '--crf=16', f'--props={props}')
+        joined = folder / target.name
+        result = run(_ffmpeg_command(ffmpeg, intro, clips, summary_video, outro,
+                                     watermark, joined))
+        if result.returncode != 0 or not joined.exists():
+            raise RuntimeError('FFmpeg could not join the video.')
+        joined.replace(target)

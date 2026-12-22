@@ -1,0 +1,12 @@
+# Local settings, demos and generated files
+config.ini
+demos/
+clips/
+videos/
+__pycache__/
+
+# Animations
+video/node_modules/
+video/out/
+# Valve's icons are copied from the installed game, not stored here (tools/extract_cs2_icons.py).
+video/public/cs2/
