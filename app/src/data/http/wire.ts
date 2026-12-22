@@ -1,0 +1,41 @@
+import type { Library, Match, Picture } from '../../domain/types'
+
+/**
+ * The server's answers where they differ from what the screens get, and its refusals. The server imports
+ * this file for its own types, so the two cannot drift apart.
+ */
+
+/** A match with no plays has no frame of its own: the adapter shows its map instead. */
+export type WireMatch = Omit<Match, 'picture'> & { picture?: Picture }
+
+export interface WireLibrary {
+  matches: readonly WireMatch[]
+  plays: Library['plays']
+}
+
+/** Why the server said no. The site puts it into words. */
+export type RefusalCode =
+  | 'sign-in'
+  | 'not-found'
+  | 'invalid'
+  | 'wrong-origin'
+  | 'too-fast'
+  // uploads
+  | 'demo-too-big'
+  | 'too-many-demos'
+  | 'full'
+  | 'wrong-offset'
+  | 'part-too-big'
+  | 'broken-off'
+  | 'not-uploading'
+  | 'started'
+  | 'not-failed'
+  // the community
+  | 'own-video'
+  /** The server's own fault. */
+  | 'broken'
+
+/** The body of every refusal; a code may bring details along ({ limit: 5 }). */
+export interface WireRefusal {
+  error: { code: RefusalCode } & Readonly<Record<string, unknown>>
+}

@@ -1,0 +1,36 @@
+{
+  "name": "lenqj-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "LENQJ's server: sign-in, demo uploads, the work queue for the highlights engine, and the videos.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "setup": "node scripts/setup.ts",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "better-sqlite3": "13.2.0",
+    "hono": "5.0.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

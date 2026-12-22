@@ -27,6 +27,8 @@ export interface SharingData {
    * the player's page and in Community. A player's video is either private or public, never half.
    */
   publish(target: DownloadTarget): Promise<void>
+  /** Makes the video private again: its link stops opening, and it leaves the player's page and Community. */
+  unpublish(target: DownloadTarget): Promise<void>
   /** The video as a 9:16 story with the player's name and link on it, to download. */
   requestStory(target: DownloadTarget): Promise<{ kind: 'ready'; url: string } | { kind: 'sample' }>
 

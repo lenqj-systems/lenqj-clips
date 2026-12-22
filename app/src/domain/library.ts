@@ -1,5 +1,6 @@
+import { art } from '../config/art'
 import { games } from '../config/games'
-import type { Demo, Match, Play } from './types'
+import type { Demo, Match, Picture, Play } from './types'
 import { score } from './format'
 
 /** "Inferno 13–7": how a match is named everywhere. */
@@ -7,8 +8,17 @@ export function matchTitle(match: Pick<Match, 'gameId' | 'mapId' | 'score'>): st
   return `${mapName(match.gameId, match.mapId)} ${score(match.score.us, match.score.them)}`
 }
 
+/** The map's name; one the site does not know yet is named by its id: "old_town" reads "Old town". */
 export function mapName(gameId: string, mapId: string): string {
-  return games.find(gameId)?.maps.find(mapId)?.name ?? mapId
+  const known = games.find(gameId)?.maps.find(mapId)?.name
+  if (known) return known
+  const words = mapId.replaceAll('_', ' ').trim()
+  return words.slice(0, 1).toUpperCase() + words.slice(1)
+}
+
+/** What stands for a map where the demo has no frame of its own. */
+export function mapPicture(gameId: string, mapId: string): Picture {
+  return games.find(gameId)?.maps.find(mapId)?.pictures[0] ?? art.blank
 }
 
 export function sourceName(gameId: string, sourceId: string): string {

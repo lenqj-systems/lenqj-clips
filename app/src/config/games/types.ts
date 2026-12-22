@@ -14,9 +14,9 @@ export interface MapZone {
 export interface MapDefinition {
   id: MapId
   name: string
-  /** Frames that stand for the map where a demo has none of its own yet. */
+  /** Frames that stand for the map where a demo has none of its own yet. Empty for a map we have no picture of. */
   pictures: readonly Picture[]
-  /** Places on the map, for the titles of plays: "in banana", "on B site". */
+  /** Places on the map, for the titles of the sample plays: "in banana", "on B site". */
   spots: readonly string[]
   /**
    * The map drawn as areas, for where kills happened (stats, picking kills). A map without one

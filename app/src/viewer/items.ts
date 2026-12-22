@@ -1,6 +1,6 @@
 import { ago, compact, count, duration, shortDate } from '../domain/format'
 import { mapName, matchTitle, sourceName } from '../domain/library'
-import type { Clip, Match, Play, Player } from '../domain/types'
+import type { Clip, Match, Play, Player, PublicMatch } from '../domain/types'
 import type { ViewerItem } from './types'
 
 /** "5 kills in 21 seconds", or "1 kill". */
@@ -10,11 +10,11 @@ export function killLine(play: Pick<Play, 'kills' | 'durationSec'>): string {
 }
 
 /** "Inferno 13–7 · FACEIT · 5 Dec". */
-export function matchLine(match: Match): string {
+export function matchLine(match: PublicMatch): string {
   return `${matchTitle(match)} · ${sourceName(match.gameId, match.sourceId)} · ${shortDate(match.playedOn)}`
 }
 
-export function playItem(play: Play, match: Match | undefined, player: Player): ViewerItem {
+export function playItem(play: Play, match: PublicMatch | undefined, player: Player): ViewerItem {
   return {
     key: `play:${play.id}`,
     title: play.title,

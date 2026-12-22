@@ -65,6 +65,17 @@ const maps: MapDefinition[] = [
   },
   { id: 'nuke', name: 'Nuke', pictures: [frame('c11', '76% 50%')], spots: ['on ramp', 'outside', 'on A site', 'in secret'] },
   { id: 'ancient', name: 'Ancient', pictures: [frame('c18', '59% 50%')], spots: ['on B ramp', 'in mid', 'in A main', 'at donut'] },
+  // Maps players bring demos from that we have no picture of yet. Any other map is named by its id ("Old town").
+  ...[
+    ['dust2', 'Dust II'],
+    ['train', 'Train'],
+    ['vertigo', 'Vertigo'],
+    ['cache', 'Cache'],
+    ['cobblestone', 'Cobblestone'],
+    ['tuscan', 'Tuscan'],
+    ['italy', 'Italy'],
+    ['office', 'Office'],
+  ].map(([id = '', name = '']): MapDefinition => ({ id, name, pictures: [], spots: [] })),
 ]
 
 const playKinds: PlayKindDefinition[] = [
@@ -79,8 +90,13 @@ const playKinds: PlayKindDefinition[] = [
 
 const sources: SourceDefinition[] = [
   { id: 'premier', name: 'Premier' },
+  { id: 'competitive', name: 'Competitive' },
+  { id: 'wingman', name: 'Wingman' },
   { id: 'faceit', name: 'FACEIT' },
+  { id: 'esea', name: 'ESEA' },
+  { id: 'esl', name: 'ESL' },
   { id: 'scrim', name: 'Scrim' },
+  { id: 'custom', name: 'Custom match' },
 ]
 
 const percent = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`
@@ -101,7 +117,7 @@ export const cs2: GameDefinition = {
   name: 'Counter-Strike 2',
   shortName: 'CS2',
   demoFiles: {
-    extensions: ['.dem', '.dem.gz', '.dem.bz2', '.zip'],
+    extensions: ['.dem', '.dem.gz', '.dem.bz2', '.dem.zst', '.zip'],
     hint: 'Premier, FACEIT, LAN or a scrim',
   },
   roundsPerHalf: 12,

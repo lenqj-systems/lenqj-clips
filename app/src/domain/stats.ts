@@ -24,8 +24,11 @@ export interface Summary {
 
 export type SummaryMeasure = 'rating' | 'kd' | 'adr' | 'headshots' | 'winRate' | 'matches'
 
-const total = (matches: readonly Match[], read: (match: Match) => number) => matches.reduce((sum, match) => sum + read(match), 0)
-const roundsOf = (match: Match) => match.score.us + match.score.them
+/** What the numbers of a stretch are made from. */
+type Played = Pick<Match, 'score' | 'stats'>
+
+const total = (matches: readonly Played[], read: (match: Played) => number) => matches.reduce((sum, match) => sum + read(match), 0)
+const roundsOf = (match: Played) => match.score.us + match.score.them
 
 /** Whether the player's side won the match. */
 export function won(match: Pick<Match, 'score'>): boolean {
@@ -33,13 +36,13 @@ export function won(match: Pick<Match, 'score'>): boolean {
 }
 
 /** The headline numbers of these matches, or undefined for none. */
-export function summarize(matches: readonly Match[]): Summary | undefined {
+export function summarize(matches: readonly Played[]): Summary | undefined {
   if (matches.length === 0) return undefined
   const rounds = total(matches, roundsOf)
   const kills = total(matches, (m) => m.stats.kills)
   const deaths = total(matches, (m) => m.stats.deaths)
-  const all = (read: (match: Match) => number | undefined) => matches.every((m) => read(m) !== undefined)
-  const perRound = (read: (match: Match) => number | undefined) =>
+  const all = (read: (match: Played) => number | undefined) => matches.every((m) => read(m) !== undefined)
+  const perRound = (read: (match: Played) => number | undefined) =>
     all(read) && rounds > 0 ? total(matches, (m) => (read(m) ?? 0) * roundsOf(m)) / rounds : undefined
 
   const summary: Summary = {
@@ -57,7 +60,7 @@ export function summarize(matches: readonly Match[]): Summary | undefined {
 }
 
 /** The newest `size` matches against the `size` before them, once there are that many. Matches come newest first. */
-export function recentChange(matches: readonly Match[], size = 10): { size: number; last: Summary; previous: Summary } | undefined {
+export function recentChange(matches: readonly Played[], size = 10): { size: number; last: Summary; previous: Summary } | undefined {
   if (matches.length < size * 2) return undefined
   const last = summarize(matches.slice(0, size))
   const previous = summarize(matches.slice(size, size * 2))
@@ -114,7 +117,8 @@ export interface StatsOverview {
   maps: readonly MapRecord[]
   /** Kills per weapon, in the game's order; weapons with none are left out. */
   weapons: readonly WeaponKills[]
-  trust: TrustEstimate
+  /** Left out when the demos cannot tell all of it. */
+  trust?: TrustEstimate
   /** Best plays first, then the most kills: the overview shows a few. */
   bestPlayIds: readonly string[]
 }

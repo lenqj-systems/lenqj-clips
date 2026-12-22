@@ -26,6 +26,9 @@ export interface Picture {
   alt?: string
 }
 
+/** Where a finished video can be watched, by format. Sample content has none: a frame stands in. */
+export type VideoFiles = Readonly<Partial<Record<FormatId, string>>>
+
 export interface Player {
   id: string
   name: string
@@ -61,6 +64,7 @@ export interface Montage {
   playIds: readonly string[]
   posted: boolean
   picture: Picture
+  video?: VideoFiles
 }
 
 export interface Match {
@@ -96,15 +100,29 @@ export interface Play {
   kills: number
   durationSec: number
   picture: Picture
+  video?: VideoFiles
   /** The single best play of its match. */
   best: boolean
 }
 
+/** Why a demo cannot become plays: a wrong file, someone else's match, or one the player already has. */
+export type DemoRefusal = 'not-a-demo' | 'not-in-demo' | 'already-here'
+
 /** Where a demo is on its way from the player's computer to plays. */
 export type DemoStatus =
   | { kind: 'uploading'; progress: number }
-  | { kind: 'processing'; round: number; rounds: number }
-  | { kind: 'rejected'; reason: 'not-a-demo' }
+  /** The upload broke off. Adding the same file again carries on from there. */
+  | { kind: 'stopped'; progress: number }
+  /** In line behind this many other demos. */
+  | { kind: 'waiting'; ahead: number }
+  /** Being read for plays; `at` is left out when the server cannot tell how far it is. */
+  | { kind: 'finding'; at?: { round: number; rounds: number } }
+  /** Its plays are being made into videos, one by one. */
+  | { kind: 'cutting'; play: number; plays: number }
+  | { kind: 'montage' }
+  | { kind: 'rejected'; reason: DemoRefusal }
+  /** Our side broke down, not the demo: it can be tried again without a new upload. */
+  | { kind: 'failed' }
   | { kind: 'ready'; matchId: string }
 
 export interface Demo {
@@ -149,6 +167,7 @@ export interface Clip {
   rep: number
   durationSec: number
   picture: Picture
+  video?: VideoFiles
   /** ISO time it was posted. */
   postedAt: string
 }
@@ -162,10 +181,13 @@ export interface CommunityFeed {
   creators: readonly Creator[]
 }
 
+/** What anyone may know of a match with something posted from it: not the player's own numbers. */
+export type PublicMatch = Omit<Match, 'stats' | 'uploadedBy' | 'isNew'>
+
 /** A player's demo shown on the homepage as the promise: one demo, its plays and its montage. */
 export interface Showcase {
   player: Player
-  match: Match
+  match: PublicMatch
   plays: readonly Play[]
 }
 

@@ -1,4 +1,4 @@
-import type { Creator, DownloadTarget, Picture } from './types'
+import type { Creator, DownloadTarget, Picture, VideoFiles } from './types'
 
 /** A site the player's videos can go to on their own: 'youtube', 'tiktok'. */
 export type PlatformId = string
@@ -47,9 +47,11 @@ export interface SharingSettings {
   posts: readonly Post[]
 }
 
-/** Where one video stands on each platform: the Post to rows of the share panel. */
+/** Where one video stands: public or private, and on each platform (the Post to rows of the share panel). */
 export interface VideoShare {
   target: DownloadTarget
+  /** Whether it is public: posted to the community, and open to anyone with its link. */
+  posted: boolean
   platforms: readonly { platform: PlatformId; status: PlatformStatus; account?: string; post?: PostStatus }[]
 }
 
@@ -70,6 +72,7 @@ export interface PublicVideo {
   /** The lower third's line: "Inferno, round 17 · AK-47 · 5 kills". */
   meta: string
   picture: Picture
+  video?: VideoFiles
   durationSec: number
   views: number
   rep: number

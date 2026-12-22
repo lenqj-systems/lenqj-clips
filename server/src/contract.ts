@@ -1,0 +1,35 @@
+/**
+ * What the site and the server agree on. The site's own types are the contract, so an answer that no
+ * longer fits a screen fails the type check here instead of breaking the page. This is the only file
+ * that reaches into ../app.
+ */
+export type {
+  Clip,
+  CommunityFeed,
+  Creator,
+  Demo,
+  DemoStatus,
+  FormatId,
+  GameId,
+  Library,
+  MapId,
+  Match,
+  MatchStats,
+  Montage,
+  Picture,
+  Play,
+  PlayKindId,
+  Player,
+  PublicMatch,
+  Score,
+  Session,
+  Showcase,
+  SourceId,
+  TrendingPeriod,
+  VideoFiles,
+} from '../../app/src/domain/types.ts'
+export type { PageSettings, PublicVideo, PublicVideoCard, PublicVideoPage, SharingSettings, VideoShare } from '../../app/src/domain/sharing.ts'
+export type { ClipThread, Comment, CreatorPage, ProfileStats, PublicProfile, SearchResults, WeekTop } from '../../app/src/domain/social.ts'
+export type { MatchStatsDetail, RoundRecord, ScoreboardRow, StatsOverview, WeaponKills } from '../../app/src/domain/stats.ts'
+export type { RefusalCode, WireLibrary, WireMatch, WireRefusal } from '../../app/src/data/http/wire.ts'
+export { recentChange, summarize, won } from '../../app/src/domain/stats.ts'

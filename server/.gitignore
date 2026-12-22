@@ -1,0 +1,5 @@
+# Dependencies, this machine's settings, and everything players uploaded
+node_modules/
+.env
+data/
+coverage/
