@@ -1,11 +1,12 @@
 import { Link, useMatch, useNavigate } from 'react-router-dom'
+import { live } from '../config/site'
 import { Button, ButtonLink } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Logo } from '../ui/logo/Logo'
 import { Menu } from '../ui/Menu'
 import { Avatar } from '../ui/Picture'
 import { usePhone } from '../ui/useMediaQuery'
-import { accountLinks, navFor, pathTo, signedInHome, visitorLinks } from './features'
+import { accountLinks, navFor, pathTo, signedInHome, signInPath, visitorLinks } from './features'
 import styles from './Header.module.css'
 import { useSessionState } from './session'
 import { useUpload } from './upload'
@@ -15,8 +16,7 @@ export function Header() {
   const { session } = useSessionState()
   const phone = usePhone()
   const upload = useUpload()
-  const signIn = pathTo('sign-in') ?? '/'
-  const plays = pathTo('plays')
+  const signIn = signInPath()
   const onSignIn = useMatch(signIn) !== null
 
   return (
@@ -44,7 +44,7 @@ export function Header() {
         )}
 
         <div className={styles.end}>
-          <span className={styles.sample}>Sample content</span>
+          {!live && <span className={styles.sample}>Sample content</span>}
           {session ? (
             <>
               <Button variant="next" size="sm" icon="upload" onClick={upload.pick}>
@@ -61,12 +61,7 @@ export function Header() {
               <Link to={signIn} className={styles.signIn}>
                 Sign in
               </Link>
-              <ButtonLink
-                to={plays ? `${signIn}?next=${encodeURIComponent(plays)}` : signIn}
-                variant="next"
-                size="sm"
-                icon="upload"
-              >
+              <ButtonLink to={signInPath(pathTo('plays'))} variant="next" size="sm" icon="upload">
                 Upload a demo
               </ButtonLink>
             </>

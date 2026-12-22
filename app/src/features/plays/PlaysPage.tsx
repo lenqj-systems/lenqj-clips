@@ -8,6 +8,7 @@ import { useDemos, useLibrary } from '../../data/hooks'
 import { count, list } from '../../domain/format'
 import { inProgress } from '../../domain/library'
 import type { ProviderId } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import { tabPanelProps } from '../../ui/tabPanel'
@@ -79,7 +80,7 @@ export default function PlaysPage() {
 
       <div {...tabPanelProps(panelId, tab)} className={styles.panel}>
         {library.error !== undefined && !library.data ? (
-          <p className="soft">Your plays didn’t load. Refresh the page to try again.</p>
+          <DidNotLoad what="Your plays" retry={library.retry} />
         ) : tab === 'demos' ? (
           <>
             {!phone && <DropZone dragging={dragging} />}

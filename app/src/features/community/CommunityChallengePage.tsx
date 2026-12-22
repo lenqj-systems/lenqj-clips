@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { pathTo } from '../../app/features'
+import { useNavigate } from 'react-router-dom'
 import { useSessionState } from '../../app/session'
+import { useSignInHere } from '../../app/useSignInHere'
 import { useAdapter } from '../../data/hooks'
 import { compact, count } from '../../domain/format'
 import { mapName } from '../../domain/library'
@@ -37,7 +37,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
   const adapter = useAdapter()
   const { session } = useSessionState()
   const navigate = useNavigate()
-  const location = useLocation()
+  const signInHere = useSignInHere()
   const failed = useFailed()
   const phone = usePhone()
   const now = useNow()
@@ -58,7 +58,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
 
   const start = () => {
     if (!session) {
-      navigate(`${pathTo('sign-in') ?? '/'}?next=${encodeURIComponent(location.pathname)}`)
+      navigate(signInHere)
       return
     }
     setChoice(undefined)

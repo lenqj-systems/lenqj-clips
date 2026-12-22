@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { providers } from '../../config/providers'
 import { useLibrary } from '../../data/hooks'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Icon } from '../../ui/Icon'
 import { usePhone } from '../../ui/useMediaQuery'
 import { CodesCard } from './CodesCard'
@@ -41,7 +42,7 @@ export default function ConnectPage() {
           return null
         })}
       </div>
-      {connections.error !== undefined && !connections.data && <p className={styles.lede}>Your accounts didn’t load. Refresh the page.</p>}
+      {connections.error !== undefined && !connections.data && <DidNotLoad what="Your accounts" retry={connections.retry} />}
 
       {plays && (
         <p className={styles.foot}>

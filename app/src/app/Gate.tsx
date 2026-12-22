@@ -1,25 +1,23 @@
 import { Suspense, useState } from 'react'
-import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { PageMessage } from '../parts/PageMessage'
 import { Button } from '../ui/Button'
-import { pathTo, safeReturn, signedInHome, type FeatureDefinition } from './features'
+import { safeReturn, signedInHome, type FeatureDefinition } from './features'
 import { useSessionState } from './session'
 import { usePageTitle } from './usePageTitle'
+import { useSignInHere } from './useSignInHere'
 
 /** Shows a page to the people it is for, and sends everyone else where they belong. */
 export function Gate({ feature }: { feature: FeatureDefinition }) {
   const { session, loading, failed } = useSessionState()
-  const location = useLocation()
+  const signInHere = useSignInHere()
   const [params] = useSearchParams()
   usePageTitle(feature.tabTitle ?? feature.title)
 
   if (loading) return null
   if (failed) return <NotAnswering />
 
-  if (feature.audience === 'signedIn' && !session) {
-    const here = encodeURIComponent(location.pathname + location.search)
-    return <Navigate to={`${pathTo('sign-in') ?? '/'}?next=${here}`} replace />
-  }
+  if (feature.audience === 'signedIn' && !session) return <Navigate to={signInHere} replace />
 
   if (feature.audience === 'signedOut' && session) {
     return <Navigate to={safeReturn(params.get('next')) ?? feature.signedInPath ?? signedInHome()} replace />

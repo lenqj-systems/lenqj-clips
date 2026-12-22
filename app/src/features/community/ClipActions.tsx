@@ -2,12 +2,12 @@ import { useState, type KeyboardEvent } from 'react'
 import { pathTo } from '../../app/features'
 import type { SlotProps } from '../../app/slots'
 import { count } from '../../domain/format'
+import { CommentField, CommentList } from '../../parts/Comments'
+import { RepButton } from '../../parts/RepButton'
 import { Button, ButtonLink } from '../../ui/Button'
 import { Sheet } from '../../ui/Sheet'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ClipActions.module.css'
-import { CommentField, CommentList } from './parts/Comments'
-import { RepButton } from './parts/RepButton'
 import { clipIdOf } from './parts/useOpenClips'
 import { useClipThread } from './useSocial'
 
@@ -54,7 +54,7 @@ export default function ClipActions({ item }: SlotProps['clipActions']) {
       <Sheet open={open} onClose={() => setOpen(false)} title={n ? said : 'No comments yet.'}>
         <div className={styles.sheet} onKeyDown={keepKeys}>
           <CommentList comments={data.comments} />
-          <CommentField clipId={clipId} className={styles.field} />
+          <CommentField videoId={clipId} className={styles.field} />
         </div>
       </Sheet>
     </>

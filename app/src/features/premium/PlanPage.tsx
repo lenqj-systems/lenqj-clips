@@ -6,10 +6,11 @@ import { useAdapter, useLibrary } from '../../data/hooks'
 import { playsOf } from '../../domain/library'
 import { type Brand, type Plan, dayMonth, longDate, money } from '../../domain/plan'
 import type { Library, Picture as PictureData, Player } from '../../domain/types'
+import { Missing } from '../../parts/Missing'
+import { useDownload } from '../../parts/useDownload'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -31,13 +32,7 @@ export default function PlanPage() {
   const phone = usePhone()
   usePageTitle('Your plan')
 
-  if (!plan.data || !session) {
-    return plan.error !== undefined ? (
-      <div className="page">
-        <p className={styles.loadError}>Your plan didn’t load. Refresh the page to try again.</p>
-      </div>
-    ) : null
-  }
+  if (!plan.data || !session) return <Missing waiting={plan.loading || !session} error={plan.error} retry={plan.retry} />
 
   const data = plan.data
   if (data.tier === 'free') {
@@ -297,25 +292,13 @@ function FreePlanCard({ plan }: { plan: Plan }) {
 /** Receipts, newest first, each one a PDF. */
 function Receipts({ plan }: { plan: Plan }) {
   const adapter = useAdapter()
-  const notice = useNotice()
-  const failed = useFailed()
+  const download = useDownload()
   const [got, setGot] = useState<ReadonlySet<string>>(new Set())
 
   const get = (id: string) => {
-    adapter.plan.requestReceipt(id).then(
-      (result) => {
-        if (result.kind === 'ready') {
-          const link = document.createElement('a')
-          link.href = result.url
-          link.download = ''
-          link.click()
-        } else {
-          notice('Sample content: no file to download.')
-        }
-        setGot((known) => new Set(known).add(id))
-      },
-      failed('The download didn’t start. Try again.'),
-    )
+    void download(adapter.plan.requestReceipt(id)).then((done) => {
+      if (done) setGot((known) => new Set(known).add(id))
+    })
   }
 
   return (

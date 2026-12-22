@@ -25,6 +25,7 @@ import {
 } from '../../domain/team'
 import type { Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
+import { Missing } from '../../parts/Missing'
 import { PostButton } from '../../parts/PostButton'
 import { postedLine } from '../../parts/usePosted'
 import { useFailed } from '../../parts/useFailed'
@@ -42,7 +43,7 @@ import { useTeam, useTeamPosted } from './hooks'
 import { watchPlayItem } from './items'
 import { montagePeople, teamMontageItem } from './montage'
 import { Crest } from './parts/Crest'
-import { NoTeam, TeamFailed } from './parts/NoTeam'
+import { NoTeam } from './parts/NoTeam'
 import { ResultPill } from '../../ui/ResultPill'
 import { YouTag } from './parts/Tags'
 import { TeamMontageCard } from './parts/TeamMontageCard'
@@ -52,12 +53,12 @@ import styles from './TeamMatchPage.module.css'
 /** One team match, round by round: who played how, the plays, and its montage. */
 export default function TeamMatchPage() {
   const { matchId = '' } = useParams()
-  const { data: team, error, loading } = useTeam()
+  const { data: team, error, loading, retry } = useTeam()
   const { session } = useSessionState()
   const match = team?.matches.find((m) => m.matchId === matchId)
   usePageTitle(match ? matchTitle(match) : undefined)
 
-  if (team === undefined) return loading ? null : <TeamFailed error={error} />
+  if (team === undefined) return <Missing waiting={loading} error={error} retry={retry} />
   if (team === null) return <NoTeam />
   if (!match || !session) {
     return (

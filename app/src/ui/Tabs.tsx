@@ -52,7 +52,7 @@ export function Tabs<T extends string>({ label, options, value, onChange, panelI
             onClick={() => onChange(option.value)}
           >
             {option.label}
-            {option.count !== undefined && <span className="num muted" style={{ fontWeight: 500 }}>{option.count}</span>}
+            {option.count !== undefined && <span className={cx(styles.count, 'num')}>{option.count}</span>}
           </button>
         )
       })}

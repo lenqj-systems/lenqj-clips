@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { useAdapter } from '../../data/hooks'
 import type { LoadoutSlot } from '../../domain/studio'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { Chips } from '../../ui/Chips'
 import { Icon } from '../../ui/Icon'
@@ -43,7 +44,7 @@ export default function StudioLoadoutPage() {
       </header>
       <StudioNav counts={{ montage: drafts.data?.mix.playIds.length || undefined }} />
       <p className={parts.intro}>The skins your videos show.</p>
-      {loadout.error !== undefined && !loadout.data && <p className="soft">Your loadout didn’t load. Refresh the page to try again.</p>}
+      {loadout.error !== undefined && !loadout.data && <DidNotLoad what="Your loadout" retry={loadout.retry} />}
       {loadout.data && (
         <>
           <div className={styles.loadout}>

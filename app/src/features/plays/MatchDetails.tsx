@@ -1,9 +1,8 @@
 import { Slot } from '../../app/Slot'
 import { games } from '../../config/games'
-import { useAdapter } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
-import { playsOf } from '../../domain/library'
-import type { Match, Play, Player } from '../../domain/types'
+import { playsOf, roundLine } from '../../domain/library'
+import type { Match, Montage, Play, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
 import { postedLine, usePosted } from '../../parts/usePosted'
@@ -15,6 +14,7 @@ import { PlayCard } from '../../ui/PlayCard'
 import { useViewer } from '../../viewer/context'
 import { montageItem, playItem } from '../../viewer/items'
 import styles from './PlaysPage.module.css'
+import { useMarkSeen } from './useMarkSeen'
 
 interface MatchDetailsProps {
   match: Match
@@ -24,8 +24,8 @@ interface MatchDetailsProps {
 
 /** One demo's results: its montage, its numbers, its plays. */
 export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
-  const adapter = useAdapter()
   const viewer = useViewer()
+  const seen = useMarkSeen()
   const list = playsOf(match, plays)
   const montage = match.montage
   const montageVideo = montageItem(match, player)
@@ -35,13 +35,9 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
     return value === undefined ? [] : [{ id: stat.id, label: stat.label, value }]
   })
 
-  const seen = () => {
-    if (match.isNew) void adapter.markSeen(match.id)
-  }
-
   const watch = (index: number) => {
     viewer.open(items, index)
-    seen()
+    seen(match)
   }
 
   return (
@@ -53,12 +49,12 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
             list={list}
             onWatch={() => {
               viewer.open([montageVideo], 0)
-              seen()
+              seen(match)
             }}
           />
         )}
         <div className={styles.side}>
-          {montage && <MontageActions montageId={montage.id} posted={montage.posted} playCount={list.length} />}
+          {montage && <MontageActions montage={montage} playCount={list.length} />}
           {stats.length > 0 && (
             <dl className={styles.stats}>
               {stats.map((stat) => (
@@ -74,7 +70,7 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
       <ul className={styles.playGrid} aria-label="Plays">
         {list.map((play, index) => (
           <li key={play.id}>
-            <PlayCard play={play} meta={`Round ${play.round} · ${play.weapon}`} onOpen={() => watch(index)} />
+            <PlayCard play={play} meta={roundLine(play)} onOpen={() => watch(index)} />
           </li>
         ))}
       </ul>
@@ -124,14 +120,15 @@ function cutPoints(list: readonly Play[]): number[] {
   return ends.map((end) => end / total)
 }
 
-function MontageActions({ montageId, posted, playCount }: { montageId: string; posted: boolean; playCount: number }) {
-  const [isPosted, toggle] = usePosted(montageId, posted)
+function MontageActions({ montage, playCount }: { montage: Montage; playCount: number }) {
+  const [isPosted, toggle] = usePosted(montage.id, montage.posted)
+  const plays = playCount === 1 ? 'Your play' : `All ${playCount} plays`
   return (
     <div className={styles.montageText}>
       <h4 className="t-title">Your montage</h4>
-      <p className="soft">{playCount === 1 ? 'Your play, cut to music.' : `All ${playCount} plays, cut to music.`}</p>
+      <p className="soft">{montage.music ? `${plays}, cut to music.` : `${plays} in one video.`}</p>
       <div className={styles.buttons}>
-        <DownloadButton target={{ kind: 'montage', id: montageId }} />
+        <DownloadButton target={{ kind: 'montage', id: montage.id }} video={montage.video} />
         <PostButton posted={isPosted} onToggle={toggle} />
       </div>
       <p className={styles.private}>{postedLine(isPosted)}</p>

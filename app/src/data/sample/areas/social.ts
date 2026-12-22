@@ -1,5 +1,5 @@
 import { mapName, matchTitle } from '../../../domain/library'
-import type { Challenge, ClipThread, Comment, CreatorPage, Person, PublicProfile, SearchResults, WeekTop, Win } from '../../../domain/social'
+import type { Challenge, ClipThread, CreatorPage, Person, PublicProfile, SearchResults, WeekTop, Win } from '../../../domain/social'
 import type { Clip, Match, Play, PlayKindId } from '../../../domain/types'
 import type { PageSettings } from '../../../domain/sharing'
 import type { TrustLevel } from '../../../domain/stats'
@@ -11,7 +11,6 @@ import {
   LAST_WEEK,
   PROFILE_STATS,
   SOCIAL_CLIPS,
-  SOCIAL_COMMENTS,
   SOCIAL_WINS,
   WEEK,
 } from './socialSeed'
@@ -47,8 +46,6 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
 
   // ---------------------------------------------------------------- state
   const given = new Set<string>()
-  const said = new Map<string, Comment[]>()
-  let comments = 0
   let entered: string | undefined
 
   // ---------------------------------------------------------------- people and clips
@@ -148,23 +145,6 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
   const mostRep = (a: Clip, b: Clip) => b.rep - a.rep
   const isVideo = (clip: Clip) => clip.kind === 'fragmovie' || clip.durationSec >= VIDEO_SEC
 
-  const commentsOn = (clipId: string): Comment[] => {
-    const seeded = (SOCIAL_COMMENTS[clipId] ?? [])
-      .map((seed, index) => {
-        const author = person(seed.by)
-        if (!author) return undefined
-        const comment: Comment = {
-          id: `${clipId}-c${index}`,
-          author: { id: author.id, name: author.name, ...(author.avatar ? { avatar: author.avatar } : {}) },
-          text: seed.text,
-          postedAt: at(seed.minutesAgo),
-        }
-        return comment
-      })
-      .filter((comment) => comment !== undefined)
-    return [...(said.get(clipId) ?? []), ...seeded]
-  }
-
   /** A person's clips and videos: for the player, what they posted from their demos. */
   const pageOf = (id: string) => {
     const mine = id === me()
@@ -252,7 +232,7 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
         .filter((other) => other.creator.id === clip.creator.id && other.id !== clip.id)
         .sort(newestFirst)
         .slice(0, MORE)
-      const thread: ClipThread = { clip, repGiven: given.has(clipId), comments: commentsOn(clipId), more }
+      const thread: ClipThread = { clip, repGiven: given.has(clipId), comments: ctx.comments.under(clipId), more }
       return answer(thread)
     },
 
@@ -273,16 +253,7 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
       if (!words) return refuse('Write something first.')
       if (words.length > MAX_COMMENT) return refuse(`Keep it under ${MAX_COMMENT} characters.`)
       if (!clipById(clipId)) return refuse(`There is no clip "${clipId}".`)
-      const author = person(me())
-      if (!author) return refuse('The player is missing.')
-      comments += 1
-      const comment: Comment = {
-        id: `${clipId}-mine-${comments}`,
-        author: { id: author.id, name: author.name, ...(author.avatar ? { avatar: author.avatar } : {}) },
-        text: words,
-        postedAt: new Date().toISOString(),
-      }
-      said.set(clipId, [comment, ...(said.get(clipId) ?? [])])
+      const comment = ctx.comments.add(clipId, words)
       ctx.emit('social')
       return answer(comment)
     },

@@ -5,6 +5,7 @@ import { measureOf } from '../../domain/stats'
 import { shortDate } from '../../domain/format'
 import { mapName, matchTitle } from '../../domain/library'
 import type { Match } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { SUMMARY_MEASURES } from './measures'
@@ -15,7 +16,7 @@ import { MoreLink, PlayGrid } from './parts/PlayGrid'
 import { ProgressChart } from './parts/ProgressChart'
 import { Tiles, type Tile } from '../../ui/Tiles'
 import { TrustCard } from './parts/TrustCard'
-import { StatsEmpty, StatsFrame, StatsQuiet } from './StatsFrame'
+import { StatsEmpty, StatsFrame } from './StatsFrame'
 import styles from './StatsPage.module.css'
 import { useStatsGame, useStatsOverview } from './useStats'
 
@@ -30,7 +31,7 @@ export default function StatsPage() {
   const phone = usePhone()
 
   const body = () => {
-    if (overview.error !== undefined && !overview.data) return <StatsQuiet>Your stats didn’t load. Refresh the page to try again.</StatsQuiet>
+    if (overview.error !== undefined && !overview.data) return <DidNotLoad what="Your stats" retry={overview.retry} />
     if (overview.loading || library.loading || !library.data || !session) return null
     const data = overview.data
     if (!data) return <StatsEmpty />

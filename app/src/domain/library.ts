@@ -1,7 +1,7 @@
 import { art } from '../config/art'
 import { games } from '../config/games'
 import type { Demo, Match, Picture, Play } from './types'
-import { score } from './format'
+import { dots, score } from './format'
 
 /** "Inferno 13–7": how a match is named everywhere. */
 export function matchTitle(match: Pick<Match, 'gameId' | 'mapId' | 'score'>): string {
@@ -9,6 +9,11 @@ export function matchTitle(match: Pick<Match, 'gameId' | 'mapId' | 'score'>): st
 }
 
 /** The map's name; one the site does not know yet is named by its id: "old_town" reads "Old town". */
+/** "Round 17 · AK-47". */
+export function roundLine(play: Pick<Play, 'round' | 'weapon'>): string {
+  return dots(`Round ${play.round}`, play.weapon)
+}
+
 export function mapName(gameId: string, mapId: string): string {
   const known = games.find(gameId)?.maps.find(mapId)?.name
   if (known) return known

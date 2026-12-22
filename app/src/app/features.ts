@@ -14,6 +14,8 @@ export type Audience = 'public' | 'signedIn' | 'signedOut'
 export interface PageSection {
   id: string
   label: string
+  /** Set when only some builds have it, as with pages. */
+  part?: Part
 }
 
 export interface FeatureDefinition {
@@ -61,7 +63,7 @@ const PAGES: readonly FeatureDefinition[] = [
     signedInPath: '/community',
     sections: [
       { id: 'clips', label: 'Clips' },
-      { id: 'fragmovies', label: 'Fragmovies' },
+      { id: 'fragmovies', label: 'Fragmovies', part: 'fragmovies' },
       { id: 'creators', label: 'Creators' },
     ],
     page: lazy(() => import('../features/home/HomePage')),
@@ -227,6 +229,12 @@ export function pathTo(id: string, params?: Record<string, string>): string | un
   return path && params ? generatePath(path, params) : path
 }
 
+/** The sign-in page, and the page it opens once the player is signed in. */
+export function signInPath(next?: string): string {
+  const path = pathTo('sign-in') ?? '/'
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path
+}
+
 /** The account menu's pages for this player, in order. */
 export function accountLinks(player: Player): { id: string; label: string; to: string }[] {
   return features
@@ -247,7 +255,9 @@ export function signedInHome(): string {
 /** The jumps on the homepage a visitor's header and footer offer: Clips, Fragmovies, Creators. */
 export function visitorLinks(): { to: string; label: string }[] {
   const home = features.find('home')
-  return (home?.sections ?? []).map((section) => ({ to: `${home?.path ?? '/'}#${section.id}`, label: section.label }))
+  return (home?.sections ?? [])
+    .filter((section) => offered(section.part))
+    .map((section) => ({ to: `${home?.path ?? '/'}#${section.id}`, label: section.label }))
 }
 
 /**

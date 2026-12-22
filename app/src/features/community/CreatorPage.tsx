@@ -2,12 +2,12 @@ import { Link, useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
-import { compact } from '../../domain/format'
+import { compact, dots, views } from '../../domain/format'
 import type { CreatorPage as CreatorPageData } from '../../domain/social'
+import { Missing } from '../../parts/Missing'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { Missing } from './parts/Missing'
 import { PersonHeader } from './parts/PersonHeader'
 import { TallShelf, WideShelf } from './parts/Shelves'
 import { useOpenClips } from './parts/useOpenClips'
@@ -18,11 +18,11 @@ import styles from './CreatorPage.module.css'
 /** A creator's public page: who they are, what they won, their clips and their videos. */
 export default function CreatorPage() {
   const { creatorId = '' } = useParams()
-  const { data, loading, error } = useCreatorPage(creatorId)
+  const { data, loading, error, retry } = useCreatorPage(creatorId)
   // While another creator's answer is still on screen, this one is loading.
   const page = data?.creator.id === creatorId ? data : undefined
   usePageTitle(page?.creator.name)
-  if (!page) return <Missing waiting={loading || Boolean(data)} error={error} />
+  if (!page) return <Missing waiting={loading || Boolean(data)} error={error} retry={retry} />
   return <CreatorView page={page} />
 }
 
@@ -78,7 +78,7 @@ function CreatorView({ page }: { page: CreatorPageData }) {
             clips={videos}
             own={self}
             line={viewsAndRep}
-            phoneLine={(clip) => `${clip.creator.name} · ${compact(clip.views)} views`}
+            phoneLine={(clip) => dots(clip.creator.name, views(clip.views))}
             onOpen={(index) => open(videos, index)}
           />
         </div>

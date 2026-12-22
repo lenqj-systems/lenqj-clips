@@ -6,8 +6,9 @@ import { games } from '../../config/games'
 import { useLibrary } from '../../data/hooks'
 import { won } from '../../domain/stats'
 import { count, duration, score, shortDate } from '../../domain/format'
-import { matchTitle, playsOf, sourceName } from '../../domain/library'
+import { matchTitle, playsOf, roundLine, sourceName } from '../../domain/library'
 import type { Play } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
@@ -105,7 +106,7 @@ export default function StatsMatchPage() {
           </span>
         }
       >
-        <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} meta={(play) => `Round ${play.round} · ${play.weapon}`} />
+        <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} meta={roundLine} />
       </Section>
     ) : (
       <p className={styles.none}>No plays in this match.</p>
@@ -126,7 +127,7 @@ export default function StatsMatchPage() {
       {detail.data && (
         <RoundsStrip rounds={detail.data.rounds} roundsPerHalf={games.get(match.gameId).roundsPerHalf} plays={plays} onWatch={watch} />
       )}
-      {detail.error !== undefined && !detail.data && <StatsQuiet>The rounds didn’t load. Refresh the page to try again.</StatsQuiet>}
+      {detail.error !== undefined && !detail.data && <DidNotLoad what="The rounds" retry={detail.retry} />}
 
       {phone ? playsBlock : boardBlock}
       {phone ? boardBlock : playsBlock}

@@ -1,4 +1,4 @@
-import { ago, compact, count, duration, shortDate } from '../domain/format'
+import { ago, count, dots, duration, shortDate, views } from '../domain/format'
 import { mapName, matchTitle, sourceName } from '../domain/library'
 import type { Clip, Match, Play, Player, PublicMatch } from '../domain/types'
 import type { ViewerItem } from './types'
@@ -11,7 +11,7 @@ export function killLine(play: Pick<Play, 'kills' | 'durationSec'>): string {
 
 /** "Inferno 13–7 · FACEIT · 5 Dec". */
 export function matchLine(match: PublicMatch): string {
-  return `${matchTitle(match)} · ${sourceName(match.gameId, match.sourceId)} · ${shortDate(match.playedOn)}`
+  return dots(matchTitle(match), sourceName(match.gameId, match.sourceId), shortDate(match.playedOn))
 }
 
 export function playItem(play: Play, match: PublicMatch | undefined, player: Player): ViewerItem {
@@ -24,7 +24,7 @@ export function playItem(play: Play, match: PublicMatch | undefined, player: Pla
     band: {
       name: player.name,
       avatar: player.avatar,
-      meta: `${mapName(play.gameId, play.mapId)}, round ${play.round} · ${play.weapon} · ${killLine(play)}`,
+      meta: dots(`${mapName(play.gameId, play.mapId)}, round ${play.round}`, play.weapon, killLine(play)),
     },
     line: match ? matchLine(match) : mapName(play.gameId, play.mapId),
     actions: { kind: 'own', download: { kind: 'play', id: play.id } },
@@ -43,7 +43,7 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
     band: {
       name: player.name,
       avatar: player.avatar,
-      meta: `Montage · ${count(montage.playIds.length, 'play', 'plays')} · ${duration(montage.durationSec)}`,
+      meta: dots('Montage', count(montage.playIds.length, 'play'), duration(montage.durationSec)),
     },
     line: matchLine(match),
     actions: {
@@ -56,9 +56,8 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
 
 /** "2.4M views · Nuke", or "Fragmovie · 3.4M views". */
 export function clipLine(clip: Clip): string {
-  const views = `${compact(clip.views)} views`
-  if (clip.kind === 'fragmovie') return `Fragmovie · ${views}`
-  return clip.mapId ? `${views} · ${mapName(clip.gameId, clip.mapId)}` : views
+  if (clip.kind === 'fragmovie') return dots('Fragmovie', views(clip.views))
+  return dots(views(clip.views), clip.mapId && mapName(clip.gameId, clip.mapId))
 }
 
 export function clipItem(clip: Clip, now = Date.now()): ViewerItem {
@@ -69,7 +68,7 @@ export function clipItem(clip: Clip, now = Date.now()): ViewerItem {
     video: clip.video,
     durationSec: clip.durationSec,
     band: { name: clip.creator.name, avatar: clip.creator.avatar, meta: clipLine(clip) },
-    line: `${clipLine(clip)} · ${ago(clip.postedAt, now)}`,
+    line: dots(clipLine(clip), ago(clip.postedAt, now)),
     actions: { kind: 'community', creator: clip.creator, clipId: clip.id },
   }
 }

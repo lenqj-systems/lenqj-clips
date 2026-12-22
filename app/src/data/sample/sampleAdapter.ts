@@ -40,6 +40,7 @@ import { createSampleSocial } from './areas/social'
 import { createSampleStats } from './areas/stats'
 import { createSampleStudio } from './areas/studio'
 import { createSampleTeam } from './areas/team'
+import { createSampleComments } from './comments'
 import type { SampleContext, SamplePublicVideo } from './context'
 import { cutPlays, hash } from './simulate'
 
@@ -114,7 +115,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   let matches: Match[] = SAMPLE_MATCHES.map((m) => {
     const montage: Montage | undefined =
       m.montageSec && m.montagePicture
-        ? { id: `mt-${m.id}`, matchId: m.id, durationSec: m.montageSec, playIds: m.playIds, posted: posted.has(`mt-${m.id}`), picture: m.montagePicture }
+        ? { id: `mt-${m.id}`, matchId: m.id, durationSec: m.montageSec, playIds: m.playIds, posted: posted.has(`mt-${m.id}`), music: true, picture: m.montagePicture }
         : undefined
     const picture = m.picture ?? mapPicture(GAME, m.mapId)
     return {
@@ -246,6 +247,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       clips: () => SAMPLE_CLIPS.map((c) => clipOf(c.id)),
     },
     publicVideos,
+    comments: createSampleComments({ player, creator: (id) => creators.get(id), minutesAgo }),
     linked,
     startedAt,
     tickMs,

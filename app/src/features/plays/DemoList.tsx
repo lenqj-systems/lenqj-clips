@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
-import { useAdapter } from '../../data/hooks'
-import { count, duration, shortDate } from '../../domain/format'
+import { count, dots, duration, shortDate } from '../../domain/format'
 import { matchTitle, sourceName } from '../../domain/library'
 import type { Match, Play, Player } from '../../domain/types'
 import { Button } from '../../ui/Button'
@@ -9,6 +8,7 @@ import { Icon } from '../../ui/Icon'
 import { Frame, Picture } from '../../ui/Picture'
 import { MatchDetails } from './MatchDetails'
 import styles from './PlaysPage.module.css'
+import { useMarkSeen } from './useMarkSeen'
 
 const PAGE = 5
 
@@ -20,14 +20,14 @@ interface DemoListProps {
 
 /** Every demo the player has, newest first and newest open. Five at a time. */
 export function DemoList({ matches, plays, player }: DemoListProps) {
-  const adapter = useAdapter()
+  const seen = useMarkSeen()
   const [shown, setShown] = useState(PAGE)
   const [openId, setOpenId] = useState<string | null>(matches[0]?.id ?? null)
 
   const toggle = (match: Match) => {
     const opening = openId !== match.id
     setOpenId(opening ? match.id : null)
-    if (opening && match.isNew) void adapter.markSeen(match.id)
+    if (opening) seen(match)
   }
 
   return (
@@ -63,15 +63,8 @@ interface DemoRowProps {
 
 function DemoRow({ match, plays, player, open, onToggle }: DemoRowProps) {
   const panelId = useId()
-  const meta = [sourceName(match.gameId, match.sourceId), shortDate(match.playedOn), match.uploadedBy && `from ${match.uploadedBy}`]
-    .filter(Boolean)
-    .join(' · ')
-  const summary = [
-    count(match.playIds.length, 'play', 'plays'),
-    match.montage && `montage ${duration(match.montage.durationSec)}`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const meta = dots(sourceName(match.gameId, match.sourceId), shortDate(match.playedOn), match.uploadedBy && `from ${match.uploadedBy}`)
+  const summary = dots(count(match.playIds.length, 'play'), match.montage && `montage ${duration(match.montage.durationSec)}`)
 
   return (
     <li className={cx(styles.demo, open && styles.demoOpen)}>

@@ -63,6 +63,8 @@ export interface Montage {
   durationSec: number
   playIds: readonly string[]
   posted: boolean
+  /** Cut to a track, and not only joined. */
+  music?: boolean
   picture: Picture
   video?: VideoFiles
 }

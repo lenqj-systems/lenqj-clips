@@ -1,20 +1,19 @@
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useLocation } from 'react-router-dom'
-import { pathTo } from '../../../app/features'
-import { useSessionState } from '../../../app/session'
-import { useAdapter } from '../../../data/hooks'
-import type { Comment } from '../../../domain/social'
-import { useFailed } from '../../../parts/useFailed'
-import { Button, ButtonLink } from '../../../ui/Button'
-import { cx } from '../../../ui/cx'
-import { Avatar } from '../../../ui/Picture'
-import { useNow } from '../../../ui/useNow'
-import { shortAgo } from '../words'
+import { useSessionState } from '../app/session'
+import { useSignInHere } from '../app/useSignInHere'
+import { useAdapter } from '../data/hooks'
+import { shortAgo } from '../domain/format'
+import type { Comment } from '../domain/social'
+import { Button, ButtonLink } from '../ui/Button'
+import { cx } from '../ui/cx'
+import { Avatar } from '../ui/Picture'
+import { useNow } from '../ui/useNow'
 import styles from './Comments.module.css'
+import { useFailed } from './useFailed'
 
 const MAX = 500
 
-/** What people said under a clip, newest first: portrait or initial, the name and its age, the words. */
+/** What people said under a video, newest first: portrait or initial, the name and its age, the words. */
 export function CommentList({ comments, className }: { comments: readonly Comment[]; className?: string }) {
   const now = useNow()
   if (!comments.length) return null
@@ -42,19 +41,18 @@ export function CommentList({ comments, className }: { comments: readonly Commen
  * The field under the comments. Post turns red once there is something to post; a visitor is asked to sign in.
  * Arrow keys stay in the field instead of moving the viewer to another clip.
  */
-export function CommentField({ clipId, className }: { clipId: string; className?: string }) {
+export function CommentField({ videoId, className }: { videoId: string; className?: string }) {
   const adapter = useAdapter()
   const { session } = useSessionState()
-  const location = useLocation()
+  const signInHere = useSignInHere()
   const failed = useFailed()
   const fieldId = useId()
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
   if (!session) {
-    const here = encodeURIComponent(location.pathname)
     return (
-      <ButtonLink to={`${pathTo('sign-in') ?? '/'}?next=${here}`} size="sm" className={cx(styles.signIn, className)}>
+      <ButtonLink to={signInHere} size="sm" className={cx(styles.signIn, className)}>
         Sign in to comment
       </ButtonLink>
     )
@@ -66,7 +64,7 @@ export function CommentField({ clipId, className }: { clipId: string; className?
     if (!ready) return
     setSending(true)
     adapter.social
-      .addComment(clipId, draft)
+      .addComment(videoId, draft)
       .then(() => setDraft(''))
       .catch(failed('Couldn’t post your comment. Try again.'))
       .finally(() => setSending(false))

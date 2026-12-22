@@ -12,11 +12,6 @@
   display: contents;
 }
 
-.loadError {
-  padding-top: 40px;
-  color: var(--ink-soft);
-}
-
 .sample {
   margin-top: 18px;
   color: var(--ink-muted);

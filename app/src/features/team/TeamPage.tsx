@@ -23,6 +23,7 @@ import {
   type TeamSummary,
 } from '../../domain/team'
 import { DownloadButton } from '../../parts/DownloadButton'
+import { Missing } from '../../parts/Missing'
 import { PostButton } from '../../parts/PostButton'
 import { postedLine } from '../../parts/usePosted'
 import { Button } from '../../ui/Button'
@@ -34,7 +35,7 @@ import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useCopiedLinks, useTeam, useTeamPosted } from './hooks'
-import { NoTeam, TeamFailed } from './parts/NoTeam'
+import { NoTeam } from './parts/NoTeam'
 import { madeLine, montageMeta, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
@@ -50,10 +51,10 @@ const MATCHES_SHOWN = 8
 
 /** The team: its montages, its players, its last 30 days and its matches. */
 export default function TeamPage() {
-  const { data: team, error, loading } = useTeam()
+  const { data: team, error, loading, retry } = useTeam()
 
   usePageTitle(team?.name)
-  if (team === undefined) return loading ? null : <TeamFailed error={error} />
+  if (team === undefined) return <Missing waiting={loading} error={error} retry={retry} />
   if (team === null) return <NoTeam />
   return <Overview team={team} />
 }

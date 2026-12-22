@@ -1,13 +1,13 @@
 import { useParams } from 'react-router-dom'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
-import { ago, compact, count } from '../../domain/format'
+import { ago, compact, count, dots, views } from '../../domain/format'
 import type { PublicProfile } from '../../domain/social'
+import { Missing } from '../../parts/Missing'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
 import { Section } from '../../ui/Section'
 import { useNow } from '../../ui/useNow'
-import { Missing } from '../community/parts/Missing'
 import { PersonHeader } from '../community/parts/PersonHeader'
 import { TallShelf, WideShelf } from '../community/parts/Shelves'
 import { useOpenClips } from '../community/parts/useOpenClips'
@@ -26,11 +26,11 @@ export default function ProfilePage() {
 }
 
 function Profile({ handle }: { handle: string }) {
-  const { data, loading, error } = usePublicProfile(handle)
+  const { data, loading, error, retry } = usePublicProfile(handle)
   // While another player's answer is still on screen, this one is loading.
   const profile = data?.player.id === handle.toLowerCase() ? data : undefined
   usePageTitle(profile?.player.name)
-  if (!profile) return <Missing waiting={loading || Boolean(data)} error={error} />
+  if (!profile) return <Missing waiting={loading || Boolean(data)} error={error} retry={retry} />
   return <ProfileView profile={profile} />
 }
 
@@ -87,7 +87,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           clips={montages}
           own={self}
           line={viewsAndRep}
-          phoneLine={(clip) => `${compact(clip.views)} views · ${ago(clip.postedAt, now)}`}
+          phoneLine={(clip) => dots(views(clip.views), ago(clip.postedAt, now))}
           onOpen={(index) => open(montages, index)}
         />
         {!plays.length && !montages.length && <p className={styles.empty}>Nothing posted yet.</p>}

@@ -134,6 +134,14 @@
   font-size: 13px;
 }
 
+/* Posted: the line, and the way to take it back. */
+.public {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .story {
   display: flex;
   align-items: center;

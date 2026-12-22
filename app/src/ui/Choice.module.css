@@ -96,25 +96,49 @@
   color: var(--ink-soft);
   font-size: 16px;
   font-weight: 500;
+  white-space: nowrap;
   transition: color var(--fast) var(--ease);
 }
 
 .tab:hover {
   color: #fff;
+  text-decoration: none;
 }
 
-.tab[aria-selected='true'] {
+.tab:is([aria-selected='true'], [aria-current='page']) {
   color: var(--ink);
   font-weight: 650;
 }
 
-.tab[aria-selected='true']::after {
+.tab:is([aria-selected='true'], [aria-current='page'])::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: var(--red);
+}
+
+/* An area's pages stay on one row on a phone, and scroll if they don't fit. */
+@media (max-width: 720px) {
+  .pages {
+    gap: 24px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .pages::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pages .tab {
+    flex: none;
+    font-size: 15px;
+  }
+
+  .pages .tab::after {
+    bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

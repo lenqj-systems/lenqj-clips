@@ -33,6 +33,4 @@ export interface SharingData {
 
   /** A video's public page by the end of its link, for anyone; undefined when it is not public. */
   getPublicVideo(id: string): Promise<PublicVideoPage | undefined>
-  /** Gives the signed-in player's +rep to someone else's public video, or takes it back. */
-  setRep(id: string, given: boolean): Promise<void>
 }

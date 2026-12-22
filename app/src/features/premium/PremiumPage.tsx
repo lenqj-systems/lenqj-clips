@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { pathTo } from '../../app/features'
+import { pathTo, signInPath } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
@@ -8,6 +8,7 @@ import { useAdapter, useLibrary } from '../../data/hooks'
 import { matchTitle, playsOf } from '../../domain/library'
 import { type Billing, type Plan, money } from '../../domain/plan'
 import type { Library, Picture as PictureData, Player } from '../../domain/types'
+import { Missing } from '../../parts/Missing'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
@@ -39,13 +40,7 @@ export default function PremiumPage() {
   const [done, setDone] = useState(false)
   usePageTitle('Premium')
 
-  if (!plan.data) {
-    return plan.error !== undefined ? (
-      <div className="page">
-        <p className={styles.loadError}>The plans didn’t load. Refresh the page to try again.</p>
-      </div>
-    ) : null
-  }
+  if (!plan.data) return <Missing waiting={plan.loading} error={plan.error} retry={plan.retry} />
 
   const data = plan.data
   const player = session?.player
@@ -75,7 +70,7 @@ export default function PremiumPage() {
     unit: year ? 'a year' : 'a month',
     sub: year ? `${money(data.prices.yearPerMonth)} a month` : '',
   }
-  const signIn = `${pathTo('sign-in') ?? '/'}?next=${encodeURIComponent(pathTo('premium') ?? '/')}`
+  const signIn = signInPath(pathTo('premium'))
 
   const action = premium ? (
     <>

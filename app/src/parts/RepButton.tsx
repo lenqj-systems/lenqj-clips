@@ -1,13 +1,12 @@
-import { useLocation, useNavigate } from 'react-router-dom'
-import { pathTo } from '../../../app/features'
-import { useSessionState } from '../../../app/session'
-import { useAdapter } from '../../../data/hooks'
-import { compact } from '../../../domain/format'
-import type { Clip } from '../../../domain/types'
-import { useSwitch } from '../../../parts/useSwitch'
-import { Button, type ButtonSize } from '../../../ui/Button'
-import { cx } from '../../../ui/cx'
+import { useSessionState } from '../app/session'
+import { useSignInHere } from '../app/useSignInHere'
+import { useAdapter } from '../data/hooks'
+import { compact } from '../domain/format'
+import type { Clip } from '../domain/types'
+import { Button, ButtonLink, type ButtonSize } from '../ui/Button'
+import { cx } from '../ui/cx'
 import styles from './RepButton.module.css'
+import { useSwitch } from './useSwitch'
 
 interface RepButtonProps {
   clip: Pick<Clip, 'id' | 'rep' | 'creator'>
@@ -25,12 +24,12 @@ interface RepButtonProps {
 export function RepButton({ clip, given, size = 'md', block, className }: RepButtonProps) {
   const adapter = useAdapter()
   const { session } = useSessionState()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const signInHere = useSignInHere()
   const [on, set] = useSwitch({ of: clip.id, server: given, change: (next) => adapter.social.setRep(clip.id, next) })
 
   const shown = clip.rep + (on === given ? 0 : on ? 1 : -1)
-  const number = <span className="num">{compact(shown)}</span>
+  const amount = compact(shown)
+  const number = <span className="num">{amount}</span>
 
   if (session?.player.id === clip.creator.id) {
     return (
@@ -40,16 +39,16 @@ export function RepButton({ clip, given, size = 'md', block, className }: RepBut
     )
   }
 
-  const toggle = () => {
-    if (!session) {
-      navigate(`${pathTo('sign-in') ?? '/'}?next=${encodeURIComponent(location.pathname)}`)
-      return
-    }
-    set(!on)
+  if (!session) {
+    return (
+      <ButtonLink to={signInHere} size={size} block={block} className={className} aria-label={`+rep ${amount}, sign in to give yours`}>
+        +rep {number}
+      </ButtonLink>
+    )
   }
 
   return (
-    <Button size={size} block={block} aria-pressed={session ? on : undefined} className={className} onClick={toggle}>
+    <Button size={size} block={block} aria-pressed={on} className={className} onClick={() => set(!on)}>
       +rep {number}
     </Button>
   )

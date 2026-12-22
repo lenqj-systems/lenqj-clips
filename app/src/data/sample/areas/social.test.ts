@@ -50,6 +50,15 @@ describe('the sample community', () => {
     await expect(sample(false).social.addComment('t1', 'hi')).rejects.toThrow()
   })
 
+  it('shows one thread under a video, on its clip page and behind its link', async () => {
+    const adapter = sample(true)
+    await adapter.social.addComment('p6', 'clean')
+    const clip = await adapter.social.getClip('p6')
+    const shared = await adapter.sharing.getPublicVideo('p6')
+    expect(clip?.comments.map((comment) => comment.text)).toEqual(['clean', 'clean. nothing else to say', 'sound on for this one'])
+    expect(shared?.video.comments).toEqual(clip?.comments)
+  })
+
   it('answers undefined for a clip, creator or handle that does not exist', async () => {
     const adapter = sample(false)
     expect(await adapter.social.getClip('nope')).toBeUndefined()

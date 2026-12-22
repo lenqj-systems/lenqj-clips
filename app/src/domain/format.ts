@@ -15,6 +15,16 @@ export function compact(value: number): string {
   return compactFormat.format(value)
 }
 
+/** "1 view", "2.4M views". */
+export function views(n: number): string {
+  return `${compact(n)} ${n === 1 ? 'view' : 'views'}`
+}
+
+/** "1 follower", "268K followers". */
+export function followers(n: number): string {
+  return `${compact(n)} ${n === 1 ? 'follower' : 'followers'}`
+}
+
 /** "2026-12-05" → "5 Dec". */
 export function shortDate(isoDate: string): string {
   return dayMonth.format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
@@ -48,6 +58,28 @@ export function ago(iso: string, now: number = Date.now()): string {
   }
   const months = Math.max(1, Math.floor(days / 30))
   return months === 1 ? '1 month ago' : `${months} months ago`
+}
+
+/** "Posted 2 days ago", "Posted yesterday". */
+export function postedAgo(iso: string, now: number): string {
+  const when = ago(iso, now)
+  return `Posted ${when.charAt(0).toLowerCase()}${when.slice(1)}`
+}
+
+/** A comment's age, short: "Now", "2 min", "1 h", "1 d", "2 w". */
+export function shortAgo(iso: string, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000))
+  if (minutes < 1) return 'Now'
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} h`
+  const days = Math.floor(hours / 24)
+  return days < 7 ? `${days} d` : `${Math.floor(days / 7)} w`
+}
+
+/** dots('Round 17', 'AK-47') → "Round 17 · AK-47"; what is missing leaves no dot behind. */
+export function dots(...parts: readonly (string | false | undefined)[]): string {
+  return parts.filter(Boolean).join(' · ')
 }
 
 /** count(1, 'play') → "1 play"; count(7, 'play') → "7 plays". */

@@ -14,6 +14,8 @@ export interface Resource<T> {
   error: unknown
   /** True until the first answer arrives. Later refreshes keep the last answer on screen. */
   loading: boolean
+  /** Asks again, after an error. */
+  retry: () => void
 }
 
 /**
@@ -22,7 +24,13 @@ export interface Resource<T> {
  */
 export function useResource<T>(load: () => Promise<T>, topics: readonly Topic[]): Resource<T> {
   const adapter = useAdapter()
-  const [state, setState] = useState<Resource<T>>({ data: undefined, error: undefined, loading: true })
+  const [state, setState] = useState<Omit<Resource<T>, 'retry'>>({ data: undefined, error: undefined, loading: true })
+  const [asked, setAsked] = useState(0)
+  const retry = useCallback(() => {
+    // With nothing on screen but the error, it goes away while the answer is on its way.
+    setState((was) => (was.data === undefined ? { data: undefined, error: undefined, loading: true } : was))
+    setAsked((times) => times + 1)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -44,9 +52,9 @@ export function useResource<T>(load: () => Promise<T>, topics: readonly Topic[])
       alive = false
       stops.forEach((stop) => stop())
     }
-  }, [adapter, load, topics])
+  }, [adapter, load, topics, asked])
 
-  return state
+  return { ...state, retry }
 }
 
 const SESSION: readonly Topic[] = ['session']

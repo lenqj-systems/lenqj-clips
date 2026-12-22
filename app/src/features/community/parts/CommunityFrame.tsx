@@ -1,9 +1,10 @@
 import { useId, type ReactNode } from 'react'
-import { NavLink, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
 import { IconButton } from '../../../ui/Button'
 import { cx } from '../../../ui/cx'
 import { Icon } from '../../../ui/Icon'
+import { PageTabs } from '../../../ui/PageTabs'
 import { SearchResults } from './SearchResults'
 import styles from './CommunityFrame.module.css'
 
@@ -47,16 +48,7 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
         <SearchResults query={query.trim()} onClear={() => setQuery('')} />
       ) : (
         <>
-          <nav aria-label="Community" className={styles.tabs}>
-            {TABS.map((tab) => {
-              const to = pathTo(tab.id)
-              return to ? (
-                <NavLink key={tab.id} to={to} end className={styles.tab}>
-                  {tab.label}
-                </NavLink>
-              ) : null
-            })}
-          </nav>
+          <PageTabs label="Community" pages={TABS.map(({ id, label }) => ({ to: pathTo(id), label }))} className={styles.tabs} />
           {children}
         </>
       )}

@@ -19,6 +19,8 @@ export type Part =
   | 'aim'
   | 'friends'
   | 'trust'
+  /** Long videos players edited themselves. */
+  | 'fragmovies'
   /** The week's challenge in Community. */
   | 'challenge'
   /** Posting to other sites, by hand or on its own. */

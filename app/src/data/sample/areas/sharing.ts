@@ -1,17 +1,16 @@
 import { autoPosts, destinations, platforms } from '../../../config/destinations'
 import { count, duration } from '../../../domain/format'
 import { mapName, matchTitle } from '../../../domain/library'
-import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard, VideoComment } from '../../../domain/sharing'
+import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard } from '../../../domain/sharing'
 import type { Creator, DownloadTarget, Match, Play } from '../../../domain/types'
 import type { SharingData } from '../../areas/sharing'
 import type { SampleContext, SamplePublicVideo } from '../context'
-import { SAMPLE_PAGE, SAMPLE_PLATFORMS, SAMPLE_POSTS, SAMPLE_PUBLIC_THREADS } from './sharingSeed'
+import { SAMPLE_PAGE, SAMPLE_PLATFORMS, SAMPLE_POSTS } from './sharingSeed'
 
 /** Where an upload to another site starts, and how far each step of the pretend server takes it. */
 const POST_START = 8
 const POST_STEP = 14
 const MONTAGE_PREFIX = 'mt-'
-
 
 interface PlatformState {
   status: PlatformLink['status']
@@ -29,21 +28,6 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
   const minutesAgo = (minutes: number) => new Date(ctx.startedAt - minutes * 60_000).toISOString()
 
   let page = { ...SAMPLE_PAGE }
-
-  // Which videos are public, and their numbers, live in the core's record (ctx.publicVideos);
-  // the comments under them live here.
-  const threads = new Map<string, VideoComment[]>(
-    SAMPLE_PUBLIC_THREADS.map((seed) => [
-      seed.id,
-      seed.comments.map((comment, index) => ({
-        id: `${seed.id}-c${index + 1}`,
-        author: { name: comment.by, ...avatarOf(ctx, comment.by) },
-        writtenAt: minutesAgo(comment.minutesAgo),
-        text: comment.text,
-      })),
-    ]),
-  )
-  const repGiven = new Set<string>()
 
   const platformStates = new Map<PlatformId, PlatformState>()
   for (const destination of platforms()) {
@@ -281,10 +265,11 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       const video: PublicVideo = {
         ...summary,
         meta: meta(id),
-        rep: state.rep + (repGiven.has(id) ? 1 : 0),
-        repGiven: signedIn && repGiven.has(id),
+        rep: state.rep,
+        // Every public video here is the sample player's own, and nobody gives +rep to themselves.
+        repGiven: false,
         owner: signedIn ? who : { ...who, following: false },
-        comments: [...(threads.get(id) ?? [])],
+        comments: ctx.comments.under(id),
       }
       const more = ctx.publicVideos
         .list()
@@ -295,22 +280,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
         })
         .sort((a, b) => b.views - a.views)
         .slice(0, 5)
-      return Promise.resolve({ video, more, mine: signedIn && who.id === ctx.player.id })
-    },
-
-    setRep(id, given) {
-      if (!ctx.isSignedIn()) return Promise.reject(new Error('Sign in to give +rep.'))
-      if (owner().id === ctx.player.id && ctx.publicVideos.get(id)) return Promise.reject(new Error('Your own videos take no +rep from you.'))
-      if (given) repGiven.add(id)
-      else repGiven.delete(id)
-      ctx.emit('sharing')
-      return Promise.resolve()
+      return Promise.resolve({ video, more })
     },
   }
-}
-
-/** A commenter's portrait, when they are one of the community's creators. */
-function avatarOf(ctx: SampleContext, name: string): { avatar?: NonNullable<Creator['avatar']> } {
-  const creator = ctx.community.creators().find((c) => c.name === name)
-  return creator?.avatar ? { avatar: creator.avatar } : {}
 }

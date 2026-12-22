@@ -14,6 +14,7 @@ import {
   type TeamCandidates,
 } from '../../domain/team'
 import type { Picture } from '../../domain/types'
+import { Missing } from '../../parts/Missing'
 import { Button, ButtonLink } from '../../ui/Button'
 import { useFailed } from '../../parts/useFailed'
 import { cx } from '../../ui/cx'
@@ -30,19 +31,11 @@ const LEAD = 'Montages and stats from the matches you play together.'
 
 /** Make a team: a name, a tag and the players it is made of. Then the invites. */
 export default function TeamNewPage() {
-  const { data, error } = useTeamCandidates()
+  const { data, loading, error, retry } = useTeamCandidates()
   const [made, setMade] = useState<MadeTeam | null>(null)
 
   if (made) return <Made made={made} />
-  if (data === undefined) {
-    if (!error) return null
-    return (
-      <div className={cx('page', styles.page)}>
-        <h1 className="t-display">Make a team</h1>
-        <p className="soft">Your players didn’t load. Refresh the page to try again.</p>
-      </div>
-    )
-  }
+  if (data === undefined) return <Missing waiting={loading} error={error} retry={retry} />
   return <TeamForm candidates={data} onMade={setMade} />
 }
 

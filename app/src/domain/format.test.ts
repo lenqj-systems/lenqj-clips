@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ago, compact, count, duration, fileSize, list, score, shortDate } from './format'
+import { ago, compact, count, dots, duration, fileSize, followers, list, postedAgo, score, shortAgo, shortDate, views } from './format'
 
 describe('format', () => {
   it('reads lengths as minutes and seconds', () => {
@@ -39,12 +39,38 @@ describe('format', () => {
     expect(ago(at(31 * day), now)).toBe('1 month ago')
     expect(ago(at(65 * day), now)).toBe('2 months ago')
     expect(ago(new Date(now + 60_000).toISOString(), now)).toBe('Just now')
+    expect(postedAgo(at(3 * day), now)).toBe('Posted 3 days ago')
+    expect(postedAgo(at(day), now)).toBe('Posted yesterday')
+  })
+
+  it('says how long ago in short, for comments', () => {
+    const now = Date.parse('2026-12-20T12:00:00Z')
+    const at = (minutes: number) => new Date(now - minutes * 60_000).toISOString()
+    const day = 24 * 60
+    expect(shortAgo(at(0.3), now)).toBe('Now')
+    expect(shortAgo(at(5), now)).toBe('5 min')
+    expect(shortAgo(at(3 * 60), now)).toBe('3 h')
+    expect(shortAgo(at(2 * day), now)).toBe('2 d')
+    expect(shortAgo(at(15 * day), now)).toBe('2 w')
+    // A clock a little ahead of the server's never reads as the future.
+    expect(shortAgo(at(-1), now)).toBe('Now')
   })
 
   it('counts with the right word', () => {
     expect(count(1, 'play')).toBe('1 play')
     expect(count(7, 'play')).toBe('7 plays')
     expect(count(2, 'match', 'matches')).toBe('2 matches')
+    expect(views(1)).toBe('1 view')
+    expect(views(0)).toBe('0 views')
+    expect(views(2_400_000)).toBe('2.4M views')
+    expect(followers(1)).toBe('1 follower')
+    expect(followers(268_000)).toBe('268K followers')
+  })
+
+  it('puts dots only between what is there', () => {
+    expect(dots('Round 17', 'AK-47')).toBe('Round 17 · AK-47')
+    expect(dots('Round 17', '')).toBe('Round 17')
+    expect(dots(undefined, false, 'AK-47')).toBe('AK-47')
   })
 
   it('writes scores with an en dash and lists in words', () => {

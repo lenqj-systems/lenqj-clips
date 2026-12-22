@@ -1,5 +1,6 @@
 import type { Clip, Creator, Library, Player, ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
+import type { SampleComments } from './comments'
 
 /** One of the player's videos that anyone can watch, with what the community gave it. */
 export interface SamplePublicVideo {
@@ -41,6 +42,7 @@ export interface SampleContext {
     add(id: string): void
     remove(id: string): void
   }
+  readonly comments: SampleComments
   /** The accounts the player's matches come in from; the session reads this. */
   readonly linked: Set<ProviderId>
   /** When the sample started, for times like "18 min ago". */

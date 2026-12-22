@@ -1,3 +1,4 @@
+import type { Comment } from './social'
 import type { Creator, DownloadTarget, Picture, VideoFiles } from './types'
 
 /** A site the player's videos can go to on their own: 'youtube', 'tiktok'. */
@@ -58,14 +59,6 @@ export interface VideoShare {
   platforms: readonly { platform: PlatformId; status: PlatformStatus; account?: string; post?: PostStatus }[]
 }
 
-export interface VideoComment {
-  id: string
-  author: { name: string; avatar?: Picture }
-  /** ISO time it was written. */
-  writtenAt: string
-  text: string
-}
-
 /** A video anyone with its link can watch. */
 export interface PublicVideo {
   /** The play's or montage's id: the end of its link. */
@@ -84,7 +77,8 @@ export interface PublicVideo {
   /** ISO time it went public. */
   postedAt: string
   owner: Creator
-  comments: readonly VideoComment[]
+  /** Newest first. */
+  comments: readonly Comment[]
 }
 
 export type PublicVideoCard = Pick<PublicVideo, 'id' | 'kind' | 'title' | 'picture' | 'durationSec' | 'views' | 'postedAt'>
@@ -93,6 +87,4 @@ export interface PublicVideoPage {
   video: PublicVideo
   /** The owner's other public plays, most watched first. */
   more: readonly PublicVideoCard[]
-  /** True when the signed-in player owns it. */
-  mine: boolean
 }

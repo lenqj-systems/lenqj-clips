@@ -5,7 +5,7 @@ import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
 import { useAdapter, useLibrary } from '../../data/hooks'
-import { count, duration, score, shortDate } from '../../domain/format'
+import { count, dots, duration, score, shortDate } from '../../domain/format'
 import { matchTitle, sourceName } from '../../domain/library'
 import { type Drafts, type MatchKills, type RoundKill, type StudioRound, cutLength } from '../../domain/studio'
 import type { Library, Match, Player } from '../../domain/types'
@@ -368,7 +368,7 @@ function KillRow({ kill, on, onToggle }: { kill: RoundKill; on: boolean; onToggl
       <span className={styles.killNo}>{kill.n}</span>
       <span className={parts.rowText}>
         <span className={parts.rowTitle}>{kill.weapon}</span>
-        <span className={parts.rowMeta}>{[kill.victim, kill.headshot ? 'Headshot' : '', kill.area].filter(Boolean).join(' · ')}</span>
+        <span className={parts.rowMeta}>{dots(kill.victim, kill.headshot && 'Headshot', kill.area)}</span>
       </span>
       <span className={styles.check} aria-hidden="true">
         {on && <Icon name="check" size={14} stroke={2.4} />}

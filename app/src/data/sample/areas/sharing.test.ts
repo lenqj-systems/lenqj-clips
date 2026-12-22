@@ -12,7 +12,6 @@ describe('sample sharing', () => {
   it('shows a public play with its comments and the owner’s other plays by views', async () => {
     const page = await open().sharing.getPublicVideo('p6')
     if (!page) throw new Error('p6 is public.')
-    expect(page.mine).toBe(true)
     expect(page.video).toMatchObject({ kind: 'play', title: 'Ace through banana', meta: 'Inferno, round 17 · AK-47 · 5 kills', views: 48_000, rep: 6200 })
     expect(page.video.owner).toMatchObject({ id: 'frostbyte', followers: 12_000 })
     expect(page.video.comments.map((c) => `${c.author.name}: ${c.text}`)).toEqual(['kapa: clean. nothing else to say', 'sarm4: sound on for this one'])
@@ -20,21 +19,18 @@ describe('sample sharing', () => {
     expect(page.more.every((card) => card.kind === 'play')).toBe(true)
   })
 
-  it('shows a montage, nothing for a video that is not public, and a visitor’s page that is not theirs', async () => {
+  it('shows a visitor a montage, and nothing for a video that is not public', async () => {
     const a = open({ signedIn: false })
     expect((await a.sharing.getPublicVideo('mt-vtg'))?.video).toMatchObject({ kind: 'montage', title: 'Inferno 13–7 montage', meta: 'Montage · 7 plays · 1:41' })
     expect(await a.sharing.getPublicVideo('nothing')).toBeUndefined()
     expect(await a.sharing.getPublicVideo('p1')).toBeUndefined()
-    expect((await a.sharing.getPublicVideo('p6'))?.mine).toBe(false)
-    await expect(a.sharing.setRep('p6', true)).rejects.toThrow()
   })
 
-  it('publishes a video once its link is copied, and takes no +rep from its owner', async () => {
+  it('publishes a video once its link is copied', async () => {
     const a = open()
     await a.sharing.publish({ kind: 'play', id: 'p1' })
     expect((await a.sharing.getPublicVideo('p1'))?.video.views).toBe(0)
     await expect(a.sharing.publish({ kind: 'play', id: 'nobody' })).rejects.toThrow()
-    await expect(a.sharing.setRep('p6', true)).rejects.toThrow()
   })
 
   it('starts with YouTube linked, a page of six plays and two montages, and one failed upload', async () => {

@@ -2,13 +2,13 @@ import { type ReactNode, useState } from 'react'
 import { useAdapter } from '../../../data/hooks'
 import { videosLeft } from '../../../domain/plan'
 import { type StudioVideo, type VideoSettings, sameSettings } from '../../../domain/studio'
+import { DownloadMenu } from '../../../parts/DownloadButton'
 import { useFailed } from '../../../parts/useFailed'
 import { Button } from '../../../ui/Button'
 import { Progress } from '../../../ui/Progress'
 import { usePlan } from '../../premium/hooks'
 import { LimitPanel } from './LimitPanel'
 import styles from './parts.module.css'
-import { StudioDownload } from './StudioDownload'
 
 interface MakeAreaProps {
   video: StudioVideo
@@ -70,7 +70,7 @@ export function MakeArea({ video, settings = video.settings, makeLabel, againLab
   if (ready) {
     return (
       <div className={styles.make}>
-        <StudioDownload videoRef={video.ref} />
+        <DownloadMenu ask={(format) => adapter.studio.requestVideoDownload(video.ref, format)} size="lg" block align="end" />
         {extra}
         <p role="status" className={styles.note}>
           {made ? readyNote : ''}

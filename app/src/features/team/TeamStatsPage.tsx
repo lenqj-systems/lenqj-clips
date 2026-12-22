@@ -3,13 +3,14 @@ import { usePageTitle } from '../../app/usePageTitle'
 import { shortDate } from '../../domain/format'
 import { mapName, sourceName } from '../../domain/library'
 import { decimal, summarize, type Team, type TeamMatch } from '../../domain/team'
+import { Missing } from '../../parts/Missing'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useTeam } from './hooks'
 import { Bar } from './parts/Bar'
-import { NoTeam, TeamFailed } from './parts/NoTeam'
+import { NoTeam } from './parts/NoTeam'
 import { YouTag } from './parts/Tags'
 import { TeamHead } from './parts/TeamHead'
 import { Tiles } from '../../ui/Tiles'
@@ -35,9 +36,9 @@ function sourceOptions(matches: readonly TeamMatch[]): ChipOption<string>[] {
 
 /** The team's numbers over the last 30 days, for every match or one kind of match. */
 export default function TeamStatsPage() {
-  const { data: team, error, loading } = useTeam()
+  const { data: team, error, loading, retry } = useTeam()
   usePageTitle(team ? `${team.name} stats` : undefined)
-  if (team === undefined) return loading ? null : <TeamFailed error={error} />
+  if (team === undefined) return <Missing waiting={loading} error={error} retry={retry} />
   if (team === null) return <NoTeam />
   return <Stats team={team} />
 }

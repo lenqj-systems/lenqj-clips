@@ -7,6 +7,7 @@ import type { PositionsMap, Side } from '../../domain/stats'
 import { matchTitle } from '../../domain/library'
 import type { GameId, Library } from '../../domain/types'
 import type { Player } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
@@ -16,7 +17,7 @@ import { AreaList, type AreaRow } from './parts/AreaList'
 import panel from './parts/Panel.module.css'
 import { PlayGrid, TitleLine } from './parts/PlayGrid'
 import styles from './parts/Positions.module.css'
-import { StatsEmpty, StatsFrame, StatsQuiet } from './StatsFrame'
+import { StatsEmpty, StatsFrame } from './StatsFrame'
 import { usePositions, useStatsGame } from './useStats'
 
 type SideFilter = 'all' | Side
@@ -48,7 +49,7 @@ export default function StatsPositionsPage() {
   const [zone, setZone] = useState<string>()
 
   const body = () => {
-    if (positions.error !== undefined && !positions.data) return <StatsQuiet>Your positions didn’t load. Refresh the page to try again.</StatsQuiet>
+    if (positions.error !== undefined && !positions.data) return <DidNotLoad what="Your positions" retry={positions.retry} />
     if (positions.loading || library.loading || !library.data || !session) return null
     const maps = positions.data?.maps ?? []
     if (maps.length === 0) return <StatsEmpty />

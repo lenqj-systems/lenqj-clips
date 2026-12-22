@@ -3,7 +3,7 @@ import { pathTo } from '../../app/features'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useAdapter } from '../../data/hooks'
 import { count, duration, shortDate } from '../../domain/format'
-import { matchTitle } from '../../domain/library'
+import { matchTitle, roundLine } from '../../domain/library'
 import type { Claim } from '../../domain/team'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
@@ -124,8 +124,4 @@ function Claimed({ claim }: { claim: Claim }) {
       {!phone && <LinkPlays plays={claim.plays} label="Your plays" meta={roundLine} onOpen={watch.play} className={styles.playsWide} />}
     </div>
   )
-}
-
-function roundLine(play: { round: number; weapon: string }): string {
-  return `Round ${play.round} · ${play.weapon}`
 }

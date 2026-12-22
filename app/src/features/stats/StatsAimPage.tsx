@@ -1,6 +1,7 @@
 import { useSessionState } from '../../app/session'
 import { useLibrary } from '../../data/hooks'
 import { matchTitle } from '../../domain/library'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { cx } from '../../ui/cx'
 import { usePhone } from '../../ui/useMediaQuery'
 import { placementAdvice } from './aim'
@@ -11,7 +12,7 @@ import panel from './parts/Panel.module.css'
 import { PlayGrid, TitleLine } from './parts/PlayGrid'
 import { ReactionHistogram } from './parts/ReactionHistogram'
 import { Tiles, type Tile } from '../../ui/Tiles'
-import { StatsEmpty, StatsFrame, StatsQuiet } from './StatsFrame'
+import { StatsEmpty, StatsFrame } from './StatsFrame'
 import { useAim, useStatsGame } from './useStats'
 
 /** Aim: how fast the player reacts, where their crosshair sits, and the plays where they were quickest. */
@@ -23,7 +24,7 @@ export default function StatsAimPage() {
   const phone = usePhone()
 
   const body = () => {
-    if (aim.error !== undefined && !aim.data) return <StatsQuiet>Your aim didn’t load. Refresh the page to try again.</StatsQuiet>
+    if (aim.error !== undefined && !aim.data) return <DidNotLoad what="Your aim" retry={aim.retry} />
     if (aim.loading || library.loading || !library.data || !session) return null
     const data = aim.data
     if (!data) return <StatsEmpty />

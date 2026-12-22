@@ -61,43 +61,8 @@
   translate: 0 -50%;
 }
 
-/* The tabs are the area's pages: Soft Ink, the current one Bone Ink with the red bar under it. */
 .tabs {
-  display: flex;
-  gap: 28px;
   margin-bottom: 40px;
-  border-bottom: 1px solid var(--raised);
-}
-
-.tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 48px;
-  color: var(--ink-soft);
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: color var(--fast) var(--ease);
-}
-
-.tab:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.tab[aria-current='page'] {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.tab[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--red);
 }
 
 @media (max-width: 720px) {
@@ -114,11 +79,6 @@
   }
 
   .tabs {
-    gap: 24px;
     margin-bottom: 24px;
-  }
-
-  .tab {
-    font-size: 15px;
   }
 }

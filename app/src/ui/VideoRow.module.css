@@ -42,6 +42,10 @@
   font-size: 12px;
 }
 
+.row:hover {
+  text-decoration: none;
+}
+
 .row:hover .title,
 .row:focus-visible .title {
   text-decoration: underline;

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import type { FriendMeasure, FriendRecord } from '../../domain/stats'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
@@ -26,7 +27,7 @@ export default function StatsFriendsPage() {
   const [sheet, setSheet] = useState(false)
 
   const body = () => {
-    if (friends.error !== undefined && !friends.data) return <StatsQuiet>Your friends didn’t load. Refresh the page to try again.</StatsQuiet>
+    if (friends.error !== undefined && !friends.data) return <DidNotLoad what="Your friends" retry={friends.retry} />
     if (friends.loading || !session) return null
     const all = friends.data?.friends ?? []
     const you = all.find((friend) => friend.you)

@@ -144,16 +144,13 @@ export class Community {
       rep: row.rep,
       repGiven: this.#videos.hasRep(id, viewerId),
       owner: this.#creator(row.player_id, viewerId),
-      comments: this.#videos.comments(id).map((comment) => {
-        const { id: commentId, author, text, postedAt } = this.toComment(comment)
-        return { id: commentId, author, text, writtenAt: postedAt }
-      }),
+      comments: this.#videos.comments(id).map((comment) => this.toComment(comment)),
     }
     const more = this.#others(row)
       .filter((other) => other.kind === 'play')
       .sort((a, b) => b.views - a.views)
       .slice(0, MORE)
-    return { video, more: more.map((other) => this.#toCard(other)), mine: row.player_id === viewerId }
+    return { video, more: more.map((other) => this.#toCard(other)) }
   }
 
   toComment(row: CommentRow): Comment {

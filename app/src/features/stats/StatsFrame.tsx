@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { useUpload } from '../../app/upload'
@@ -8,6 +7,7 @@ import { useLibrary } from '../../data/hooks'
 import { count, shortDate } from '../../domain/format'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
+import { PageTabs } from '../../ui/PageTabs'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './StatsFrame.module.css'
@@ -53,18 +53,7 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
           {span && <p className={cx(styles.span, 'num')}>{span}</p>}
         </div>
       </header>
-      <nav aria-label="Stats" className={styles.tabs}>
-        {VIEWS.map((view) => {
-          const to = pathTo(view.id)
-          return (
-            to && (
-              <NavLink key={view.id} to={to} end className={styles.tab}>
-                {view.label}
-              </NavLink>
-            )
-          )
-        })}
-      </nav>
+      <PageTabs label="Stats" pages={VIEWS.map(({ id, label }) => ({ to: pathTo(id), label }))} className={styles.tabs} />
       <div className={styles.body}>{children}</div>
     </div>
   )

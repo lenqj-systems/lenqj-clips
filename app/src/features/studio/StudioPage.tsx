@@ -7,6 +7,7 @@ import { count, duration, shortDate } from '../../domain/format'
 import { matchTitle, sourceName } from '../../domain/library'
 import { type Edit, emptySlots } from '../../domain/studio'
 import type { Library, Match } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
@@ -41,7 +42,7 @@ export default function StudioPage() {
       {tab === 'edits' ? (
         <>
           <p className={parts.intro}>Pick a track. We fill it with your plays.</p>
-          {edits.error !== undefined && !edits.data && <p className="soft">Your edits didn’t load. Refresh the page to try again.</p>}
+          {edits.error !== undefined && !edits.data && <DidNotLoad what="Your edits" retry={edits.retry} />}
           {edits.data && (
             <ul className={styles.grid} aria-label="Edits">
               {edits.data.map((edit) => (

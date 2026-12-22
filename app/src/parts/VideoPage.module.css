@@ -1,4 +1,4 @@
-/* The clip and what goes with it on the left, its comments under it, more from its creator on the right. */
+/* The video and what goes with it on the left, its comments under it, more from its creator on the right. */
 .page {
   display: grid;
   grid-template-areas:
@@ -17,52 +17,14 @@
   min-width: 0;
 }
 
-.video {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
+.stage {
+  aspect-ratio: 16 / 9;
   border-radius: var(--r-frame);
-  background: transparent;
-  color: inherit;
-  text-align: left;
 }
 
-.keyline {
-  padding: 5px;
-}
-
-.length {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-
-.band {
-  position: absolute;
-  bottom: 26px;
-  left: 24px;
-}
-
-/* Play: a Bone disc at the bottom right. */
-.play {
-  position: absolute;
-  right: 24px;
-  bottom: 26px;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--ground);
-  box-shadow: var(--shadow-card);
-  transition: scale var(--fast) var(--ease);
-}
-
-.video:hover .play,
-.video:focus-visible .play {
-  scale: 1.06;
+/* Inside the keyline of the player's own. */
+.framed {
+  border-radius: 11px;
 }
 
 .head {
@@ -100,12 +62,19 @@
   min-width: 0;
 }
 
+.creatorLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin-right: 6px;
+}
+
 .creatorText {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  margin-right: 6px;
 }
 
 .creatorName {
@@ -114,7 +83,11 @@
   font-weight: 650;
 }
 
-a.creatorName:hover {
+a.creatorLink:hover {
+  text-decoration: none;
+}
+
+a.creatorLink:hover .creatorName {
   text-decoration: underline;
   text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
@@ -199,7 +172,7 @@ a.creatorName:hover {
   }
 }
 
-/* A phone: the clip 9:16 from edge to edge, the play button in its middle, everything else stacked. */
+/* A phone: the video 9:16 from edge to edge, everything else stacked. */
 @media (max-width: 720px) {
   .page {
     padding-top: 0;
@@ -209,33 +182,11 @@ a.creatorName:hover {
     margin-top: 48px;
   }
 
-  .video {
-    width: auto;
+  .stage {
+    max-height: calc(100dvh - var(--header-h) - 96px);
     margin-inline: calc(var(--gutter) * -1);
     border-radius: 0;
-  }
-
-  .length {
-    top: 12px;
-    right: 12px;
-  }
-
-  .band {
-    bottom: 24px;
-    left: 16px;
-  }
-
-  .play {
-    top: 50%;
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    width: 76px;
-    height: 76px;
-    background: var(--scrim);
-    color: var(--ink);
-    box-shadow: none;
-    translate: -50% -50%;
+    aspect-ratio: 9 / 16;
   }
 
   .head {
@@ -250,7 +201,7 @@ a.creatorName:hover {
     padding: 16px 0 28px;
   }
 
-  .creatorText {
+  .creatorLink {
     flex: 1;
   }
 
@@ -266,16 +217,5 @@ a.creatorName:hover {
 
   .inviteTitle {
     font-size: 26px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .play {
-    transition: none;
-  }
-
-  .video:hover .play,
-  .video:focus-visible .play {
-    scale: 1;
   }
 }

@@ -82,7 +82,7 @@ describe('sharing', () => {
     expect(await screen.findByRole('heading', { name: 'Ace through banana', level: 1 }, T)).toBeInTheDocument()
     await waitFor(() => expect(document.title).toBe('Ace through banana · LENQJ'))
     expect(screen.getByText('48K views · Posted 2 days ago')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Sign in to give +rep' })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
+    expect(screen.getByRole('link', { name: /^\+rep .*, sign in to give yours$/ })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('heading', { name: '2 comments' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Your demos have plays like this.' })).toBeInTheDocument()

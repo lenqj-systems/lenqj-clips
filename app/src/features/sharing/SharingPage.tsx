@@ -3,9 +3,10 @@ import { useSessionState } from '../../app/session'
 import { autoPosts, destinations, platforms, type PlatformDefinition } from '../../config/destinations'
 import { offered } from '../../config/site'
 import { useAdapter } from '../../data/hooks'
-import { ago, compact, count } from '../../domain/format'
+import { ago, count, dots, followers } from '../../domain/format'
 import type { PageSettings, PageShows, PlatformLink, Post } from '../../domain/sharing'
 import type { Player } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { useSwitch } from '../../parts/useSwitch'
 import { Button, ButtonLink } from '../../ui/Button'
@@ -43,7 +44,7 @@ export default function SharingPage() {
           {data.posts.length > 0 && <Posted posts={data.posts} />}
         </>
       ) : (
-        settings.error !== undefined && <p className="soft">Sharing didn’t load. Refresh the page to try again.</p>
+        settings.error !== undefined && <DidNotLoad what="Sharing" retry={settings.retry} />
       )}
     </div>
   )
@@ -63,7 +64,7 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
         <div className={styles.whoText}>
           <p className={styles.address}>{address?.label ?? player.name}</p>
           <p className={`${styles.line} num`}>
-            {compact(page.followers)} followers · {count(page.plays, 'play', 'plays')} · {count(page.montages, 'montage', 'montages')}
+            {dots(followers(page.followers), count(page.plays, 'play'), count(page.montages, 'montage'))}
           </p>
         </div>
       </div>

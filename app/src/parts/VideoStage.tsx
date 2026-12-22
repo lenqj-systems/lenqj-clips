@@ -10,6 +10,7 @@ import {
   type Ref,
 } from 'react'
 import { formatsFirstFor } from '../config/formats'
+import { useAdapter } from '../data/hooks'
 import { duration } from '../domain/format'
 import type { Picture as PictureData, VideoFiles } from '../domain/types'
 import { Button, IconButton } from '../ui/Button'
@@ -42,8 +43,8 @@ interface VideoStageProps {
   autoPlay?: boolean
   /** Where Play sits while the video stands still: over the middle, or in the corner of a wide screen. */
   playAt?: 'middle' | 'corner'
-  /** The first time it runs. */
-  onStart?: () => void
+  /** The public video it is, when watching it counts as a view. Nobody's own views count. */
+  viewOf?: string | undefined
   /** Gives the stage its size, shape and corners. */
   className?: string
 }
@@ -73,12 +74,12 @@ function fileFor(video: VideoFiles | undefined, phone: boolean): File | undefine
 type Inner = VideoStageProps & { phone: boolean }
 
 /** Sample content has no video: its frame stands in, drifting, and the line runs for the video's length. */
-function StandIn({ picture, durationSec, autoPlay = false, onStart, ...rest }: Inner) {
+function StandIn({ picture, durationSec, autoPlay = false, viewOf, ...rest }: Inner) {
   const [playing, setPlaying] = useState(autoPlay)
   const [at, setAt] = useState(0)
   const ended = at >= durationSec
   const running = playing && !ended
-  useFirstRun(running, onStart)
+  useView(running, viewOf)
 
   useEffect(() => {
     if (!running) return
@@ -103,7 +104,7 @@ function StandIn({ picture, durationSec, autoPlay = false, onStart, ...rest }: I
 }
 
 /** The real thing: the file, the line to move along it, its sound, and the whole screen. */
-function Film({ file, picture, durationSec, autoPlay = false, onStart, ...rest }: Inner & { file: File }) {
+function Film({ file, picture, durationSec, autoPlay = false, viewOf, ...rest }: Inner & { file: File }) {
   const stage = useRef<HTMLDivElement>(null)
   const film = useRef<HTMLVideoElement>(null)
   const [state, setState] = useState<'still' | 'running' | 'broken'>('still')
@@ -114,7 +115,7 @@ function Film({ file, picture, durationSec, autoPlay = false, onStart, ...rest }
   const [sound, setSound] = useRemembered('lenqj.sound', SOUND)
   const [awake, wake] = useAwake()
   const running = state === 'running'
-  useFirstRun(running, onStart)
+  useView(running, viewOf)
 
   const play = () => {
     // A browser that wants a press first leaves it still, with Play over it.
@@ -309,14 +310,16 @@ function Stage({
   )
 }
 
-/** Runs `onStart` the first time the video does. */
-function useFirstRun(running: boolean, onStart: (() => void) | undefined) {
+/** Counts one view the first time the video runs. */
+function useView(running: boolean, videoId: string | undefined) {
+  const adapter = useAdapter()
   const ran = useRef(false)
   useEffect(() => {
     if (!running || ran.current) return
     ran.current = true
-    onStart?.()
-  }, [running, onStart])
+    // A view that is not counted is nothing to stop a video for.
+    if (videoId) adapter.countView(videoId).catch(() => {})
+  }, [adapter, running, videoId])
 }
 
 /** True while the pointer moves over the stage and for a moment after. */

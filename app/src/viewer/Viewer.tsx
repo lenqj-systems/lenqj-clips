@@ -1,6 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Slot } from '../app/Slot'
-import { useAdapter } from '../data/hooks'
 import { DownloadButton } from '../parts/DownloadButton'
 import { FollowButton } from '../parts/FollowButton'
 import { PostButton } from '../parts/PostButton'
@@ -83,9 +82,8 @@ export function Viewer({ items, index, onMove, onClose }: ViewerProps) {
   )
 }
 
-/** The video plays as it opens. Someone else's counts as watched once it does. */
+/** The video plays as it opens. */
 function Stage({ item }: { item: ViewerItem }) {
-  const adapter = useAdapter()
   const { actions, band } = item
   return (
     <VideoStage
@@ -94,7 +92,7 @@ function Stage({ item }: { item: ViewerItem }) {
       durationSec={item.durationSec}
       band={{ ...band, title: item.title, as: 'h2' }}
       autoPlay
-      onStart={actions.kind === 'community' ? () => void adapter.countView(actions.clipId).catch(() => {}) : undefined}
+      viewOf={actions.kind === 'community' ? actions.clipId : undefined}
       className={styles.stage}
     />
   )

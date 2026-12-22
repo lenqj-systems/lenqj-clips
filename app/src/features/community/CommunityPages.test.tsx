@@ -107,11 +107,11 @@ describe('A clip’s page', () => {
     expect(await screen.findByRole('heading', { name: '9 comments' })).toBeInTheDocument()
   })
 
-  it('asks a visitor to sign in to comment and shows no +rep of their own', async () => {
+  it('asks a visitor to sign in to give +rep and to comment', async () => {
     renderApp('/clips/t1')
     await findHeading(T1)
     expect(screen.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute('href', '/sign-in?next=%2Fclips%2Ft1')
-    expect(screen.getByRole('button', { name: /^\+rep/ })).not.toHaveAttribute('aria-pressed')
+    expect(screen.getByRole('link', { name: /^\+rep .*, sign in to give yours$/ })).toHaveAttribute('href', '/sign-in?next=%2Fclips%2Ft1')
     expect(screen.getByText('Your demos have plays like this.')).toBeInTheDocument()
   })
 

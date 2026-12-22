@@ -2,14 +2,13 @@ import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
 import { useSessionState } from '../../../app/session'
-import { ago, compact, count } from '../../../domain/format'
+import { ago, count, dots, followers, views } from '../../../domain/format'
 import type { Person } from '../../../domain/social'
 import { Button } from '../../../ui/Button'
 import { ClipCard } from '../../../ui/ClipCard'
 import { Avatar } from '../../../ui/Picture'
 import { useNow } from '../../../ui/useNow'
 import { useSearch } from '../useSocial'
-import { followers } from '../words'
 import styles from './SearchResults.module.css'
 import { useOpenClips } from './useOpenClips'
 
@@ -44,7 +43,7 @@ export function SearchResults({ query, onClear }: { query: string; onClear: () =
               clip={clip}
               shape="wide"
               own={clip.creator.id === session?.player.id}
-              line={`${clip.creator.name} · ${compact(clip.views)} views · ${ago(clip.postedAt, now)}`}
+              line={dots(clip.creator.name, views(clip.views), ago(clip.postedAt, now))}
               onOpen={() => open(clips, index)}
             />
           ))}

@@ -36,9 +36,11 @@ export default function ShareAction({ item, target }: SlotProps['videoActions'])
     setOpen(false)
   }
 
-  // The chosen format takes the focus when the panel opens.
+  // The chosen format takes the focus when the panel opens, or its first button when there is one format.
   useEffect(() => {
-    if (open && !phone) panel.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus()
+    if (!open || phone) return
+    const first = (what: string) => panel.current?.querySelector<HTMLElement>(what)
+    ;(first('[role="radio"][aria-checked="true"]') ?? first('button'))?.focus()
   }, [open, phone])
 
   // A press anywhere else closes it.

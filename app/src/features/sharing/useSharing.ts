@@ -4,7 +4,8 @@ import { useAdapter, useResource } from '../../data/hooks'
 import type { DownloadTarget } from '../../domain/types'
 
 const SHARING: readonly Topic[] = ['sharing', 'session']
-const SHARING_AND_LIBRARY: readonly Topic[] = ['sharing', 'library', 'session', 'community']
+// +rep, comments and follows change it as well.
+const PUBLIC_VIDEO: readonly Topic[] = ['sharing', 'social', 'community', 'library', 'session']
 
 /** The player's page, the sites they post to and what went there. */
 export function useSharingSettings() {
@@ -25,5 +26,5 @@ export function useShare(target: DownloadTarget) {
 export function usePublicVideo(id: string) {
   const adapter = useAdapter()
   const load = useCallback(() => adapter.sharing.getPublicVideo(id), [adapter, id])
-  return useResource(load, SHARING_AND_LIBRARY)
+  return useResource(load, PUBLIC_VIDEO)
 }

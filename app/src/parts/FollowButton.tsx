@@ -1,9 +1,8 @@
-import { useLocation, useNavigate } from 'react-router-dom'
-import { pathTo } from '../app/features'
 import { useSessionState } from '../app/session'
+import { useSignInHere } from '../app/useSignInHere'
 import { useAdapter } from '../data/hooks'
 import type { Creator } from '../domain/types'
-import { Button, type ButtonSize } from '../ui/Button'
+import { Button, ButtonLink, type ButtonSize } from '../ui/Button'
 import { useSwitch } from './useSwitch'
 
 interface FollowButtonProps {
@@ -16,16 +15,15 @@ interface FollowButtonProps {
 export function FollowButton({ creator, size = 'sm', block }: FollowButtonProps) {
   const adapter = useAdapter()
   const { session } = useSessionState()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const signInHere = useSignInHere()
   const [following, set] = useSwitch({ of: creator.id, server: creator.following, change: (on) => adapter.setFollowing(creator.id, on) })
 
-  const toggle = () => {
-    if (!session) {
-      navigate(`${pathTo('sign-in') ?? '/'}?next=${encodeURIComponent(location.pathname)}`)
-      return
-    }
-    set(!following)
+  if (!session) {
+    return (
+      <ButtonLink to={signInHere} size={size} block={block} aria-label={`Follow ${creator.name}, sign in first`}>
+        Follow
+      </ButtonLink>
+    )
   }
 
   return (
@@ -34,7 +32,7 @@ export function FollowButton({ creator, size = 'sm', block }: FollowButtonProps)
       block={block}
       aria-pressed={following}
       aria-label={`${following ? 'Following' : 'Follow'} ${creator.name}`}
-      onClick={toggle}
+      onClick={() => set(!following)}
     >
       {following ? 'Following' : 'Follow'}
     </Button>

@@ -2,7 +2,7 @@ import type { Clip } from '../../../domain/types'
 import { ClipCard } from '../../../ui/ClipCard'
 import { Section } from '../../../ui/Section'
 import { usePhone } from '../../../ui/useMediaQuery'
-import { ClipRow } from './ClipRow'
+import { VideoRow } from '../../../ui/VideoRow'
 import styles from './Shelves.module.css'
 
 interface ShelfProps {
@@ -53,7 +53,15 @@ export function WideShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfP
         <ol className={styles.rows}>
           {clips.map((clip, index) => (
             <li key={clip.id}>
-              <ClipRow clip={clip} meta={phoneLine(clip)} own={own} onOpen={() => onOpen(index)} />
+              <VideoRow
+                title={clip.title}
+                by={clip.creator.name}
+                meta={phoneLine(clip)}
+                picture={clip.picture}
+                durationSec={clip.durationSec}
+                own={own}
+                onOpen={() => onOpen(index)}
+              />
             </li>
           ))}
         </ol>

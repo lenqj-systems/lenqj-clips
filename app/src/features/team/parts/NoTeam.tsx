@@ -14,12 +14,3 @@ export function NoTeam() {
     </div>
   )
 }
-
-/** The team did not load: nothing else on the page can show. */
-export function TeamFailed({ error }: { error: unknown }) {
-  return (
-    <div className="page">
-      <p className={`soft ${styles.failed}`}>{error ? 'Your team didn’t load. Refresh the page to try again.' : ''}</p>
-    </div>
-  )
-}

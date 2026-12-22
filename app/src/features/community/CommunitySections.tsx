@@ -1,21 +1,24 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../app/features'
+import { useSessionState } from '../../app/session'
 import { useHashScroll } from '../../app/useHashScroll'
 import { useCommunity } from '../../data/hooks'
-import { ago, compact, duration } from '../../domain/format'
+import { ago, dots, duration, followers, views } from '../../domain/format'
 import type { Clip, Creator, TrendingPeriod } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { FollowButton } from '../../parts/FollowButton'
+import { ButtonLink } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { ClipCard } from '../../ui/ClipCard'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Section } from '../../ui/Section'
-import { useNow } from '../../ui/useNow'
 import { usePhone } from '../../ui/useMediaQuery'
-import { useViewer } from '../../viewer/context'
-import { clipItem, clipLine } from '../../viewer/items'
+import { useNow } from '../../ui/useNow'
+import { clipLine } from '../../viewer/items'
 import { FeatureCard } from './parts/FeatureCard'
+import { useOpenClips } from './parts/useOpenClips'
 import styles from './CommunitySections.module.css'
 
 const PERIODS: readonly ChipOption<TrendingPeriod>[] = [
@@ -27,109 +30,146 @@ const PERIODS: readonly ChipOption<TrendingPeriod>[] = [
 /** A video posted this recently wears the New pill. */
 const NEW_FOR_MS = 3 * 60 * 60 * 1000
 
-const TRENDING_TITLE: Record<TrendingPeriod, string> = {
-  day: 'Trending today',
-  week: 'Trending this week',
-  month: 'Trending this month',
-}
+/** After "Trending" and "Nothing trending". */
+const WHEN: Record<TrendingPeriod, string> = { day: 'today', week: 'this week', month: 'this month' }
+
+/** Trending clips go in a row this long. */
+const TRENDING = 5
 
 /** What the community made: trending clips, fragmovies, the newest videos and the creators behind them. */
 export function CommunitySections() {
   const [period, setPeriod] = useState<TrendingPeriod>('week')
-  const { data } = useCommunity(period)
-  const viewer = useViewer()
+  const { data, error, retry } = useCommunity(period)
+  const { session } = useSessionState()
+  const open = useOpenClips()
   const phone = usePhone()
   const now = useNow()
   useHashScroll(Boolean(data))
 
-  const open = (clips: readonly Clip[], index: number) => {
-    viewer.open(
-      clips.map((clip) => clipItem(clip, now)),
-      index,
-    )
-  }
+  if (!data && error !== undefined) return <DidNotLoad what="Clips" retry={retry} />
 
-  const trending = data?.trending ?? []
-  const [top, ...rest] = data?.fragmovies ?? []
-  const fresh = data?.fresh ?? []
-  const creators = data?.creators ?? []
+  const { trending = [], fragmovies = [], fresh = [], creators = [] } = data ?? {}
+  if (data && trending.length + fragmovies.length + fresh.length === 0) return <NothingYet />
+
+  const isMine = (clip: Clip) => clip.creator.id === session?.player.id
 
   return (
     <div className={styles.sections}>
       <Section
         id="clips"
-        title={TRENDING_TITLE[period]}
+        title={`Trending ${WHEN[period]}`}
         aside={<Chips label="Time range" options={PERIODS} value={period} onChange={setPeriod} scroll={phone} />}
       >
-        <div className={styles.trending}>
-          {trending.map((clip, index) => (
-            <ClipCard key={clip.id} clip={clip} rank={index + 1} line={clipLine(clip)} onOpen={() => open(trending, index)} />
-          ))}
-        </div>
-      </Section>
-
-      <Section id="fragmovies" title="Fragmovies">
-        <div className={styles.fragmovies}>
-          {top && <FeatureCard clip={top} meta={clipLine(top)} onOpen={() => open(data?.fragmovies ?? [], 0)} />}
-          <ol className={styles.ranked}>
-            {rest.map((clip, index) => (
-              <li key={clip.id}>
-                <button
-                  type="button"
-                  className={styles.row}
-                  onClick={() => open(data?.fragmovies ?? [], index + 1)}
-                  aria-label={`Watch ${clip.title} by ${clip.creator.name}, ${compact(clip.views)} views, ${duration(clip.durationSec)}`}
-                >
-                  <span aria-hidden="true" className={`${styles.rank} num`}>
-                    {index + 2}
-                  </span>
-                  <Frame ratio="16 / 9" radius="var(--r-md)">
-                    <Picture picture={clip.picture} alt="" />
-                    <Pill numeric className={styles.rowDuration}>
-                      {duration(clip.durationSec)}
-                    </Pill>
+        {data && trending.length === 0 ? (
+          <p className="soft">Nothing trending {WHEN[period]} yet.</p>
+        ) : (
+          <div className={styles.trending} aria-busy={!data}>
+            {data
+              ? trending.map((clip, index) => (
+                  <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} line={clipLine(clip)} onOpen={() => open(trending, index)} />
+                ))
+              : // The first row keeps its place while it loads, so nothing on the page jumps.
+                Array.from({ length: TRENDING }, (_, index) => (
+                  <Frame key={index} ratio="9 / 16" radius="var(--r-row)" className={styles.waiting}>
+                    {null}
                   </Frame>
-                  <span>
-                    <span className={styles.rowTitle}>{clip.title}</span>
-                    <span className={styles.rowMeta}>
-                      {clip.creator.name} · {compact(clip.views)} views
-                    </span>
-                  </span>
-                </button>
-              </li>
+                ))}
+          </div>
+        )}
+      </Section>
+
+      {fragmovies.length > 0 && <Fragmovies clips={fragmovies} onOpen={(index) => open(fragmovies, index)} />}
+
+      {fresh.length > 0 && (
+        <Section id="fresh" title="Fresh from demos">
+          <div className={styles.fresh}>
+            {fresh.map((clip, index) => (
+              <ClipCard
+                key={clip.id}
+                clip={clip}
+                shape="wide"
+                own={isMine(clip)}
+                isNew={now - Date.parse(clip.postedAt) < NEW_FOR_MS}
+                line={dots(clip.creator.name, views(clip.views), ago(clip.postedAt, now))}
+                onOpen={() => open(fresh, index)}
+              />
             ))}
-          </ol>
-        </div>
-      </Section>
+          </div>
+        </Section>
+      )}
 
-      <Section id="fresh" title="Fresh from demos">
-        <div className={styles.fresh}>
-          {fresh.map((clip, index) => (
-            <ClipCard
-              key={clip.id}
-              clip={clip}
-              shape="wide"
-              isNew={now - Date.parse(clip.postedAt) < NEW_FOR_MS}
-              line={`${clip.creator.name} · ${compact(clip.views)} views · ${ago(clip.postedAt, now)}`}
-              onOpen={() => open(fresh, index)}
-            />
-          ))}
-        </div>
-      </Section>
-
-      <Section id="creators" title="Creators">
-        <ul className={styles.creators}>
-          {creators.map((creator) => (
-            <CreatorCard key={creator.id} creator={creator} />
-          ))}
-        </ul>
-      </Section>
+      {creators.length > 0 && (
+        <Section id="creators" title="Creators">
+          <ul className={styles.creators}>
+            {creators.map((creator) => (
+              <CreatorCard key={creator.id} creator={creator} self={creator.id === session?.player.id} />
+            ))}
+          </ul>
+        </Section>
+      )}
     </div>
   )
 }
 
+/** Before anyone posted: what will be here, and for a player the way to be the first. */
+function NothingYet() {
+  const { session } = useSessionState()
+  const plays = pathTo('plays')
+  return (
+    <Section id="clips" title="No clips yet.">
+      <div className={styles.nothing}>
+        <p className="soft">Post a play and it shows up here.</p>
+        {session && plays && (
+          <ButtonLink to={plays} variant="next">
+            Go to My plays
+          </ButtonLink>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+/** The most watched one big, the next ones listed beside it. */
+function Fragmovies({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index: number) => void }) {
+  const [top, ...rest] = clips
+  if (!top) return null
+  return (
+    <Section id="fragmovies" title="Fragmovies">
+      <div className={styles.fragmovies}>
+        <FeatureCard clip={top} meta={clipLine(top)} onOpen={() => onOpen(0)} />
+        <ol className={styles.ranked}>
+          {rest.map((clip, index) => (
+            <li key={clip.id}>
+              <button
+                type="button"
+                className={styles.row}
+                onClick={() => onOpen(index + 1)}
+                aria-label={`Watch ${clip.title} by ${clip.creator.name}, ${views(clip.views)}, ${duration(clip.durationSec)}`}
+              >
+                <span aria-hidden="true" className={`${styles.rank} num`}>
+                  {index + 2}
+                </span>
+                <Frame ratio="16 / 9" radius="var(--r-md)">
+                  <Picture picture={clip.picture} alt="" />
+                  <Pill numeric className={styles.rowDuration}>
+                    {duration(clip.durationSec)}
+                  </Pill>
+                </Frame>
+                <span>
+                  <span className={styles.rowTitle}>{clip.title}</span>
+                  <span className={styles.rowMeta}>{dots(clip.creator.name, views(clip.views))}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+  )
+}
+
 /** A creator's portrait and name open their page; Follow sits over that link. */
-function CreatorCard({ creator }: { creator: Creator }) {
+function CreatorCard({ creator, self }: { creator: Creator; self: boolean }) {
   const to = pathTo('creator', { creatorId: creator.id })
   return (
     <li className={styles.creator}>
@@ -153,11 +193,13 @@ function CreatorCard({ creator }: { creator: Creator }) {
               creator.name
             )}
           </p>
-          <p className={`${styles.creatorMeta} num`}>{compact(creator.followers)} followers</p>
+          <p className={`${styles.creatorMeta} num`}>{followers(creator.followers)}</p>
         </div>
-        <span className={styles.follow}>
-          <FollowButton creator={creator} />
-        </span>
+        {!self && (
+          <span className={styles.follow}>
+            <FollowButton creator={creator} />
+          </span>
+        )}
       </div>
     </li>
   )

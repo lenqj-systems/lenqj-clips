@@ -11,6 +11,18 @@
   gap: var(--column-gap);
 }
 
+/* A card that is still on its way. */
+.waiting {
+  background: var(--raised);
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+}
+
 /* Fragmovies: the top one big, the next four beside it. */
 .fragmovies {
   display: grid;
@@ -138,11 +150,6 @@
 .follow {
   position: relative;
   z-index: 1;
-}
-
-.creatorPicture {
-  aspect-ratio: 1;
-  border-radius: var(--r-row);
 }
 
 .creatorRow {

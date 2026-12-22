@@ -63,7 +63,6 @@ export function sharingArea({ client, tell, turn }: Line): SharingData {
     requestStory: refuse('stories'),
 
     getPublicVideo: (id) => client.find<PublicVideoPage>(`/api/videos/${part(id)}`),
-    setRep: (id, given) => turn(`/api/videos/${part(id)}/rep`, given, 'sharing', 'community', 'social'),
   }
 }
 

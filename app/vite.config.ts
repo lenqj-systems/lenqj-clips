@@ -1,11 +1,18 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+/** Where the server runs during development (server/, npm run dev). */
+const SERVER = 'http://localhost:8787'
+
 export default defineConfig({
   plugins: [react()],
+  // Only the live site (npm run dev:live) asks for these; the sample one has everything in memory.
+  server: { proxy: { '/api': SERVER, '/auth': SERVER, '/media': SERVER } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    unstubEnvs: true,
+    unstubGlobals: true,
   },
 })

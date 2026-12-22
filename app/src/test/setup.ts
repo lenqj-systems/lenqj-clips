@@ -35,3 +35,23 @@ if (!HTMLDialogElement.prototype.showModal) {
 // jsdom does not scroll; its own scrollTo only logs that it is missing.
 window.scrollTo = () => {}
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
+
+// Nor does it play videos: play and pause only say that they happened.
+const running = new WeakSet<HTMLMediaElement>()
+Object.defineProperty(HTMLMediaElement.prototype, 'paused', {
+  configurable: true,
+  get(this: HTMLMediaElement) {
+    return !running.has(this)
+  },
+})
+HTMLMediaElement.prototype.load = function load() {}
+HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
+  running.add(this)
+  this.dispatchEvent(new Event('play'))
+  this.dispatchEvent(new Event('playing'))
+  return Promise.resolve()
+}
+HTMLMediaElement.prototype.pause = function pause(this: HTMLMediaElement) {
+  if (!running.delete(this)) return
+  this.dispatchEvent(new Event('pause'))
+}
