@@ -17,6 +17,7 @@ const sample: SummaryProps = {
   assists: 6,
   headshots: 68,
   adr: 82,
+  heading: 'Highlight-uri',
   highlights: ['R12 3K'],
 };
 

@@ -5,29 +5,25 @@
 """
 
 import argparse
-import bz2
 import configparser
-import gzip
 import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import time
-from compression import zstd
 from dataclasses import dataclass
 from pathlib import Path
 
+from demo_files import ARCHIVES, write_whole
 from highlights import clip_info, find_moments, match_folder_name
 from match_video import DEFAULT_ACCENT, build_summary, build_video
 
 PROJECT_DIR = Path(__file__).resolve().parent
 # Downloaded by CS Demo Manager on its first recording.
 FFMPEG = Path.home() / '.csdm/ffmpeg/bin/ffmpeg.exe'
-ARCHIVES = {'.bz2': bz2.open, '.gz': gzip.open, '.zst': zstd.open}
 VIDEO_OPTIONS = [
     '--recording-system', 'HLAE',
     '--encoder-software', 'FFmpeg',
@@ -61,29 +57,44 @@ class GameRunning(RuntimeError):
     pass
 
 
+def read_section(path, name, optional=False):
+    """The settings filled in under one heading of config.ini."""
+    parser = configparser.ConfigParser(interpolation=None)
+    if not parser.read(path, encoding='utf-8') or not parser.has_section(name):
+        if optional:
+            return {}
+        raise SystemExit(f'Missing [{name}] section in {path} (see config.ini.template).')
+    return {key: value.strip() for key, value in parser[name].items() if value.strip()}
+
+
+def find_csdm(section):
+    default = Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/cs-demo-manager/csdm.cmd'
+    csdm = Path(section.get('csdm_path') or default)
+    if not csdm.is_file():
+        raise SystemExit(f'CS Demo Manager CLI not found: {csdm}')
+    return csdm
+
+
+def accent_color(section, default):
+    accent = section.get('accent_color', default)
+    if not re.fullmatch(r'#[0-9a-fA-F]{6}', accent):
+        raise SystemExit('accent_color in config.ini must look like #2CE87A.')
+    return accent
+
+
 def load_config(path):
-    parser = configparser.ConfigParser()
-    if not parser.read(path, encoding='utf-8') or not parser.has_section('Highlights'):
-        raise SystemExit(f'Missing [Highlights] section in {path} (see config.ini.template).')
-    section = parser['Highlights']
-    steam_id = section.get('steam_id', '').strip()
+    section = read_section(path, 'Highlights')
+    steam_id = section.get('steam_id', '')
     if len(steam_id) != 17 or not steam_id.isdigit():
         raise SystemExit('steam_id in config.ini must be a 17-digit SteamID64.')
 
     def folder(key, default):
         # Relative paths are relative to the project; absolute ones are kept.
-        return PROJECT_DIR / (section.get(key, '').strip() or default)
+        return PROJECT_DIR / section.get(key, default)
 
-    default_csdm = Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/cs-demo-manager/csdm.cmd'
-    csdm = Path(section.get('csdm_path', '').strip() or default_csdm)
-    if not csdm.is_file():
-        raise SystemExit(f'CS Demo Manager CLI not found: {csdm}')
-    accent = section.get('accent_color', '').strip() or DEFAULT_ACCENT
-    if not re.fullmatch(r'#[0-9a-fA-F]{6}', accent):
-        raise SystemExit('accent_color in config.ini must look like #2CE87A.')
     return Config(steam_id, folder('demos_folder', 'demos'),
-                  folder('clips_folder', 'clips'), csdm,
-                  folder('videos_folder', 'videos'), accent)
+                  folder('clips_folder', 'clips'), find_csdm(section),
+                  folder('videos_folder', 'videos'), accent_color(section, DEFAULT_ACCENT))
 
 
 def find_demos(demos_dir):
@@ -94,16 +105,13 @@ def find_demos(demos_dir):
         if not opener or not archive.is_file() or archive.stem in demos:
             continue
         target = archive.with_suffix('')
-        part = target.with_name(target.name + '.part')
         logging.info('Unpacking %s', archive.name)
         try:
-            with opener(archive, 'rb') as source, open(part, 'wb') as destination:
-                shutil.copyfileobj(source, destination)
-            part.replace(target)
+            with opener(archive, 'rb') as source:
+                write_whole(source, target)
             demos[target.name] = target
         except Exception as error:
             logging.error('Could not unpack %s: %s', archive.name, error)
-            part.unlink(missing_ok=True)
     return sorted(demos.values())
 
 

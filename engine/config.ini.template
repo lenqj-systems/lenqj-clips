@@ -12,3 +12,12 @@ csdm_path =
 
 # Accent colour of the logo, intro, outro and watermark. Leave empty for green (#2CE87A).
 accent_color =
+
+[Platform]
+# Only for platform_worker.py, which makes the plays for the site: where the site is, and the token it
+# knows this PC by. "npm run setup" in server\ prints both lines.
+server =
+token =
+
+# Accent colour of the videos on the site. Leave empty for the site's red (#B5121B).
+accent_color =

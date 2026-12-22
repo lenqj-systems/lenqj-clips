@@ -197,6 +197,14 @@ export class Intake {
     this.#demos.tellWaiting()
   }
 
+  /** The worker was stopped by its owner. The demo waits for it, or for another one. */
+  release({ job, player }: DemoWork): void {
+    this.#jobs.release(job.id)
+    this.#log.info(`job ${job.id}: ${job.worker} stopped, back in line`)
+    this.#hub.tell(player.id, 'demos')
+    this.#demos.tellWaiting()
+  }
+
   /** Puts back the jobs of workers that went silent, and clears what their uploads left behind. */
   async sweep(): Promise<void> {
     for (const job of this.#jobs.silent()) {

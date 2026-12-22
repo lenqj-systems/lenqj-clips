@@ -1,0 +1,155 @@
+{
+  "gameId": "cs2",
+  "checksum": "4fd7d015fa7db4b0",
+  "map": "de_inferno",
+  "source": "valve",
+  "mode": "premier",
+  "playedOn": "2026-12-07T09:45:05.000Z",
+  "score": {
+    "us": 2,
+    "them": 1
+  },
+  "rounds": [
+    {
+      "won": false,
+      "kills": 1
+    },
+    {
+      "won": true,
+      "kills": 5
+    },
+    {
+      "won": true,
+      "kills": 2
+    }
+  ],
+  "team": [
+    {
+      "steamId": "76561190000000001",
+      "name": "frostbyte",
+      "kills": 8,
+      "deaths": 1,
+      "assists": 4,
+      "headshotKills": 3,
+      "adr": 81.608696,
+      "kast": 73.913,
+      "rating": 1.0876
+    },
+    {
+      "steamId": "76561190000000002",
+      "name": "zyr0",
+      "kills": 7,
+      "deaths": 1,
+      "assists": 4,
+      "headshotKills": 2,
+      "adr": 81.608696,
+      "kast": 73.913,
+      "rating": 1.0876
+    }
+  ],
+  "opponents": [
+    {
+      "steamId": "76561190000000003",
+      "name": "vortex",
+      "kills": 2,
+      "deaths": 8,
+      "assists": 4,
+      "headshotKills": 1,
+      "adr": 81.608696,
+      "kast": 73.913,
+      "rating": 1.0876
+    }
+  ],
+  "weapons": [
+    {
+      "weapon": "M4A1",
+      "kills": 5
+    },
+    {
+      "weapon": "AWP",
+      "kills": 2
+    },
+    {
+      "weapon": "Glock-18",
+      "kills": 1
+    }
+  ],
+  "plays": [
+    {
+      "key": "r02_ace",
+      "round": 2,
+      "labels": [
+        "ace"
+      ],
+      "durationSec": 20.5,
+      "kills": [
+        {
+          "weapon": "M4A1",
+          "weaponType": "rifle",
+          "headshot": true,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false
+        },
+        {
+          "weapon": "M4A1",
+          "weaponType": "rifle",
+          "headshot": true,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false
+        },
+        {
+          "weapon": "M4A1",
+          "weaponType": "rifle",
+          "headshot": false,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false
+        },
+        {
+          "weapon": "M4A1",
+          "weaponType": "rifle",
+          "headshot": false,
+          "wallbang": true,
+          "noScope": false,
+          "throughSmoke": false
+        },
+        {
+          "weapon": "M4A1",
+          "weaponType": "rifle",
+          "headshot": false,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": true
+        }
+      ]
+    },
+    {
+      "key": "r03_clutch1v3",
+      "round": 3,
+      "labels": [
+        "clutch1v3"
+      ],
+      "durationSec": 23.625,
+      "kills": [
+        {
+          "weapon": "AWP",
+          "weaponType": "sniper",
+          "headshot": false,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false
+        },
+        {
+          "weapon": "AWP",
+          "weaponType": "sniper",
+          "headshot": false,
+          "wallbang": false,
+          "noScope": true,
+          "throughSmoke": false
+        }
+      ]
+    }
+  ]
+}

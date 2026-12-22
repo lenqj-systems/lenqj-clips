@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { demoNoun, games } from '../../app/src/config/games'
 import { formats } from '../../app/src/config/formats'
@@ -5,12 +6,12 @@ import type { Topic as SiteTopic } from '../../app/src/data/adapter'
 import { mapName } from '../../app/src/domain/library'
 import { reservedHandles } from '../../app/src/features/profile/reservedHandles'
 import type { Topic } from '../src/events/hub.ts'
-import type { KillFacts, PlayFacts } from '../src/games/facts.ts'
+import { matchFacts, type KillFacts, type PlayFacts } from '../src/games/facts.ts'
 import { gameOf } from '../src/games/index.ts'
 import { isReserved } from '../src/players/handles.ts'
 import { PARTS } from '../src/videos/videos.ts'
 
-/** The site and the server keep their own copy of a few lists. This is where they are compared. */
+/** The site, the server and the engine keep their own copy of a few things. This is where they are compared. */
 
 const RIFLE: KillFacts = { weapon: 'AK-47', weaponType: 'rifle', headshot: false, wallbang: false, noScope: false, throughSmoke: false }
 
@@ -63,5 +64,15 @@ describe('the site and the server agree', () => {
 
   it('on what live updates are called', () => {
     expectTypeOf<Topic>().toExtend<SiteTopic>()
+  })
+})
+
+describe('the engine and the server agree', () => {
+  it('on what is said about a match', () => {
+    // The engine's tests keep this file true to what it sends.
+    const example: unknown = JSON.parse(readFileSync(new URL('../../engine/tests/facts.json', import.meta.url), 'utf8'))
+    const facts = matchFacts.parse(example)
+    expect(facts).toEqual(example)
+    expect(facts.plays.map((one) => gameOf(facts.gameId)?.describe(one).title)).toEqual(['Ace with a wallbang', '1v3 clutch with a no-scope'])
   })
 })

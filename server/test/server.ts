@@ -134,7 +134,7 @@ export interface ClaimedJob {
   lease: string
   attempt: number
   lastAttempt: boolean
-  demo: { fileName: string; sizeBytes: number; date: string }
+  demo: { id: string; fileName: string; sizeBytes: number; date: string }
   player: { steamId: string; name: string }
   videos: { key: string; ready: boolean; parts: string[] }[]
 }

@@ -12,6 +12,7 @@ export type SummaryProps = {
   assists: number;
   headshots: number;
   adr: number;
+  heading: string;
   highlights: string[];
 };
 
@@ -92,7 +93,7 @@ export const Summary: React.FC<SummaryProps> = (props) => {
         </div>
         <Rule at={108} />
         <Enter at={126} style={label}>
-          Highlight-uri
+          {props.heading}
         </Enter>
         <Enter
           at={138}

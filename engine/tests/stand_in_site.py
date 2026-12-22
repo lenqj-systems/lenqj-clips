@@ -1,0 +1,175 @@
+"""A stand-in for the site: a small HTTP server on this PC that keeps the real one's rules.
+
+The real ones are in server/src/worker/routes.ts.
+"""
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+TOKEN = 'a-token-for-tests'
+LEASE = 'a-lease-for-tests'
+
+
+def claim(content=b'', /, **extra):
+    """What the site says when it gives a demo to work on."""
+    return {'id': 'job0000000001', 'lease': LEASE, 'heartbeatSec': 20, 'attempt': 1, 'lastAttempt': False,
+            'gameId': 'cs2', 'player': {'steamId': '76561190000000001', 'name': 'frostbyte'}, 'videos': [],
+            'demo': {'id': 'demo00000001', 'fileName': 'match730_0123.dem', 'sizeBytes': len(content),
+                     'date': '2026-12-07T09:45:05.000Z'}, **extra}
+
+
+class StandInSite:
+    def __init__(self, test, demo=b''):
+        self.demo = demo
+        self.jobs = []
+        self.has_match = False
+        self.calls = []
+        self.steps = []
+        self.heartbeats = 0
+        self.match = None
+        self.files = {}
+        self.ready = {}
+        self.ending = None
+        # What goes wrong, by the last word of the address: a list of what to do instead, in turn.
+        self.trouble = {}
+        self._server = ThreadingHTTPServer(('127.0.0.1', 0), _handler(self))
+        self._server.daemon_threads = True
+        threading.Thread(target=self._server.serve_forever, args=(0.01,), daemon=True).start()
+        test.addCleanup(self._server.server_close)
+        test.addCleanup(self._server.shutdown)
+        self.address = f'http://127.0.0.1:{self._server.server_port}'
+
+    def sent(self, key, part):
+        return bytes(self.files.get((key, part), b''))
+
+
+def away(handler, _body):
+    """The site is being restarted: a proxy in front of it answers."""
+    handler.answer(502, raw=b'<h1>Bad gateway</h1>')
+
+
+def hang_up(handler, _body):
+    handler.close_connection = True
+
+
+def lose_job(handler, _body):
+    handler.answer(409, {'error': {'code': 'lost-job'}})
+
+
+def refuse(status, code, **details):
+    return lambda handler, _body: handler.answer(status, {'error': {'code': code, **details}})
+
+
+def redirect(address):
+    return lambda handler, _body: handler.answer(301, headers={'Location': address})
+
+
+def break_off(after):
+    """The line drops in the middle of a file, in either direction."""
+    def drop(handler, body):
+        if handler.command == 'PUT':
+            handler.keep(body[:after])
+            handler.close_connection = True
+        else:
+            handler.send_demo(after)
+    return drop
+
+
+def _handler(site):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'
+
+        def log_message(self, *_):
+            pass
+
+        def answer(self, status, data=None, headers=None, raw=b''):
+            body = json.dumps(data).encode() if data is not None else raw
+            self.send_response(status)
+            for name, value in {**(headers or {}), 'Content-Length': len(body)}.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def send_demo(self, end=None):
+            start = int(self.headers.get('Range', 'bytes=0-').removeprefix('bytes=').rstrip('-'))
+            rest = site.demo[start:]
+            self.send_response(206)
+            self.send_header('Content-Length', str(len(rest)))
+            self.end_headers()
+            self.wfile.write(rest[:end])
+            self.close_connection = end is not None
+
+        def keep(self, body):
+            """Adds a part to a file. None when it does not start where the file ends."""
+            url = urlsplit(self.path)
+            key, part = url.path.split('/')[-2:]
+            offset = int(parse_qs(url.query)['offset'][0])
+            file = site.files.setdefault((key, part), bytearray())
+            if offset == 0:
+                file.clear()
+            if offset != len(file):
+                return None
+            file += body
+            return len(file)
+
+        def handle_it(self):
+            url = urlsplit(self.path)
+            word = url.path.rsplit('/', 1)[-1]
+            body = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+            site.calls.append((self.command, url.path.removeprefix('/worker/jobs/')))
+            if self.headers.get('Authorization') != f'Bearer {TOKEN}':
+                return self.answer(401, {'error': {'code': 'wrong-token'}})
+            if site.trouble.get(word):
+                return site.trouble[word].pop(0)(self, body)
+            if word != 'claim' and self.headers.get('X-Lease') != LEASE:
+                return lose_job(self, body)
+            if self.command == 'PUT' and word != 'match':
+                received = self.keep(body)
+                if received is None:
+                    held = len(site.files['/'.join(url.path.split('/')[-2:]).partition('/')[::2]])
+                    return self.answer(409, {'error': {'code': 'wrong-offset', 'received': held}})
+                return self.answer(200, {'received': received})
+            return getattr(self, f'on_{word}')(json.loads(body) if body else None)
+
+        do_GET = do_POST = do_PUT = handle_it
+
+        def on_claim(self, said):
+            assert said['worker']
+            if site.jobs:
+                self.answer(200, site.jobs.pop(0))
+            else:
+                self.answer(204)
+
+        def on_demo(self, _):
+            self.send_demo()
+
+        def on_progress(self, said):
+            if 'step' in said:
+                site.steps.append(said['step'])
+            else:
+                site.heartbeats += 1
+            self.answer(204)
+
+        def on_match(self, facts):
+            site.match = facts
+            self.answer(200, {'goOn': not site.has_match, 'mapName': 'Dust II'})
+
+        def on_ready(self, said):
+            site.ready[self.path.split('/')[-2]] = said['durationSec']
+            self.answer(204)
+
+        def on_done(self, _):
+            site.ending = 'done'
+            self.answer(204)
+
+        def on_release(self, _):
+            site.ending = 'released'
+            self.answer(204)
+
+        def on_fail(self, said):
+            site.ending = said
+            self.answer(204)
+
+    return Handler

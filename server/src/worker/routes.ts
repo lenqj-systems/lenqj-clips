@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { matchFacts } from '../games/facts.ts'
+import { gameOf } from '../games/index.ts'
 import { HEARTBEAT_SEC, MAX_ATTEMPTS } from '../jobs/jobs.ts'
 import { body, bytes, numberIn, type Env } from '../lib/http.ts'
 import { sameSecret } from '../lib/ids.ts'
@@ -51,7 +52,7 @@ export function workerRoutes({ config, intake, demos }: Services): Hono<Env> {
       attempt: job.attempt,
       lastAttempt: job.attempt >= MAX_ATTEMPTS,
       gameId: demo.game_id,
-      demo: { fileName: demo.file_name, sizeBytes: demo.size_bytes, date: demo.file_date },
+      demo: { id: demo.id, fileName: demo.file_name, sizeBytes: demo.size_bytes, date: demo.file_date },
       player: { steamId: player.steam_id, name: player.name },
       videos: intake.videosOf(demo),
     })
@@ -71,7 +72,9 @@ export function workerRoutes({ config, intake, demos }: Services): Hono<Env> {
   job.put('/match', async (c) => {
     const facts = await body(c, matchFacts)
     const goOn = intake.openMatch(held(c), facts)
-    return c.json({ goOn })
+    // The montage names the map the way the site does.
+    const game = gameOf(facts.gameId)
+    return c.json({ goOn, mapName: game?.mapName(game.mapId(facts.map)) ?? facts.map })
   })
 
   job.put('/videos/:key/:part', async (c) => {
@@ -89,6 +92,11 @@ export function workerRoutes({ config, intake, demos }: Services): Hono<Env> {
 
   job.post('/done', async (c) => {
     await intake.finish(held(c))
+    return c.body(null, 204)
+  })
+
+  job.post('/release', (c) => {
+    intake.release(held(c))
     return c.body(null, 204)
   })
 

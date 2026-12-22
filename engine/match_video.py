@@ -15,26 +15,36 @@ REMOTION = VIDEO_DIR / 'node_modules/@remotion/cli/remotion-cli.js'
 # Must match the composition lengths in video/src/index.tsx.
 INTRO_SECONDS, SUMMARY_SECONDS, OUTRO_SECONDS = 2.5, 5, 6.5
 DEFAULT_ACCENT = '#2CE87A'
+WORDS = {
+    'ro': {'win': 'Victorie', 'loss': 'Înfrângere', 'draw': 'Egal', 'highlights': 'Highlight-uri'},
+    'en': {'win': 'Win', 'loss': 'Loss', 'draw': 'Draw', 'highlights': 'Highlights'},
+}
+# Barely smaller than the recordings: for a file that is kept, and maybe edited again.
+KEEP = ('-crf', '18')
 
 
-def build_summary(match, steam_id, moments):
+def sides(match, player):
+    """The player's team, then the other one."""
+    ours, theirs = match['teamA'], match['teamB']
+    return (theirs, ours) if theirs['name'] == player['teamName'] else (ours, theirs)
+
+
+def build_summary(match, steam_id, moments, language='ro'):
     player = next(p for p in match['players'] if p['steamId'] == steam_id)
-    mine, theirs = match['teamA'], match['teamB']
-    if theirs['name'] == player['teamName']:
-        mine, theirs = theirs, mine
+    mine, theirs = sides(match, player)
     if mine['score'] > theirs['score']:
-        result = 'Victorie'
+        result = 'win'
     elif mine['score'] < theirs['score']:
-        result = 'Înfrângere'
+        result = 'loss'
     else:
-        result = 'Egal'
+        result = 'draw'
 
     def text(label):
         return label.replace('clutch', 'CLUTCH ') if label.startswith('clutch') else label.upper()
 
     return {
         'map': match['mapName'],
-        'result': result,
+        'result': WORDS[language][result],
         'score': [mine['score'], theirs['score']],
         'player': player['name'],
         'kills': player['killCount'],
@@ -74,7 +84,7 @@ def _shared_assets(run, accent):
     return assets
 
 
-def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target):
+def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target, rate):
     segments = [(intro, INTRO_SECONDS), *((c, None) for c in clips),
                 (summary, SUMMARY_SECONDS), (outro, OUTRO_SECONDS)]
     command = [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y']
@@ -106,14 +116,15 @@ def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target):
 
     return command + [
         '-filter_complex', ';'.join(filters), '-map', '[v]', '-map', '[a]',
-        '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+        '-c:v', 'libx264', '-preset', 'medium', *rate,
         '-color_range', 'tv', '-colorspace', 'bt709',
         '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', target,
     ]
 
 
-def build_video(clips, summary, target, ffmpeg, run, accent=DEFAULT_ACCENT):
+def build_video(clips, summary, target, ffmpeg, run, accent=DEFAULT_ACCENT, language='ro', rate=KEEP):
+    """`rate` is how hard FFmpeg squeezes the video, as its own options."""
     if not REMOTION.exists():
         raise RuntimeError('Remotion is not installed: run "npm install" in the video folder.')
     intro, outro, watermark = _shared_assets(run, accent)
@@ -122,13 +133,14 @@ def build_video(clips, summary, target, ffmpeg, run, accent=DEFAULT_ACCENT):
     with tempfile.TemporaryDirectory(dir=target.parent) as folder:
         folder = Path(folder)
         props = folder / 'summary.json'
-        props.write_text(json.dumps({**summary, 'accent': accent}), encoding='utf-8')
+        props.write_text(json.dumps({**summary, 'heading': WORDS[language]['highlights'],
+                                     'accent': accent}), encoding='utf-8')
         summary_video = folder / 'summary.mp4'
         _remotion(run, 'render', 'Summary', summary_video,
                   '--muted', '--crf=16', f'--props={props}')
         joined = folder / target.name
         result = run(_ffmpeg_command(ffmpeg, intro, clips, summary_video, outro,
-                                     watermark, joined))
+                                     watermark, joined, rate))
         if result.returncode != 0 or not joined.exists():
             raise RuntimeError('FFmpeg could not join the video.')
         joined.replace(target)

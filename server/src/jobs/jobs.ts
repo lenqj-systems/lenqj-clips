@@ -93,6 +93,12 @@ export class Jobs {
     return state
   }
 
+  /** The worker stops, with nothing wrong: the job goes back to its place in line, and the try does not count. */
+  release(id: string): void {
+    this.#close(id, 'queued', null)
+    this.#db.prepare('UPDATE jobs SET attempt = attempt - 1 WHERE id = ?').run(id)
+  }
+
   /** Takes the jobs about a subject out of the line, whatever their state. */
   drop(subjectId: string): void {
     this.#db.prepare('DELETE FROM jobs WHERE subject_id = ?').run(subjectId)

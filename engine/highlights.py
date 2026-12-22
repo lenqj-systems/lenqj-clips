@@ -22,7 +22,7 @@ def find_moments(match, steam_id):
     """Returns one moment per round with a 3K, 4K, ace or won 1v2+ clutch."""
     tickrate = match['tickrate']
     kill_ticks = {}
-    for kill in _player_kills(match, steam_id):
+    for kill in player_kills(match, steam_id):
         kill_ticks.setdefault(kill['roundNumber'], []).append(kill['tick'])
     clutches = {
         clutch['roundNumber']: clutch for clutch in match['clutches']
@@ -56,7 +56,8 @@ def find_moments(match, steam_id):
     return moments
 
 
-def _player_kills(match, steam_id):
+def player_kills(match, steam_id):
+    """The kills that count: not on teammates, and not while playing a bot."""
     return [kill for kill in match['kills']
             if kill['killerSteamId'] == steam_id
             and kill['killerSide'] != kill['victimSide']
@@ -70,7 +71,7 @@ def clip_info(match, steam_id, moment):
     def seconds(tick):
         return round((tick - moment.start_tick) / tickrate, 3)
 
-    kills = sorted((kill for kill in _player_kills(match, steam_id)
+    kills = sorted((kill for kill in player_kills(match, steam_id)
                     if moment.start_tick <= kill['tick'] <= moment.end_tick),
                    key=lambda kill: kill['tick'])
     return {
@@ -86,6 +87,7 @@ def clip_info(match, steam_id, moment):
             'tick': kill['tick'],
             'victim': kill.get('victimName'),
             'weapon': kill.get('weaponName'),
+            'weaponType': kill.get('weaponType'),
             'headshot': bool(kill.get('isHeadshot')),
             'wallbang': bool(kill.get('penetratedObjects')),
             'noScope': bool(kill.get('isNoScope')),

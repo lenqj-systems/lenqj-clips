@@ -35,7 +35,7 @@ describe('the engine’s side', () => {
       attempt: 1,
       lastAttempt: false,
       gameId: 'cs2',
-      demo: { fileName: 'g1_mirage.dem', sizeBytes: 300 },
+      demo: { id: demo.id, fileName: 'g1_mirage.dem', sizeBytes: 300 },
       player: { steamId: FROSTBYTE, name: 'frostbyte' },
       videos: [],
     })
@@ -72,7 +72,7 @@ describe('the engine’s side', () => {
     await worker.on(job, 'POST', '/progress', { step: { kind: 'finding', at: { round: 3, rounds: 20 } } })
     expect((await demos())[0]?.status).toEqual({ kind: 'finding', at: { round: 3, rounds: 20 } })
 
-    expect(await (await worker.on(job, 'PUT', '/match', facts())).json()).toEqual({ goOn: true })
+    expect(await (await worker.on(job, 'PUT', '/match', facts())).json()).toEqual({ goOn: true, mapName: 'Inferno' })
     await worker.on(job, 'POST', '/progress', { step: { kind: 'cutting', play: 1, plays: 2 } })
     expect(await demos()).toMatchObject([
       { status: { kind: 'cutting', play: 1, plays: 2 }, match: { gameId: 'cs2', mapId: 'inferno', sourceId: 'premier', score: { us: 13, them: 7 } } },
@@ -171,6 +171,21 @@ describe('when it goes wrong', () => {
     expect(await claim()).toMatchObject({ attempt: 1 })
   })
 
+  it('keeps a demo’s place when the engine is stopped by its owner, and does not count the try', async () => {
+    const { worker, claim, demos, browser } = await withDemo()
+    await browser.upload(demoFile(), 'later.dem')
+    for (let stops = 0; stops < 4; stops += 1) {
+      const job = await claim()
+      expect(job).toMatchObject({ attempt: 1, demo: { fileName: 'match.dem' } })
+      expect((await worker.on(job, 'POST', '/release')).status).toBe(204)
+      expect((await worker.on(job, 'POST', '/progress', {})).status).toBe(409)
+      expect((await demos()).map((demo) => demo.status)).toEqual([
+        { kind: 'waiting', ahead: 1 },
+        { kind: 'waiting', ahead: 0 },
+      ])
+    }
+  })
+
   it('does not try again when that cannot help', async () => {
     const { worker, claim, demos } = await withDemo()
     await worker.on(await claim(), 'POST', '/fail', { reason: 'broken', error: 'no such map', again: false })
@@ -243,7 +258,7 @@ describe('when it goes wrong', () => {
     const match = facts()
     await worker.work(await claim(), match)
     await browser.upload(demoFile(), 'same-match.dem')
-    expect(await (await worker.on(await claim(), 'PUT', '/match', match)).json()).toEqual({ goOn: false })
+    expect(await (await worker.on(await claim(), 'PUT', '/match', match)).json()).toMatchObject({ goOn: false })
     expect((await demos())[0]?.status).toEqual({ kind: 'rejected', reason: 'already-here' })
     expect((await library()).matches).toHaveLength(1)
     expect(await worker.claim()).toBeUndefined()
@@ -285,7 +300,7 @@ describe('when it goes wrong', () => {
 
     await browser.upload(demoFile(), 'copy.dem')
     const second = await claim()
-    expect(await (await worker.on(second, 'PUT', '/match', match)).json()).toEqual({ goOn: true })
+    expect(await (await worker.on(second, 'PUT', '/match', match)).json()).toMatchObject({ goOn: true })
     await worker.video(second, 'r04_3k')
     // Clearing the first one off the list does not touch what the second is making.
     await browser.send('DELETE', `/api/demos/${demo.id}`)
