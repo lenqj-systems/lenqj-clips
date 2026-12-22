@@ -1,5 +1,6 @@
 import { gameForFile, games } from '../../config/games'
 import { providers } from '../../config/providers'
+import { mapPicture } from '../../domain/library'
 import type {
   Clip,
   CommunityFeed,
@@ -16,6 +17,7 @@ import type {
   TrendingPeriod,
 } from '../../domain/types'
 import type { DataAdapter, Topic } from '../adapter'
+import { Topics } from '../topics'
 import {
   SAMPLE_CLIPS,
   SAMPLE_CREATORS,
@@ -86,10 +88,8 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   const startedAt = Date.now()
   const minutesAgo = (minutes: number) => new Date(startedAt - minutes * 60_000).toISOString()
 
-  const listeners = new Map<Topic, Set<() => void>>()
-  const emit = (...topics: Topic[]) => {
-    for (const topic of topics) listeners.get(topic)?.forEach((listener) => listener())
-  }
+  const topics = new Topics()
+  const emit = (...changed: Topic[]) => topics.emit(...changed)
 
   // ---------------------------------------------------------------- state
   let signedIn = options.signedIn ?? storage?.getItem(SIGNED_IN_KEY) === '1'
@@ -116,7 +116,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       m.montageSec && m.montagePicture
         ? { id: `mt-${m.id}`, matchId: m.id, durationSec: m.montageSec, playIds: m.playIds, posted: posted.has(`mt-${m.id}`), picture: m.montagePicture }
         : undefined
-    const picture = m.picture ?? games.get(GAME).maps.get(m.mapId).pictures[0] ?? { src: '' }
+    const picture = m.picture ?? mapPicture(GAME, m.mapId)
     return {
       id: m.id,
       gameId: GAME,
@@ -190,16 +190,17 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
         if (progress < 1) updateDemo(demo.id, { kind: 'uploading', progress })
         else {
           const match = demo.match ?? readHeader(demo)
-          updateDemo(demo.id, { kind: 'processing', round: 1, rounds: match.score.us + match.score.them }, { match })
+          updateDemo(demo.id, startReading(match), { match })
         }
-      } else if (status.kind === 'processing') {
+      } else if (status.kind === 'finding' && status.at) {
         changed = true
-        if (status.round >= status.rounds) finish(demo)
-        else updateDemo(demo.id, { ...status, round: status.round + 1 })
+        const { round, rounds } = status.at
+        if (round >= rounds) finish(demo)
+        else updateDemo(demo.id, { kind: 'finding', at: { round: round + 1, rounds } })
       }
     }
     if (changed) emit('demos')
-    if (!demos.some((d) => d.status.kind === 'uploading' || d.status.kind === 'processing')) stop()
+    if (!demos.some((d) => d.status.kind === 'uploading' || d.status.kind === 'finding')) stop()
   }
 
   const start = () => {
@@ -260,12 +261,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   const sharing = createSampleSharing(ctx)
 
   return {
-    subscribe(topic, listener) {
-      const set = listeners.get(topic) ?? new Set()
-      set.add(listener)
-      listeners.set(topic, set)
-      return () => set.delete(listener)
-    },
+    subscribe: (topic, listener) => topics.subscribe(topic, listener),
 
     getSession: () => answer(session()),
     signIn() {
@@ -284,7 +280,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
 
     getShowcase() {
       const match = matches.find((m) => m.id === SAMPLE_SHOWCASE_MATCH)
-      if (!match) return Promise.reject(new Error('The showcase match is missing.'))
+      if (!match) return answer(undefined)
       const showcase: Showcase = { player, match, plays: match.playIds.flatMap((id) => (plays[id] ? [plays[id]] : [])) }
       return answer(showcase)
     },
@@ -337,6 +333,9 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       return answer({ kind: 'sample' as const })
     },
 
+    // Nothing plays behind sample content, so nobody watched it either.
+    countView: () => answer(undefined),
+
     getDemos: () => answer(demos),
 
     uploadDemo(file) {
@@ -355,7 +354,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
     },
 
     cancelDemo(id) {
-      demos = demos.filter((d) => !(d.id === id && d.status.kind === 'uploading'))
+      demos = demos.filter((d) => !(d.id === id && (d.status.kind === 'uploading' || d.status.kind === 'waiting')))
       emit('demos')
       return answer(undefined)
     },
@@ -363,6 +362,16 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
     removeDemo(id) {
       demos = demos.filter((d) => d.id !== id)
       emit('demos')
+      return answer(undefined)
+    },
+
+    retryDemo(id) {
+      const demo = demos.find((d) => d.id === id && d.status.kind === 'failed')
+      if (!demo) return Promise.reject(new Error('That demo has nothing to try again.'))
+      const match = demo.match ?? readHeader(demo)
+      updateDemo(id, startReading(match), { match })
+      emit('demos')
+      start()
       return answer(undefined)
     },
 
@@ -382,14 +391,18 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   }
 }
 
+/** Where the sample's matches are played. */
+const SAMPLE_SOURCES: readonly string[] = ['premier', 'faceit', 'scrim']
+
 /** What the pretend server "reads" from a demo it has received: the map from the file name when it says. */
 function readHeader(demo: Demo): NonNullable<Demo['match']> {
   const game = gameForFile(demo.fileName) ?? games.get(GAME)
   const name = demo.fileName.toLowerCase()
   const seed = hash(demo.fileName)
-  const maps = game.maps.list()
+  // Sample plays need the map's pictures and places, so it is one of the maps that have them.
+  const maps = game.maps.list().filter((m) => m.pictures.length > 0 && m.spots.length > 0)
   const map = maps.find((m) => name.includes(m.id)) ?? maps[seed % maps.length]
-  const sources = game.sources.list()
+  const sources = game.sources.list().filter((s) => SAMPLE_SOURCES.includes(s.id))
   const source = sources.find((s) => name.includes(s.id)) ?? sources[seed % sources.length]
 
   return {
@@ -398,6 +411,11 @@ function readHeader(demo: Demo): NonNullable<Demo['match']> {
     sourceId: source?.id ?? '',
     score: { us: 13, them: 3 + (seed % 9) },
   }
+}
+
+/** The first step of reading a demo: round one of all the rounds it holds. */
+function startReading(match: NonNullable<Demo['match']>): DemoStatus {
+  return { kind: 'finding', at: { round: 1, rounds: match.score.us + match.score.them } }
 }
 
 function safeLocalStorage(): Storage | null {

@@ -64,7 +64,7 @@ describe('sample adapter', () => {
 
     vi.advanceTimersByTime(TICK * 17)
     const reading = (await adapter.getDemos()).find((d) => d.id === demo.id)
-    expect(reading?.status).toMatchObject({ kind: 'processing', round: 1 })
+    expect(reading?.status).toMatchObject({ kind: 'finding', at: { round: 1 } })
     expect(reading?.match).toMatchObject({ gameId: 'cs2', mapId: 'inferno', sourceId: 'faceit' })
 
     vi.advanceTimersByTime(TICK * 40)

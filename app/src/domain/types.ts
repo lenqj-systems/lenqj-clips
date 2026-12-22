@@ -110,6 +110,8 @@ export type DemoRefusal = 'not-a-demo' | 'not-in-demo' | 'already-here'
 
 /** Where a demo is on its way from the player's computer to plays. */
 export type DemoStatus =
+  /** Picked, and next to upload once the one before it is up. */
+  | { kind: 'queued' }
   | { kind: 'uploading'; progress: number }
   /** The upload broke off. Adding the same file again carries on from there. */
   | { kind: 'stopped'; progress: number }

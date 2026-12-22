@@ -225,6 +225,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
     getShare(target) {
       return Promise.resolve({
         target,
+        posted: ctx.publicVideos.get(target.id) !== undefined,
         platforms: platforms().map((destination) => {
           const state = platformState(destination.id)
           const post = postStatusFor(destination.id, target)
@@ -238,17 +239,13 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       })
     },
 
-    postTo(platform, target) {
-      try {
-        requireOwn(target)
-      } catch (error) {
-        return Promise.reject(error instanceof Error ? error : new Error(String(error)))
-      }
-      if (platformState(platform).status !== 'linked') return Promise.reject(new Error(`${destinations.get(platform).name} is not linked.`))
+    async postTo(platform, target) {
+      requireOwn(target)
+      if (platformState(platform).status !== 'linked') throw new Error(`${destinations.get(platform).name} is not linked.`)
       const existing = postStatusFor(platform, target)
-      if (existing && existing.kind !== 'failed') return Promise.resolve()
+      if (existing && existing.kind !== 'failed') return
       const video = card(target.id, { id: target.id, views: 0, rep: 0, postedAt: new Date().toISOString() })
-      if (!video) return Promise.reject(new Error('That video is gone.'))
+      if (!video) throw new Error('That video is gone.')
       posts = posts.filter((post) => !(post.platform === platform && keyOf(post.target) === keyOf(target)))
       postCount += 1
       posts = [
@@ -257,27 +254,22 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       ]
       ctx.emit('sharing')
       startUploads()
-      return Promise.resolve()
     },
 
-    publish(target) {
-      try {
-        requireOwn(target)
-      } catch (error) {
-        return Promise.reject(error instanceof Error ? error : new Error(String(error)))
-      }
+    async publish(target) {
+      requireOwn(target)
       ctx.publicVideos.add(target.id)
-      return Promise.resolve()
     },
 
-    requestStory(target) {
-      try {
-        requireOwn(target)
-      } catch (error) {
-        return Promise.reject(error instanceof Error ? error : new Error(String(error)))
-      }
+    async unpublish(target) {
+      requireOwn(target)
+      ctx.publicVideos.remove(target.id)
+    },
+
+    async requestStory(target) {
+      requireOwn(target)
       // There is no video behind sample content; a server adapter answers with a link.
-      return Promise.resolve({ kind: 'sample' as const })
+      return { kind: 'sample' }
     },
 
     getPublicVideo(id) {

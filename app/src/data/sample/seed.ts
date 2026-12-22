@@ -1035,7 +1035,7 @@ export const SAMPLE_DEMOS: readonly SeedDemo[] = [
     sizeBytes: 211_000_000,
     addedMinutesAgo: 16,
     match: { gameId: 'cs2', mapId: 'nuke', sourceId: 'faceit', score: { us: 13, them: 6 } },
-    status: { kind: 'processing', round: 14, rounds: 19 },
+    status: { kind: 'finding', at: { round: 14, rounds: 19 } },
   },
   { id: 'd-cache', fileName: 'old_cache_2019.dem', sizeBytes: 96_000_000, addedMinutesAgo: 107, status: { kind: 'rejected', reason: 'not-a-demo' } },
 ]

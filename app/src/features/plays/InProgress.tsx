@@ -1,25 +1,22 @@
-import { demoNoun, games } from '../../config/games'
+import { offered } from '../../config/site'
 import { useAdapter } from '../../data/hooks'
 import { clockTime, fileSize } from '../../domain/format'
-import { matchTitle, sourceName } from '../../domain/library'
+import { mapPicture, matchTitle, sourceName } from '../../domain/library'
 import type { Demo } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
+import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
+import { demoStage, type DemoAction } from './demoStage'
 import styles from './PlaysPage.module.css'
 
-/** Demos on their way: uploading, being read by the server, or refused. Each row says where it is, in words. */
+/** Demos on their way: uploading, being read by the server, or in trouble. Each row says where it is, in words. */
 export function InProgress({ demos }: { demos: readonly Demo[] }) {
   return (
-    <Section
-      title="In progress"
-      count={demos.length}
-      size="small"
-      aside={<p className={styles.aside}>We’ll message you when they’re ready.</p>}
-    >
+    <Section title="In progress" count={demos.length} size="small" aside={<p className={styles.aside}>{whatNext(demos)}</p>}>
       <ul className={styles.rows}>
         {demos.map((demo) => (
           <DemoProgress key={demo.id} demo={demo} />
@@ -29,22 +26,40 @@ export function InProgress({ demos }: { demos: readonly Demo[] }) {
   )
 }
 
+/** What the player can do meanwhile. */
+function whatNext(demos: readonly Demo[]): string | undefined {
+  if (offered('connect')) return 'We’ll message you when they’re ready.'
+  if (demos.some((demo) => demo.status.kind === 'uploading' || demo.status.kind === 'queued')) return 'Keep this page open while it uploads.'
+  const onTheWay = demos.some((demo) => demoStage(demo.status).trouble !== true)
+  return onTheWay ? 'You can close this page. Your plays will be here.' : undefined
+}
+
+const ACTIONS: Readonly<Record<DemoAction, { label: string; accessible: (fileName: string) => string }>> = {
+  cancel: { label: 'Cancel', accessible: (fileName) => `Cancel ${fileName}` },
+  remove: { label: 'Remove', accessible: (fileName) => `Remove ${fileName}` },
+  retry: { label: 'Try again', accessible: (fileName) => `Try ${fileName} again` },
+}
+
 function DemoProgress({ demo }: { demo: Demo }) {
   const adapter = useAdapter()
-  const { status, match } = demo
-  const read = status.kind === 'processing' && match ? match : undefined
-  const picture = read ? games.find(read.gameId)?.maps.find(read.mapId)?.pictures[0] : undefined
-  const name = read ? matchTitle(read) : demo.fileName
-  const meta = read
-    ? `${sourceName(read.gameId, read.sourceId)} · ${clockTime(demo.addedAt)}`
-    : `${fileSize(demo.sizeBytes)} · ${clockTime(demo.addedAt)}`
+  const notice = useNotice()
+  const { match } = demo
+  const stage = demoStage(demo.status)
+  const name = match ? matchTitle(match) : demo.fileName
+  const what = match ? sourceName(match.gameId, match.sourceId) : fileSize(demo.sizeBytes)
+
+  const act: Readonly<Record<DemoAction, () => Promise<void>>> = {
+    cancel: () => adapter.cancelDemo(demo.id),
+    remove: () => adapter.removeDemo(demo.id),
+    retry: () => adapter.retryDemo(demo.id),
+  }
 
   return (
     <li className={styles.row}>
       <span className={styles.rowThumb}>
-        {picture ? (
+        {match ? (
           <Frame ratio="16 / 9" radius="var(--r-sm)">
-            <Picture picture={picture} alt="" />
+            <Picture picture={mapPicture(match.gameId, match.mapId)} alt="" />
           </Frame>
         ) : (
           <span className={styles.fileBox}>
@@ -54,33 +69,31 @@ function DemoProgress({ demo }: { demo: Demo }) {
       </span>
       <span className={styles.rowText}>
         <span className={styles.rowName}>{name}</span>
-        <span className={cx(styles.rowMeta, 'num')}>{meta}</span>
+        <span className={cx(styles.rowMeta, 'num')}>
+          {what} · {clockTime(demo.addedAt)}
+        </span>
       </span>
       <span className={styles.rowStatus}>
-        {status.kind === 'uploading' && (
-          <Progress label={`Uploading · ${Math.round(status.progress * 100)}%`} value={status.progress} />
-        )}
-        {status.kind === 'processing' && (
-          <Progress label={`Finding your plays · round ${status.round} of ${status.rounds}`} value={status.round / status.rounds} />
-        )}
-        {status.kind === 'rejected' && (
-          <span className={styles.refused}>
-            <Icon name="warn" size={18} />
-            This isn’t a {demoNoun()}.
+        {stage.progress === undefined ? (
+          <span className={cx(styles.rowLine, stage.trouble && styles.trouble)}>
+            {stage.trouble && <Icon name="warn" size={18} />}
+            {stage.line}
           </span>
+        ) : (
+          <Progress label={stage.line} value={stage.progress} />
         )}
       </span>
       <span className={styles.rowAction}>
-        {status.kind === 'uploading' && (
-          <Button size="sm" aria-label={`Cancel ${demo.fileName}`} onClick={() => void adapter.cancelDemo(demo.id)}>
-            Cancel
+        {stage.actions.map((action) => (
+          <Button
+            key={action}
+            size="sm"
+            aria-label={ACTIONS[action].accessible(demo.fileName)}
+            onClick={() => act[action]().catch(() => notice('That didn’t work. Try again.'))}
+          >
+            {ACTIONS[action].label}
           </Button>
-        )}
-        {status.kind === 'rejected' && (
-          <Button size="sm" aria-label={`Remove ${demo.fileName}`} onClick={() => void adapter.removeDemo(demo.id)}>
-            Remove
-          </Button>
-        )}
+        ))}
       </span>
     </li>
   )

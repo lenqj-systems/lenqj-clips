@@ -1,5 +1,6 @@
 import type { ProviderId, SourceId } from '../domain/types'
 import { createRegistry } from './registry'
+import { offered, type Part } from './site'
 
 /** One code a player copies from the provider and pastes on Connect. */
 export interface CodeFieldDefinition {
@@ -48,6 +49,8 @@ export type ProviderConnect = CodesConnect | ExtensionConnect
 
 export interface ProviderDefinition {
   id: ProviderId
+  /** The part of the platform that brings it; left out for one that is always there (config/site.ts). */
+  part?: Part
   name: string
   /** The sign-in button. */
   signIn: string
@@ -59,8 +62,7 @@ export interface ProviderDefinition {
 
 const STEAM_CODES_HELP = 'https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&issueid=128'
 
-/** The accounts a player signs in with and links matches from. Steam comes first: any site can offer it. */
-export const providers = createRegistry<ProviderDefinition>('sign-in provider', [
+const PROVIDERS: readonly ProviderDefinition[] = [
   {
     id: 'steam',
     name: 'Steam',
@@ -97,6 +99,7 @@ export const providers = createRegistry<ProviderDefinition>('sign-in provider', 
   },
   {
     id: 'faceit',
+    part: 'faceit',
     name: 'FACEIT',
     signIn: 'Sign in with FACEIT',
     sources: ['faceit'],
@@ -109,4 +112,10 @@ export const providers = createRegistry<ProviderDefinition>('sign-in provider', 
       elsewhere: 'Add it on your computer.',
     },
   },
-])
+]
+
+/** The accounts a player signs in with and links matches from. Steam comes first: any site can offer it. */
+export const providers = createRegistry(
+  'sign-in provider',
+  PROVIDERS.filter((provider) => offered(provider.part)),
+)

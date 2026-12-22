@@ -59,7 +59,7 @@ export default function StatsPage() {
         />
         <div className={`${overviewStyles.row} ${styles.panels}`}>
           <ProgressChart matches={[...matches].reverse()} />
-          <TrustCard trust={data.trust} />
+          {data.trust && <TrustCard trust={data.trust} />}
         </div>
         <div className={`${overviewStyles.row} ${styles.second}`}>
           <BarList

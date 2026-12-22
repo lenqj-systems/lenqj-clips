@@ -117,7 +117,7 @@ a.linked:hover {
 
 .row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) 112px;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
   grid-template-areas: 'thumb text status action';
   gap: 20px;
   align-items: center;
@@ -170,14 +170,24 @@ a.linked:hover {
   grid-area: action;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
-.refused {
-  display: inline-flex;
+.rowLine {
+  display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--ink);
+  color: var(--ink-soft);
   font-size: 14px;
+  line-height: 1.35;
+}
+
+.rowLine svg {
+  flex: none;
+}
+
+.trouble {
+  color: var(--ink);
 }
 
 /* Demos */

@@ -1,4 +1,4 @@
-/* Status is a short line of text over a thin red bar, as on the approved boards. Nothing else waits or spins. */
+/* Status is a short line of text over a thin red bar, as on the approved boards. */
 .progress {
   display: flex;
   flex-direction: column;
@@ -28,4 +28,29 @@
   background: var(--red);
   transform-origin: 0 50%;
   transition: transform 0.6s var(--ease);
+}
+
+/* Working, with no telling how far: a short length of the bar travels the line. */
+.busy {
+  width: 34%;
+  animation: travel 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(295%);
+  }
+}
+
+/* Held still, it reads as underway: the whole line, dimmed. */
+@media (prefers-reduced-motion: reduce) {
+  .busy {
+    width: 100%;
+    animation: none;
+    opacity: 0.55;
+  }
 }
