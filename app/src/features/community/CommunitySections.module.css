@@ -195,6 +195,23 @@
   }
 }
 
+/* Five across still fit a tablet: closer together, with Follow under the name. */
+@media (max-width: 1000px) {
+  .trending,
+  .creators {
+    column-gap: 16px;
+  }
+
+  .creatorRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .creatorName {
+    font-size: 17px;
+  }
+}
+
 /* A phone scrolls rows sideways, edge to edge, and stacks the longer videos. */
 @media (max-width: 720px) {
   .sections {

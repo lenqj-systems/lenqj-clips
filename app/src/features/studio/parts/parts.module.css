@@ -243,10 +243,25 @@
 .segmentedNote {
   color: var(--ink-muted);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .segmentedOption[aria-checked='true'] .segmentedNote {
   color: var(--hover);
+}
+
+/* On a tablet the switch sits in a narrow column: the note goes under its label. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .segmentedOption:has(.segmentedNote) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    line-height: 1.25;
+  }
+
+  .segmentedNote {
+    font-size: 12px;
+  }
 }
 
 /* The waveform of a track, with the plays' spots marked on it. */
@@ -404,6 +419,11 @@
 }
 
 @media (max-width: 720px) {
+  /* The bars get closer, so the track ends before its length. */
+  .bars {
+    gap: 1px;
+  }
+
   .head {
     padding: 16px 0 20px;
   }

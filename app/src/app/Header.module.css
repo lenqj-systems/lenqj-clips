@@ -35,6 +35,7 @@
   color: var(--ink-soft);
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
   transition: color var(--fast) var(--ease);
 }
 
@@ -108,12 +109,29 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1000px) {
   .bar {
-    gap: 16px;
+    gap: 24px;
+  }
+
+  .nav {
+    gap: 18px;
   }
 
   .end {
     gap: 14px;
+  }
+}
+
+/* No room beside the menu; the footer says the same. */
+@media (min-width: 721px) and (max-width: 1000px) {
+  .sample {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .bar {
+    gap: 16px;
   }
 }

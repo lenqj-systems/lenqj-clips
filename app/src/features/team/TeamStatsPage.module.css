@@ -189,6 +189,13 @@
   }
 }
 
+@media (max-width: 1000px) {
+  .table th,
+  .table td {
+    padding: 0 8px;
+  }
+}
+
 @media (max-width: 720px) {
   .filters {
     flex-direction: column;

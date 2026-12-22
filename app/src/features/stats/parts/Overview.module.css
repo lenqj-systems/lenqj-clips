@@ -272,6 +272,18 @@
   gap: 44px;
 }
 
+@media (max-width: 1000px) {
+  .columns,
+  .match {
+    grid-template-columns: 80px minmax(0, 1fr) 64px 44px 52px 64px;
+    gap: 14px;
+  }
+
+  .cover {
+    width: 80px;
+  }
+}
+
 @media (max-width: 720px) {
   /* One line: a wrapping column is as wide as its widest panel wants to be, not as wide as the page. */
   .row {

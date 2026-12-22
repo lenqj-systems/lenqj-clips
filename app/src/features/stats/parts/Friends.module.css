@@ -240,6 +240,30 @@ button.row[aria-pressed='true'] {
   border-color: var(--sheet-line);
 }
 
+@media (max-width: 1240px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--s5);
+  }
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  /* Names before bars: the numbers are there anyway. */
+  .row {
+    grid-template-columns: 20px 44px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-inline: 10px;
+  }
+
+  .row > .track {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .filters {
     display: block;

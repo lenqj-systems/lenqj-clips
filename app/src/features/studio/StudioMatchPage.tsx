@@ -12,6 +12,7 @@ import type { Library, Match, Player } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
+import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
 import { MapPlan } from '../../ui/MapPlan'
 import { Frame, Picture } from '../../ui/Picture'
@@ -173,7 +174,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
         </p>
       </header>
 
-      <div className={styles.split}>
+      <div className={cx(styles.split, styles.splitPick)}>
         <div className={styles.main}>
           <div className={styles.strip} role="group" aria-label="Rounds">
             {halves.map((half) => (

@@ -287,6 +287,18 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 
 Screens are designed at 1440px wide with 48px side gutters and a 72px header. Each signed-in screen opens on its title and its one primary action; sections follow in a single column with roughly 56 to 64px between them. Work screens pair a fluid main column with a fixed side panel (380 to 420px, never growing with its content) separated by a 28px gap, so nothing jumps when a state changes. Play cards are 9:16 and run five to seven to a row; wide pictures (the player, fragmovies, demos) are 16:9. Long lists show a first page and a "Show more" button rather than scrolling inside boxes.
 
+### Tablet and small laptop (721 to 1240px)
+
+The desktop layout with less room, never the phone's. Up to 1240px the side panels on Stats give up width first (340px), so the map and the names keep theirs. At 1000px and below:
+
+- What you watch (a video, an edit, the settings' preview) goes above its panel, at full width.
+- What you pick from (plays for a montage, kills in a match) keeps its panel beside it, 300px wide, so the choice and its list stay on one screen.
+- The map stacks over its list of areas; the friends list drops its bars and keeps the names and the numbers.
+- A match's rounds show one half above the other, 12 columns each, so a round's tag always fits its column.
+- Follow goes under a creator's name, and the footer's note under its links.
+
+A name, a score or a price never breaks inside: the column gets wider or its neighbour gives way.
+
 ### Phone (390px)
 
 The phone has the same screens, in the same order, with the same words; only the arrangement changes.

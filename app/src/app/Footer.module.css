@@ -12,8 +12,10 @@
 
 .start {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 44px;
+  max-width: 100%;
 }
 
 .links {
@@ -43,14 +45,26 @@
 }
 
 .note {
+  min-width: 0;
   max-width: 440px;
   color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
+@media (max-width: 1000px) {
+  .inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .note {
+    max-width: none;
+  }
+}
+
 @media (max-width: 720px) {
-  .inner,
   .start {
     flex-direction: column;
     align-items: flex-start;

@@ -9,6 +9,7 @@ import type { Library, Play, Player } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
+import { cx } from '../../ui/cx'
 import { Frame, Picture } from '../../ui/Picture'
 import { Keyline } from '../../ui/Keyline'
 import { Pill } from '../../ui/Pill'
@@ -156,7 +157,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
   )
 
   return (
-    <div className={styles.split}>
+    <div className={cx(styles.split, styles.splitPick)}>
       <div className={styles.main}>
         <div className={styles.filters}>
           <Chips

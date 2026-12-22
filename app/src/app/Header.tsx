@@ -5,7 +5,7 @@ import { cx } from '../ui/cx'
 import { Logo } from '../ui/logo/Logo'
 import { Menu } from '../ui/Menu'
 import { Avatar } from '../ui/Picture'
-import { usePhone } from '../ui/useMediaQuery'
+import { useNarrow, usePhone } from '../ui/useMediaQuery'
 import { accountLinks, navFor, pathTo, signedInHome, signInPath, visitorLinks } from './features'
 import styles from './Header.module.css'
 import { useSessionState } from './session'
@@ -15,6 +15,7 @@ import { NavItem } from './NavItem'
 export function Header() {
   const { session } = useSessionState()
   const phone = usePhone()
+  const uploadLabel = useNarrow() ? 'Upload' : 'Upload a demo'
   const upload = useUpload()
   const signIn = signInPath()
   const onSignIn = useMatch(signIn) !== null
@@ -48,7 +49,7 @@ export function Header() {
           {session ? (
             <>
               <Button variant="next" size="sm" icon="upload" onClick={upload.pick}>
-                {phone ? 'Upload' : 'Upload a demo'}
+                {uploadLabel}
               </Button>
               {!phone && <AccountMenu />}
             </>
@@ -62,7 +63,7 @@ export function Header() {
                 Sign in
               </Link>
               <ButtonLink to={signInPath(pathTo('plays'))} variant="next" size="sm" icon="upload">
-                Upload a demo
+                {uploadLabel}
               </ButtonLink>
             </>
           )}

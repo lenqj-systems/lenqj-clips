@@ -23,3 +23,10 @@ export const PHONE = '(max-width: 720px)'
 export function usePhone(): boolean {
   return useMediaQuery(PHONE)
 }
+
+/** The desktop layout with less room than it was drawn for: a tablet held upright, half a laptop's screen. */
+export const NARROW = '(max-width: 1000px)'
+
+export function useNarrow(): boolean {
+  return useMediaQuery(NARROW)
+}

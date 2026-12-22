@@ -168,6 +168,7 @@ a.latest:hover {
   color: var(--ink-soft);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .latestLink:hover {
@@ -255,6 +256,16 @@ a.latest:hover {
   color: var(--ink-soft);
   font-size: 15px;
   font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .latest {
+    gap: 12px;
+  }
+
+  .latestPicture {
+    width: 72px;
+  }
 }
 
 @media (max-width: 720px) {

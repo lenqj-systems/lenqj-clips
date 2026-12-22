@@ -384,6 +384,7 @@ a.matchRow:focus-visible .matchTitle {
   gap: 8px;
   color: var(--ink-soft);
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .showAll {
@@ -405,6 +406,27 @@ a.matchRow:focus-visible .matchTitle {
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .matchRow {
+    grid-template-columns: minmax(0, 1fr) 118px 164px 56px;
+    gap: 14px;
+  }
+
+  .colMatch {
+    gap: 14px;
+  }
+
+  .matchHead .colMatch {
+    padding-left: 94px;
+  }
+
+  .thumb {
+    width: 80px;
+  }
+
+  .matchTitle {
+    font-size: 18px;
   }
 }
 

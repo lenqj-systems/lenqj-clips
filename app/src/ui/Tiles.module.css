@@ -1,4 +1,5 @@
-/* A row of headline numbers, with how each changed. Hairlines between them, never boxes. */
+/* A row of headline numbers, with how each changed. Hairlines between them, never boxes.
+   The labels share one row and the numbers another, so a label on two lines moves no number. */
 .block {
   padding: 24px 0 22px;
   border-bottom: 1px solid var(--raised);
@@ -17,9 +18,10 @@
 }
 
 .tile {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
   min-width: 0;
   padding: 0 var(--s6);
   border-left: 1px solid var(--raised);
@@ -47,6 +49,7 @@
   font-weight: 780;
   letter-spacing: -0.022em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .framed .value {
@@ -60,6 +63,7 @@
   min-height: 20px;
   color: var(--ink-soft);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .sub {
@@ -71,6 +75,37 @@
   margin: 14px 0 0 var(--s6);
   color: var(--ink-muted);
   font-size: 13px;
+}
+
+/* Less room, the same row: numbers that stay on one line. */
+@media (max-width: 1240px) {
+  .tile {
+    padding: 0 14px;
+  }
+
+  .value,
+  .framed .value {
+    font-size: 36px;
+  }
+
+  .caption {
+    margin-left: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tile {
+    padding: 0 12px;
+  }
+
+  .value,
+  .framed .value {
+    font-size: 26px;
+  }
+
+  .caption {
+    margin-left: 12px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -94,7 +129,7 @@
   }
 
   .tile {
-    gap: 5px;
+    row-gap: 5px;
     padding: 14px 0 14px 12px;
     border-bottom: 1px solid var(--raised);
   }
