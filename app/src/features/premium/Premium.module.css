@@ -572,6 +572,11 @@
   flex-direction: column;
 }
 
+/* Stacked, each button keeps its own height (a shared flex: 1 would squash it to its text). */
+.confirmStack > * {
+  flex: none;
+}
+
 .receipts {
   margin: 0;
   padding: 0;

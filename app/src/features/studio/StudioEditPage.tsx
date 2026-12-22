@@ -135,7 +135,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                       avatar={player.avatar}
                       title={currentPlay.title}
                       meta={subOf(current?.label ?? '', currentPlay)}
-                      size="md"
+                      size={phone ? 'md' : 'lg'}
                     />
                   </>
                 ) : (

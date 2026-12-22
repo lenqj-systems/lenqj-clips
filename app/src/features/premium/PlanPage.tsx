@@ -209,8 +209,11 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
         <div className={styles.cardRow}>
           <span className="num">Card ending {plan.card}</span>
           <button type="button" className={parts.textButton} aria-disabled={opening || undefined} onClick={changeCard}>
-            <span role="status">{opening ? 'Opening the payment page' : 'Change'}</span>
+            {opening ? 'Opening the payment page' : 'Change'}
           </button>
+          <span role="status" className="visually-hidden">
+            {opening ? 'Opening the payment page' : ''}
+          </span>
         </div>
       )}
       {plan.ending ? (

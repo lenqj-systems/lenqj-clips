@@ -10,6 +10,7 @@ import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
+import { Keyline } from '../../ui/Keyline'
 import { Pill } from '../../ui/Pill'
 import { Sheet } from '../../ui/Sheet'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -183,18 +184,24 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                   onClick={() => toggle(play.id)}
                 >
                   <span className={styles.pickFrame}>
-                    <Frame ratio="9 / 16" radius={on ? 11 : 'var(--r-frame)'}>
-                      <Picture picture={play.picture} alt="" />
-                      <span className={styles.cardShade} aria-hidden="true" />
-                      <span className={styles.pickPills}>
-                        <Pill>{play.tag}</Pill>
-                        <Pill numeric>{duration(play.durationSec)}</Pill>
-                      </span>
-                    </Frame>
-                    {on && <span className={styles.pickNumber}>{at + 1}</span>}
+                    <Keyline>
+                      <Frame ratio="9 / 16" radius="var(--r-lg)">
+                        <Picture picture={play.picture} alt="" />
+                        <span className={styles.cardShade} aria-hidden="true" />
+                        <span className={styles.pickPills}>
+                          <Pill>{play.tag}</Pill>
+                          <Pill numeric>{duration(play.durationSec)}</Pill>
+                        </span>
+                      </Frame>
+                    </Keyline>
+                    <span className={styles.pickCheck} aria-hidden="true">
+                      {on ? at + 1 : ''}
+                    </span>
                   </span>
-                  <span className={styles.pickTitle}>{play.title}</span>
-                  <span className={parts.rowMeta}>{meta(play)}</span>
+                  <span className={styles.pickText}>
+                    <span className={styles.pickTitle}>{play.title}</span>
+                    <span className={parts.rowMeta}>{meta(play)}</span>
+                  </span>
                 </button>
                 <IconButton icon="play" label={`Watch ${play.title}`} className={`${styles.pickWatch} ${styles.smallIcon}`} iconSize={14} onClick={() => watch(index)} />
               </li>

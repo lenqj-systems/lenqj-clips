@@ -73,6 +73,20 @@ describe('sample studio', () => {
     expect(await studio.makeVideo({ kind: 'mix' })).toEqual({ kind: 'making' })
   })
 
+  it('keeps an edit’s plays once it is made, while new demos come in', async () => {
+    const { studio } = open({ paused: false, tickMs: 20 })
+    const [edit] = (await studio.getEdits()).filter((e) => !e.short)
+    if (!edit) throw new Error('No full edit.')
+    await studio.makeVideo({ kind: 'edit', editId: edit.id })
+    const kept = edit.slots.map((slot) => slot.playId)
+    await until(async () => (await studio.getVideo({ kind: 'edit', editId: edit.id }))?.job.state === 'ready')
+    // Long enough for the pretend server to finish more demos.
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    const now = (await studio.getEdits()).find((e) => e.id === edit.id)
+    expect(now?.slots.map((slot) => slot.playId)).toEqual(kept)
+    expect((await studio.getVideo({ kind: 'edit', editId: edit.id }))?.job).toEqual({ state: 'ready' })
+  })
+
   it('makes a video, and making the same one again is free; other plays make it new', async () => {
     const { studio, plan } = open({ paused: false, tickMs: 40 })
     const library = await adapter!.getLibrary()

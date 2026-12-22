@@ -31,6 +31,9 @@
   gap: 4px;
   min-height: 44px;
   margin-left: -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink-soft);
   font-size: 14px;
   font-weight: 600;

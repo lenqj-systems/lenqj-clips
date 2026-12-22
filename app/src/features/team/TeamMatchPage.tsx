@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
@@ -11,7 +11,6 @@ import {
   coverPlay,
   decimal,
   halvesOf,
-  isWin,
   matchTiles,
   montageTicks,
   playersWithPlays,
@@ -212,7 +211,7 @@ function Rounds({ team, match, onOpen, phone }: { team: Team; match: TeamMatch; 
       {phone && legend}
       <div className={styles.halves}>
         {halvesOf(match).map((half) => (
-          <div key={half.label} className={styles.half}>
+          <div key={half.label} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
             <div className={cx(styles.halfHead, 'num')}>
               <span>
                 {half.label} · {half.side}

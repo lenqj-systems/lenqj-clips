@@ -22,7 +22,10 @@ export interface SocialData {
 
   /** A creator's public page, or undefined when there is no such creator. */
   getCreator(creatorId: string): Promise<CreatorPage | undefined>
-  /** A player's public page at their handle, or undefined when no player has it. */
+  /**
+   * A player's public page at their handle, or undefined when no player has it. Stats and trust come only
+   * as the player chose on /settings/sharing, except to the player themselves.
+   */
   getProfile(handle: string): Promise<PublicProfile | undefined>
 
   /** Clips and people whose name, title or map holds the words. */

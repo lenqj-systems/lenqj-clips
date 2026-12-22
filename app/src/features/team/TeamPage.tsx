@@ -106,11 +106,7 @@ function Montages({ team }: { team: Team }) {
               onOpen={() => open(first)}
               cutting={first.status === 'cutting'}
               eager
-              band={
-                phone ? undefined : (
-                  <LowerThird name={team.name} title={first.title} meta={montageMeta(first)} animate={false} />
-                )
-              }
+              band={phone ? undefined : <LowerThird name={team.name} title={first.title} meta={montageMeta(first)} animate={false} />}
               caption={phone ? { title: first.title, meta: montageMeta(first) } : undefined}
             />
             <LeadActions team={team} montage={first} />
@@ -325,35 +321,37 @@ function Matches({ team }: { team: Team }) {
         </Button>
       }
     >
-      <p className={cx(styles.matchesSub, 'soft')}>Matches with three or more of you.</p>
-      {team.matches.length === 0 ? (
-        <p className="soft">They show up here when three or more of you play together.</p>
-      ) : (
-        <>
-          {!phone && (
-            <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
-              <span className={styles.colMatch}>Match</span>
-              <span>Best player</span>
-              <span>Plays</span>
-              <span className={styles.colResult}>Result</span>
-            </div>
-          )}
-          <ul className={styles.matchList}>
-            {shown.map((match) => (
-              <li key={match.matchId}>
-                <MatchRow team={team} match={match} order={order} phone={phone} />
-              </li>
-            ))}
-          </ul>
-          {team.matches.length > MATCHES_SHOWN && (
-            <div className={styles.showAll}>
-              <Button onClick={() => setAll((was) => !was)} aria-expanded={all}>
-                {all ? 'Show fewer' : `Show all ${team.matches.length}`}
-              </Button>
-            </div>
-          )}
-        </>
-      )}
+      <div className={styles.matchesBody}>
+        <p className={cx(styles.matchesSub, 'soft')}>Matches with three or more of you.</p>
+        {team.matches.length === 0 ? (
+          <p className="soft">They show up here when three or more of you play together.</p>
+        ) : (
+          <>
+            {!phone && (
+              <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
+                <span className={styles.colMatch}>Match</span>
+                <span>Best player</span>
+                <span>Plays</span>
+                <span className={styles.colResult}>Result</span>
+              </div>
+            )}
+            <ul className={styles.matchList}>
+              {shown.map((match) => (
+                <li key={match.matchId}>
+                  <MatchRow team={team} match={match} order={order} phone={phone} />
+                </li>
+              ))}
+            </ul>
+            {team.matches.length > MATCHES_SHOWN && (
+              <div className={styles.showAll}>
+                <Button onClick={() => setAll((was) => !was)} aria-expanded={all}>
+                  {all ? 'Show fewer' : `Show all ${team.matches.length}`}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </Section>
   )
 }
@@ -376,12 +374,7 @@ function MatchRow({ team, match, order, phone }: { team: Team; match: TeamMatch;
   const title = matchTitle(match)
   const facts = matchFacts(match)
   const won = match.score.us > match.score.them
-  const label = [
-    `${title}, ${facts}`,
-    best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '',
-    plays,
-    won ? 'Win' : 'Loss',
-  ]
+  const label = [`${title}, ${facts}`, best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '', plays, won ? 'Win' : 'Loss']
     .filter(Boolean)
     .join('. ')
 

@@ -16,6 +16,7 @@ import { personLine, repLine, viewsAndRep } from '../community/words'
 import NotFoundPage from '../not-found/NotFoundPage'
 import { isReservedHandle } from './reservedHandles'
 import { StatStrip } from './StatStrip'
+import { usePageShows } from './usePageShows'
 import styles from './ProfilePage.module.css'
 
 /** A player's public page at their handle, "lenqj.gg/frostbyte". The site's own words are never a handle. */
@@ -34,11 +35,15 @@ function Profile({ handle }: { handle: string }) {
 }
 
 function ProfileView({ profile }: { profile: PublicProfile }) {
-  const { player, plays, montages, stats } = profile
+  const { player, plays, montages } = profile
   const { session } = useSessionState()
   const open = useOpenClips()
   const now = useNow()
   const self = session?.player.id === player.id
+  // The player sees their own page as visitors do: only the parts they chose to show.
+  const shows = usePageShows(self).data
+  const stats = !self || shows?.showStats ? profile.stats : undefined
+  const trust = !self || shows?.showTrust ? profile.trust : undefined
   const best = [...plays].sort((a, b) => b.rep - a.rep)[0]
 
   return (
@@ -64,9 +69,9 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
         }
       />
       <div className={styles.sections}>
-        {stats && (
-          <Section title="Stats" aside={<span className={cx(styles.matches, 'num')}>{count(stats.matches, 'match', 'matches')}</span>}>
-            <StatStrip stats={stats} />
+        {(stats || trust) && (
+          <Section title="Stats" aside={stats && <span className={cx(styles.matches, 'num')}>{count(stats.matches, 'match', 'matches')}</span>}>
+            <StatStrip stats={stats} trust={trust} />
           </Section>
         )}
         <TallShelf

@@ -584,3 +584,19 @@ export function playersWithPlays(refs: readonly Pick<TeamPlayRef, 'by'>[], playe
 export function isWin(score: Score): boolean {
   return score.us > score.them
 }
+
+/**
+ * What a team being made would have had in the last 30 days: the matches where at least three of
+ * the chosen players played, how many of those were won, and the chosen players' plays in them.
+ */
+export function draftRecord(
+  matches: readonly CandidateMatch[],
+  players: readonly string[],
+): { matches: number; won: number; plays: number } {
+  const together = matches.filter((match) => players.filter((name) => name in match.plays).length >= TEAM_MATCH_PLAYERS)
+  return {
+    matches: together.length,
+    won: together.filter((match) => match.won).length,
+    plays: together.reduce((total, match) => total + players.reduce((sum, name) => sum + (match.plays[name] ?? 0), 0), 0),
+  }
+}

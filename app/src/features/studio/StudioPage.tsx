@@ -65,7 +65,7 @@ export default function StudioPage() {
 function EditCard({ edit }: { edit: Edit }) {
   const missing = emptySlots(edit)
   const to = pathTo('studio-edit', { editId: edit.id }) ?? '/'
-  const bars = edit.wave.filter((_, i) => i % 3 === 0)
+  const bars = edit.wave.filter((_, i) => i % 2 === 0)
   return (
     <Link to={to} className={styles.card}>
       <span className={styles.cardFrame}>

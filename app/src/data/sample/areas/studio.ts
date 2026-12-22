@@ -59,21 +59,35 @@ function strongestFirst(plays: readonly Play[]): Play[] {
     .map(({ play }) => play)
 }
 
-/** Fills an edit's spots: the rarest kind chooses first; a swap moves a spot to its next play. */
-function fillEdit(seed: SeedEdit, plays: readonly Play[], offsets: readonly number[]): Edit {
+/**
+ * Fills an edit's spots with the strongest plays that fit, the rarest kind choosing first. A spot
+ * the player has made or swapped keeps its play (`pins`), so new demos never change an edit under them.
+ */
+function fillEdit(seed: SeedEdit, plays: readonly Play[], pins: readonly (string | undefined)[] = []): Edit {
   const strong = strongestFirst(plays)
+  const byId = new Map(strong.map((play) => [play.id, play]))
   const fitting = (kind: SeedEdit['slots'][number]) => strong.filter((play) => EDIT_KINDS[kind].fits(play))
-  const order = seed.slots.map((_, i) => i).sort((a, b) => fitting(seed.slots[a]!).length - fitting(seed.slots[b]!).length)
   const used = new Set<string>()
   const slots: EditSlot[] = seed.slots.map((kind) => ({ label: EDIT_KINDS[kind].label, noun: EDIT_KINDS[kind].noun, swappable: false }))
+  seed.slots.forEach((kind, i) => {
+    const pinned = byId.get(pins[i] ?? '')
+    if (!pinned || used.has(pinned.id) || !EDIT_KINDS[kind].fits(pinned)) return
+    used.add(pinned.id)
+    slots[i] = { ...slots[i]!, playId: pinned.id }
+  })
+  const order = seed.slots.map((_, i) => i).sort((a, b) => fitting(seed.slots[a]!).length - fitting(seed.slots[b]!).length)
   for (const i of order) {
-    const kind = seed.slots[i]!
-    const free = fitting(kind).filter((play) => !used.has(play.id))
-    const pick = free[(offsets[i] ?? 0) % Math.max(1, free.length)]
+    if (slots[i]!.playId) continue
+    const pick = fitting(seed.slots[i]!).find((play) => !used.has(play.id))
     if (!pick) continue
     used.add(pick.id)
-    slots[i] = { ...slots[i]!, playId: pick.id, swappable: free.length > 1 }
+    slots[i] = { ...slots[i]!, playId: pick.id }
   }
+  // A spot can swap when another play of its kind is not in a spot already.
+  seed.slots.forEach((kind, i) => {
+    const own = slots[i]!.playId
+    if (own) slots[i] = { ...slots[i]!, swappable: fitting(kind).some((play) => play.id !== own && !used.has(play.id)) }
+  })
   const kinds = [...new Set(seed.slots)]
   const lacking = kinds.find((kind) => fitting(kind).length < seed.slots.filter((k) => k === kind).length)
   return {
@@ -96,7 +110,8 @@ function fillEdit(seed: SeedEdit, plays: readonly Play[], offsets: readonly numb
 /** The sample's Studio: edits filled from the library, drafts and videos kept in memory. */
 export function createSampleStudio(ctx: SampleContext): StudioData {
   const plan = planStoreFor(ctx)
-  const offsets = new Map<string, number[]>()
+  /** The plays an edit keeps once the player has made or swapped it, spot by spot. */
+  const pins = new Map<string, (string | undefined)[]>()
   let mix: { playIds: string[]; music: string } = { playIds: [], music: SAMPLE_MUSIC[0].id }
   const cuts = new Map<string, { killIds: string[]; music: string }>()
   const videos = new Map<string, VideoState>()
@@ -117,7 +132,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
 
   const edit = (id: string) => {
     const seed = SAMPLE_EDITS.find((e) => e.id === id)
-    return seed && fillEdit(seed, allPlays(), offsets.get(id) ?? [])
+    return seed && fillEdit(seed, allPlays(), pins.get(id))
   }
 
   const roundKills = (match: Match, round: number): FeedKill[] => {
@@ -299,11 +314,19 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
   }
 
   return {
-    getEdits: () => Promise.resolve(SAMPLE_EDITS.map((seed) => fillEdit(seed, allPlays(), offsets.get(seed.id) ?? []))),
+    getEdits: () => Promise.resolve(SAMPLE_EDITS.map((seed) => fillEdit(seed, allPlays(), pins.get(seed.id)))),
     swapEditPlay: (editId, slot) => {
-      const list = [...(offsets.get(editId) ?? [])]
-      list[slot] = (list[slot] ?? 0) + 1
-      offsets.set(editId, list)
+      const seed = SAMPLE_EDITS.find((e) => e.id === editId)
+      const current = edit(editId)
+      const kind = seed?.slots[slot]
+      if (!seed || !current || !kind) return Promise.reject(new Error('No such spot.'))
+      const kept = current.slots.map((s) => s.playId)
+      const others = new Set(kept.filter((id, i): id is string => i !== slot && id !== undefined))
+      const candidates = strongestFirst(allPlays()).filter((play) => EDIT_KINDS[kind].fits(play) && !others.has(play.id))
+      const next = candidates[(candidates.findIndex((play) => play.id === kept[slot]) + 1) % Math.max(1, candidates.length)]
+      if (!next || next.id === kept[slot]) return Promise.resolve()
+      kept[slot] = next.id
+      pins.set(editId, kept)
       contentChanged({ kind: 'edit', editId })
       changed()
       return Promise.resolve()
@@ -365,6 +388,8 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
       if (!content) return Promise.reject(new Error('Nothing to make yet.'))
       const video = stateOf(ref)
       if (video.job.state === 'making') return Promise.resolve({ kind: 'making' })
+      // What is in an edit stays as the player made it.
+      if (ref.kind === 'edit') pins.set(ref.editId, edit(ref.editId)?.slots.map((slot) => slot.playId) ?? [])
       // A play or a match's montage is made already; a new look for it is free.
       const paid = ref.kind === 'play' || ref.kind === 'montage' ? 'free' : plan.charge(content)
       if (paid === 'limit') return Promise.resolve({ kind: 'limit', nextFree: NEXT_VIDEOS })

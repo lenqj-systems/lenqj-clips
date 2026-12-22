@@ -119,21 +119,31 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
     return undefined
   })()
 
-  const groupsOf = (groups: readonly SettingGroup[]) => (
-    <div className={styles.groups}>
-      {groups.map((group) => (
-        <div key={group.key}>
-          <p className={styles.groupName}>{group.name}</p>
-          <Chips label={group.name} options={group.options} value={settings[group.key]} onChange={(value) => change(group, value)} scroll={phone} />
-          {group.key === 'skins' && (
-            <Link to={pathTo('studio-loadout') ?? '/'} className={parts.textButton}>
-              Edit your loadout
-              <Icon name="arrow" size={14} />
-            </Link>
-          )}
-        </div>
-      ))}
-    </div>
+  /** Settings with their choices: stacked, or (`rows`, on a wide screen) a setting a line. */
+  const groupsOf = (groups: readonly SettingGroup[], rows = false) => (
+    <>
+      <div className={rows ? styles.rows : styles.groups}>
+        {groups.map((group) => (
+          <div key={group.key} className={rows ? styles.row : undefined}>
+            <p className={rows ? styles.rowName : styles.groupName}>{group.name}</p>
+            <Chips
+              label={group.name}
+              options={group.options}
+              value={settings[group.key]}
+              onChange={(value) => change(group, value)}
+              scroll={phone && !rows}
+              className={rows ? styles.smallChips : undefined}
+            />
+          </div>
+        ))}
+      </div>
+      {groups.some((group) => group.key === 'skins') && (
+        <Link to={pathTo('studio-loadout') ?? '/'} className={parts.textButton}>
+          Edit your loadout
+          <Icon name="arrow" size={14} />
+        </Link>
+      )}
+    </>
   )
 
   const make = (
@@ -168,7 +178,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
           Fine-tune
         </Link>
         <h2 className={parts.panelTitle}>Camera, sound and skins</h2>
-        {groupsOf(ADVANCED_GROUPS)}
+        {groupsOf(ADVANCED_GROUPS, !phone)}
       </>
     )
   } else if (tune) {
@@ -271,7 +281,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
         <div className={styles.main}>
           <Preview video={video} settings={settings} player={player} />
           <div className={styles.player}>
-            {watch && <IconButton icon="play" label={`Watch ${video.title}`} onClick={watch} />}
+            {watch && <IconButton icon="play" label={`Watch ${video.title}`} className={styles.playButton} onClick={watch} />}
             <span className={styles.rail} aria-hidden="true">
               {Array.from({ length: Math.min(video.kills, 12) }, (_, i) => (
                 <span key={i} className={styles.railTick} style={{ left: `${((i + 1) / (Math.min(video.kills, 12) + 1)) * 100}%` }} />

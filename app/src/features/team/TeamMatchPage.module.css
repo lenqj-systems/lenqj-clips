@@ -1,0 +1,577 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 28px;
+}
+
+.part {
+  min-width: 0;
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 28px;
+}
+
+.back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -20px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 650;
+  transition: color var(--fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+/* Head: the two teams and the score between them. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+}
+
+.scoreline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  font-size: inherit;
+}
+
+.name {
+  font-size: clamp(28px, 1.6vw + 14px, 38px);
+  font-stretch: var(--wide);
+  font-weight: 800;
+  letter-spacing: -0.022em;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 6px;
+  font-size: clamp(44px, 3vw + 16px, 64px);
+  font-stretch: var(--wide);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.dash {
+  width: 28px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--hairline);
+}
+
+.result {
+  height: 30px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+
+.facts {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.headPhone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.headPhone .scoreline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sideName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noCrest {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.5px var(--hairline);
+}
+
+.headPhone .score {
+  gap: 10px;
+  font-size: 46px;
+}
+
+.headPhone .dash {
+  width: 20px;
+  height: 5px;
+}
+
+.factsPhone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.tiles {
+  margin-top: 4px;
+}
+
+/* Rounds: a cell a round, by half. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.keyLine {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hairline);
+}
+
+.keyWon {
+  background: var(--ink);
+}
+
+.keyPlay {
+  display: block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--red);
+}
+
+.dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+
+.dotOurs {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.halves {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.half {
+  display: flex;
+  flex: var(--rounds, 12) 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.halfHead {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.rounds {
+  display: grid;
+  grid-template-columns: repeat(var(--rounds, 12), minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round {
+  min-width: 0;
+}
+
+.roundBody,
+.roundButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 92px;
+  padding: 10px 4px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.roundButton {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.roundButton:hover,
+.roundButton:focus-visible {
+  background: var(--raised);
+}
+
+.round .keyLine {
+  width: 72%;
+  max-width: 44px;
+}
+
+.number {
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tag {
+  max-width: 100%;
+  margin-top: auto;
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: var(--r-xs);
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Scoreboards side by side, the player's row raised. */
+.boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.board {
+  min-width: 0;
+}
+
+.boardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.boardScore {
+  font-size: 26px;
+  font-stretch: var(--wide);
+  font-weight: 800;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  height: 46px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table thead th {
+  height: 34px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.table th:first-child {
+  width: 34%;
+  text-align: left;
+}
+
+.table tbody th {
+  font-weight: 650;
+}
+
+.rating {
+  font-weight: 750;
+}
+
+.you th,
+.you td {
+  background: var(--raised);
+}
+
+.you th:first-child {
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+
+.you td:last-child {
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Plays */
+.playGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The montage of the match */
+.montagePanel {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.montageCard {
+  min-width: 0;
+}
+
+.montageText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.make {
+  margin-top: 8px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.note {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.cutting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 320px);
+}
+
+/* Cutting: a short bar runs along the track until the montage is ready. */
+.track {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--raised);
+}
+
+.runner {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 36%;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  animation: run 1.3s var(--ease) infinite;
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(280%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runner {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 1100px) {
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .playGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .halves {
+    flex-direction: column;
+  }
+
+  /* Stacked halves keep twelve rounds a row, so a round is the same size in each. */
+  .rounds {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: 24px;
+    padding-top: 16px;
+  }
+
+  .back {
+    margin-bottom: -12px;
+  }
+
+  .halves {
+    gap: 16px;
+  }
+
+  .legend {
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+
+  /* On the phone a round with a play is outlined in red, and so is its key. */
+  .keyPlay {
+    width: 12px;
+    height: 12px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--red);
+  }
+
+  .roundBody,
+  .roundButton {
+    gap: 6px;
+    height: auto;
+    padding: 6px 0 7px;
+    border-radius: var(--r-xs);
+  }
+
+  .withPlay .roundButton {
+    box-shadow: inset 0 0 0 1.5px var(--red);
+  }
+
+  .round .keyLine {
+    width: 60%;
+  }
+
+  .number {
+    font-size: 10px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .boards {
+    gap: 28px;
+  }
+
+  .table th,
+  .table td {
+    height: 40px;
+    padding: 0 7px;
+    font-size: 14px;
+  }
+
+  .table th:first-child {
+    width: auto;
+  }
+
+  .playGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  .montagePanel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .montageText {
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .make {
+    width: 100%;
+  }
+
+  .buttons > * {
+    flex: 1;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}

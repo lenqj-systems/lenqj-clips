@@ -1,15 +1,21 @@
+import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { useAdapter } from '../../data/hooks'
 import type { LoadoutSlot } from '../../domain/studio'
-import { Button } from '../../ui/Button'
+import { Chips } from '../../ui/Chips'
 import { Icon } from '../../ui/Icon'
-import { Menu } from '../../ui/Menu'
 import { useNotice } from '../../ui/notice'
 import { useDrafts, useLoadout } from './hooks'
 import { FreeCounter } from './parts/FreeCounter'
 import parts from './parts/parts.module.css'
 import { StudioNav } from './parts/StudioNav'
 import styles from './Studio.module.css'
+
+/** Two columns, the first half of the groups in the first (one column on a phone, by CSS). */
+const columns = <T,>(groups: readonly T[]): T[][] => {
+  const half = Math.ceil(groups.length / 2)
+  return [groups.slice(0, half), groups.slice(half)]
+}
 
 /** The skins videos show when Skins is set to My loadout. */
 export default function StudioLoadoutPage() {
@@ -18,6 +24,8 @@ export default function StudioLoadoutPage() {
   const drafts = useDrafts()
   const adapter = useAdapter()
   const notice = useNotice()
+  /** The one item whose skins are open. */
+  const [open, setOpen] = useState<string>()
   if (!session) return null
 
   const picks = loadout.data?.picks ?? {}
@@ -39,42 +47,63 @@ export default function StudioLoadoutPage() {
       {loadout.data && (
         <>
           <div className={styles.loadout}>
-            {loadout.data.groups.map((group) => (
-              <section key={group.name} aria-label={group.name}>
-                <h2 className={styles.sectionLabel}>{group.name}</h2>
-                {group.slots.map((slot) => {
-                  const current = picks[slot.id] ?? slot.options[0] ?? ''
-                  return (
-                    <div key={slot.id} className={styles.slotLine}>
-                      <span className={styles.slotName}>
-                        {slot.name}
-                        <span>{current}</span>
-                      </span>
-                      <Menu
-                        label={slot.name}
-                        align="end"
-                        items={slot.options.map((option) => ({
-                          id: option,
-                          label: option,
-                          detail: option === current ? 'Picked' : undefined,
-                          onSelect: () => void pick(slot, option),
-                        }))}
-                        trigger={(props) => (
-                          <Button {...props} variant="tonal" size="sm" iconEnd="down" aria-label={`${slot.name}: ${current}. Change`}>
-                            Change
-                          </Button>
-                        )}
-                      />
-                    </div>
-                  )
-                })}
-              </section>
+            {columns(loadout.data.groups).map((column, c) => (
+              <div key={c} className={styles.loadoutColumn}>
+                {column.map((group) => (
+                  <section key={group.name} aria-label={group.name} className={styles.loadoutGroup}>
+                    <h2 className={styles.loadoutTitle}>{group.name}</h2>
+                    <ul className={styles.loadoutList}>
+                      {group.slots.map((slot) => {
+                        const current = picks[slot.id] ?? slot.options[0] ?? ''
+                        const shown = open === slot.id
+                        return (
+                          <li key={slot.id}>
+                            <button
+                              type="button"
+                              className={styles.loadoutRow}
+                              aria-expanded={shown}
+                              aria-controls={shown ? `skins-${slot.id}` : undefined}
+                              onClick={() => setOpen(shown ? undefined : slot.id)}
+                            >
+                              <span className={styles.loadoutText}>
+                                <span className={styles.loadoutName}>{slot.name}</span>{' '}
+                                <span className={styles.loadoutSkin} data-default={current === slot.options[0] || undefined}>
+                                  {current}
+                                </span>
+                              </span>
+                              <Icon name={shown ? 'up' : 'down'} size={18} />
+                            </button>
+                            {shown && (
+                              <div id={`skins-${slot.id}`} className={styles.loadoutSkins}>
+                                <Chips
+                                  label={slot.name}
+                                  options={slot.options.map((option) => ({ value: option, label: option }))}
+                                  value={current}
+                                  onChange={(skin) => void pick(slot, skin)}
+                                  className={styles.smallChips}
+                                />
+                              </div>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
             ))}
           </div>
           <div className={styles.loadoutFoot}>
-            <p>{any ? 'Shows in videos when Skins is set to My loadout.' : 'Pick skins for your videos.'}</p>
+            <p role="status">{any ? 'Shows in videos when Skins is set to My loadout.' : 'Pick skins for your videos.'}</p>
             {any && (
-              <button type="button" className={parts.textButton} onClick={() => void adapter.studio.resetLoadout()}>
+              <button
+                type="button"
+                className={parts.textButton}
+                onClick={() => {
+                  setOpen(undefined)
+                  void adapter.studio.resetLoadout()
+                }}
+              >
                 <Icon name="reset" size={16} />
                 Back to default
               </button>

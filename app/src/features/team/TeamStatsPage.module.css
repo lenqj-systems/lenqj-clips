@@ -85,7 +85,8 @@
   text-align: right;
 }
 
-.strong {
+.strong,
+.table .strong {
   font-weight: 750;
 }
 

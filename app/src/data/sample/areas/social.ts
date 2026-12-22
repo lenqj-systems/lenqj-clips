@@ -1,6 +1,8 @@
 import { mapName, matchTitle } from '../../../domain/library'
 import type { Challenge, ClipThread, Comment, CreatorPage, Person, PublicProfile, SearchResults, WeekTop, Win } from '../../../domain/social'
 import type { Clip, Match, Play, PlayKindId } from '../../../domain/types'
+import type { PageSettings } from '../../../domain/sharing'
+import type { TrustLevel } from '../../../domain/stats'
 import type { SocialData } from '../../areas/social'
 import type { SampleContext } from '../context'
 import type { SeedClip } from '../seedTypes'
@@ -16,6 +18,7 @@ import {
   SOCIAL_WINS,
   WEEK,
 } from './socialSeed'
+import { SAMPLE_PAGE } from './sharingSeed'
 
 /** The sample's community is CS2's; a second game brings its own seed. */
 const GAME = 'cs2'
@@ -24,6 +27,8 @@ const VIDEO_SEC = 60
 const MORE = 5
 const TOP_ENTRIES = 6
 const MAX_COMMENT = 500
+/** The sample player's trust, as the Stats area estimates it from their demos. */
+const PROFILE_TRUST: TrustLevel = 'good'
 
 interface Posted {
   views: number
@@ -31,11 +36,19 @@ interface Posted {
   postedAt: string
 }
 
+/** What the player's page shows beside their posts, as they chose on /settings/sharing. */
+export type PageShows = Pick<PageSettings, 'showStats' | 'showTrust'>
+
+export interface SampleSocialOptions {
+  /** The player's choice; the adapter passes the Sharing area's. Until then, its first settings. */
+  pageShows?: () => Promise<PageShows>
+}
+
 /**
  * The Community area's sample answers, kept in memory: +rep, comments, the challenge entry and what
  * the player posted. It reads the core (people, clips, the player's plays) through the context only.
  */
-export function createSampleSocial(ctx: SampleContext): SocialData {
+export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promise.resolve(SAMPLE_PAGE) }: SampleSocialOptions = {}): SocialData {
   const at = (minutesAgo: number) => new Date(ctx.startedAt - minutesAgo * 60_000).toISOString()
   const answer = <T>(value: T) => Promise.resolve(value)
   const refuse = (reason: string) => Promise.reject(new Error(reason))
@@ -302,17 +315,19 @@ export function createSampleSocial(ctx: SampleContext): SocialData {
       return answer(page)
     },
 
-    getProfile(handle) {
+    async getProfile(handle) {
       const player = person(handle.toLowerCase())
-      if (!player) return answer(undefined)
+      if (!player) return undefined
       const { clips, videos } = pageOf(player.id)
-      const profile: PublicProfile = {
-        player,
-        plays: clips,
-        montages: videos,
-        ...(player.id === me() ? { stats: { ...PROFILE_STATS } } : {}),
+      const profile: PublicProfile = { player, plays: clips, montages: videos }
+      // Only the sample player has stats. They see all of their own; a visitor sees what they chose to show.
+      if (player.id !== me()) return profile
+      const shows = ctx.isSignedIn() ? { showStats: true, showTrust: true } : await pageShows()
+      return {
+        ...profile,
+        ...(shows.showStats ? { stats: { ...PROFILE_STATS } } : {}),
+        ...(shows.showTrust ? { trust: PROFILE_TRUST } : {}),
       }
-      return answer(profile)
     },
 
     search(query) {

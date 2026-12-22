@@ -3,6 +3,7 @@
  * challenge, and the public pages of creators and players. Ids stay plain strings, like the rest of
  * the domain, so a second game is configuration and not a change here.
  */
+import type { TrustLevel } from './stats'
 import type { Clip, Creator, GameId, Play, PlayKindId } from './types'
 
 /** Someone the community shows: their name, portrait and followers. */
@@ -91,7 +92,10 @@ export interface ProfileStats {
   winPercent: number
 }
 
-/** A player's public page: what they posted, and the stats they chose to show. */
+/**
+ * A player's public page: what they posted, and the parts they chose to show (on /settings/sharing).
+ * A visitor gets only those parts; the player gets all of their own, and their page applies the choice.
+ */
 export interface PublicProfile {
   player: Person
   /** Their posted plays, as the community sees them; the clip's id is the play's. Newest first. */
@@ -100,6 +104,8 @@ export interface PublicProfile {
   montages: readonly Clip[]
   /** Left out when the player keeps their stats to themselves. */
   stats?: ProfileStats
+  /** Our estimate from their demos; left out unless the player shows it. */
+  trust?: TrustLevel
 }
 
 export interface SearchResults {

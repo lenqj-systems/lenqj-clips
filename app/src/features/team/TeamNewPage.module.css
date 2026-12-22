@@ -1,0 +1,435 @@
+.page {
+  padding-top: 64px;
+}
+
+/* The form on the left, the team as it will look on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 520px);
+  gap: 48px;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+}
+
+.lead {
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* Same as every field: ground fill, 1.5px hairline, 12px corners. */
+.input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 16px;
+  transition: border-color var(--fast) var(--ease);
+}
+
+.input:hover {
+  border-color: var(--outline);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.tagInput {
+  font-stretch: var(--wide);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Players: a row each, checked in Bone Ink. */
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.players > legend {
+  margin-bottom: 10px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  margin-inline: -10px;
+  padding: 6px 10px;
+  border-radius: var(--r-row);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.player:hover {
+  background: var(--surface);
+}
+
+.player:has(.box:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.playerName {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
+  color: transparent;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.box:checked ~ .check {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--ground);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hint {
+  min-height: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* The preview */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 28px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.previewTop {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.crestEmpty {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border: 2px dashed var(--outline);
+  border-radius: 20px;
+}
+
+.previewName {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.teamName {
+  overflow: hidden;
+  font-size: 40px;
+  font-stretch: var(--wide);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unnamed {
+  color: var(--ink-muted);
+}
+
+.previewSub {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--raised);
+}
+
+.windowTitle {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.windowStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 18px;
+  border-left: 1px solid var(--raised);
+}
+
+.stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stat dt {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 38px;
+  font-stretch: var(--wide);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Made: the invites */
+.made {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  max-width: 760px;
+}
+
+.madeHead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.madeTitle {
+  margin-bottom: 6px;
+}
+
+.invites {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+}
+
+.invite .playerName {
+  flex: 1;
+}
+
+.sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.open {
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout > .preview {
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-top: 20px;
+  }
+
+  .form {
+    gap: 28px;
+  }
+
+  .intro {
+    gap: 10px;
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 12px;
+  }
+
+  .input {
+    height: 50px;
+  }
+
+  .player {
+    min-height: 60px;
+  }
+
+  .playerName {
+    font-size: 16px;
+  }
+
+  .preview {
+    padding: 14px;
+    border-radius: var(--r-lg);
+  }
+
+  .previewTop {
+    gap: 14px;
+  }
+
+  .crestEmpty {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+  }
+
+  .teamName {
+    font-size: 24px;
+  }
+
+  .previewSub {
+    font-size: 13px;
+  }
+
+  /* The next step stays at the bottom, above the tab bar. */
+  .dock {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px var(--gutter) 14px;
+    border-top: 1px solid var(--raised);
+    background: var(--ground);
+  }
+
+  .dock .hint {
+    text-align: center;
+  }
+
+  .dockSpace {
+    height: 96px;
+  }
+
+  .made {
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .madeHead {
+    gap: 14px;
+  }
+}

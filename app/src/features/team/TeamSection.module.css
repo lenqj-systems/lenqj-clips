@@ -111,6 +111,7 @@ button.who:focus-visible {
 }
 
 .montageText h5 {
+  margin: 0;
   font-size: 21px;
   font-stretch: var(--wide);
   font-weight: 760;

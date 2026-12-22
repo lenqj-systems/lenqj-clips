@@ -263,9 +263,16 @@
   padding-top: 56px;
 }
 
+/* The line under the title sits with the title; the table follows it. */
+.matchesBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .matchesSub {
-  margin-top: -6px;
-  margin-bottom: 18px;
+  margin-top: -18px;
+  margin-bottom: 22px;
 }
 
 .matchList {
@@ -401,6 +408,11 @@ a.matchRow:focus-visible .matchTitle {
 }
 
 @media (max-width: 720px) {
+  .matchesSub {
+    margin-top: -10px;
+    margin-bottom: 12px;
+  }
+
   .grid {
     gap: 32px;
     padding-top: 24px;

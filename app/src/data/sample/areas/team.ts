@@ -477,7 +477,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       const name = draft.name.trim().slice(0, TEAM_NAME_MAX)
       const players = draft.players.filter((player) => MATES.includes(player))
       if (!name) return refuse('Add a name.')
-      if (players.length < TEAM_MIN_OTHERS) return refuse('Add at least two players.')
+      if (players.length < TEAM_MIN_OTHERS) return refuse('Pick at least two players.')
       const slug =
         name
           .toLowerCase()

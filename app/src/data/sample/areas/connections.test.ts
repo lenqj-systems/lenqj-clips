@@ -38,7 +38,7 @@ describe('codes', () => {
     expect(codeProblem(history, 'nope')).toBe('That doesn’t look like a match history code.')
     expect(codeProblem(history, 'aj7k-qm4zt-9wxb')).toBeUndefined()
     expect(codeProblem(match, 'XXXX-Rt4Wq-8nZp2-K7mXc-Lb3Vd-9hJsF')).toBe('Match codes start with CSGO-.')
-    expect(codeProblem(match, expired?.value ?? '', expired)).toBe('This code stopped working. Paste the code of your newest match.')
+    expect(codeProblem(match, expired?.value ?? '', expired?.value)).toBe('This code stopped working. Paste the code of your newest match.')
     expect(codeProblems(steamCodes(), { ...SAMPLE_CODES.steam })).toEqual({})
     expect(Object.keys(codeProblems(steamCodes(), {}))).toEqual(['history', 'match'])
   })

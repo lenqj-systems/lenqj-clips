@@ -89,9 +89,14 @@ export default function PremiumPage() {
   ) : (
     <>
       {session ? (
-        <Button variant="next" size="lg" block aria-disabled={busy || undefined} onClick={() => void get()}>
-          <span role="status">{busy ? 'Opening checkout' : 'Get Premium'}</span>
-        </Button>
+        <>
+          <Button variant="next" size="lg" block aria-disabled={busy || undefined} onClick={() => void get()}>
+            {busy ? 'Opening checkout' : 'Get Premium'}
+          </Button>
+          <span role="status" className="visually-hidden">
+            {busy ? 'Opening checkout' : ''}
+          </span>
+        </>
       ) : (
         <ButtonLink to={signIn} variant="next" size="lg" block>
           Get Premium

@@ -106,15 +106,16 @@ function ClipView({ thread }: { thread: ClipThread }) {
             <CopyLinkButton size={phone ? 'md' : 'sm'} block={phone} />
           </div>
         </div>
-
-        <section id="comments" aria-labelledby={commentsTitle} className={styles.comments}>
-          <h2 id={commentsTitle} className="t-title-sm">
-            {commentCount(comments.length)}
-          </h2>
-          <CommentList comments={comments} />
-          <CommentField clipId={clip.id} className={styles.field} />
-        </section>
       </article>
+
+      {/* Below the clip, the comments run on as long as they are; more from the creator stays beside the clip. */}
+      <section id="comments" aria-labelledby={commentsTitle} className={styles.comments}>
+        <h2 id={commentsTitle} className="t-title-sm">
+          {commentCount(comments.length)}
+        </h2>
+        <CommentList comments={comments} />
+        <CommentField clipId={clip.id} className={styles.field} />
+      </section>
 
       <aside className={styles.aside}>
         {more.length > 0 && (

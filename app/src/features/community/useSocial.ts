@@ -5,6 +5,8 @@ import { useAdapter, useResource } from '../../data/hooks'
 // Follows and sign-ins change what these pages show; the profile and the challenge read the player's plays too.
 const SOCIAL: readonly Topic[] = ['social', 'community', 'session']
 const SOCIAL_AND_PLAYS: readonly Topic[] = ['social', 'community', 'session', 'library']
+// A player's page also shows what they chose on /settings/sharing.
+const PROFILE: readonly Topic[] = ['social', 'community', 'session', 'library', 'sharing']
 
 /** This week's posted plays, ranked, and last week's winners. */
 export function useWeek() {
@@ -35,7 +37,7 @@ export function useCreatorPage(creatorId: string) {
 export function usePublicProfile(handle: string) {
   const adapter = useAdapter()
   const load = useCallback(() => adapter.social.getProfile(handle), [adapter, handle])
-  return useResource(load, SOCIAL_AND_PLAYS)
+  return useResource(load, PROFILE)
 }
 
 export function useSearch(query: string) {
