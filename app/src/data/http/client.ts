@@ -19,14 +19,22 @@ interface Asked {
  */
 export class Client {
   readonly #onSignedOut: () => void
+  readonly #thisMoment = new Map<string, Promise<unknown>>()
 
   /** `onSignedOut` runs when the server no longer knows the player: their session ended somewhere else. */
   constructor(onSignedOut: () => void) {
     this.#onSignedOut = onSignedOut
   }
 
+  /** Screens that load the same thing at the same moment, because it just changed, share one answer. */
   get<T>(path: string): Promise<T> {
-    return this.ask(path)
+    const asked = this.#thisMoment.get(path)
+    if (asked) return asked as Promise<T>
+    const answer = this.ask<T>(path)
+    this.#thisMoment.set(path, answer)
+    // A moment later it may have changed again: that asks anew.
+    queueMicrotask(() => this.#thisMoment.delete(path))
+    return answer
   }
 
   /** Like get, but undefined when there is no such thing. */

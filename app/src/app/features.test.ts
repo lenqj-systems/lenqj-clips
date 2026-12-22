@@ -23,7 +23,7 @@ describe('features', () => {
   it('links a visitor to the sections of the homepage', () => {
     expect(visitorLinks()).toEqual([
       { to: '/#clips', label: 'Clips' },
-      { to: '/#fragmovies', label: 'Fragmovies' },
+      { to: '/#videos', label: 'Fragmovies' },
       { to: '/#creators', label: 'Creators' },
     ])
   })

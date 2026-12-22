@@ -1,7 +1,7 @@
 import { ago, count, dots, duration, shortDate, views } from '../domain/format'
 import { mapName, matchTitle, sourceName } from '../domain/library'
 import type { Clip, Match, Play, Player, PublicMatch } from '../domain/types'
-import type { ViewerItem } from './types'
+import type { ViewerActions, ViewerItem } from './types'
 
 /** "5 kills in 21 seconds", or "1 kill". */
 export function killLine(play: Pick<Play, 'kills' | 'durationSec'>): string {
@@ -14,7 +14,8 @@ export function matchLine(match: PublicMatch): string {
   return dots(matchTitle(match), sourceName(match.gameId, match.sourceId), shortDate(match.playedOn))
 }
 
-export function playItem(play: Play, match: PublicMatch | undefined, player: Player): ViewerItem {
+/** One of the player's own plays. For someone else's, the caller says what can be done with it. */
+export function playItem(play: Play, match: PublicMatch | undefined, player: Player, actions?: ViewerActions): ViewerItem {
   return {
     key: `play:${play.id}`,
     title: play.title,
@@ -27,7 +28,7 @@ export function playItem(play: Play, match: PublicMatch | undefined, player: Pla
       meta: dots(`${mapName(play.gameId, play.mapId)}, round ${play.round}`, play.weapon, killLine(play)),
     },
     line: match ? matchLine(match) : mapName(play.gameId, play.mapId),
-    actions: { kind: 'own', download: { kind: 'play', id: play.id } },
+    actions: actions ?? { kind: 'own', download: { kind: 'play', id: play.id } },
   }
 }
 

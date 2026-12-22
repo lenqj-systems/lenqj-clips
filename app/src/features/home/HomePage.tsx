@@ -69,7 +69,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
   const best = plays.find((play) => play.best) ?? plays[0]
   if (!best) return null
 
-  const items = plays.map((play) => playItem(play, match, player))
+  const items = plays.map((play) => playItem(play, match, player, { kind: 'watch' }))
   const watch = (index: number) => viewer.open(items, index)
   const others = plays.filter((play) => play !== best)
   const behind = match.montage?.picture ?? others[0]?.picture

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { useHashScroll } from '../../app/useHashScroll'
+import { longVideos } from '../../config/site'
 import { useCommunity } from '../../data/hooks'
 import { ago, dots, duration, followers, views } from '../../domain/format'
 import type { Clip, Creator, TrendingPeriod } from '../../domain/types'
@@ -36,7 +37,7 @@ const WHEN: Record<TrendingPeriod, string> = { day: 'today', week: 'this week', 
 /** Trending clips go in a row this long. */
 const TRENDING = 5
 
-/** What the community made: trending clips, fragmovies, the newest videos and the creators behind them. */
+/** What the community made: trending clips, longer videos, the newest plays and the creators behind them. A section with nothing in it is left out. */
 export function CommunitySections() {
   const [period, setPeriod] = useState<TrendingPeriod>('week')
   const { data, error, retry } = useCommunity(period)
@@ -44,7 +45,7 @@ export function CommunitySections() {
   const open = useOpenClips()
   const phone = usePhone()
   const now = useNow()
-  useHashScroll(Boolean(data))
+  useHashScroll({ ready: Boolean(data), otherwise: 'clips' })
 
   if (!data && error !== undefined) return <DidNotLoad what="Clips" retry={retry} />
 
@@ -78,7 +79,7 @@ export function CommunitySections() {
         )}
       </Section>
 
-      {fragmovies.length > 0 && <Fragmovies clips={fragmovies} onOpen={(index) => open(fragmovies, index)} />}
+      {fragmovies.length > 0 && <LongVideos clips={fragmovies} onOpen={(index) => open(fragmovies, index)} />}
 
       {fresh.length > 0 && (
         <Section id="fresh" title="Fresh from demos">
@@ -130,12 +131,12 @@ function NothingYet() {
 }
 
 /** The most watched one big, the next ones listed beside it. */
-function Fragmovies({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index: number) => void }) {
+function LongVideos({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index: number) => void }) {
   const [top, ...rest] = clips
   if (!top) return null
   return (
-    <Section id="fragmovies" title="Fragmovies">
-      <div className={styles.fragmovies}>
+    <Section id="videos" title={longVideos}>
+      <div className={styles.long}>
         <FeatureCard clip={top} meta={clipLine(top)} onOpen={() => onOpen(0)} />
         <ol className={styles.ranked}>
           {rest.map((clip, index) => (

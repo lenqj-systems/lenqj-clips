@@ -19,6 +19,16 @@ describe('asking the server', () => {
     expect(server.asked[0]?.query.get('x')).toBe('1')
   })
 
+  it('asks once for what several screens want at the same moment, and anew a moment later', async () => {
+    const server = new PretendServer({ 'GET /api/library': { plays: {} } })
+    const client = new Client(() => {})
+    const [one, two] = await Promise.all([client.get('/api/library'), client.get('/api/library')])
+    expect(one).toBe(two)
+    expect(server.times('GET /api/library')).toBe(1)
+    await client.get('/api/library')
+    expect(server.times('GET /api/library')).toBe(2)
+  })
+
   it('answers null as null: nobody is signed in', async () => {
     new PretendServer({ 'GET /api/session': null })
     expect(await new Client(() => {}).get('/api/session')).toBeNull()

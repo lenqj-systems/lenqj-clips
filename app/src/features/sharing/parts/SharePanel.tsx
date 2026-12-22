@@ -137,16 +137,14 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
               <CopyLinkButton url={link.url} variant="next" size="md" block withIcon={false} onCopied={publish} />
             </>
           )}
-          {share.data?.posted ? (
-            <div className={styles.public}>
-              <p className={styles.small}>{postedLine(true)}</p>
+          <div className={styles.public}>
+            {share.data && <p className={styles.small}>{share.data.posted ? postedLine(true) : 'Copying the link posts it to the community.'}</p>}
+            {share.data?.posted && (
               <Button size="sm" onClick={makePrivate}>
                 Make private
               </Button>
-            </div>
-          ) : (
-            <p className={styles.small}>Copying the link posts it to the community.</p>
-          )}
+            )}
+          </div>
         </div>
       ) : (
         <div className={styles.format}>

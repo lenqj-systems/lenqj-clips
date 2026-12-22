@@ -19,7 +19,7 @@ export type Part =
   | 'aim'
   | 'friends'
   | 'trust'
-  /** Long videos players edited themselves. */
+  /** Longer videos players edited themselves. */
   | 'fragmovies'
   /** The week's challenge in Community. */
   | 'challenge'
@@ -37,3 +37,6 @@ const LIVE: ReadonlySet<Part> = new Set<Part>([])
 export function offered(part: Part | undefined): boolean {
   return part === undefined || !live || LIVE.has(part)
 }
+
+/** The community's longer videos: what players edited themselves, or until then the montages we make. */
+export const longVideos = offered('fragmovies') ? 'Fragmovies' : 'Montages'

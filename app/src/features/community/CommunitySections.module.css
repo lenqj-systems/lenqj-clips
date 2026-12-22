@@ -23,8 +23,8 @@
   gap: var(--s4);
 }
 
-/* Fragmovies: the top one big, the next four beside it. */
-.fragmovies {
+/* Longer videos: the top one big, the next ones beside it. */
+.long {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: 36px;
@@ -190,12 +190,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .fragmovies {
+  .long {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* A phone scrolls rows sideways, edge to edge, and stacks the fragmovies. */
+/* A phone scrolls rows sideways, edge to edge, and stacks the longer videos. */
 @media (max-width: 720px) {
   .sections {
     gap: var(--s12);

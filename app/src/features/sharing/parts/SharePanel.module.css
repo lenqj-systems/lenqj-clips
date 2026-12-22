@@ -134,8 +134,9 @@
   font-size: 13px;
 }
 
-/* Posted: the line, and the way to take it back. */
+/* Who can see it, and once posted the way to take it back. As tall either way, so nothing jumps. */
 .public {
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;

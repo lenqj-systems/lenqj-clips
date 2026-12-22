@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { generatePath } from 'react-router-dom'
 import { createRegistry } from '../config/registry'
-import { offered, type Part } from '../config/site'
+import { longVideos, offered, type Part } from '../config/site'
 import type { Player } from '../domain/types'
 import { NewPlaysBadge } from '../features/plays/NewPlaysBadge'
 import type { IconName } from '../ui/icons'
@@ -14,8 +14,6 @@ export type Audience = 'public' | 'signedIn' | 'signedOut'
 export interface PageSection {
   id: string
   label: string
-  /** Set when only some builds have it, as with pages. */
-  part?: Part
 }
 
 export interface FeatureDefinition {
@@ -63,7 +61,7 @@ const PAGES: readonly FeatureDefinition[] = [
     signedInPath: '/community',
     sections: [
       { id: 'clips', label: 'Clips' },
-      { id: 'fragmovies', label: 'Fragmovies', part: 'fragmovies' },
+      { id: 'videos', label: longVideos },
       { id: 'creators', label: 'Creators' },
     ],
     page: lazy(() => import('../features/home/HomePage')),
@@ -255,9 +253,7 @@ export function signedInHome(): string {
 /** The jumps on the homepage a visitor's header and footer offer: Clips, Fragmovies, Creators. */
 export function visitorLinks(): { to: string; label: string }[] {
   const home = features.find('home')
-  return (home?.sections ?? [])
-    .filter((section) => offered(section.part))
-    .map((section) => ({ to: `${home?.path ?? '/'}#${section.id}`, label: section.label }))
+  return (home?.sections ?? []).map((section) => ({ to: `${home?.path ?? '/'}#${section.id}`, label: section.label }))
 }
 
 /**
