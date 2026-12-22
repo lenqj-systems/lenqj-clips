@@ -7,6 +7,7 @@ the gameplay clips and adds the watermark.
 import json
 import logging
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 VIDEO_DIR = Path(__file__).resolve().parent / 'video'
@@ -21,6 +22,21 @@ WORDS = {
 }
 # Barely smaller than the recordings: for a file that is kept, and maybe edited again.
 KEEP = ('-crf', '18')
+
+
+@dataclass(frozen=True)
+class Look:
+    """The colour, the address and the language of a video."""
+    # The logo's J and everything that moves with it.
+    accent: str = DEFAULT_ACCENT
+    # Where the watermark and the outro send people.
+    address: str = 'lenqj.ro'
+    language: str = 'ro'
+
+    @property
+    def props(self):
+        """What every animation gets; video/src/brand.tsx reads it."""
+        return {'accent': self.accent, 'address': self.address}
 
 
 def sides(match, player):
@@ -63,23 +79,25 @@ def _remotion(run, command, composition, target, *options):
         raise RuntimeError(f'Rendering {composition} failed.')
 
 
-def _shared_assets(run, accent):
-    """Intro, outro and watermark are identical for every match, so render once per colour."""
+def _shared_assets(run, look):
+    """Intro, outro and watermark are identical for every match, so render once per look."""
     sources = [p for folder in ('src', 'public') for p in (VIDEO_DIR / folder).rglob('*')]
     newest = max(p.stat().st_mtime for p in sources if p.is_file())
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    props = json.dumps(look.props)
+    # An address can end in a port, and Windows takes no colon in a file's name.
+    prefix = f'{look.accent[1:]}-{look.address.replace(":", "_")}'
     assets = []
     for composition, name, command, options in (
         ('Intro', 'intro.mp4', 'render', ('--muted', '--crf=16')),
         ('Outro', 'outro.mp4', 'render', ('--muted', '--crf=16')),
         ('Overlay', 'overlay.png', 'still', ('--image-format=png',)),
     ):
-        target = CACHE_DIR / f'{accent[1:]}-{name}'
+        target = CACHE_DIR / f'{prefix}-{name}'
         if not target.exists() or target.stat().st_mtime < newest:
             logging.info('Rendering %s', composition)
             target.unlink(missing_ok=True)
-            _remotion(run, command, composition, target, *options,
-                      '--props=' + json.dumps({'accent': accent}))
+            _remotion(run, command, composition, target, *options, f'--props={props}')
         assets.append(target)
     return assets
 
@@ -123,18 +141,18 @@ def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target, rat
     ]
 
 
-def build_video(clips, summary, target, ffmpeg, run, accent=DEFAULT_ACCENT, language='ro', rate=KEEP):
+def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP):
     """`rate` is how hard FFmpeg squeezes the video, as its own options."""
     if not REMOTION.exists():
         raise RuntimeError('Remotion is not installed: run "npm install" in the video folder.')
-    intro, outro, watermark = _shared_assets(run, accent)
+    intro, outro, watermark = _shared_assets(run, look)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Work in a scratch folder so a failed run leaves no partial video behind.
     with tempfile.TemporaryDirectory(dir=target.parent) as folder:
         folder = Path(folder)
         props = folder / 'summary.json'
-        props.write_text(json.dumps({**summary, 'heading': WORDS[language]['highlights'],
-                                     'accent': accent}), encoding='utf-8')
+        props.write_text(json.dumps({**summary, 'heading': WORDS[look.language]['highlights'],
+                                     **look.props}), encoding='utf-8')
         summary_video = folder / 'summary.mp4'
         _remotion(run, 'render', 'Summary', summary_video,
                   '--muted', '--crf=16', f'--props={props}')

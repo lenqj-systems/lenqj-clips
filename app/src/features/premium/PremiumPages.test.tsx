@@ -84,7 +84,7 @@ describe('premium', () => {
     expect(within(section).getByRole('status')).toHaveTextContent('Saved. Your next videos use it.')
 
     await user.click(within(section).getByRole('radio', { name: 'Outro' }))
-    expect(within(section).getByRole('img', { name: /^Your outro, frostbyte, lenqj\.gg\/frostbyte, won / })).toBeInTheDocument()
+    expect(within(section).getByRole('img', { name: new RegExp(`^Your outro, frostbyte, ${window.location.host}/frostbyte, won `) })).toBeInTheDocument()
     expect(within(section).getByRole('switch', { name: /^Score/ })).toBeChecked()
     expect((await adapter.plan.getPlan()).brand.team).toBe(false)
   })

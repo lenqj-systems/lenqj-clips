@@ -19,5 +19,5 @@ accent_color =
 server =
 token =
 
-# Accent colour of the videos on the site. Leave empty for the site's red (#B5121B).
+# Accent colour of the videos on the site. Leave empty for the red of the site's logo (#FF0000).
 accent_color =

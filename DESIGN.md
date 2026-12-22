@@ -215,7 +215,7 @@ North Star: "The Replay You Own"
 Rules:
 - The Next Step Rule. Red marks what to do next, never what is selected.
 - The Quiet Second Choice Rule. Every choice that is not the next step is a tonal pill: a faint ink fill and no line.
-- The Logo Keeps Its Red Rule. The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.
+- The Logo Keeps Its Red Rule. The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.
 - (+7 more)
 Elevation:
 - Card float: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)

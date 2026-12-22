@@ -95,7 +95,7 @@ export function planStoreFor(ctx: SampleContext): PlanStore {
     return {
       team: 'Late Round',
       rating: rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(2) : undefined,
-      page: `lenqj.gg/${ctx.player.name}`,
+      page: `${window.location.host}/${ctx.player.name}`,
       score: won ? `Won ${matchTitle(won)}` : undefined,
     }
   }

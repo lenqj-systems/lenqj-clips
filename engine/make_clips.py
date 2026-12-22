@@ -19,7 +19,7 @@ from pathlib import Path
 
 from demo_files import ARCHIVES, write_whole
 from highlights import clip_info, find_moments, match_folder_name
-from match_video import DEFAULT_ACCENT, build_summary, build_video
+from match_video import DEFAULT_ACCENT, Look, build_summary, build_video
 
 PROJECT_DIR = Path(__file__).resolve().parent
 # Downloaded by CS Demo Manager on its first recording.
@@ -181,7 +181,7 @@ def process_demo(config, demo, run=subprocess.run, cs2_running=is_cs2_running):
         if not video.exists():
             logging.info('Building the match video')
             summary = build_summary(match, config.steam_id, moments)
-            build_video(clips, summary, video, FFMPEG, run, config.accent)
+            build_video(clips, summary, video, FFMPEG, run, Look(config.accent))
             logging.info('Saved %s', video)
     return clips
 

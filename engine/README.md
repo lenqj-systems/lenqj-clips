@@ -56,7 +56,11 @@ The 9:16 montage is the plays one after another, without the intro, the summary 
 ## Settings
 
 All in `config.ini`. `accent_color` sets the colour of the logo's J, the intro, the outro and the
-watermark (default `#2CE87A`). The site's videos have their own, in `[Platform]` (default `#B5121B`).
+watermark (default `#2CE87A`). The site's videos have their own, in `[Platform]` (default `#FF0000`, the
+red of the site's logo).
+
+The watermark and the outro say lenqj.ro. On the site's videos they say the site's own address, which the
+server sends with each demo (`PUBLIC_URL` in `server/.env`).
 
 CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
 `"csdm_voice_indicator": false` in `game/csgo/cfg/csdm_settings.json` inside the CS2 install

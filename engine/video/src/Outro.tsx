@@ -1,7 +1,7 @@
 import React from 'react';
 import {CameraMotionBlur} from '@remotion/motion-blur';
 import {AbsoluteFill, Easing, getStaticFiles, Img, interpolate, random, spring, staticFile, useCurrentFrame} from 'remotion';
-import {ACCENT_LIGHT, BLACK, FONT, GRAY, ACCENT, TEXT, useArchivo} from './brand';
+import {ACCENT, ACCENT_LIGHT, ADDRESS, BLACK, FONT, TEXT, useArchivo} from './brand';
 import {LOGO_PATHS, LOGO_TRANSFORM, LOGO_VIEWBOX} from './logoPaths';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -103,7 +103,7 @@ const GameIcon: React.FC<{name: string; w: number; h: number; color: string}> = 
 
 const CONTACTS = [
   {
-    value: 'lenqj.ro',
+    value: ADDRESS,
     icon: (
       <>
         <circle cx="12" cy="12" r="9.5" />

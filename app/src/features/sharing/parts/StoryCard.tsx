@@ -15,7 +15,7 @@ interface StoryCardProps {
   avatar?: PictureData | undefined
   title: string
   meta: string
-  /** The player's page as it reads: "lenqj.gg/frostbyte". */
+  /** The player's page as it reads: "clips.lenqj.ro/frostbyte". */
   address: string
   /** The width it is shown at; the height follows 9:16. */
   width: number

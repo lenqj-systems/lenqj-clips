@@ -145,7 +145,7 @@ class VideoTest(Base):
         self.once(fake)
         self.assertEqual(len(fake.renders), 4)
         for args in fake.renders[:3]:
-            self.assertIn('--props={"accent": "#E11D2A"}', args)
+            self.assertIn('--props={"accent": "#E11D2A", "address": "lenqj.ro"}', args)
             self.assertTrue(Path(args[5]).name.startswith('E11D2A-'))
 
     def test_done_demo_gets_video_without_rerecording(self):

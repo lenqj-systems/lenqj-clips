@@ -5,8 +5,8 @@ import type { Demo, WireLibrary } from '../src/contract.ts'
 import { MINUTE } from '../src/lib/clock.ts'
 import { demoFile, facts, FROSTBYTE, startServer, ZYR0, type ClaimedJob } from './server.ts'
 
-async function withDemo(file = demoFile(), fileName = 'match.dem') {
-  const server = startServer()
+async function withDemo(file = demoFile(), fileName = 'match.dem', env: Record<string, string> = {}) {
+  const server = startServer(env)
   const browser = server.browser()
   await browser.signIn(FROSTBYTE, 'frostbyte')
   const { demo } = await browser.upload(file, fileName)
@@ -49,6 +49,16 @@ describe('the engine’s side', () => {
     expect(rest.status).toBe(206)
     expect(Buffer.from(await rest.arrayBuffer()).equals(file.subarray(200))).toBe(true)
     expect(demo.id).not.toBe(job.id)
+  })
+
+  it('gets the address to put on the videos, once the site has one that others can open', async () => {
+    const said = async (address: string) => {
+      const { claim } = await withDemo(demoFile(), 'match.dem', { PUBLIC_URL: address })
+      return (await claim()).siteAddress
+    }
+    expect(await said('https://clips.lenqj.ro')).toBe('clips.lenqj.ro')
+    expect(await said('https://clips.lenqj.ro:8443')).toBe('clips.lenqj.ro:8443')
+    expect(await said('http://localhost:8787')).toBeUndefined()
   })
 
   it('knows the date of the demo’s file, never one from the future', async () => {

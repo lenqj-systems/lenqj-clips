@@ -136,10 +136,13 @@ class Job:
         self.demo_bytes = claim['demo']['sizeBytes']
         self.demo_date = claim['demo']['date']
         self.steam_id = claim['player']['steamId']
+        # The site's address as people type it, once it has one of its own: "clips.lenqj.ro".
+        self.site_address = claim.get('siteAddress')
         # The videos the site already has, from a try that did not get to the end.
         self.ready = {video['key'] for video in claim['videos'] if video['ready']}
-        # These become the name of a folder and a part of a command line.
-        if not re.fullmatch(r'[a-z0-9]{1,64}', self.demo_id) or not re.fullmatch(r'\d{17}', self.steam_id):
+        # These become the names of files and parts of a command line.
+        if (not re.fullmatch(r'[a-z0-9]{1,64}', self.demo_id) or not re.fullmatch(r'\d{17}', self.steam_id)
+                or not re.fullmatch(r'([a-z0-9.-]{1,253}(:\d{1,5})?)?', self.site_address or '')):
             raise ValueError('The site sent something that is not a job.')
         self._site = site
         self._lease = {'X-Lease': claim['lease']}

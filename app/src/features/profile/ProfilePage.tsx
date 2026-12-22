@@ -19,7 +19,7 @@ import { StatStrip } from './StatStrip'
 import { usePageShows } from './usePageShows'
 import styles from './ProfilePage.module.css'
 
-/** A player's public page at their handle, "lenqj.gg/frostbyte". The site's own words are never a handle. */
+/** A player's public page at their handle, "/frostbyte". The site's own words are never a handle. */
 export default function ProfilePage() {
   const { handle = '' } = useParams()
   return isReservedHandle(handle) ? <NotFoundPage /> : <Profile handle={handle} />

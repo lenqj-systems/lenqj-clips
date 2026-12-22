@@ -189,7 +189,7 @@ const PAGES: readonly FeatureDefinition[] = [
   { id: 'clip', path: '/clips/:clipId', title: 'Clip', audience: 'public', under: 'community', page: lazy(() => import('../features/community/ClipPage')) },
   { id: 'creator', path: '/creators/:creatorId', title: 'Creator', audience: 'public', under: 'community', page: lazy(() => import('../features/community/CreatorPage')) },
   {
-    // A player's public page sits at the root, as in "lenqj.gg/frostbyte"; any fixed address wins over it.
+    // A player's public page sits at the root, as in "/frostbyte"; any fixed address wins over it.
     id: 'profile',
     path: '/:handle',
     title: 'Profile',

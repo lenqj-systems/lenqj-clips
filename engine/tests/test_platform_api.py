@@ -41,11 +41,17 @@ class ClaimTest(Base):
         self.assertEqual((job.demo_id, job.file_name, job.last_attempt, job.ready),
                          ('demo00000001', 'match730_0123.dem', True, {'r02_ace'}))
 
-    def test_what_would_not_be_safe_as_a_folder_or_in_a_command(self):
+    def test_the_address_of_the_site(self):
+        for address in ('clips.lenqj.ro', 'lenqj-clips.ro', 'clips.lenqj.ro:8443'):
+            self.assertEqual(self.job(siteAddress=address).site_address, address)
+        self.assertIsNone(self.job().site_address)
+
+    def test_what_would_not_be_safe_in_a_file_name_or_a_command(self):
         demo = claim()['demo']
         for extra in ({'demo': {**demo, 'id': '../../evil'}}, {'demo': {**demo, 'id': ''}},
-                      {'player': {'steamId': '7656119000000000&calc', 'name': 'x'}}):
-            with self.assertRaises(ValueError):
+                      {'player': {'steamId': '7656119000000000&calc', 'name': 'x'}},
+                      {'siteAddress': '../../evil'}, {'siteAddress': 'a"&calc'}, {'siteAddress': 'a:b'}):
+            with self.assertRaises(ValueError, msg=extra):
                 self.job(**extra)
 
     def test_wrong_token(self):

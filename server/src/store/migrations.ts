@@ -6,7 +6,7 @@ export const migrations: readonly string[] = [
   `
   CREATE TABLE players (
     id TEXT PRIMARY KEY,
-    -- the name in their page's address: lenqj.gg/<handle>
+    -- the name in their page's address: /<handle>
     handle TEXT NOT NULL UNIQUE,
     -- how a demo names them, whatever they signed in with
     steam_id TEXT NOT NULL UNIQUE,

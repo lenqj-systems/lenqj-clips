@@ -49,22 +49,44 @@ To work on the site with the server behind it, set `PUBLIC_URL=http://localhost:
 
 The server can run anywhere; only the engine needs Windows and CS2. The engine reaches out to the server, so the PC it runs on needs no open port.
 
-In `.env`:
+The steps use `clips.lenqj.ro` as the example. The site needs an address of its own, so a subdomain works and a folder such as `lenqj.ro/clips` does not.
 
-- `PUBLIC_URL=https://your-domain`, without a path. Steam comes back to it after sign-in.
-- `TRUST_PROXY=1`, and keep `HOST=127.0.0.1`.
+1. In the domain's DNS settings, add an `A` record named `clips` that points to the machine the server runs on. What already runs on `lenqj.ro` stays as it is.
 
-In front of it, a web server with a certificate that passes everything on to port 8787. With Caddy that is the whole configuration:
+2. In `server/.env`:
 
-```
-your-domain {
-	reverse_proxy 127.0.0.1:8787
-}
-```
+   - `PUBLIC_URL=https://clips.lenqj.ro`, without a path. Links, sign-in and the address on the videos all follow it.
+   - `TRUST_PROXY=1`, and keep `HOST=127.0.0.1`.
 
-With nginx, also set `client_max_body_size 40m`: demos arrive in parts of up to 32 MB.
+3. In front of the server, a web server with a certificate that passes everything on to port 8787. Caddy gets the certificate by itself, and this is its whole configuration:
+
+   ```
+   clips.lenqj.ro {
+   	reverse_proxy 127.0.0.1:8787
+   }
+   ```
+
+   With nginx, also set `client_max_body_size 40m`: demos arrive in parts of up to 32 MB.
+
+4. In `engine\config.ini`, `server = https://clips.lenqj.ro`.
 
 Run one copy of the server per data folder, and let the system restart it when the machine starts. Back up `data/` (the players, their matches and videos) and `.env`.
+
+### Move to another domain
+
+1. Point the new domain at the same machine. Change `PUBLIC_URL` in `.env` and `server` in `engine\config.ini`, then restart both. New videos carry the new address, and players sign in once more.
+
+2. Keep the old address and let it send people on: links already shared use it, and so do the videos already downloaded. With Caddy:
+
+   ```
+   lenqj-clips.ro {
+   	reverse_proxy 127.0.0.1:8787
+   }
+
+   clips.lenqj.ro {
+   	redir https://lenqj-clips.ro{uri} permanent
+   }
+   ```
 
 ## Settings
 
@@ -72,7 +94,7 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 
 | Setting | Default | What it is |
 |---|---|---|
-| `PUBLIC_URL` | `http://localhost:8787` | The address people open |
+| `PUBLIC_URL` | `http://localhost:8787` | The address people open; the videos carry it too, once it is an `https://` one |
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where the server listens |
 | `TRUST_PROXY` | off | `1` behind a reverse proxy |
 | `DATA_DIR` | `data` | The database, the demos and the videos |

@@ -33,6 +33,8 @@ const failure = z.discriminatedUnion('reason', [
  */
 export function workerRoutes({ config, intake, demos }: Services): Hono<Env> {
   const routes = new Hono<Env>()
+  // Goes on the videos, so there is none while the site only runs on one's own computer: nobody else could open it.
+  const siteAddress = config.publicUrl.protocol === 'https:' ? config.publicUrl.host : undefined
 
   routes.use(async (c, next) => {
     const [scheme, token = ''] = (c.req.header('authorization') ?? '').split(' ')
@@ -52,6 +54,7 @@ export function workerRoutes({ config, intake, demos }: Services): Hono<Env> {
       attempt: job.attempt,
       lastAttempt: job.attempt >= MAX_ATTEMPTS,
       gameId: demo.game_id,
+      siteAddress,
       demo: { id: demo.id, fileName: demo.file_name, sizeBytes: demo.size_bytes, date: demo.file_date },
       player: { steamId: player.steam_id, name: player.name },
       videos: intake.videosOf(demo),

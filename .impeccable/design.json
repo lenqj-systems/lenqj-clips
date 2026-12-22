@@ -374,7 +374,7 @@
    "kind": "custom",
    "refersTo": "story-card",
    "description": "A play as it leaves the platform: 9:16, the logo on top, a smaller lower third, and the address of the player's page at the bottom. A real frame fills it; a gradient stands in here. On the phone's share sheet it shows as a miniature: the full-size story scaled down inside one labelled picture, its burned-in text hidden from assistive tech.",
-   "html": "<div class=\"ds-story\" role=\"img\" aria-label=\"Story: Ace through banana, by frostbyte\"><span class=\"ds-story-logo\">LENQ<em>J</em></span><span class=\"ds-story-lt\"><span class=\"ds-story-name\">frostbyte</span><span class=\"ds-story-title\">Ace through banana</span><span class=\"ds-story-meta\">Inferno, round 17 · AK-47 · 5 kills</span></span><span class=\"ds-story-url\">lenqj.gg/frostbyte</span></div>",
+   "html": "<div class=\"ds-story\" role=\"img\" aria-label=\"Story: Ace through banana, by frostbyte\"><span class=\"ds-story-logo\">LENQ<em>J</em></span><span class=\"ds-story-lt\"><span class=\"ds-story-name\">frostbyte</span><span class=\"ds-story-title\">Ace through banana</span><span class=\"ds-story-meta\">Inferno, round 17 · AK-47 · 5 kills</span></span><span class=\"ds-story-url\">clips.lenqj.ro/frostbyte</span></div>",
    "css": ".ds-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:180px;aspect-ratio:9/16;padding:14px 12px 12px;box-sizing:border-box;border-radius:16px;overflow:hidden;background:linear-gradient(170deg,#6E6A64 0%,#2A2725 62%,#161514 100%);color:#F6F5F2;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-story-logo{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#F6F5F2}.ds-story-logo em{font-style:normal;color:#FF0000}.ds-story-lt{position:relative;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;margin-top:auto;padding:0 6px 6px 0}.ds-story-lt::after{content:\"\";position:absolute;left:24px;right:0;top:10px;bottom:0;border-right:2px solid #B5121B;border-bottom:2px solid #B5121B;border-bottom-right-radius:8px;pointer-events:none}.ds-story-name{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px 5px 0 0;background:#B5121B;color:#FFFFFF;font-size:9px;font-weight:750}.ds-story-title{align-self:stretch;padding:3px 8px 4px 7px;border-radius:0 5px 0 0;background:#F6F5F2;color:#161514;font-size:13px;font-weight:780;line-height:1.1}.ds-story-meta{align-self:stretch;padding:4px 7px;border-radius:0 0 5px 5px;background:#161514;color:#D2CFC9;font-size:8px}.ds-story-url{margin-top:10px;font-size:9px;font-weight:650;color:#F6F5F2;font-variant-numeric:tabular-nums}"
   },
   {
@@ -475,7 +475,7 @@
    },
    {
     "name": "The Logo Keeps Its Red Rule",
-    "body": "The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.",
+    "body": "The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.",
     "section": "colors"
    },
    {

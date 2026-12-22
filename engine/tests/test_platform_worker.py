@@ -109,19 +109,41 @@ class WorkTest(Base):
         self.work()
         self.assertEqual((self.stand_in.ending, self.stand_in.match['plays'], self.stand_in.ready), ('done', [], {}))
 
-    def test_words_and_colour_of_the_montage(self):
-        summaries = []
+    def animations(self, **extra):
+        """What each animation that a montage needs is told."""
+        told = {}
 
         def look(command, **options):
             for part in map(str, command):
-                if part.startswith('--props=') and part.endswith('.json'):
-                    summaries.append(json.loads(Path(part.removeprefix('--props=')).read_text(encoding='utf-8')))
+                if part.startswith('--props='):
+                    props = part.removeprefix('--props=')
+                    if props.endswith('.json'):
+                        props = Path(props).read_text(encoding='utf-8')
+                    told[command[4]] = json.loads(props)
             return FakeCommands.__call__(self.commands, command, **options)
-        self.stand_in.jobs.append(claim(DEMO))
+        self.stand_in.jobs.append(claim(DEMO, **extra))
         Worker(self.settings, self.site, lambda _: mock.Mock(side_effect=look), lambda: False).run(once=True)
-        [summary] = summaries
-        self.assertEqual((summary['result'], summary['heading'], summary['map'], summary['accent']),
-                         ('Win', 'Highlights', 'Dust II', '#B5121B'))
+        return told
+
+    def test_words_and_colour_of_the_montage(self):
+        told = self.animations()
+        summary = told['Summary']
+        self.assertEqual((summary['result'], summary['heading'], summary['map']), ('Win', 'Highlights', 'Dust II'))
+        self.assertEqual({name: props['accent'] for name, props in told.items()},
+                         dict.fromkeys(('Intro', 'Outro', 'Overlay', 'Summary'), '#FF0000'))
+
+    def test_the_montage_sends_people_to_the_site(self):
+        def sent_to(**extra):
+            return {name: props['address'] for name, props in self.animations(**extra).items()}
+        everything = ('Intro', 'Outro', 'Overlay', 'Summary')
+        self.assertEqual(sent_to(siteAddress='clips.lenqj.ro'), dict.fromkeys(everything, 'clips.lenqj.ro'))
+        # Made once, and kept for the next match.
+        self.assertEqual(sent_to(siteAddress='clips.lenqj.ro'), {'Summary': 'clips.lenqj.ro'})
+        # The site moved.
+        self.assertEqual(sent_to(siteAddress='lenqj-clips.ro:8443'), dict.fromkeys(everything, 'lenqj-clips.ro:8443'))
+        # A site on this PC has no address to send anyone to.
+        self.assertEqual(sent_to(), dict.fromkeys(everything, 'lenqj.ro'))
+        self.assertTrue(all(':' not in file.name for file in (self.root / 'cache').iterdir()))
 
 
 class TroubleTest(Base):
@@ -249,7 +271,7 @@ class SettingsTest(Base):
     def test_from_config(self):
         settings = self.load('server = https://clips.example\ntoken = 50%off')
         self.assertEqual((settings.server, settings.token, settings.csdm, settings.accent),
-                         ('https://clips.example', '50%off', self.csdm, '#B5121B'))
+                         ('https://clips.example', '50%off', self.csdm, '#FF0000'))
         self.assertEqual(settings.work_dir, make_clips.PROJECT_DIR / 'work')
 
     def test_the_token_only_goes_over_a_private_line(self):

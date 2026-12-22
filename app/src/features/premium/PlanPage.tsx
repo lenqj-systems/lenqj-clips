@@ -105,7 +105,6 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
   const lines = card === 'intro' ? introLines(brandText, brand) : outroLines(brandText, brand)
   const label =
     card === 'intro' ? ['Your intro', player.name, ...lines].join(', ') : ['Your outro', player.name, ...lines.map((l) => l.charAt(0).toLowerCase() + l.slice(1))].join(', ')
-  const size = phone ? 'lg' : 'xl'
 
   return (
     <section aria-labelledby="brand-head" className={styles.brand}>
@@ -129,9 +128,10 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
           <span className={styles.frameShade} />
           <span className={styles.center}>
             {card === 'intro' ? (
-              <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={size} />
+              <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
             ) : (
-              <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={size} />
+              // The taller of the two: on a phone only its small size stays inside the picture.
+              <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'sm' : 'xl'} />
             )}
           </span>
           <Pill className={styles.frameTag}>1440p · 60</Pill>

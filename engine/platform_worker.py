@@ -24,14 +24,14 @@ from commands import Commands
 from demo_files import NotADemo, open_demo
 from highlights import Moment, clip_info, find_moments
 from match_facts import NotInMatch, build_facts
-from match_video import (INTRO_SECONDS, OUTRO_SECONDS, REMOTION, SUMMARY_SECONDS, build_summary,
+from match_video import (INTRO_SECONDS, OUTRO_SECONDS, REMOTION, SUMMARY_SECONDS, Look, build_summary,
                          build_video)
 from platform_api import LostJob, Refused, Site, SiteAway, WrongToken
 from web_video import (FILES, POSTER, TALL, WEB, WIDE, Encoder, encode_play, join_tall,
                        take_picture)
 
-# The site's own red, for the logo and the animations.
-SITE_ACCENT = '#B5121B'
+# The red of the site's own logo, so its J looks the same on a video as on the site.
+SITE_ACCENT = '#FF0000'
 LANGUAGE = 'en'
 # The site's name for the video that holds all the plays of a match.
 MONTAGE = 'montage'
@@ -233,9 +233,10 @@ class Worker:
         place = folder / 'site' / MONTAGE
         wide = place / FILES[WIDE]
         if not wide.exists():
-            summary = build_summary(match, job.steam_id, [cut.moment for cut in cuts], LANGUAGE)
+            look = Look(self.settings.accent, job.site_address or Look.address, LANGUAGE)
+            summary = build_summary(match, job.steam_id, [cut.moment for cut in cuts], look.language)
             build_video([cut.clip for cut in cuts], {**summary, 'map': map_name}, wide,
-                        encoder.ffmpeg, encoder.run, self.settings.accent, LANGUAGE, WEB)
+                        encoder.ffmpeg, encoder.run, look, WEB)
         # The best play again, but at its last kill, so the two pictures differ.
         best = max(cuts, key=lambda cut: len(cut.info['kills']))
         picture_at = best.info['kills'][-1]['time'] if best.info['kills'] else best.info['duration'] / 2

@@ -1,5 +1,5 @@
 /**
- * A player's page sits at the root of the site, as in lenqj.gg/frostbyte, so a handle cannot be one of the
+ * A player's page sits at the root of the site, as in clips.lenqj.ro/frostbyte, so a handle cannot be one of the
  * site's own first words. A test compares this list with the site's pages.
  */
 const RESERVED = new Set([

@@ -15,7 +15,7 @@ describe('sample plan', () => {
     expect(plan).toMatchObject({ tier: 'free', videosPerMonth: 3, videosUsed: 1, freeVideosPerMonth: 3, ending: false })
     expect(videosLeft(plan)).toBe(2)
     expect(plan.features.map((f) => f.name)).toEqual(['Studio videos', 'Quality', 'Intro and outro', 'Lenqj mark', 'Demo processing', 'Plays you haven’t posted'])
-    expect(plan.brandText.page).toBe('lenqj.gg/frostbyte')
+    expect(plan.brandText.page).toBe(`${window.location.host}/frostbyte`)
     adapter?.dispose()
 
     const visitor = await open(false).plan.getPlan()

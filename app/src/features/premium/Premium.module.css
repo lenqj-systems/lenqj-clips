@@ -178,12 +178,20 @@
 /* The frames at the head of each column. */
 .frame {
   position: relative;
+  container-type: inline-size;
 }
 
 .frameTag {
   position: absolute;
   top: 12px;
   left: 12px;
+}
+
+/* A picture this small has room for the card alone. */
+@container (max-width: 300px) {
+  .frameTag {
+    display: none;
+  }
 }
 
 .frameShade {
@@ -220,11 +228,29 @@
   transform-origin: 0 100%;
 }
 
+/* The card in the middle of the picture, never wider than it: a long name is cut short. */
 .center {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 0 4%;
+}
+
+.brandCard {
+  max-width: 100%;
+}
+
+.introText {
+  min-width: 0;
+}
+
+.introName,
+.outroName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The intro card: the player's name over their best play. */
@@ -240,6 +266,9 @@
 }
 
 .introName {
+  display: block;
+  margin-bottom: -0.18em;
+  padding-bottom: 0.18em;
   font-size: 34px;
   font-weight: 800;
   font-stretch: var(--wide);
@@ -249,7 +278,7 @@
 
 .introLine {
   display: flex;
-  gap: 8px;
+  gap: 0.3em; /* the same space on both sides of the dot */
   margin-top: 6px;
   color: var(--ink-soft);
   font-size: 14px;
@@ -300,6 +329,8 @@
 }
 
 .outroName {
+  margin-bottom: -0.18em;
+  padding-bottom: 0.18em;
   font-size: 34px;
   font-weight: 800;
   font-stretch: var(--wide);
@@ -319,12 +350,12 @@
 }
 
 .small .outroCard {
-  gap: 6px;
-  padding: 14px 20px;
+  gap: 5px;
+  padding: 10px 16px;
 }
 
 .small .outroName {
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .small .outroLine,
@@ -675,13 +706,30 @@
   .plans {
     grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1fr);
   }
+
+  /* Beside a column of text the video's picture would be too small for its card. */
+  .done,
+  .manage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    align-items: start;
+  }
 }
 
 @media (max-width: 720px) {
   .done,
   .manage {
-    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
   }
 
   .done {
@@ -694,6 +742,11 @@
 
   .switches {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frameTag {
+    top: 8px;
+    left: 8px;
   }
 
   .introName {

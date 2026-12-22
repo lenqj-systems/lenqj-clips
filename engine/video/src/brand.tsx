@@ -7,8 +7,11 @@ export const BLACK = '#0B0B0B';
 export const TEXT = '#F4F4F1';
 export const GRAY = '#A5A5A0';
 export const LINE = '#2A2A2A';
-// The accent colour comes from accent_color in config.ini (passed as a render prop).
-export const ACCENT = (getInputProps() as {accent?: string}).accent ?? '#2CE87A';
+// Every render says what it looks like: Look in match_video.py.
+const look = getInputProps() as {accent?: string; address?: string};
+export const ACCENT = look.accent ?? '#2CE87A';
+/** Where the watermark and the outro send people. */
+export const ADDRESS = look.address ?? 'lenqj.ro';
 const channel = (i: number) => parseInt(ACCENT.slice(1 + i * 2, 3 + i * 2), 16);
 /** The accent mixed two thirds towards white, for the shine over the logo. */
 export const ACCENT_LIGHT = `rgb(${[0, 1, 2].map((i) => Math.round(channel(i) + (255 - channel(i)) * 0.66)).join(',')})`;

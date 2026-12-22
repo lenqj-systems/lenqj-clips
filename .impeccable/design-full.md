@@ -249,14 +249,14 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 - **Bone Ink** (#F6F5F2): primary text, the keyline frame of your plays, the title plate of the lower third, and every selected state (chips, style choices, win bars).
 - **Soft Ink** (#D2CFC9): secondary text, inactive nav items, meta lines.
 - **Muted Ink** (#A29F98): captions, counts, labels of tiles; at least 5.6:1 on every surface it sits on.
-- **Logo Red** (#FF0000): the J of the LENQJ wordmark and nothing else.
+- **Logo Red** (#FF0000): the J of the LENQJ wordmark, and the intro, outro and watermark of the videos, where the logo leads. Nothing else.
 
 ### Named Rules
 **The Next Step Rule.** Red marks what to do next, never what is selected. A selected chip, tab label, style or colour turns Bone Ink; only one red button sits in any block.
 
 **The Quiet Second Choice Rule.** Every choice that is not the next step is a tonal pill: a faint ink fill and no line. Lines stay for fields, the keyline of the player's own plays and the rings of unselected checks.
 
-**The Logo Keeps Its Red Rule.** The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element.
+**The Logo Keeps Its Red Rule.** The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.
 
 **The Overlay Stays In The Video Rule.** The game-overlay colours in the video preview (T gold #EAD18A, CT blue #B9D5EC, crosshair green #5BFF7B, the kill-feed red #E0262F) belong to the picture of the video, never to the interface around it.
 
@@ -353,7 +353,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags,
 - **Switch:** a row at least 64px tall under a hairline: the label (15px, 650) over one Muted Ink line on the left, a 46×26 track with an 18px knob on the right. On, the track is Bone Ink and the knob takes the ground colour, on the right; off, the track is Hairline and the knob white, on the left. Never red.
 
 ### Navigation
-- **Header:** 72px; the logo on the left, then Community, My plays, Stats, Team, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in.
+- **Header:** 72px; the logo on the left, then Community, My plays, Stats, Team, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in. On a tablet held upright (721 to 1000px) it tightens: 18px between the items, the button says Upload, and the Sample content mark stays in the footer.
 - **Tabs:** label plus Muted Ink count; the active tab is Bone Ink with a 2px red bar under it.
 - **Footer:** the logo, then Community, My plays, Stats, Team, Studio, Link Steam or FACEIT, Sharing and Premium in Soft Ink, with the sample-content note on the right. Signed out it reads Clips, Fragmovies, Creators and Sign in, or Home on the sign-in and link pages. The stats and team pages have no footer.
 - **Tab bar (phone):** fixed at the bottom on the ground colour with a Hairline top border: Community, My plays, Stats, Team, Studio in five equal columns, each a 24px icon over a 12px label. The current one is Bone Ink at 650 with the J-hook under its label; My plays carries the red count badge. Tapping the current tab goes back to its first view.

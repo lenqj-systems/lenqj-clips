@@ -5,7 +5,7 @@ const GB = 1000 * MB
 
 /** The server's settings, read once at the start from the environment (server/.env, see .env.example). */
 export interface Config {
-  /** The address people open. Links, the sign-in cookie and the way back from Steam follow it. */
+  /** The address people open. Links, the sign-in cookie, the way back from Steam and the videos follow it. */
   publicUrl: URL
   host: string
   port: number
@@ -43,7 +43,7 @@ export function readConfig(env: Environment, root: string): Config {
 
   const port = number('PORT', 8787, 0)
   const given = text('PUBLIC_URL') ?? `http://localhost:${port}`
-  if (!URL.canParse(given)) throw new ConfigError('PUBLIC_URL must be a full address, like https://example.com.')
+  if (!URL.canParse(given)) throw new ConfigError('PUBLIC_URL must be a full address, like https://clips.lenqj.ro.')
   const publicUrl = new URL(given)
   if (publicUrl.protocol !== 'http:' && publicUrl.protocol !== 'https:') throw new ConfigError('PUBLIC_URL must start with http:// or https://.')
   if (publicUrl.pathname !== '/' || publicUrl.search || publicUrl.hash) throw new ConfigError('PUBLIC_URL must have no path: the site runs at the root of its address.')

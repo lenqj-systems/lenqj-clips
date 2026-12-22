@@ -49,7 +49,7 @@ export interface BrandText {
   team?: string
   /** "1.07". */
   rating?: string
-  /** "lenqj.gg/frostbyte". */
+  /** Their page's address as people read it: "clips.lenqj.ro/frostbyte". */
   page: string
   /** The outro's score line: "Won Inferno 13–7". */
   score?: string

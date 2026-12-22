@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {FONT, ACCENT, Logo, TEXT, useArchivo} from './brand';
+import {ACCENT, ADDRESS, FONT, Logo, TEXT, useArchivo} from './brand';
 
 /** Full-frame transparent watermark laid over the gameplay: top centre, no plate. */
 export const Overlay: React.FC = () => {
@@ -35,7 +35,7 @@ export const Overlay: React.FC = () => {
             color: TEXT,
           }}
         >
-          lenqj.ro
+          {ADDRESS}
         </div>
       </div>
     </AbsoluteFill>
