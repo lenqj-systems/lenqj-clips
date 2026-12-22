@@ -14,9 +14,9 @@ export function madeLine(montage: Pick<TeamMontage, 'status' | 'madeAt' | 'poste
   return `${verb} ${sameDay(at, now) ? 'today' : shortDate(at)}`
 }
 
-/** "10 plays · 5 players · Made today". */
-export function montageMeta(montage: TeamMontage, now = Date.now()): string {
-  return [count(montage.playIds.length, 'play'), count(montage.players.length, 'player'), madeLine(montage, now)].join(' · ')
+/** "10 plays" and "Made today": what a card says; the faces on its picture say who is in it. */
+export function montageFacts(montage: TeamMontage, now = Date.now()): string[] {
+  return [count(montage.playIds.length, 'play'), madeLine(montage, now)]
 }
 
 /** Who is in a team montage, as faces: the team's members in its order. */
@@ -35,7 +35,7 @@ export function teamMontageItem(team: Pick<Team, 'name'>, montage: TeamMontage):
       playCount: montage.playIds.length,
       name: team.name,
       players: montage.players.length,
-      line: `${team.name} · ${count(montage.matchIds.length, 'match', 'matches')}`,
+      facts: [count(montage.matchIds.length, 'match', 'matches'), madeLine(montage)],
     },
     { kind: 'team' },
   )

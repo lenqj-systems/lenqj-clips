@@ -14,7 +14,7 @@ interface StoryCardProps {
   name: string
   avatar?: PictureData | undefined
   title: string
-  meta: string
+  facts: readonly string[]
   /** The player's page as it reads: "clips.lenqj.ro/frostbyte". */
   address: string
   /** The width it is shown at; the height follows 9:16. */
@@ -23,7 +23,7 @@ interface StoryCardProps {
 }
 
 /** The play as the 9:16 story it downloads as: the logo on top, a small lower third, the page's address at the bottom. */
-export function StoryCard({ picture, name, avatar, title, meta, address, width, className }: StoryCardProps) {
+export function StoryCard({ picture, name, avatar, title, facts, address, width, className }: StoryCardProps) {
   const scale = width / STORY_WIDTH
   return (
     <span
@@ -39,7 +39,7 @@ export function StoryCard({ picture, name, avatar, title, meta, address, width, 
           <Logo height={20} />
         </span>
         <span className={styles.band}>
-          <LowerThird name={name} avatar={avatar} title={title} meta={meta} size="md" animate={false} />
+          <LowerThird name={name} avatar={avatar} title={title} facts={facts} size="md" animate={false} />
         </span>
         <span className={styles.address}>{address}</span>
       </span>

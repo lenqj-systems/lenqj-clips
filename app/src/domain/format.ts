@@ -3,7 +3,6 @@
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
 const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 const calendarDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
 const NO_BREAK = '\u00a0'
 
 /** 101 → "1:41". */
@@ -22,6 +21,11 @@ export function views(n: number): string {
   return `${compact(n)} ${n === 1 ? 'view' : 'views'}`
 }
 
+/** 61_234 → "61.2K +rep". */
+export function rep(n: number): string {
+  return `${compact(n)} +rep`
+}
+
 /** "1 follower", "268K followers". */
 export function followers(n: number): string {
   return `${compact(n)} ${n === 1 ? 'follower' : 'followers'}`
@@ -30,11 +34,6 @@ export function followers(n: number): string {
 /** "2026-12-05" → "5 Dec", never split over two lines. A full ISO time gives the day it was in the player's own time zone. */
 export function shortDate(iso: string): string {
   return (iso.length > 10 ? dayMonth : calendarDay).format(new Date(iso)).replace(' ', NO_BREAK)
-}
-
-/** An ISO time → "14:02", in the player's own time zone. */
-export function clockTime(iso: string): string {
-  return clock.format(new Date(iso))
 }
 
 /** 182_000_000 → "182 MB". */
@@ -79,14 +78,27 @@ export function shortAgo(iso: string, now: number): string {
   return days < 7 ? `${days} d` : `${Math.floor(days / 7)} w`
 }
 
-/** dots('Round 17', 'AK-47') → "Round 17 · AK-47"; what is missing leaves no dot behind. */
-export function dots(...parts: readonly (string | false | undefined)[]): string {
-  return parts.filter(Boolean).join(' · ')
+/** One thing said about something: "Nuke"; or a number and its unit, the number drawn strong: ['268K', 'followers']. */
+export type Fact = string | readonly [value: string, unit: string]
+
+/** known('Round 17', play.weapon) → the facts there are; what is missing takes no place. */
+export function known<T extends Fact>(...facts: readonly (T | false | '' | undefined)[]): T[] {
+  return facts.filter((fact): fact is T => Boolean(fact))
+}
+
+/** The same facts said aloud, for a label nobody sees: "Round 17, AK-47". */
+export function said(facts: readonly Fact[]): string {
+  return facts.map((fact) => (typeof fact === 'string' ? fact : fact.join(' '))).join(', ')
 }
 
 /** count(1, 'play') → "1 play"; count(7, 'play') → "7 plays". */
 export function count(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`
+}
+
+/** amount(268_000, 'follower') → ['268K', 'followers']: a number apart from its unit, for a line of figures. */
+export function amount(n: number, one: string, many = `${one}s`): Fact {
+  return [compact(n), n === 1 ? one : many]
 }
 
 /** 13, 7 → "13–7", with an en dash. */

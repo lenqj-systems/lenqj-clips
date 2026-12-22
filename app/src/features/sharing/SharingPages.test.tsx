@@ -8,8 +8,8 @@ describe('sharing', () => {
   it('turns Trust on, links TikTok and sends the failed upload again', async () => {
     const { user } = renderApp('/settings/sharing', { signedIn: true, tickMs: 5 })
     const page = await screen.findByRole('region', { name: 'Your page' }, T)
-    await waitFor(() => expect(document.title).toBe('Sharing · LENQJ'))
-    expect(within(page).getByText('12K followers · 6 plays · 2 montages')).toBeInTheDocument()
+    await waitFor(() => expect(document.title).toBe('Sharing – LENQJ'))
+    expect(page).toHaveTextContent('12K followers, 6 plays, 2 montages')
     expect(within(page).getByRole('link', { name: 'View page' })).toHaveAttribute('href', '/frostbyte')
     const trust = within(page).getByRole('switch', { name: 'Trust' })
     expect(trust).not.toBeChecked()
@@ -32,7 +32,7 @@ describe('sharing', () => {
     const row = retry.closest('li')
     if (!row) throw new Error('The failed upload has no row.')
     await user.click(retry)
-    expect(await within(row).findByRole('progressbar', { name: 'Posting · 8%' }, T)).toBeInTheDocument()
+    expect(await within(row).findByRole('progressbar', { name: 'Posting' }, T)).toHaveAttribute('aria-valuetext', '8%')
     expect(row).toHaveFocus()
   })
 
@@ -80,8 +80,9 @@ describe('sharing', () => {
   it('shows a visitor a public play, with sign in behind everything that needs an account', async () => {
     const { user, location } = renderApp('/p/p6')
     expect(await screen.findByRole('heading', { name: 'Ace through banana', level: 1 }, T)).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('Ace through banana · LENQJ'))
-    expect(screen.getByText('48K views · Posted 2 days ago')).toBeInTheDocument()
+    await waitFor(() => expect(document.title).toBe('Ace through banana – LENQJ'))
+    expect(screen.getByText('48K views')).toBeInTheDocument()
+    expect(screen.getByText('Posted 2 days ago')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /^\+rep .*, sign in to give yours$/ })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('heading', { name: '2 comments' })).toBeInTheDocument()
@@ -100,7 +101,7 @@ describe('sharing', () => {
   it('shows the owner their own play without Follow or sign in', async () => {
     renderApp('/p/mt-vtg', { signedIn: true })
     expect(await screen.findByRole('heading', { name: 'Inferno 13–7 montage', level: 1 }, T)).toBeInTheDocument()
-    expect(screen.getByText('Montage · 7 plays · 1:41')).toBeInTheDocument()
+    expect(screen.getByText('7 plays')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Follow/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Sign in/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
@@ -110,6 +111,6 @@ describe('sharing', () => {
     renderApp('/p/p1')
     expect(await screen.findByRole('heading', { name: 'Nothing here.', level: 1 }, T)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
-    await waitFor(() => expect(document.title).toBe('Not found · LENQJ'))
+    await waitFor(() => expect(document.title).toBe('Not found – LENQJ'))
   })
 })

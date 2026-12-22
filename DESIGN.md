@@ -216,6 +216,7 @@ Rules:
 - The Next Step Rule. Red marks what to do next, never what is selected.
 - The Quiet Second Choice Rule. Every choice that is not the next step is a tonal pill: a faint ink fill and no line.
 - The Logo Keeps Its Red Rule. The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.
+- The Own Place Rule. Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own (apart in a line, at the two ends under a card, a cell each on the lower third), the one that matters most first; one or two, never what the picture or the page already says.
 - (+7 more)
 Elevation:
 - Card float: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)
@@ -228,6 +229,7 @@ Don't:
 - Don't return to the rejected first look: all-caps oversized type, industrial grain, sharp rectangular cards.
 - Don't write corporate phrases or technical explanations (file formats, IDs, render details) into the interface.
 - Don't build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.
+- Don't string facts together with dots, bars or slashes: give each its own place, or leave it out.
 - Don't draw Steam or FACEIT logos; name them in text.
 - Don't use game-overlay colours on interface elements.
 - Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.

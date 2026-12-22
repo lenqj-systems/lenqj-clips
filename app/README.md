@@ -54,7 +54,7 @@ src/
   features/  one folder per area: its pages, its parts, its hooks
   parts/     pieces pages share: Download, Post, Follow, comments, a video's page
   ui/        design-system components: Button, Pill, Menu, Sheet, Tabs, Chips, LowerThird, PlayCard, ClipCard,
-             Picture, MapPlan, Tiles, SwitchRow, ResultPill, CopyLinkButton, copyText, usePublicAddress
+             Facts, Picture, MapPlan, Tiles, SwitchRow, ResultPill, CopyLinkButton, copyText, usePublicAddress
   viewer/    the video viewer that opens over any page; the open video is in the address (?view=)
   design/    tokens.css (colours, type, spacing and radii from DESIGN.md) and global.css
   test/      the test setup and renderApp(), which renders the whole site at an address
@@ -101,6 +101,7 @@ The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves;
 ## Rules the code keeps
 
 - Words in the interface are short and plain, with no technical explanations.
+- Facts are never joined with a dot or a bar. Hand them over as a list and show them with `<Facts>`, or give each its own place; the lint rule in `eslint.config.js` catches the rest.
 - Red (`variant="next"`) is only for the next step on a screen.
 - No page address or game name is typed into a screen; both come from the registries.
 - Sample content is labelled as sample content.

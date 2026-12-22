@@ -1,0 +1,33 @@
+/* Facts side by side, with nothing drawn between them. The first one leads. */
+.facts {
+  position: relative; /* the unseen commas stay in it, so a row that scrolls takes them along */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--ink-muted);
+}
+
+/* On a card: under the picture's two corners. Too narrow for both, the second takes the next line. */
+.ends {
+  justify-content: space-between;
+  gap: 1px 12px;
+}
+
+.apart {
+  gap: 2px 18px;
+}
+
+.fact {
+  min-width: 0;
+}
+
+.words:first-child {
+  color: var(--facts-lead, var(--ink-soft));
+}
+
+/* A number leads its unit. */
+.value {
+  color: var(--ink);
+  font-weight: 700;
+}

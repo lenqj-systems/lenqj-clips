@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Clip, Creator, Match, Play, Player } from '../domain/types'
-import { clipItem, clipLine, killLine, matchLine, montageItem, playItem } from './items'
+import { clipFacts, clipItem, killLine, montageItem, playItem } from './items'
 
 const picture = { src: '' }
 const creator: Creator = { id: 'nyx', name: 'nyx', followers: 1200, following: false }
@@ -57,32 +57,28 @@ describe('viewer items', () => {
     expect(killLine({ kills: 1, durationSec: 6 })).toBe('1 kill')
   })
 
-  it('names a match by map, score, where and when', () => {
-    expect(matchLine(match)).toBe('Inferno 13–7 · FACEIT · 5\u00a0Dec')
-  })
-
   it('describes a play on the band and offers the player its download', () => {
     const item = playItem(play, match, player)
     expect(item.key).toBe('play:p1')
-    expect(item.band.meta).toBe('Inferno, round 17 · AK-47 · 5 kills in 21 seconds')
-    expect(item.line).toBe('Inferno 13–7 · FACEIT · 5\u00a0Dec')
+    expect(item.band.facts).toEqual(['Round 17', 'AK-47', '5 kills in 21 seconds'])
+    expect(item.facts).toEqual(['Inferno 13–7', 'FACEIT, 5\u00a0Dec'])
     expect(item.actions).toEqual({ kind: 'own', download: { kind: 'play', id: 'p1' } })
   })
 
   it('makes a montage item only when the match has a montage', () => {
-    expect(montageItem(match, player)?.band.meta).toBe('Montage · 2 plays · 1:41')
+    expect(montageItem(match, player)?.band.facts).toEqual(['Montage', '2 plays'])
     expect(montageItem({ ...match, montage: undefined }, player)).toBeUndefined()
   })
 
-  it('gives a clip its views and map, and a fragmovie its kind', () => {
-    expect(clipLine(clip())).toBe('2.4M views · Nuke')
-    expect(clipLine(clip({ kind: 'fragmovie', views: 3_400_000 }))).toBe('Fragmovie · 3.4M views')
-    expect(clipLine(clip({ mapId: undefined }))).toBe('2.4M views')
+  it('says how many saw a clip, and its map when there is one', () => {
+    expect(clipFacts(clip())).toEqual(['2.4M views', 'Nuke'])
+    expect(clipFacts(clip({ mapId: undefined }))).toEqual(['2.4M views'])
   })
 
   it('offers a community clip its creator to follow', () => {
     const item = clipItem(clip(), Date.parse('2026-12-20T12:00:00Z'))
-    expect(item.line).toBe('2.4M views · Nuke · 2 h ago')
+    expect(item.band.facts).toEqual(['Nuke'])
+    expect(item.facts).toEqual(['2.4M views', '2 h ago'])
     expect(item.actions).toEqual({ kind: 'community', creator, clipId: 'c1' })
   })
 })

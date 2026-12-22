@@ -9,6 +9,7 @@ import { usePosted } from '../parts/usePosted'
 import { VideoStage } from '../parts/VideoStage'
 import { IconButton } from '../ui/Button'
 import { cx } from '../ui/cx'
+import { Facts } from '../ui/Facts'
 import { usePhone } from '../ui/useMediaQuery'
 import type { ViewerItem } from './types'
 import styles from './Viewer.module.css'
@@ -77,7 +78,7 @@ export function Viewer({ items, index, onMove, onClose }: ViewerProps) {
           {many && <span className={styles.wide}>{next}</span>}
         </div>
         <div className={styles.info}>
-          <p className={styles.line}>{item.line}</p>
+          <Facts facts={item.facts} className={styles.facts} />
           <Actions item={item} />
         </div>
       </div>

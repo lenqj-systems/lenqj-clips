@@ -81,8 +81,7 @@
   line-height: 1.1;
 }
 
-.cardMeta {
-  color: var(--ink-muted);
+.cardFacts {
   font-size: 13px;
 }
 
@@ -222,6 +221,7 @@
 .pickGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start; /* a card is as tall as its own title, so its button stays beside it */
   gap: 28px 18px;
   margin: 0;
   padding: 0;
@@ -302,11 +302,11 @@
 }
 
 .pickTitle {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 
 .filters {
@@ -319,13 +319,16 @@
   gap: 8px;
 }
 
+/* What is picked so far: how many, and at the far end how long it runs. */
 .summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--ink-soft);
   font-size: 14px;
+}
+
+/* The same on the phone's button, in the button's own ink. */
+.dockFacts {
+  --facts-lead: var(--ink);
+  flex-wrap: nowrap;
+  gap: 12px;
 }
 
 .rowButtons {
@@ -575,6 +578,27 @@
   background: var(--raised);
 }
 
+/* Two by two: the weapon over who fell to it, the place over how. */
+.killText {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 16px;
+  min-width: 0;
+}
+
+.killWhere {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.killText > :nth-child(n + 3) {
+  text-align: right;
+}
+
 .killNo {
   display: grid;
   flex: none;
@@ -689,6 +713,12 @@
   font-weight: 760;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.hudPair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
 }
 
 .hudSmall {

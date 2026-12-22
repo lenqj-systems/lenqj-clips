@@ -11,7 +11,7 @@ describe('A player’s public page', () => {
     const stats = screen.getByRole('region', { name: /^Stats/ })
     expect(within(stats).getByText('21 matches')).toBeInTheDocument()
     expect(within(stats).getByText('Rating')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Plays' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Plays \d+$/ })).toBeInTheDocument()
   })
 
   it('shows a visitor the stats and keeps trust back, as the player starts out', async () => {
@@ -40,7 +40,7 @@ describe('A player’s public page', () => {
 
     await act(() => adapter.sharing.setPageShows('trust', false))
     await waitFor(() => expect(stats()).not.toBeInTheDocument())
-    expect(screen.getByRole('heading', { name: 'Plays' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Plays \d+$/ })).toBeInTheDocument()
   })
 
   it('says nothing is there for an unknown handle or a page’s own path', async () => {

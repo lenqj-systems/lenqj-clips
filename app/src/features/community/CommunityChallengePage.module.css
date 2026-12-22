@@ -51,6 +51,11 @@
   line-height: 1.4;
 }
 
+/* How long is left, and how many are in. */
+.standing {
+  font-size: 15px;
+}
+
 .action {
   display: flex;
   flex-direction: column;
@@ -165,7 +170,14 @@
 
 .lastLine {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 15px;
+}
+
+.lastFacts {
+  --facts-lead: var(--ink-muted);
+
+  margin-top: 4px;
+  font-size: 13px;
 }
 
 .last:hover .lastTitle,
@@ -258,6 +270,6 @@
   }
 
   .lastLine {
-    font-size: 13px;
+    font-size: 14px;
   }
 }

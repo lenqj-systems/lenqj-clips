@@ -151,13 +151,11 @@
   white-space: nowrap;
 }
 
-.captionMeta {
-  overflow: hidden;
+/* Over a picture every fact is as bright as the first. */
+.caption .captionFacts {
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 550;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .ticks {

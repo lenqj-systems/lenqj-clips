@@ -5,8 +5,8 @@ import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { destinations } from '../../config/destinations'
 import { useAdapter } from '../../data/hooks'
-import { count, duration, shortDate } from '../../domain/format'
-import { mapName, matchTitle, sourceName } from '../../domain/library'
+import { count, duration } from '../../domain/format'
+import { mapName, matchFacts, matchTitle, whereAndWhen } from '../../domain/library'
 import {
   coverPlay,
   decimal,
@@ -31,6 +31,7 @@ import { postedLine } from '../../parts/usePosted'
 import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { PlayCard } from '../../ui/PlayCard'
 import { Progress } from '../../ui/Progress'
@@ -82,15 +83,15 @@ function BackLink({ team }: { team: Team }) {
 
 /** Every play of the match, in round order, as the viewer opens them. */
 function usePlays(team: Team, match: TeamMatch, player: Player) {
-  const line = `${matchTitle(match)} · ${sourceName(match.gameId, match.sourceId)} · ${shortDate(match.playedOn)}`
+  const facts = matchFacts(match)
   const plays = match.plays.flatMap((ref) => {
     const play = team.plays[ref.playId]
     return play ? [play] : []
   })
   const items = plays.map((play): ViewerItem => {
-    if (play.by === player.name) return { ...playItem(play, undefined, player), line }
+    if (play.by === player.name) return { ...playItem(play, undefined, player), facts }
     const member = team.members.find((m) => m.name === play.by)
-    return watchPlayItem(play, line, { kind: 'team' }, member?.avatar)
+    return watchPlayItem(play, facts, { kind: 'team' }, member?.avatar)
   })
   return { plays, items }
 }
@@ -129,7 +130,7 @@ function MatchView({ team, match, player }: { team: Team; match: TeamMatch; play
 
 function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boolean }) {
   const them = match.opponent
-  const facts = `${mapName(match.gameId, match.mapId)} · ${sourceName(match.gameId, match.sourceId)} · ${shortDate(match.playedOn)}`
+  const facts = [mapName(match.gameId, match.mapId), whereAndWhen(match)]
   const score = (
     <span className={cx(styles.score, 'num')}>
       {match.score.us}
@@ -155,7 +156,7 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
         </h1>
         <p className={styles.factsPhone}>
           <ResultPill win={isWin(match.score)} />
-          <span className="num">{facts}</span>
+          <Facts facts={facts} />
         </p>
       </header>
     )
@@ -178,7 +179,7 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
         </h1>
         <ResultPill win={isWin(match.score)} className={styles.result} />
       </div>
-      <p className={cx(styles.facts, 'num')}>{facts}</p>
+      <Facts facts={facts} className={styles.facts} />
     </header>
   )
 }
@@ -217,8 +218,8 @@ function Rounds({ team, match, onOpen, phone }: { team: Team; match: TeamMatch; 
         {halvesOf(match).map((half) => (
           <div key={half.label} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
             <div className={cx(styles.halfHead, 'num')}>
-              <span>
-                {half.label} · {half.side}
+              <span className={styles.halfName}>
+                {half.label} <span className={styles.halfSide}>{half.side} side</span>
               </span>
               <span>
                 {half.won}–{half.lost}
@@ -349,7 +350,7 @@ function Plays({ plays, you, onOpen }: { plays: readonly TeamPlay[]; you: string
               <PlayCard
                 play={play.by === you ? play : { ...play, best: false }}
                 frame={play.by === you ? 'own' : 'none'}
-                meta={`${play.by === you ? 'You' : play.by} · Round ${play.round}`}
+                facts={[play.by === you ? 'You' : play.by, `Round ${play.round}`]}
                 onOpen={() => onOpen(play.id)}
               />
             </li>

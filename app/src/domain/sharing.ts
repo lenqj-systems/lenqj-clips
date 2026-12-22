@@ -65,8 +65,8 @@ export interface PublicVideo {
   id: string
   kind: DownloadTarget['kind']
   title: string
-  /** The lower third's line: "Inferno, round 17 · AK-47 · 5 kills". */
-  meta: string
+  /** On the band over the video: "Inferno, round 17", "AK-47", "5 kills". */
+  facts: readonly string[]
   picture: Picture
   video?: VideoFiles
   durationSec: number

@@ -3,12 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { useLibrary } from '../../data/hooks'
-import { count, duration, shortDate } from '../../domain/format'
-import { matchTitle, sourceName } from '../../domain/library'
+import { count, duration } from '../../domain/format'
+import { matchTitle, whereAndWhen } from '../../domain/library'
 import { type Edit, emptySlots } from '../../domain/studio'
 import type { Library, Match } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
+import { Facts } from '../../ui/Facts'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { useDrafts, useEdits } from './hooks'
@@ -91,9 +92,7 @@ function EditCard({ edit }: { edit: Edit }) {
           </span>
           <span className="num muted">{duration(edit.lengthSec)}</span>
         </span>
-        <span className={styles.cardMeta}>
-          {edit.genre} · {edit.bpm} BPM · {count(edit.slots.length, 'play', 'plays')}
-        </span>
+        <Facts facts={[edit.genre, count(edit.slots.length, 'play')]} layout="ends" className={styles.cardFacts} />
       </span>
     </Link>
   )
@@ -134,9 +133,7 @@ function MatchCards({ library, picked }: { library: Library; picked: Readonly<Re
                       {kills > 0 ? `, ${kills} picked` : ''}
                     </span>
                   </span>
-                  <span className={styles.cardMeta}>
-                    {sourceName(match.gameId, match.sourceId)} · {shortDate(match.playedOn)} · {count(match.stats.kills, 'kill')}
-                  </span>
+                  <Facts facts={[whereAndWhen(match), count(match.stats.kills, 'kill')]} layout="ends" className={styles.cardFacts} />
                 </span>
               </Link>
             </li>

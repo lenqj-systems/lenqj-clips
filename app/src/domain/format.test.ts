@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ago, compact, count, dots, duration, fileSize, followers, list, postedAgo, score, shortAgo, shortDate, views } from './format'
+import { ago, amount, compact, count, duration, fileSize, followers, known, list, postedAgo, rep, said, score, shortAgo, shortDate, views } from './format'
 
 describe('format', () => {
   it('reads lengths as minutes and seconds', () => {
@@ -66,12 +66,15 @@ describe('format', () => {
     expect(views(2_400_000)).toBe('2.4M views')
     expect(followers(1)).toBe('1 follower')
     expect(followers(268_000)).toBe('268K followers')
+    expect(rep(61_234)).toBe('61.2K +rep')
   })
 
-  it('puts dots only between what is there', () => {
-    expect(dots('Round 17', 'AK-47')).toBe('Round 17 · AK-47')
-    expect(dots('Round 17', '')).toBe('Round 17')
-    expect(dots(undefined, false, 'AK-47')).toBe('AK-47')
+  it('keeps the facts there are, a number apart from its unit', () => {
+    expect(known('Round 17', '', undefined, false, 'AK-47')).toEqual(['Round 17', 'AK-47'])
+    expect(amount(268_000, 'follower')).toEqual(['268K', 'followers'])
+    expect(amount(1, 'play')).toEqual(['1', 'play'])
+    expect(amount(2, 'match', 'matches')).toEqual(['2', 'matches'])
+    expect(said(['Round 17', amount(5, 'kill')])).toBe('Round 17, 5 kills')
   })
 
   it('writes scores with an en dash and lists in words', () => {

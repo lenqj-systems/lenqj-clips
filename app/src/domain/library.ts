@@ -1,19 +1,29 @@
 import { art } from '../config/art'
 import { games } from '../config/games'
 import type { Demo, Match, Picture, Play } from './types'
-import { dots, score } from './format'
+import { known, score, shortDate } from './format'
 
 /** "Inferno 13–7": how a match is named everywhere. */
 export function matchTitle(match: Pick<Match, 'gameId' | 'mapId' | 'score'>): string {
   return `${mapName(match.gameId, match.mapId)} ${score(match.score.us, match.score.them)}`
 }
 
-/** The map's name; one the site does not know yet is named by its id: "old_town" reads "Old town". */
-/** "Round 17 · AK-47". */
-export function roundLine(play: Pick<Play, 'round' | 'weapon'>): string {
-  return dots(`Round ${play.round}`, play.weapon)
+/** A play inside its match: "Round 17" and "AK-47". */
+export function roundFacts(play: Pick<Play, 'round' | 'weapon'>): string[] {
+  return known(`Round ${play.round}`, play.weapon)
 }
 
+/** "FACEIT, 5 Dec": where a match was played and when, one phrase. */
+export function whereAndWhen(match: Pick<Match, 'gameId' | 'sourceId' | 'playedOn'>): string {
+  return `${sourceName(match.gameId, match.sourceId)}, ${shortDate(match.playedOn)}`
+}
+
+/** A match in two facts: "Inferno 13–7" and "FACEIT, 5 Dec". */
+export function matchFacts(match: Pick<Match, 'gameId' | 'mapId' | 'score' | 'sourceId' | 'playedOn'>): string[] {
+  return [matchTitle(match), whereAndWhen(match)]
+}
+
+/** The map's name; one the site does not know yet is named by its id: "old_town" reads "Old town". */
 export function mapName(gameId: string, mapId: string): string {
   const known = games.find(gameId)?.maps.find(mapId)?.name
   if (known) return known

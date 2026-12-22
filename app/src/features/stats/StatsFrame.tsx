@@ -22,7 +22,7 @@ const VIEWS = [
 ] as const
 
 interface StatsFrameProps {
-  /** The browser tab's title: "Stats", "Stats · Aim". */
+  /** The browser tab's title: "Stats", "Aim". */
   title: string
   children: ReactNode
 }
@@ -40,7 +40,10 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
   const player = session.player
   const matches = (overview.data?.matchIds ?? []).flatMap((id) => library.data?.matches.find((m) => m.id === id) ?? [])
   const days = [...new Set([matches.at(-1), matches[0]].flatMap((match) => (match ? shortDate(match.playedOn) : [])))]
-  const span = matches.length > 0 ? `${count(matches.length, 'match', 'matches')} · ${days.join(' to ')}` : undefined
+  const span =
+    matches.length > 0
+      ? `${count(matches.length, 'match', 'matches')} ${days.length > 1 ? `from ${days.join(' to ')}` : `on ${days.join('')}`}`
+      : undefined
 
   return (
     <div className={cx('page', styles.root)}>

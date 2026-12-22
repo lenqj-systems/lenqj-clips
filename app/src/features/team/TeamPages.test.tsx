@@ -43,7 +43,7 @@ describe('team', () => {
 
     expect(await screen.findByRole('heading', { name: 'mihu, you have 3 plays.' }, T)).toBeInTheDocument()
     expect(screen.getByText('From frostbyte’s demo of Inferno 13–7, 5 Dec.')).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('mihu’s plays · LENQJ'))
+    await waitFor(() => expect(document.title).toBe('mihu’s plays – LENQJ'))
     expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(3)
 
     await user.click(screen.getByRole('button', { name: 'Sign in with Steam' }))

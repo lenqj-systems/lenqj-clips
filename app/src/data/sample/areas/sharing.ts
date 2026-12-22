@@ -1,5 +1,5 @@
 import { autoPosts, destinations, platforms } from '../../../config/destinations'
-import { count, duration } from '../../../domain/format'
+import { count } from '../../../domain/format'
 import { mapName, matchTitle } from '../../../domain/library'
 import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard } from '../../../domain/sharing'
 import type { Creator, DownloadTarget, Match, Play } from '../../../domain/types'
@@ -120,15 +120,15 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
     return { id, kind: 'play', title: play.title, picture: play.picture, durationSec: play.durationSec, views: state.views, postedAt: state.postedAt }
   }
 
-  const meta = (id: string): string => {
+  const facts = (id: string): string[] => {
     const video = findVideo(id)
-    if (!video) return ''
+    if (!video) return []
     if (video.kind === 'montage') {
       const montage = video.match.montage
-      return montage ? `Montage · ${count(montage.playIds.length, 'play', 'plays')} · ${duration(montage.durationSec)}` : ''
+      return montage ? ['Montage', count(montage.playIds.length, 'play')] : []
     }
     const { play } = video
-    return `${mapName(play.gameId, play.mapId)}, round ${play.round} · ${play.weapon} · ${count(play.kills, 'kill', 'kills')}`
+    return [`${mapName(play.gameId, play.mapId)}, round ${play.round}`, play.weapon, count(play.kills, 'kill')]
   }
 
   const publicCount = (kind: DownloadTarget['kind']) => ctx.publicVideos.list().filter((v) => findVideo(v.id)?.kind === kind).length
@@ -264,7 +264,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       const signedIn = ctx.isSignedIn()
       const video: PublicVideo = {
         ...summary,
-        meta: meta(id),
+        facts: facts(id),
         rep: state.rep,
         // Every public video here is the sample player's own, and nobody gives +rep to themselves.
         repGiven: false,

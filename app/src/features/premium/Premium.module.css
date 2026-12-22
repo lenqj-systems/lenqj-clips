@@ -276,9 +276,11 @@
   line-height: 1;
 }
 
+/* Under the name: the team at its start, the rating at its end. */
 .introLine {
   display: flex;
-  gap: 0.3em; /* the same space on both sides of the dot */
+  justify-content: space-between;
+  gap: 1.4em;
   overflow: hidden;
   margin-top: 6px;
   color: var(--ink-soft);
@@ -539,6 +541,11 @@
 }
 
 .planLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
   margin-top: 14px;
   font-size: 16px;
   font-weight: 650;

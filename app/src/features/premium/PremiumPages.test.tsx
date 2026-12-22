@@ -8,7 +8,7 @@ describe('premium', () => {
   it('shows a visitor the plans and sends them to sign in for Premium', async () => {
     renderApp('/premium')
     expect(await screen.findByRole('heading', { name: 'Premium', level: 1 }, T)).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('Premium · LENQJ'))
+    await waitFor(() => expect(document.title).toBe('Premium – LENQJ'))
     const table = screen.getByRole('table', { name: 'Free and Premium' })
     expect(within(table).getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
       'Studio videos',
@@ -44,12 +44,12 @@ describe('premium', () => {
     const { user, adapter } = renderApp('/settings/plan', { signedIn: true })
     await adapter.plan.checkout('month')
     const card = await screen.findByRole('region', { name: 'Your plan' }, T)
-    expect(within(card).getByText('Premium · €4.99 a month')).toBeInTheDocument()
+    expect(within(card).getByText('€4.99 a month')).toBeInTheDocument()
     expect(within(card).getByText(/^Next payment on /)).toBeInTheDocument()
     expect(within(card).getByText('Card ending 4242')).toBeInTheDocument()
     expect(within(card).getByText('1 of 30 this month')).toBeInTheDocument()
 
-    await user.click(within(card).getByRole('button', { name: 'Switch to yearly · save €9.89' }))
+    await user.click(within(card).getByRole('button', { name: 'Switch to yearly and save €9.89' }))
     expect(await within(card).findByText(/^Yearly from .*: €49\.99 a year\.$/, undefined, T)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Stay on monthly' }))
     expect(await within(card).findByText(/^Next payment on /, undefined, T)).toBeInTheDocument()

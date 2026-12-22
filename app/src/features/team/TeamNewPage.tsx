@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { useAdapter } from '../../data/hooks'
-import { count } from '../../domain/format'
+import { count, known } from '../../domain/format'
 import {
   autoTag,
   cleanTag,
@@ -18,6 +18,7 @@ import { Missing } from '../../parts/Missing'
 import { Button, ButtonLink } from '../../ui/Button'
 import { useFailed } from '../../parts/useFailed'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -205,9 +206,7 @@ function Preview({ name, tag, people, you, record, phone = false }: PreviewProps
         {name ? <Crest tag={tag} size={phone ? 60 : 88} /> : <span aria-hidden="true" className={styles.crestEmpty} />}
         <div className={styles.previewName}>
           <p className={cx(styles.teamName, !name && styles.unnamed)}>{name || 'Team name'}</p>
-          <p className={cx(styles.previewSub, 'num')}>
-            {phone ? `${count(people.length, 'player')} · ${count(record.plays, 'play')} in 30 days` : count(people.length, 'player')}
-          </p>
+          <Facts facts={known(count(people.length, 'player'), phone && `${count(record.plays, 'play')} in 30 days`)} className={styles.previewSub} />
         </div>
       </div>
       {!phone && (

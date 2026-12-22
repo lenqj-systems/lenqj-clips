@@ -4,6 +4,7 @@ import { useUpload } from '../../app/upload'
 import { games } from '../../config/games'
 import { useLibrary } from '../../data/hooks'
 import type { PositionsMap, Side } from '../../domain/stats'
+import { amount, known, type Fact } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import type { GameId, Library } from '../../domain/types'
 import type { Player } from '../../domain/types'
@@ -11,6 +12,7 @@ import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { MapPlan, type MapMarker } from '../../ui/MapPlan'
 import { usePhone } from '../../ui/useMediaQuery'
 import { AreaList, type AreaRow } from './parts/AreaList'
@@ -96,7 +98,7 @@ export default function StatsPositionsPage() {
     )
   }
 
-  return <StatsFrame title="Stats · Positions">{body()}</StatsFrame>
+  return <StatsFrame title="Positions">{body()}</StatsFrame>
 }
 
 interface MapViewProps {
@@ -132,7 +134,6 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
   const picked = areas.find((area) => area.zoneId === zone) ?? order[0]?.area
   const top = Math.max(1, ...areas.map((area) => value(area.zoneId)))
   const total = areas.reduce((sum, area) => sum + value(area.zoneId), 0)
-  const sideLine = side === 'all' ? '' : ` · ${side} side`
   const sideText = side === 'all' ? '' : `, ${side} side`
   const noun = kind === 'kill' ? 'kills' : 'deaths'
 
@@ -176,7 +177,7 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
           <p className={cx(styles.legend, 'num')}>
             <span aria-hidden="true" className={cx(styles.key, kind === 'death' && styles.keyDeath)} />
             {total} {noun} on {name}
-            {sideLine}
+            {sideText}
           </p>
         </section>
         <section aria-labelledby="stats-areas" className={cx(panel.panel, styles.areas)}>
@@ -192,11 +193,15 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
       </div>
       {picked && (
         <section aria-labelledby="stats-zone" className={styles.zone}>
-          <TitleLine
-            id="stats-zone"
-            title={picked.name}
-            line={`${pickedCount?.kills ?? 0} kills · ${pickedCount?.deaths ?? 0} deaths${sideLine}`}
-          />
+          <TitleLine id="stats-zone" title={picked.name}>
+            <Facts
+              facts={known<Fact>(
+                amount(pickedCount?.kills ?? 0, 'kill'),
+                amount(pickedCount?.deaths ?? 0, 'death'),
+                side !== 'all' && `${side} side`,
+              )}
+            />
+          </TitleLine>
           {plays.length > 0 ? (
             <div className={styles.zoneGrid}>
               <PlayGrid
@@ -204,9 +209,9 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
                 library={library}
                 player={player}
                 label={`Plays from ${picked.name}`}
-                meta={(play) => {
+                facts={(play) => {
                   const match = library.matches.find((m) => m.id === play.matchId)
-                  return `${match ? `${matchTitle(match)} · ` : ''}Round ${play.round}`
+                  return known(match && matchTitle(match), `Round ${play.round}`)
                 }}
               />
             </div>

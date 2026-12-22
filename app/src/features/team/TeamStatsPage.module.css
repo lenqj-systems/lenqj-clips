@@ -117,7 +117,7 @@
 
 .rateRow {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) 128px;
+  grid-template-columns: 132px minmax(0, 1fr) 40px 76px;
   gap: 16px;
   align-items: center;
   min-height: 42px;
@@ -222,25 +222,22 @@
   }
 
   .mapRow {
-    grid-template-columns: 104px minmax(0, 1fr) 84px;
+    grid-template-columns: 108px minmax(0, 1fr) 40px 32px;
     gap: 12px;
     min-height: 60px;
-  }
-
-  .mapRow > :last-child {
-    text-align: right;
   }
 
   .rowLabel {
     font-size: 15px;
   }
 
-  .rowSub {
+  .rowSides {
+    column-gap: 12px;
     font-size: 12px;
   }
 
   .rateRow {
-    grid-template-columns: 96px minmax(0, 1fr) 106px;
+    grid-template-columns: 96px minmax(0, 1fr) 36px 68px;
     gap: 10px;
   }
 

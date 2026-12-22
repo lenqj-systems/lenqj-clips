@@ -83,7 +83,7 @@ export function AllPlays({ library, player }: { library: Library; player: Player
             <li key={play.id}>
               <PlayCard
                 play={play}
-                meta={`${mapName(play.gameId, play.mapId)} · Round ${play.round}`}
+                facts={[mapName(play.gameId, play.mapId), `Round ${play.round}`]}
                 onOpen={() => watch(index)}
               />
             </li>

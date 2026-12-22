@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment } from 'react'
 import type { Picture } from '../domain/types'
 import { cx } from './cx'
 import styles from './LowerThird.module.css'
@@ -8,7 +8,8 @@ interface LowerThirdProps {
   name: string
   avatar?: Picture | undefined
   title: string
-  meta: ReactNode
+  /** Under the title, each in a cell of its own: "Round 17", "AK-47", "5 kills in 21 seconds". */
+  facts?: readonly string[]
   size?: 'lg' | 'md'
   /** Wipe in when it appears (the system's one authored motion). */
   animate?: boolean
@@ -18,10 +19,10 @@ interface LowerThirdProps {
 }
 
 /** Your name in the red band and the play's title on the plate, the way a broadcast shows a replay. */
-export function LowerThird({ name, avatar, title, meta, size = 'lg', animate = true, as: Title = 'p', className }: LowerThirdProps) {
+export function LowerThird({ name, avatar, title, facts = [], size = 'lg', animate = true, as: Title = 'p', className }: LowerThirdProps) {
   const avatarSize = size === 'lg' ? 26 : 24
   return (
-    <div className={cx(styles.lt, size === 'md' && styles.md, animate && styles.animate, className)}>
+    <div className={cx(styles.lt, size === 'md' && styles.md, facts.length === 0 && styles.bare, animate && styles.animate, className)}>
       <span className={styles.name}>
         <Avatar name={name} picture={avatar} size={avatarSize} radius={6} />
         <span className={styles.nameText}>{name}</span>
@@ -29,7 +30,16 @@ export function LowerThird({ name, avatar, title, meta, size = 'lg', animate = t
       <span className={styles.plate}>
         <Title className={styles.title}>{title}</Title>
       </span>
-      <span className={styles.meta}>{meta}</span>
+      {facts.length > 0 && (
+        <span className={cx(styles.facts, 'num')}>
+          {facts.map((fact, index) => (
+            <Fragment key={index}>
+              {index > 0 && <span className="visually-hidden">, </span>}
+              <span className={styles.fact}>{fact}</span>
+            </Fragment>
+          ))}
+        </span>
+      )}
       <span aria-hidden="true" className={styles.hook} />
     </div>
   )

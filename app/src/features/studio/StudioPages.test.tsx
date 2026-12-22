@@ -21,7 +21,7 @@ describe('studio', () => {
   it('lists the edits, the free videos left and the other parts of Studio', async () => {
     const { user, location } = open('/studio')
     expect(await screen.findByRole('heading', { name: 'Studio', level: 1 }, T)).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('Studio · LENQJ'))
+    await waitFor(() => expect(document.title).toBe('Studio – LENQJ'))
     const edits = await screen.findByRole('list', { name: 'Edits' }, T)
     expect(within(edits).getAllByRole('link')).toHaveLength(6)
     expect(await screen.findByText('2 of 3 free videos left this month', undefined, T)).toBeInTheDocument()

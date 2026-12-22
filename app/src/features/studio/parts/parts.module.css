@@ -52,6 +52,12 @@
   padding: 28px 0 28px;
 }
 
+/* Under the title: what the page is about. */
+.headFacts {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .headRow {
   display: flex;
   align-items: flex-end;
@@ -350,12 +356,13 @@
   min-width: 0;
 }
 
+/* The title takes a second line before it loses a word. */
 .rowTitle {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 
 .rowMeta {
@@ -364,6 +371,12 @@
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The same line with more than one thing to say. */
+.rowFacts {
+  gap: 1px 14px;
+  font-size: 12px;
 }
 
 .thumb {

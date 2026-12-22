@@ -18,9 +18,9 @@ export interface ViewerItem {
   picture: Picture
   video?: VideoFiles | undefined
   durationSec: number
-  /** The broadcast band on the video. */
-  band: { name: string; avatar?: Picture | undefined; meta: string }
-  /** The line under the video: where it comes from. */
-  line: string
+  /** The broadcast band on the video: who, and what else there is to say, a cell each. */
+  band: { name: string; avatar?: Picture | undefined; facts: readonly string[] }
+  /** Under the video: where it comes from. */
+  facts: readonly string[]
   actions: ViewerActions
 }

@@ -11,6 +11,7 @@ import type { Library } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
 import { useSwitch } from '../../parts/useSwitch'
 import { Button } from '../../ui/Button'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Picture } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -239,9 +240,7 @@ function Linked({ provider, connect, connection, library, arm, onChange }: Linke
         <span className={styles.latestTitle}>
           Latest: <span className={styles.nowrap}>{matchTitle(latest)}</span>
         </span>
-        <span className={`${styles.latestLine} num`}>
-          {shortDate(latest.playedOn)} · {count(latest.playIds.length, 'play', 'plays')}
-        </span>
+        <Facts facts={[count(latest.playIds.length, 'play'), shortDate(latest.playedOn)]} className={styles.latestLine} />
       </span>
     </>
   )

@@ -77,9 +77,7 @@
   margin-inline: auto;
 }
 
-.line {
-  min-width: 0;
-  color: var(--ink-soft);
+.facts {
   font-size: 14px;
 }
 

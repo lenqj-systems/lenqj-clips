@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
 import { won } from '../../../domain/stats'
 import { shortDate, score } from '../../../domain/format'
-import { matchTitle, sourceName } from '../../../domain/library'
+import { matchTitle, sourceName, whereAndWhen } from '../../../domain/library'
 import type { Match } from '../../../domain/types'
 import { Button } from '../../../ui/Button'
 import { cx } from '../../../ui/cx'
@@ -30,6 +30,7 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
           <div aria-hidden="true" className={styles.columns}>
             <span />
             <span>Match</span>
+            <span className={styles.right}>Date</span>
             <span className={styles.right}>K–D</span>
             <span className={styles.right}>ADR</span>
             <span className={styles.right}>Rating</span>
@@ -40,7 +41,6 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
           {shown.map((match) => {
             const win = won(match)
             const title = matchTitle(match)
-            const meta = `${shortDate(match.playedOn)} · ${sourceName(match.gameId, match.sourceId)}`
             const kd = score(match.stats.kills, match.stats.deaths)
             const rating = match.stats.rating?.toFixed(2) ?? '—'
             return (
@@ -48,14 +48,14 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
                 <Link
                   to={pathTo('stats-match', { matchId: match.id }) ?? '#'}
                   className={styles.match}
-                  aria-label={`${title}, ${meta}, ${kd} kills and deaths, rating ${rating}, ${win ? 'win' : 'loss'}. Open the match`}
+                  aria-label={`${title}, ${whereAndWhen(match)}, ${kd} kills and deaths, rating ${rating}, ${win ? 'win' : 'loss'}. Open the match`}
                 >
                   <Frame ratio="16 / 9" radius={phone ? 7 : 9} className={styles.cover}>
                     <Picture picture={match.picture} alt="" />
                   </Frame>
                   <span className={styles.matchTitle}>
                     <strong>{title}</strong>
-                    <span>{meta}</span>
+                    <span>{phone ? whereAndWhen(match) : sourceName(match.gameId, match.sourceId)}</span>
                   </span>
                   {phone ? (
                     <span className={cx(styles.phoneFigures, 'num')}>
@@ -64,6 +64,7 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
                     </span>
                   ) : (
                     <>
+                      <span className={cx(styles.cell, styles.date, 'num')}>{shortDate(match.playedOn)}</span>
                       <span className={cx(styles.cell, 'num')}>{kd}</span>
                       <span className={cx(styles.cell, 'num')}>{match.stats.adr ?? '—'}</span>
                       <span className={cx(styles.cell, styles.strong, 'num')}>{rating}</span>

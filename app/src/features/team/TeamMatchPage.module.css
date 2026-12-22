@@ -89,7 +89,6 @@
 }
 
 .facts {
-  color: var(--ink-soft);
   font-size: 15px;
 }
 
@@ -146,8 +145,7 @@
 .factsPhone {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--ink-soft);
+  gap: 14px;
   font-size: 14px;
 }
 
@@ -226,6 +224,11 @@
   justify-content: space-between;
   color: var(--ink-soft);
   font-size: 13px;
+}
+
+.halfSide {
+  margin-left: 6px;
+  color: var(--ink-muted);
 }
 
 .rounds {
@@ -433,6 +436,11 @@
 
   .halves {
     flex-direction: column;
+  }
+
+  /* Room for "Deagle", the longest of them. */
+  .tag {
+    padding-inline: 2px;
   }
 
   /* Stacked halves keep twelve rounds a row, so a round is the same size in each. */

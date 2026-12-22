@@ -13,6 +13,8 @@ export default defineConfig({
     // Not the clock of the server: a time shown as if the player lived in UTC then fails a test.
     env: { TZ: 'Europe/Bucharest' },
     setupFiles: ['./src/test/setup.ts'],
+    // The tests wait up to five seconds for something to show; one has to outlast that to say what is missing.
+    testTimeout: 15_000,
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,

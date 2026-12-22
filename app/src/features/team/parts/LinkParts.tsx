@@ -31,13 +31,14 @@ export function SignInButtons({ busy, onSignIn, note }: { busy: ProviderId | nul
 export function LinkPlays({
   plays,
   label,
-  meta,
+  facts,
   onOpen,
   className,
 }: {
   plays: readonly TeamPlay[]
   label: string
-  meta: (play: TeamPlay) => string
+  /** Under each card: "Round 17" and "AK-47". */
+  facts: (play: TeamPlay) => readonly string[]
   onOpen: (index: number) => void
   className?: string
 }) {
@@ -46,7 +47,7 @@ export function LinkPlays({
     <ul className={cx(styles.plays, className)} aria-label={label}>
       {plays.map((play, index) => (
         <li key={play.id}>
-          <PlayCard play={play} meta={meta(play)} onOpen={() => onOpen(index)} />
+          <PlayCard play={play} facts={facts(play)} onOpen={() => onOpen(index)} />
         </li>
       ))}
     </ul>

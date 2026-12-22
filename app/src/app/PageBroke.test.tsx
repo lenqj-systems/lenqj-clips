@@ -14,9 +14,9 @@ it('says so when a page breaks, and leaves the way to the others', async () => {
   const { user } = renderApp('/community', { signedIn: true })
   expect(await screen.findByRole('heading', { name: 'This page didn’t load.' }, { timeout: 5000 })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
-  expect(document.title).toBe('Didn’t load · LENQJ')
+  expect(document.title).toBe('Didn’t load – LENQJ')
 
   await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: /My plays/ }))
   expect(await screen.findByRole('heading', { name: 'My plays', level: 1 }, { timeout: 5000 })).toBeInTheDocument()
-  expect(document.title).toBe('My plays · LENQJ')
+  expect(document.title).toBe('My plays – LENQJ')
 })

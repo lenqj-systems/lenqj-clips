@@ -1,11 +1,13 @@
 import { useId, useState } from 'react'
-import { count, dots, duration, shortDate } from '../../domain/format'
-import { matchTitle, sourceName } from '../../domain/library'
+import { count, shortDate } from '../../domain/format'
+import { matchTitle, sourceName, whereAndWhen } from '../../domain/library'
 import type { Match, Play, Player } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Frame, Picture } from '../../ui/Picture'
+import { usePhone } from '../../ui/useMediaQuery'
 import { MatchDetails } from './MatchDetails'
 import styles from './PlaysPage.module.css'
 import { useMarkSeen } from './useMarkSeen'
@@ -63,9 +65,10 @@ interface DemoRowProps {
 
 function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProps) {
   const panelId = useId()
-  const meta = dots(sourceName(match.gameId, match.sourceId), shortDate(match.playedOn), match.uploadedBy && `from ${match.uploadedBy}`)
+  const phone = usePhone()
+  const { uploadedBy: from } = match
   const plays = match.playIds.length ? count(match.playIds.length, 'play') : 'No plays'
-  const summary = dots(plays, match.montage && `montage ${duration(match.montage.durationSec)}`)
+  const source = sourceName(match.gameId, match.sourceId)
 
   return (
     <li className={cx(styles.demo, open && styles.demoOpen)}>
@@ -76,10 +79,25 @@ function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProp
           </Frame>
           <span className={styles.demoText}>
             <span className={styles.demoTitle}>{matchTitle(match)}</span>
-            <span className={cx(styles.demoMeta, 'num')}>{meta}</span>
-            <span className={cx(styles.demoSummary, styles.phoneOnly, 'num')}>{summary}</span>
+            <span className="visually-hidden">, </span>
+            {phone ? (
+              <Facts
+                facts={[from ? `From ${from}, ${shortDate(match.playedOn)}` : whereAndWhen(match), plays]}
+                layout="ends"
+                className={styles.demoMeta}
+              />
+            ) : (
+              <span className={styles.demoMeta}>{from ? `${source}, from ${from}` : source}</span>
+            )}
           </span>
-          <span className={cx(styles.demoSummary, styles.wideOnly, 'num')}>{summary}</span>
+          {!phone && (
+            <>
+              <span className="visually-hidden">, </span>
+              <span className={cx(styles.demoCell, 'num')}>{shortDate(match.playedOn)}</span>
+              <span className="visually-hidden">, </span>
+              <span className={cx(styles.demoCell, 'num')}>{plays}</span>
+            </>
+          )}
           <span aria-hidden="true" className={styles.chevron}>
             <Icon name={open ? 'up' : 'down'} size={18} />
           </span>

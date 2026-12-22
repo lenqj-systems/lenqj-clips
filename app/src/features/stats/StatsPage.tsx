@@ -2,7 +2,7 @@ import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { useLibrary } from '../../data/hooks'
 import { measureOf } from '../../domain/stats'
-import { shortDate } from '../../domain/format'
+import { count, score, shortDate } from '../../domain/format'
 import { mapName, matchTitle } from '../../domain/library'
 import type { Match } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
@@ -65,10 +65,9 @@ export default function StatsPage() {
         <div className={`${overviewStyles.row} ${styles.second}`}>
           <BarList
             id="stats-maps"
-            title="Maps"
+            title="Wins by map"
             half
             nameWidth="110px"
-            figureWidth="112px"
             phoneNameWidth="84px"
             rows={data.maps.map((map) => {
               const share = map.won / map.matches
@@ -77,18 +76,11 @@ export default function StatsPage() {
                 name: (
                   <>
                     {mapName(game, map.mapId)}
-                    <small className="num">
-                      {map.matches} {map.matches === 1 ? 'match' : 'matches'}
-                    </small>
+                    <small className="num">{count(map.matches, 'match', 'matches')}</small>
                   </>
                 ),
                 share,
-                figure: (
-                  <>
-                    <b>{Math.round(share * 100)}%</b>
-                    {phone ? '' : ' won'} · {map.won}–{map.lost}
-                  </>
-                ),
+                figures: [`${Math.round(share * 100)}%`, score(map.won, map.lost)],
               }
             })}
           />
@@ -96,17 +88,12 @@ export default function StatsPage() {
             id="stats-weapons"
             title="Kills by weapon"
             nameWidth="140px"
-            figureWidth="92px"
             phoneNameWidth="96px"
             rows={data.weapons.map((weapon) => ({
               key: weapon.weapon,
               name: weapon.weapon,
               share: weapon.kills / topKills,
-              figure: (
-                <>
-                  <b>{Math.round((weapon.kills / allKills) * 100)}%</b> · {weapon.kills}
-                </>
-              ),
+              figures: [`${Math.round((weapon.kills / allKills) * 100)}%`, String(weapon.kills)],
             }))}
           />
         </div>
@@ -121,9 +108,9 @@ export default function StatsPage() {
               library={lib}
               player={session.player}
               label="Best plays"
-              meta={(play) => {
+              facts={(play) => {
                 const match = matchOf.get(play.matchId)
-                return match ? `${matchTitle(match)} · ${shortDate(match.playedOn)}` : mapName(play.gameId, play.mapId)
+                return match ? [matchTitle(match), shortDate(match.playedOn)] : [mapName(play.gameId, play.mapId)]
               }}
             />
           </Section>

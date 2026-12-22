@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { amount } from '../../../domain/format'
 import type { Person } from '../../../domain/social'
 import { FollowButton } from '../../../parts/FollowButton'
 import { cx } from '../../../ui/cx'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Avatar } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
@@ -9,8 +11,6 @@ import styles from './PersonHeader.module.css'
 
 interface PersonHeaderProps {
   person: Person
-  /** "268K followers · 6 clips · 1 video". */
-  line: string
   /** The weeks and challenges won, as chips with a tick. */
   wins?: readonly string[]
   /** The signed-in player's own page: no Follow. */
@@ -19,8 +19,8 @@ interface PersonHeaderProps {
   aside?: ReactNode
 }
 
-/** The top of a public page: the portrait, the name at size, one line, the wins and Follow. */
-export function PersonHeader({ person, line, wins = [], self = false, aside }: PersonHeaderProps) {
+/** The top of a public page: the portrait, the name at size, how many follow, the wins and Follow. */
+export function PersonHeader({ person, wins = [], self = false, aside }: PersonHeaderProps) {
   const phone = usePhone()
   return (
     <div className={cx(styles.top, aside !== undefined && styles.withAside)}>
@@ -28,7 +28,7 @@ export function PersonHeader({ person, line, wins = [], self = false, aside }: P
         <Avatar name={person.name} picture={person.avatar} size={phone ? 92 : 152} radius={phone ? 20 : 30} className={styles.portrait} />
         <div className={styles.text}>
           <h1 className={styles.name}>{person.name}</h1>
-          <p className={cx(styles.line, 'num')}>{line}</p>
+          <Facts facts={[amount(person.followers, 'follower')]} className={styles.followers} />
         </div>
         {(wins.length > 0 || !self) && (
           <div className={styles.more}>

@@ -38,7 +38,15 @@
 .buttons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
+}
+
+/* When it was made, at the far end of what can be done with it. */
+.made {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 14px;
 }
 
 .waiting {
@@ -82,7 +90,6 @@
 }
 
 .smallMeta {
-  color: var(--ink-muted);
   font-size: 13px;
 }
 
@@ -166,7 +173,6 @@
 }
 
 .memberSub {
-  color: var(--ink-muted);
   font-size: 14px;
 }
 
@@ -286,7 +292,7 @@
 
 .matchRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px 250px 70px;
+  grid-template-columns: minmax(0, 1fr) 72px 210px 240px 64px;
   gap: 24px;
   align-items: center;
   min-height: 74px;
@@ -355,10 +361,12 @@ a.matchRow:focus-visible .matchTitle {
 }
 
 .matchMeta {
-  overflow: hidden;
-  color: var(--ink-muted);
   font-size: 13px;
-  text-overflow: ellipsis;
+}
+
+.date {
+  color: var(--ink-soft);
+  font-size: 15px;
   white-space: nowrap;
 }
 
@@ -399,7 +407,15 @@ a.matchRow:focus-visible .matchTitle {
   }
 
   .matchRow {
-    grid-template-columns: minmax(0, 1fr) 190px 220px 70px;
+    grid-template-columns: minmax(0, 1fr) 64px 180px 214px 60px;
+    gap: 20px;
+  }
+}
+
+/* The date is in the line under the title from here on. */
+@media (max-width: 1000px) {
+  .matchRow {
+    grid-template-columns: minmax(0, 1fr) 160px 214px 60px;
   }
 }
 

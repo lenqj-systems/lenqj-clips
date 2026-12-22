@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { pathTo, signInPath } from '../app/features'
 import { useSessionState } from '../app/session'
 import { useHashScroll } from '../app/useHashScroll'
-import { ago, count, dots, followers, postedAgo, views } from '../domain/format'
+import { ago, count, followers, postedAgo, views } from '../domain/format'
 import type { Comment } from '../domain/social'
 import type { Clip, Creator } from '../domain/types'
 import { ButtonLink } from '../ui/Button'
 import { CopyLinkButton } from '../ui/CopyLinkButton'
 import { cx } from '../ui/cx'
+import { Facts } from '../ui/Facts'
 import { Keyline } from '../ui/Keyline'
 import { Avatar } from '../ui/Picture'
 import { usePhone } from '../ui/useMediaQuery'
@@ -22,8 +23,8 @@ import { VideoStage } from './VideoStage'
 
 interface VideoPageProps {
   video: Pick<Clip, 'id' | 'title' | 'picture' | 'video' | 'durationSec' | 'views' | 'rep' | 'postedAt' | 'creator'> & {
-    /** The line on the video itself: "Inferno, round 17 · AK-47 · 5 kills". */
-    meta: string
+    /** On the band over the video itself: "Inferno, round 17", "AK-47", "5 kills". */
+    facts: readonly string[]
   }
   /** Whether the player gave their +rep. */
   repGiven: boolean
@@ -53,7 +54,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
       video={video.video}
       picture={video.picture}
       durationSec={video.durationSec}
-      band={{ name: creator.name, avatar: creator.avatar, title: video.title, meta: video.meta }}
+      band={{ name: creator.name, avatar: creator.avatar, title: video.title, facts: video.facts }}
       playAt="corner"
       viewOf={mine ? undefined : video.id}
       className={cx(styles.stage, framed && styles.framed)}
@@ -67,7 +68,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
 
         <header className={styles.head}>
           <h1 className={cx(styles.title, 't-headline')}>{video.title}</h1>
-          <p className={cx(styles.line, 'num')}>{dots(views(video.views), postedAgo(video.postedAt, now))}</p>
+          <Facts facts={[views(video.views), postedAgo(video.postedAt, now)]} className={styles.facts} />
         </header>
 
         <div className={styles.by}>
@@ -105,7 +106,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
                     <li key={other.id}>
                       <VideoRow
                         title={other.title}
-                        meta={dots(views(other.views), ago(other.postedAt, now))}
+                        facts={[views(other.views), ago(other.postedAt, now)]}
                         picture={other.picture}
                         durationSec={other.durationSec}
                         own={mine}

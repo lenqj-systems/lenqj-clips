@@ -1,31 +1,21 @@
 /** How the community's numbers, times and wins read. */
 import { games } from '../../config/games'
-import { compact, count, dots, followers, views } from '../../domain/format'
-import { mapName } from '../../domain/library'
+import { known, rep, views } from '../../domain/format'
 import type { Win } from '../../domain/social'
 import type { Clip, GameId, PlayKindId } from '../../domain/types'
+import { place } from '../../viewer/items'
 
 const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
 
-/** A clip's map, or nothing when its picture shows no map we can name. */
-export function place(clip: Pick<Clip, 'gameId' | 'mapId'>): string | undefined {
-  return clip.mapId ? mapName(clip.gameId, clip.mapId) : undefined
+/** "61.2K +rep" and "Nuke": what a clip got, and its map. */
+export function repFacts(clip: Clip): string[] {
+  return known(rep(clip.rep), place(clip))
 }
 
-/** "61.2K +rep · Nuke": a clip's +rep and then its map. */
-export function repLine(clip: Clip): string {
-  return dots(`${compact(clip.rep)} +rep`, place(clip))
-}
-
-/** "880K views · 24.8K +rep": a video on a public page. */
-export function viewsAndRep(clip: Clip): string {
-  return dots(views(clip.views), `${compact(clip.rep)} +rep`)
-}
-
-/** "kr4ken · Nuke": who made a ranked clip and where. */
-export function byLine(clip: Clip): string {
-  return dots(clip.creator.name, place(clip))
+/** "880K views" and "24.8K +rep": a video on a public page. */
+export function viewsAndRep(clip: Clip): string[] {
+  return [views(clip.views), rep(clip.rep)]
 }
 
 /** "3 days left", "1 day left", "5 h left", "Ends soon". */
@@ -50,9 +40,4 @@ export function kindPlural(gameId: GameId, kind: PlayKindId): string {
 export function winLabel(win: Win): string {
   const times = win.times > 1 ? ` ×${win.times}` : ''
   return win.kind === 'week' ? `${kindLabel(win.gameId, win.playKind)} of the week${times}` : `Won ${win.title}${times}`
-}
-
-/** "268K followers · 6 clips · 1 video": who they are in one line; counts at zero are left out. */
-export function personLine(followerCount: number, counts: readonly (readonly [number, string])[]): string {
-  return dots(followers(followerCount), ...counts.map(([n, noun]) => n > 0 && count(n, noun)))
 }

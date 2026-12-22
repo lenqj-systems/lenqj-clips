@@ -1,8 +1,7 @@
-import { count, shortDate } from '../../domain/format'
-import { mapName, matchTitle, sourceName } from '../../domain/library'
-import type { MatchFacts, TeamPlay } from '../../domain/team'
+import { count, known } from '../../domain/format'
+import type { TeamPlay } from '../../domain/team'
 import type { Picture } from '../../domain/types'
-import { killLine } from '../../viewer/items'
+import { playFacts } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
 
 /**
@@ -58,24 +57,15 @@ export function readWatchKey(key: string): WatchRef | undefined {
   return undefined
 }
 
-/** "Inferno 13–7 · FACEIT · 5 Dec", from a match a link page carries. */
-export function factsLine(match: MatchFacts): string {
-  return `${matchTitle(match)} · ${sourceName(match.gameId, match.sourceId)} · ${shortDate(match.playedOn)}`
-}
-
 /** A play by someone else (or by a teammate on their own link page), to watch. */
-export function watchPlayItem(play: TeamPlay, line: string, context: WatchContext, avatar?: Picture): ViewerItem {
+export function watchPlayItem(play: TeamPlay, facts: readonly string[], context: WatchContext, avatar?: Picture): ViewerItem {
   return {
     key: watchKey({ what: 'play', context, playId: play.id }),
     title: play.title,
     picture: play.picture,
     durationSec: play.durationSec,
-    band: {
-      name: play.by,
-      avatar,
-      meta: `${mapName(play.gameId, play.mapId)}, round ${play.round} · ${play.weapon} · ${killLine(play)}`,
-    },
-    line,
+    band: { name: play.by, avatar, facts: playFacts(play) },
+    facts,
     actions: { kind: 'watch' },
   }
 }
@@ -91,19 +81,23 @@ interface MontageVideo {
   avatar?: Picture | undefined
   /** How many players are in it; left out for one player's own montage. */
   players?: number
-  line: string
+  /** Under the video: where it comes from. */
+  facts: readonly string[]
 }
 
 /** A montage cut from the team's plays (or a teammate's own), to watch. */
 export function watchMontageItem(video: MontageVideo, context: WatchContext): ViewerItem {
-  const parts = [count(video.playCount, 'play', 'plays'), ...(video.players ? [count(video.players, 'player', 'players')] : []), 'cut to music']
   return {
     key: watchKey({ what: 'montage', context, montageId: video.id }),
     title: video.title,
     picture: video.picture,
     durationSec: video.durationSec,
-    band: { name: video.name, avatar: video.avatar, meta: parts.join(' · ') },
-    line: video.line,
+    band: {
+      name: video.name,
+      avatar: video.avatar,
+      facts: known(count(video.playCount, 'play'), video.players !== undefined && count(video.players, 'player')),
+    },
+    facts: video.facts,
     actions: { kind: 'watch' },
   }
 }

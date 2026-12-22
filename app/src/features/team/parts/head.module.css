@@ -23,7 +23,7 @@
   min-width: 0;
 }
 
-.title p {
+.record {
   font-size: 15px;
 }
 
@@ -141,8 +141,8 @@
     gap: 6px;
   }
 
-  .title p {
-    font-size: 13px;
+  .record {
+    font-size: 14px;
   }
 
   .nav {

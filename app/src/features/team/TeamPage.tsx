@@ -6,7 +6,7 @@ import { useSessionState } from '../../app/session'
 import { useUpload } from '../../app/upload'
 import { destinations } from '../../config/destinations'
 import { useAdapter } from '../../data/hooks'
-import { count, duration, shortDate } from '../../domain/format'
+import { amount, count, duration, shortDate, type Fact } from '../../domain/format'
 import { mapName, matchTitle, sourceName } from '../../domain/library'
 import {
   bestPlayer,
@@ -28,15 +28,16 @@ import { PostButton } from '../../parts/PostButton'
 import { postedLine } from '../../parts/usePosted'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { LowerThird } from '../../ui/LowerThird'
 import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { Section } from '../../ui/Section'
-import { usePhone } from '../../ui/useMediaQuery'
+import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useCopiedLinks, useTeam, useTeamPosted } from './hooks'
 import { NoTeam } from './parts/NoTeam'
-import { madeLine, montageMeta, montagePeople, teamMontageItem } from './montage'
+import { madeLine, montageFacts, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Faces } from './parts/Faces'
@@ -108,8 +109,17 @@ function Montages({ team }: { team: Team }) {
               onOpen={() => open(first)}
               cutting={first.status === 'cutting'}
               eager
-              band={phone ? undefined : <LowerThird name={team.name} title={first.title} meta={montageMeta(first)} animate={false} />}
-              caption={phone ? { title: first.title, meta: montageMeta(first) } : undefined}
+              band={
+                phone ? undefined : (
+                  <LowerThird
+                    name={team.name}
+                    title={first.title}
+                    facts={[count(first.playIds.length, 'play'), count(first.players.length, 'player')]}
+                    animate={false}
+                  />
+                )
+              }
+              caption={phone ? { title: first.title, facts: montageFacts(first) } : undefined}
             />
             <LeadActions team={team} montage={first} />
           </div>
@@ -130,7 +140,7 @@ function Montages({ team }: { team: Team }) {
                   />
                   <span className={styles.smallText}>
                     <span className={styles.smallTitle}>{montage.title}</span>
-                    <span className={cx(styles.smallMeta, 'num')}>{montageMeta(montage)}</span>
+                    <Facts facts={montageFacts(montage)} layout="ends" className={styles.smallMeta} />
                   </span>
                 </li>
               ))}
@@ -144,6 +154,7 @@ function Montages({ team }: { team: Team }) {
 
 function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
   const adapter = useAdapter()
+  const phone = usePhone()
   const { markCopied, isCopied } = useCopiedLinks()
   const [posted, toggle] = useTeamPosted(montage.id, montage.posted, (id, next) => adapter.team.setTeamMontagePosted(id, next))
 
@@ -163,6 +174,7 @@ function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
         ) : (
           <PostButton posted={posted} onToggle={toggle} />
         )}
+        {!phone && <span className={styles.made}>{madeLine(montage)}</span>}
       </div>
       {invited.length > 0 ? (
         <div className={styles.waiting}>
@@ -197,8 +209,8 @@ function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
       <ul className={styles.members}>
         {team.members.map((member) => {
           const line = summary.players.find((player) => player.name === member.name)
-          const sub = line ? `${decimal(line.rating)} rating · ${count(line.plays, 'play')}` : 'No matches yet'
-          const body = <MemberBody member={member} sub={sub} />
+          const facts: Fact[] = line ? [[decimal(line.rating), 'rating'], amount(line.plays, 'play')] : ['No matches yet']
+          const body = <MemberBody member={member} facts={facts} />
           const code = member.inviteCode
           if (member.status === 'invited') {
             return (
@@ -229,7 +241,7 @@ function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
   )
 }
 
-function MemberBody({ member, sub }: { member: TeamMember; sub: string }) {
+function MemberBody({ member, facts }: { member: TeamMember; facts: readonly Fact[] }) {
   return (
     <>
       <Avatar name={member.name} picture={member.avatar} size={48} className={cx(member.you && styles.ring)} />
@@ -239,7 +251,7 @@ function MemberBody({ member, sub }: { member: TeamMember; sub: string }) {
           {member.you && <YouTag />}
           {member.status === 'invited' && <InvitedTag />}
         </span>
-        <span className={cx(styles.memberSub, 'num')}>{sub}</span>
+        <Facts facts={facts} className={styles.memberSub} />
       </span>
     </>
   )
@@ -309,6 +321,8 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
 function Matches({ team }: { team: Team }) {
   const upload = useUpload()
   const phone = usePhone()
+  // Without room for a column of its own, the date goes with where the match was played.
+  const dated = !useNarrow()
   const [all, setAll] = useState(false)
   const shown = all ? team.matches : team.matches.slice(0, MATCHES_SHOWN)
   const order = team.members.map((member) => member.name)
@@ -332,6 +346,7 @@ function Matches({ team }: { team: Team }) {
             {!phone && (
               <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
                 <span className={styles.colMatch}>Match</span>
+                {dated && <span>Date</span>}
                 <span>Best player</span>
                 <span>Plays</span>
                 <span className={styles.colResult}>Result</span>
@@ -340,7 +355,7 @@ function Matches({ team }: { team: Team }) {
             <ul className={styles.matchList}>
               {shown.map((match) => (
                 <li key={match.matchId}>
-                  <MatchRow team={team} match={match} order={order} phone={phone} />
+                  <MatchRow team={team} match={match} order={order} phone={phone} dated={dated} />
                 </li>
               ))}
             </ul>
@@ -358,13 +373,22 @@ function Matches({ team }: { team: Team }) {
   )
 }
 
-function matchFacts(match: TeamMatch): string {
+/** "Scrim vs Copper Line", or "FACEIT" when nobody knows the other team. */
+function against(match: TeamMatch): string {
   const source = sourceName(match.gameId, match.sourceId)
-  const date = shortDate(match.playedOn)
-  return match.opponent ? `vs ${match.opponent.name} · ${source} · ${date}` : `${source} · ${date}`
+  return match.opponent ? `${source} vs ${match.opponent.name}` : source
 }
 
-function MatchRow({ team, match, order, phone }: { team: Team; match: TeamMatch; order: readonly string[]; phone: boolean }) {
+interface MatchRowProps {
+  team: Team
+  match: TeamMatch
+  order: readonly string[]
+  phone: boolean
+  /** The date has a column of its own. */
+  dated: boolean
+}
+
+function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
   const best = bestPlayer(match, order)
   const bestMember = best ? team.members.find((member) => member.name === best.name) : undefined
   const bestName = bestMember?.you ? 'You' : (best?.name ?? '')
@@ -374,9 +398,11 @@ function MatchRow({ team, match, order, phone }: { team: Team; match: TeamMatch;
   })
   const plays = count(match.plays.length, 'play')
   const title = matchTitle(match)
-  const facts = matchFacts(match)
+  const date = shortDate(match.playedOn)
   const won = match.score.us > match.score.them
-  const label = [`${title}, ${facts}`, best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '', plays, won ? 'Win' : 'Loss']
+  // A phone names the other team, or where the match was played.
+  const where = phone && match.opponent ? `vs ${match.opponent.name}` : against(match)
+  const label = [`${title}, ${against(match)}, ${date}`, best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '', plays, won ? 'Win' : 'Loss']
     .filter(Boolean)
     .join('. ')
 
@@ -388,9 +414,10 @@ function MatchRow({ team, match, order, phone }: { team: Team; match: TeamMatch;
         </Frame>
         <span className={styles.matchText}>
           <span className={cx(styles.matchTitle, 'num')}>{title}</span>
-          <span className={cx(styles.matchMeta, 'num')}>{phone ? `${facts} · ${plays}` : facts}</span>
+          <Facts facts={dated ? [where] : phone ? [`${where}, ${date}`, plays] : [`${where}, ${date}`]} layout="ends" className={styles.matchMeta} />
         </span>
       </span>
+      {dated && <span className={cx(styles.date, 'num')}>{date}</span>}
       {!phone && (
         <>
           <span className={styles.best}>

@@ -122,7 +122,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
                   name={player.name}
                   avatar={player.avatar}
                   title={best.title}
-                  meta={bestItem.band.meta}
+                  facts={bestItem.band.facts}
                   size={phone ? 'md' : 'lg'}
                   className={styles.band}
                 />

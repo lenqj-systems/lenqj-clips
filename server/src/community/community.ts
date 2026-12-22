@@ -14,6 +14,7 @@ import type {
   TrendingPeriod,
   WeekTop,
 } from '../contract.ts'
+import { count, duration, known } from '../contract.ts'
 import { gameOf } from '../games/index.ts'
 import { before, DAY, dayOf, weekStart, type Clock } from '../lib/clock.ts'
 import type { Matches, MatchRow } from '../matches/matches.ts'
@@ -139,7 +140,7 @@ export class Community {
     if (!row || !match) return undefined
     const video: PublicVideo = {
       ...this.#toCard(row),
-      meta: describe(row, match, this.#playsIn(row)),
+      facts: this.#facts(row, match),
       video: this.#videos.watch(row),
       rep: row.rep,
       repGiven: this.#videos.hasRep(id, viewerId),
@@ -163,7 +164,13 @@ export class Community {
     const row = this.#videos.posted(id)
     const match = row && this.#matches.byId(row.match_id)
     if (!row || !match) return undefined
-    return { title: row.title, line: `${this.#creator(row.player_id, undefined).name} · ${describe(row, match, this.#playsIn(row))}`, row }
+    const who = this.#creator(row.player_id, undefined).name
+    const where = mapName(match)
+    const line =
+      row.kind === 'montage'
+        ? `${who} on ${where}, ${count(this.#playsIn(row), 'play')} in ${duration(row.duration_sec)}.`
+        : `${who} on ${where}, ${row.kills > 0 ? `${count(row.kills, 'kill')} in round` : 'round'} ${row.round}.`
+    return { title: row.title, line, row }
   }
 
   // ---------------------------------------------------------------- one person
@@ -247,24 +254,19 @@ export class Community {
     }
   }
 
+  /** What the band over a video says under its title: "Inferno, round 17", "AK-47", "5 kills"; or "Montage", "7 plays". */
+  #facts(row: PostedRow, match: MatchRow): string[] {
+    if (row.kind === 'montage') return ['Montage', count(this.#playsIn(row), 'play')]
+    return known(`${mapName(match)}, round ${row.round}`, row.weapon, row.kills > 0 && count(row.kills, 'kill'))
+  }
+
   #playsIn(row: PostedRow): number {
     return row.kind === 'montage' ? this.#videos.ofMatch(row.match_id).filter((video) => video.kind === 'play').length : 0
   }
 }
 
-/** "Inferno, round 17 · AK-47 · 5 kills", or "Montage · 5 plays · 1:41". */
-function describe(row: PostedRow, match: MatchRow, plays: number): string {
-  const seconds = Math.round(row.duration_sec)
-  const parts =
-    row.kind === 'montage'
-      ? ['Montage', counted(plays, 'play'), `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`]
-      : [`${gameOf(match.game_id)?.mapName(match.map_id) ?? match.map_id}, round ${row.round}`, row.weapon, counted(row.kills, 'kill')]
-  return parts.filter(Boolean).join(' · ')
-}
-
-/** "5 kills", "1 kill"; none is left out. */
-function counted(n: number, what: string): string {
-  return n === 0 ? '' : `${n} ${what}${n === 1 ? '' : 's'}`
+function mapName(match: MatchRow): string {
+  return gameOf(match.game_id)?.mapName(match.map_id) ?? match.map_id
 }
 
 function kindsOf(row: PostedRow): string[] {

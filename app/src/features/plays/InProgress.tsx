@@ -1,6 +1,6 @@
 import { offered } from '../../config/site'
 import { useAdapter } from '../../data/hooks'
-import { clockTime, fileSize } from '../../domain/format'
+import { fileSize } from '../../domain/format'
 import { mapPicture, matchTitle, sourceName } from '../../domain/library'
 import type { Demo } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
@@ -75,9 +75,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
       </span>
       <span className={styles.rowText}>
         <span className={styles.rowName}>{name}</span>
-        <span className={cx(styles.rowMeta, 'num')}>
-          {what} · {clockTime(demo.addedAt)}
-        </span>
+        <span className={cx(styles.rowMeta, 'num')}>{what}</span>
       </span>
       <span className={styles.rowStatus}>
         {stage.progress === undefined ? (
@@ -86,7 +84,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
             {stage.line}
           </span>
         ) : (
-          <Progress label={stage.line} value={stage.progress} />
+          <Progress label={stage.line} figure={stage.figure} value={stage.progress} />
         )}
       </span>
       <span className={styles.rowAction}>

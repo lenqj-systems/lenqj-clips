@@ -5,19 +5,20 @@ import { useSessionState } from '../../app/session'
 import { useHashScroll } from '../../app/useHashScroll'
 import { longVideos } from '../../config/site'
 import { useCommunity } from '../../data/hooks'
-import { ago, dots, duration, followers, views } from '../../domain/format'
+import { ago, duration, followers, views } from '../../domain/format'
 import type { Clip, Creator, TrendingPeriod } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { FollowButton } from '../../parts/FollowButton'
 import { ButtonLink } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { ClipCard } from '../../ui/ClipCard'
+import { Facts } from '../../ui/Facts'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useNow } from '../../ui/useNow'
-import { clipLine } from '../../viewer/items'
+import { clipFacts } from '../../viewer/items'
 import { FeatureCard } from './parts/FeatureCard'
 import { useOpenClips } from './parts/useOpenClips'
 import styles from './CommunitySections.module.css'
@@ -67,7 +68,7 @@ export function CommunitySections() {
           <div className={styles.trending} aria-busy={!data}>
             {data
               ? trending.map((clip, index) => (
-                  <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} line={clipLine(clip)} onOpen={() => open(trending, index)} />
+                  <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} facts={clipFacts(clip)} onOpen={() => open(trending, index)} />
                 ))
               : // The first row keeps its place while it loads, so nothing on the page jumps.
                 Array.from({ length: TRENDING }, (_, index) => (
@@ -91,7 +92,7 @@ export function CommunitySections() {
                 shape="wide"
                 own={isMine(clip)}
                 isNew={now - Date.parse(clip.postedAt) < NEW_FOR_MS}
-                line={dots(clip.creator.name, views(clip.views), ago(clip.postedAt, now))}
+                facts={[clip.creator.name, ago(clip.postedAt, now)]}
                 onOpen={() => open(fresh, index)}
               />
             ))}
@@ -137,7 +138,7 @@ function LongVideos({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index:
   return (
     <Section id="videos" title={longVideos}>
       <div className={styles.long}>
-        <FeatureCard clip={top} meta={clipLine(top)} onOpen={() => onOpen(0)} />
+        <FeatureCard clip={top} facts={clipFacts(top)} onOpen={() => onOpen(0)} />
         <ol className={styles.ranked}>
           {rest.map((clip, index) => (
             <li key={clip.id}>
@@ -156,9 +157,9 @@ function LongVideos({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index:
                     {duration(clip.durationSec)}
                   </Pill>
                 </Frame>
-                <span>
+                <span className={styles.rowText}>
                   <span className={styles.rowTitle}>{clip.title}</span>
-                  <span className={styles.rowMeta}>{dots(clip.creator.name, views(clip.views))}</span>
+                  <Facts facts={[clip.creator.name, views(clip.views)]} layout="ends" className={styles.rowMeta} />
                 </span>
               </button>
             </li>

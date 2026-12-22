@@ -1,6 +1,6 @@
 import { games } from '../../../config/games'
-import { count, duration, score } from '../../../domain/format'
-import { matchTitle } from '../../../domain/library'
+import { amount, count } from '../../../domain/format'
+import { matchTitle, roundFacts } from '../../../domain/library'
 import {
   DEFAULT_SETTINGS,
   type Edit,
@@ -224,12 +224,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         if (!play || !match) return undefined
         return {
           title: play.title,
-          meta: `${matchTitle(match)} · round ${play.round} · ${play.weapon} · ${duration(play.durationSec)}`,
+          facts: [matchTitle(match), ...roundFacts(play)],
           picture: play.picture,
           baseSec: play.durationSec,
           kills: play.kills,
           feed: roundKills(match, play.round),
-          plate: `${count(play.kills, 'kill')} · round ${play.round} · ${score(match.score.us, match.score.them)}`,
+          plate: [...roundFacts(play), count(play.kills, 'kill')],
           weapon: play.weapon,
         }
       }
@@ -240,12 +240,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const parts = fromPlays(playsOf(montage.playIds))
         return {
           title: matchTitle(match),
-          meta: `Montage · ${count(montage.playIds.length, 'play')} · ${duration(montage.durationSec)}`,
+          facts: ['Montage', amount(montage.playIds.length, 'play')],
           picture: montage.picture,
           baseSec: montage.durationSec,
           kills: parts.kills,
           feed: parts.feed,
-          plate: `${count(montage.playIds.length, 'play')} · ${score(match.score.us, match.score.them)}`,
+          plate: ['Montage', count(montage.playIds.length, 'play')],
           weapon: parts.weapon,
         }
       }
@@ -255,12 +255,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const parts = fromPlays(playsOf(filled.slots.flatMap((slot) => (slot.playId ? [slot.playId] : []))))
         return {
           title: filled.name,
-          meta: `${filled.genre} · ${filled.bpm} BPM · ${duration(filled.lengthSec)} · ${count(filled.slots.length, 'play')}`,
+          facts: [filled.genre, [String(filled.bpm), 'BPM'], amount(filled.slots.length, 'play')],
           picture: filled.picture,
           baseSec: filled.lengthSec,
           kills: parts.kills,
           feed: parts.feed,
-          plate: `${filled.name} · ${filled.genre}`,
+          plate: [filled.genre, count(filled.slots.length, 'play')],
           weapon: parts.weapon,
         }
       }
@@ -271,12 +271,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const length = list.reduce((sum, play) => sum + play.durationSec, 0)
         return {
           title: 'Your montage',
-          meta: `${count(list.length, 'play')} · ${duration(length)} · ${musicName(mix.music)}`,
+          facts: [amount(list.length, 'play'), musicName(mix.music)],
           picture: parts.picture ?? list[0]!.picture,
           baseSec: length,
           kills: parts.kills,
           feed: parts.feed,
-          plate: `${count(list.length, 'play')} · ${count(parts.kills, 'kill')}`,
+          plate: [count(list.length, 'play'), count(parts.kills, 'kill')],
           weapon: parts.weapon,
         }
       }
@@ -292,12 +292,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const best = strongestFirst(playsOf(match.playIds))[0]
         return {
           title: matchTitle(match),
-          meta: `${count(kills.length, 'kill')} · ${count(rounds.length, 'round')} · ${duration(length)} · ${musicName(cut.music)}`,
+          facts: [amount(kills.length, 'kill'), amount(rounds.length, 'round'), musicName(cut.music)],
           picture: best?.picture ?? match.picture,
           baseSec: length,
           kills: kills.length,
           feed: kills.slice(0, 4).map(({ victim, weapon, headshot }) => ({ victim, weapon, headshot })),
-          plate: `${count(kills.length, 'kill')} · ${score(match.score.us, match.score.them)}`,
+          plate: [count(kills.length, 'kill'), count(rounds.length, 'round')],
           weapon: kills[0]?.weapon ?? '',
         }
       }

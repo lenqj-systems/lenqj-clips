@@ -3,7 +3,7 @@ import { pathTo } from '../../app/features'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useAdapter } from '../../data/hooks'
 import { count, duration, shortDate } from '../../domain/format'
-import { matchTitle, roundLine } from '../../domain/library'
+import { matchFacts, matchTitle, roundFacts } from '../../domain/library'
 import type { Claim } from '../../domain/team'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
@@ -13,7 +13,7 @@ import { cx } from '../../ui/cx'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useClaim, useLinkSignIn, useTeamPosted } from './hooks'
-import { factsLine, watchMontageItem, watchPlayItem } from './items'
+import { watchMontageItem, watchPlayItem } from './items'
 import styles from './LinkPage.module.css'
 import { BrokenLink, LinkPlays, SignInButtons } from './parts/LinkParts'
 import { TeamMontageCard } from './parts/TeamMontageCard'
@@ -32,8 +32,8 @@ export default function ClaimPage() {
 function useWatch(claim: Claim) {
   const viewer = useViewer()
   const context = { kind: 'claim', code: claim.code } as const
-  const line = factsLine(claim.match)
-  const plays = claim.plays.map((play) => watchPlayItem(play, line, context))
+  const facts = matchFacts(claim.match)
+  const plays = claim.plays.map((play) => watchPlayItem(play, facts, context))
   const montage = watchMontageItem(
     {
       id: claim.montage.id,
@@ -42,7 +42,7 @@ function useWatch(claim: Claim) {
       durationSec: claim.montage.durationSec,
       playCount: claim.plays.length,
       name: claim.name,
-      line,
+      facts,
     },
     context,
   )
@@ -67,10 +67,10 @@ function Unclaimed({ claim }: { claim: Claim }) {
         <p className={styles.line}>
           From {claim.from}’s demo of {matchTitle(claim.match)}, {shortDate(claim.match.playedOn)}.
         </p>
-        {phone && <LinkPlays plays={claim.plays} label="Your plays" meta={roundLine} onOpen={watch.play} />}
+        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} />}
         <SignInButtons busy={busy} onSignIn={signIn} note="They stay private until you post them." />
       </div>
-      {!phone && <LinkPlays plays={claim.plays} label="Your plays" meta={roundLine} onOpen={watch.play} className={styles.playsWide} />}
+      {!phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsWide} />}
     </div>
   )
 }
@@ -98,13 +98,13 @@ function Claimed({ claim }: { claim: Claim }) {
             onOpen={watch.montage}
             size={phone ? 'lg' : 'sm'}
             own
-            caption={phone ? { title: 'Your montage', meta: 'Cut to music' } : undefined}
+            caption={phone ? { title: 'Your montage', facts: ['Cut to music'] } : undefined}
             className={styles.montageCard}
           />
           {!phone && (
             <div className={styles.montageText}>
               <p className={styles.montageTitle}>Your montage</p>
-              <p className={cx(styles.montageMeta, 'num')}>{length} · cut to music</p>
+              <p className={styles.montageMeta}>Cut to music</p>
             </div>
           )}
         </div>
@@ -115,13 +115,13 @@ function Claimed({ claim }: { claim: Claim }) {
         </div>
         <p className={styles.note}>{postedLine(posted)}</p>
 
-        {phone && <LinkPlays plays={claim.plays} label="Your plays" meta={roundLine} onOpen={watch.play} />}
+        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} />}
 
         <ButtonLink to={pathTo('plays') ?? '/'} variant="text" iconEnd="arrow" className={styles.onward}>
           Open My plays
         </ButtonLink>
       </div>
-      {!phone && <LinkPlays plays={claim.plays} label="Your plays" meta={roundLine} onOpen={watch.play} className={styles.playsWide} />}
+      {!phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsWide} />}
     </div>
   )
 }

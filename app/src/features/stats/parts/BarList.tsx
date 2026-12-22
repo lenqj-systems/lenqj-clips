@@ -8,7 +8,8 @@ export interface BarRow {
   name: ReactNode
   /** 0–1 of the track. */
   share: number
-  figure: ReactNode
+  /** Two figures, each in a column of its own: "62%" and "8–5". */
+  figures: readonly [lead: string, rest: string]
 }
 
 interface BarListProps {
@@ -17,15 +18,14 @@ interface BarListProps {
   rows: readonly BarRow[]
   /** A tick at half the track: maps mark 50% won. */
   half?: boolean
-  /** Column widths: the names, and the figures on the right. */
+  /** How wide the names are. */
   nameWidth: string
-  figureWidth: string
   phoneNameWidth: string
 }
 
 /** A panel of labelled bars on one scale: maps by share won, weapons by kills. */
-export function BarList({ id, title, rows, half = false, nameWidth, figureWidth, phoneNameWidth }: BarListProps) {
-  const widths = { '--name': nameWidth, '--figure': figureWidth, '--name-phone': phoneNameWidth } as CSSProperties
+export function BarList({ id, title, rows, half = false, nameWidth, phoneNameWidth }: BarListProps) {
+  const widths = { '--name': nameWidth, '--name-phone': phoneNameWidth } as CSSProperties
   return (
     <section aria-labelledby={id} className={cx(panel.panel, styles.bars)} style={widths}>
       <h2 id={id} className={panel.title}>
@@ -38,7 +38,8 @@ export function BarList({ id, title, rows, half = false, nameWidth, figureWidth,
             <span className={styles.fill} style={{ width: `${(row.share * 100).toFixed(1)}%` }} />
             {half && <span className={styles.half} />}
           </span>
-          <span className={cx(styles.figure, 'num')}>{row.figure}</span>
+          <span className={cx(styles.figure, styles.lead, 'num')}>{row.figures[0]}</span>
+          <span className={cx(styles.figure, 'num')}>{row.figures[1]}</span>
         </div>
       ))}
     </section>

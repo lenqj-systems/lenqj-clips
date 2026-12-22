@@ -16,7 +16,7 @@ describe('connect', () => {
   it('shows Steam linked with its newest match, then unlinks it and links it again', async () => {
     const { user } = open()
     const steam = await screen.findByRole('region', { name: 'Steam' }, T)
-    await waitFor(() => expect(document.title).toBe('Link your matches · LENQJ'))
+    await waitFor(() => expect(document.title).toBe('Link your matches – LENQJ'))
     expect(within(steam).getByText('Linked')).toBeInTheDocument()
     expect(within(steam).getByText(/^Latest:/)).toHaveTextContent('Latest: Mirage 13–11')
     expect(within(steam).getByRole('link', { name: 'My plays' })).toHaveAttribute('href', '/plays')

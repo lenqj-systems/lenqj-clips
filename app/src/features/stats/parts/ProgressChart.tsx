@@ -52,6 +52,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
   const line = averages.map((avg, i) => `${(((i + 0.5) / n) * 1000).toFixed(1)},${top(avg, measure).toFixed(1)}`).join(' ')
   const firstFive = averages[WINDOW - 1] ?? 0
   const lastFive = averages[n - 1] ?? 0
+  const change = measure.format(lastFive) === measure.format(firstFive) ? 0 : lastFive - firstFive
   const days = [...new Set([matches[0], matches[n - 1]].map((match) => (match ? shortDate(match.playedOn) : '')))]
 
   return (
@@ -63,7 +64,10 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           </h2>
           {n > WINDOW && (
             <p className={cx(panel.sub, 'num')}>
-              Last {WINDOW} matches <b>{measure.format(lastFive)}</b> · First {WINDOW} {measure.format(firstFive)}
+              Last {WINDOW} matches <b>{measure.format(lastFive)}</b>,{' '}
+              {change === 0
+                ? `the same as the first ${WINDOW}`
+                : `${change > 0 ? 'up' : 'down'} from ${measure.format(firstFive)} in the first ${WINDOW}`}
             </p>
           )}
         </div>
@@ -129,7 +133,8 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
             const title = matchTitle(match)
             const date = shortDate(match.playedOn)
             const value = measure.format(values[i] ?? 0)
-            const edge = n >= 8 && i >= n - 2 ? styles.tipEnd : n >= 8 && i < 2 ? styles.tipStart : undefined
+            // Near either end it opens inwards, so it stays on the panel.
+            const edge = n >= 8 && i >= n * 0.75 ? styles.tipEnd : n >= 8 && i < n * 0.25 ? styles.tipStart : undefined
             return (
               <li key={match.id} className={styles.column}>
                 <Link
@@ -139,13 +144,13 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
                 >
                   <span aria-hidden="true" className={styles.crosshair} />
                   <span aria-hidden="true" className={cx(styles.dot, !win && styles.dotLost)} style={{ top: y }} />
-                  <span aria-hidden="true" className={cx(styles.tip, edge)} style={{ top: y > 80 ? Math.max(0, y - 66) : y + 16 }}>
-                    <b className="num">
-                      {title} · {value}
-                    </b>
-                    <span className="num">
-                      {date} · {win ? 'Win' : 'Loss'} · Last {WINDOW}: {measure.format(averages[i] ?? 0)}
-                    </span>
+                  <span aria-hidden="true" className={cx(styles.tip, edge)} style={{ top: y > 100 ? y - 92 : y + 16 }}>
+                    <b className="num">{title}</b>
+                    <span className="num">{date}</span>
+                    <span>{measure.label}</span>
+                    <b className="num">{value}</b>
+                    <span>Last {WINDOW} average</span>
+                    <b className="num">{measure.format(averages[i] ?? 0)}</b>
                   </span>
                 </Link>
               </li>

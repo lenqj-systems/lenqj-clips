@@ -1,13 +1,15 @@
 import type { CSSProperties } from 'react'
+import { count } from '../../../domain/format'
 import type { ReactionBin } from '../../../domain/stats'
 import { cx } from '../../../ui/cx'
 import styles from './Aim.module.css'
 
-/** "Under 300", "300–400", "800 +". */
-function binLabel(bin: ReactionBin): string {
-  if (bin.from === undefined) return `Under ${bin.to ?? ''}`
-  if (bin.to === undefined) return `${bin.from} +`
-  return `${bin.from}–${bin.to}`
+/** "12 duels at 300–400 ms"; the open ends read "under 300 ms" and "over 800 ms". */
+function binText(bin: ReactionBin): string {
+  const duels = count(bin.duels, 'duel')
+  if (bin.from === undefined) return `${duels} under ${bin.to ?? ''} ms`
+  if (bin.to === undefined) return `${duels} over ${bin.from} ms`
+  return `${duels} at ${bin.from}–${bin.to} ms`
 }
 
 /** Duels by reaction time, fastest on the left, with the median marked. The open ends span one step each. */
@@ -25,13 +27,13 @@ export function ReactionHistogram({ bins, medianMs }: { bins: readonly ReactionB
       <div className={styles.plot}>
         <ol aria-label="Duels by reaction time" className={styles.bins} style={{ '--bins': bins.length } as CSSProperties}>
           {bins.map((bin) => {
-            const label = binLabel(bin)
+            const text = binText(bin)
             const height = `${((bin.duels / top) * 100).toFixed(1)}%`
             return (
-              <li key={label} className={styles.bin} aria-label={`${label.replace(' +', ' and over')} ms: ${bin.duels} duels`}>
+              <li key={bin.from ?? 'under'} className={styles.bin} aria-label={text}>
                 <span aria-hidden="true" className={styles.bar} style={{ height }} />
                 <span aria-hidden="true" className={cx(styles.tip, 'num')} style={{ bottom: `calc(${height} + 10px)` }}>
-                  {label} ms · {bin.duels} duels
+                  {text}
                 </span>
               </li>
             )

@@ -1,6 +1,7 @@
 import { duration } from '../../../domain/format'
 import type { Play } from '../../../domain/types'
 import { cx } from '../../../ui/cx'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Frame, Picture } from '../../../ui/Picture'
 import { Pill } from '../../../ui/Pill'
@@ -10,8 +11,8 @@ interface PickCardProps {
   play: Play
   /** The radio group's name: one choice per group. */
   name: string
-  /** "Inferno, round 4". */
-  meta: string
+  /** Under the title, one at each end: "Inferno" and "Round 4". */
+  facts: readonly string[]
   checked: boolean
   onChoose: () => void
 }
@@ -20,7 +21,7 @@ interface PickCardProps {
  * One of the player's plays to choose, as a 9:16 card with their keyline: a radio, so the arrow keys move
  * through the set. The chosen one carries the Bone tick; the rest dim a little.
  */
-export function PickCard({ play, name, meta, checked, onChoose }: PickCardProps) {
+export function PickCard({ play, name, facts, checked, onChoose }: PickCardProps) {
   return (
     <label className={cx(styles.pick, checked && styles.checked)}>
       <input type="radio" name={name} value={play.id} checked={checked} onChange={onChoose} className={styles.input} />
@@ -39,7 +40,7 @@ export function PickCard({ play, name, meta, checked, onChoose }: PickCardProps)
       </span>
       <span className={styles.text}>
         <span className={styles.title}>{play.title}</span>
-        <span className={styles.meta}>{meta}</span>
+        <Facts facts={facts} layout="ends" className={styles.meta} />
       </span>
     </label>
   )

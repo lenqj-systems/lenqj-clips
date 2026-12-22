@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { games } from '../../config/games'
 import { useAdapter, useLibrary } from '../../data/hooks'
-import { count, duration } from '../../domain/format'
+import { count, duration, known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import type { Drafts } from '../../domain/studio'
 import type { Library, Play, Player } from '../../domain/types'
@@ -10,6 +10,7 @@ import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Frame, Picture } from '../../ui/Picture'
 import { Keyline } from '../../ui/Keyline'
 import { Pill } from '../../ui/Pill'
@@ -84,9 +85,9 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
     next.splice(index + step, 0, item)
     void save(next)
   }
-  const meta = (play: Play) => {
+  const from = (play: Play) => {
     const match = matchOf(play)
-    return `${play.tag} · ${match ? matchTitle(match) : ''}`
+    return match ? matchTitle(match) : undefined
   }
   const watch = (index: number) =>
     viewer.open(
@@ -94,7 +95,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
       index,
     )
 
-  const summary = picked.length > 0 ? `${count(picked.length, 'play', 'plays')} · ${duration(length)}` : 'No plays yet'
+  const summary = picked.length > 0 ? [count(picked.length, 'play'), duration(length)] : ['No plays yet']
   const next =
     picked.length >= 2 ? (
       <ButtonLink to={setupPath({ kind: 'mix' })} variant="next" size="lg" block iconEnd="arrow">
@@ -125,7 +126,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
               </span>
               <span className={parts.rowText}>
                 <span className={parts.rowTitle}>{play.title}</span>
-                <span className={parts.rowMeta}>{meta(play)}</span>
+                <Facts facts={known(play.tag, from(play))} className={parts.rowFacts} />
               </span>
               <span className={styles.rowButtons}>
                 <IconButton icon="up" label={`Move ${play.title} up`} className={styles.smallIcon} iconSize={16} disabled={i === 0} onClick={() => move(i, -1)} />
@@ -201,7 +202,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                   </span>
                   <span className={styles.pickText}>
                     <span className={styles.pickTitle}>{play.title}</span>
-                    <span className={parts.rowMeta}>{meta(play)}</span>
+                    <span className={parts.rowMeta}>{from(play)}</span>
                   </span>
                 </button>
                 <IconButton icon="play" label={`Watch ${play.title}`} className={`${styles.pickWatch} ${styles.smallIcon}`} iconSize={14} onClick={() => watch(index)} />
@@ -221,7 +222,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
           <Dock label="Your montage">
             <div className={parts.makeRow}>
               <Button variant="tonal" onClick={() => setSheet(true)} aria-haspopup="dialog">
-                {summary}
+                <Facts facts={summary} className={styles.dockFacts} />
               </Button>
               <span className={styles.dockNext}>{next}</span>
             </div>
@@ -242,7 +243,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
               )}
             </div>
             {list}
-            <p className={`${styles.summary} num`}>{summary}</p>
+            <Facts facts={summary} layout="ends" className={styles.summary} />
             {next}
           </section>
         </aside>

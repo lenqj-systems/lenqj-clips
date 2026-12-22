@@ -6,6 +6,7 @@ import { decimal, summarize, type Team, type TeamMatch } from '../../domain/team
 import { Missing } from '../../parts/Missing'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useTeam } from './hooks'
@@ -55,7 +56,7 @@ function Stats({ team }: { team: Team }) {
   const record = summarize(team.matches, order)
   const newest = matches[0]
   const oldest = matches[matches.length - 1]
-  const span = newest && oldest ? `${shortDate(oldest.playedOn)} – ${shortDate(newest.playedOn)}` : ''
+  const days = [...new Set([oldest, newest].flatMap((match) => (match ? [shortDate(match.playedOn)] : [])))]
 
   const choose = (next: string) => setParams(next === 'all' ? {} : { source: next }, { replace: true })
 
@@ -74,7 +75,7 @@ function Stats({ team }: { team: Team }) {
               onChange={choose}
               scroll={phone}
             />
-            <p className={cx(styles.span, 'num')}>{span}</p>
+            <p className={cx(styles.span, 'num')}>{days.join(' to ')}</p>
           </div>
 
           <Tiles tiles={summary.tiles} framed className={styles.tiles} />
@@ -98,23 +99,26 @@ function Stats({ team }: { team: Team }) {
                   <li key={map.mapId} className={styles.mapRow}>
                     <span className={styles.mapText}>
                       <span className={styles.rowLabel}>{mapName(map.gameId, map.mapId)}</span>
-                      <span className={cx(styles.rowSub, 'num')}>
-                        {phone ? (
-                          `CT ${map.ct}% · T ${map.t}%`
-                        ) : (
-                          <>
-                            <span className="visually-hidden">Won and lost: </span>
-                            {map.won}–{map.lost}
-                          </>
-                        )}
-                      </span>
+                      {phone ? (
+                        <Facts facts={[[`${map.ct}%`, 'CT'], [`${map.t}%`, 'T']]} className={styles.rowSides} />
+                      ) : (
+                        <span className={cx(styles.rowSub, 'num')}>
+                          <span className="visually-hidden">Won and lost: </span>
+                          {map.won}–{map.lost}
+                        </span>
+                      )}
                     </span>
                     <Bar pct={map.pct} />
                     <span className={cx(styles.strong, 'num')}>
                       <span className="visually-hidden">Matches won: </span>
-                      {map.pct}%{phone && <span className={styles.soft}> · {map.won}–{map.lost}</span>}
+                      {map.pct}%
                     </span>
-                    {!phone && (
+                    {phone ? (
+                      <span className={cx(styles.right, styles.soft, 'num')}>
+                        <span className="visually-hidden">Won and lost: </span>
+                        {map.won}–{map.lost}
+                      </span>
+                    ) : (
                       <>
                         <span className={cx(styles.right, styles.soft, 'num')}>
                           <span className="visually-hidden">Rounds won on CT: </span>
@@ -129,7 +133,7 @@ function Stats({ team }: { team: Team }) {
                   </li>
                 ))}
               </ul>
-              {!phone && <p className={styles.foot}>CT and T: rounds won on each side.</p>}
+              <p className={styles.foot}>CT and T: rounds won on each side.</p>
             </section>
 
             <section aria-labelledby="team-rounds" className={styles.panel}>
@@ -144,12 +148,9 @@ function Stats({ team }: { team: Team }) {
                       <li key={row.label} className={styles.rateRow}>
                         <span className={styles.rowLabel}>{row.label}</span>
                         <Bar pct={row.pct} />
-                        <span className={cx(styles.rate, 'num')}>
-                          <span className={styles.strong}>{row.pct}%</span>
-                          <span className={styles.soft}>
-                            {' · '}
-                            {row.won} of {row.of}
-                          </span>
+                        <span className={cx(styles.rate, styles.strong, 'num')}>{row.pct}%</span>
+                        <span className={cx(styles.rate, styles.soft, 'num')}>
+                          {row.won} of {row.of}
                         </span>
                       </li>
                     ))}

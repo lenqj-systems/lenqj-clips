@@ -95,15 +95,15 @@ export const SAMPLE_LOADOUT_GROUPS: Loadout['groups'] = [
   {
     name: 'Agents',
     slots: [
-      { id: 'ct', name: 'CT agent', options: ['Default', '3rd Commando Company | KSK', 'Special Agent Ava | FBI', 'Lt. Commander Ricksaw | NSWC SEAL'] },
-      { id: 't', name: 'T agent', options: ['Default', 'Number K | The Professionals', 'Sir Bloody Darryl | The Professionals', 'The Elite Mr. Muhlik | Elite Crew'] },
+      { id: 'ct', name: 'CT agent', options: ['Default', '3rd Commando Company', 'Special Agent Ava', 'Lt. Commander Ricksaw'] },
+      { id: 't', name: 'T agent', options: ['Default', 'Number K', 'Sir Bloody Darryl', 'The Elite Mr. Muhlik'] },
     ],
   },
   {
     name: 'Knife and gloves',
     slots: [
-      { id: 'knife', name: 'Knife', options: ['Default', 'Navaja · Blue Steel', 'Karambit · Doppler', 'Butterfly · Fade', 'Talon · Marble Fade'] },
-      { id: 'gloves', name: 'Gloves', options: ['Default', 'Sport Gloves · Vice', 'Specialist Gloves · Crimson Kimono', 'Driver Gloves · King Snake'] },
+      { id: 'knife', name: 'Knife', options: ['Default', 'Navaja Blue Steel', 'Karambit Doppler', 'Butterfly Fade', 'Talon Marble Fade'] },
+      { id: 'gloves', name: 'Gloves', options: ['Default', 'Sport Gloves Vice', 'Specialist Gloves Crimson Kimono', 'Driver Gloves King Snake'] },
     ],
   },
   {
@@ -127,9 +127,9 @@ export const SAMPLE_LOADOUT_GROUPS: Loadout['groups'] = [
 
 /** The sample player's picks. */
 export const SAMPLE_LOADOUT_PICKS: Loadout['picks'] = {
-  ct: '3rd Commando Company | KSK',
-  t: 'Number K | The Professionals',
-  knife: 'Navaja · Blue Steel',
+  ct: '3rd Commando Company',
+  t: 'Number K',
+  knife: 'Navaja Blue Steel',
   ak: 'Redline',
   awp: 'Asiimov',
 }

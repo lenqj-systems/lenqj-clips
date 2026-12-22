@@ -4,12 +4,13 @@ import { pathTo } from '../../app/features'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useSessionState } from '../../app/session'
 import { useAdapter, useLibrary } from '../../data/hooks'
-import { count, duration } from '../../domain/format'
+import { amount, count, duration, known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import { type Edit, emptySlots, shortfallLine } from '../../domain/studio'
 import type { Library, Play } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
 import { Button, IconButton } from '../../ui/Button'
+import { Facts } from '../../ui/Facts'
 import { Keyline } from '../../ui/Keyline'
 import { LowerThird } from '../../ui/LowerThird'
 import { Frame, Picture } from '../../ui/Picture'
@@ -66,9 +67,10 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
   const filled = edit.slots.length - missing
   const playOf = (id: string | undefined): Play | undefined => (id ? library.plays[id] : undefined)
   const matchOf = (play: Play) => library.matches.find((m) => m.id === play.matchId)
-  const subOf = (label: string, play: Play) => {
+  /** Why the play has its spot, and where it is from: "Ace", "Inferno 13–7". */
+  const spotFacts = (label: string | false, play: Play) => {
     const match = matchOf(play)
-    return `${label} · ${match ? matchTitle(match) : ''} · round ${play.round}`
+    return known(label, match && matchTitle(match))
   }
   const current = edit.slots[selected]
   const currentPlay = playOf(current?.playId)
@@ -113,9 +115,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
       <header className={parts.head}>
         <BackLink to={pathTo('studio')} label="Studio" />
         <h1 className="t-headline">{edit.name}</h1>
-        <p className="soft num">
-          {edit.genre} · {edit.bpm} BPM · {duration(edit.lengthSec)} · {count(edit.slots.length, 'play', 'plays')}
-        </p>
+        <Facts facts={[edit.genre, [String(edit.bpm), 'BPM'], amount(edit.slots.length, 'play')]} className={parts.headFacts} />
       </header>
 
       <div className={styles.split}>
@@ -134,7 +134,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                       name={player.name}
                       avatar={player.avatar}
                       title={currentPlay.title}
-                      meta={subOf(current?.label ?? '', currentPlay)}
+                      facts={spotFacts(current?.label ?? '', currentPlay)}
                       size={phone ? 'md' : 'lg'}
                     />
                   </>
@@ -193,7 +193,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                           </span>
                           <span className={parts.rowText}>
                             <span className={parts.rowTitle}>{play.title}</span>
-                            <span className={parts.rowMeta}>{subOf(slot.label, play)}</span>
+                            <Facts facts={spotFacts(!phone && slot.label, play)} className={parts.rowFacts} />
                           </span>
                         </>
                       ) : (
@@ -207,7 +207,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                       <Button
                         variant="tonal"
                         size="sm"
-                        icon="swap"
+                        icon={phone ? undefined : 'swap'}
                         disabled={!slot.swappable}
                         aria-label={`Swap ${play.title} for another ${noun}`}
                         onClick={() => swap(i)}

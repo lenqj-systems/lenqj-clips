@@ -146,9 +146,10 @@
   z-index: 3;
   left: 50%;
   display: none;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 10px 12px;
   border-radius: var(--r-md);
   background: var(--hover);
   box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.8);
@@ -180,6 +181,11 @@
   font-size: 12px;
 }
 
+/* The second column holds the figures. */
+.tip > :nth-child(even) {
+  text-align: right;
+}
+
 .hit:hover .crosshair,
 .hit:focus-visible .crosshair {
   opacity: 1;
@@ -187,7 +193,7 @@
 
 .hit:hover .tip,
 .hit:focus-visible .tip {
-  display: flex;
+  display: grid;
   animation: tip-in 150ms ease-out;
 }
 

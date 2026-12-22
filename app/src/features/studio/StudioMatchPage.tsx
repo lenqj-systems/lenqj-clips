@@ -5,14 +5,15 @@ import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
 import { useAdapter, useLibrary } from '../../data/hooks'
-import { count, dots, duration, score, shortDate } from '../../domain/format'
-import { matchTitle, sourceName } from '../../domain/library'
+import { amount, count, duration, score } from '../../domain/format'
+import { matchTitle, whereAndWhen } from '../../domain/library'
 import { type Drafts, type MatchKills, type RoundKill, type StudioRound, cutLength } from '../../domain/studio'
 import type { Library, Match, Player } from '../../domain/types'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { MapPlan } from '../../ui/MapPlan'
 import { Frame, Picture } from '../../ui/Picture'
@@ -102,7 +103,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
   const cutRounds = kills.rounds.filter((r) => r.kills.some((kill) => picked.has(kill.id)))
   const cutKills = cutRounds.flatMap((r) => r.kills.filter((kill) => picked.has(kill.id)))
   const length = cutLength(cutRounds.length, cutKills.length)
-  const summary = cutKills.length > 0 ? `${count(cutKills.length, 'kill')} · ${duration(length)}` : 'No kills yet'
+  const summary = cutKills.length > 0 ? [count(cutKills.length, 'kill'), duration(length)] : ['No kills yet']
   const halves = [
     { name: 'First half', rounds: kills.rounds.filter((r) => r.n <= perHalf) },
     { name: 'Second half', rounds: kills.rounds.filter((r) => r.n > perHalf && r.n <= perHalf * 2) },
@@ -141,9 +142,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                 </span>
                 <span className={parts.rowText}>
                   <span className={parts.rowTitle}>Round {r.n}</span>
-                  <span className={parts.rowMeta}>
-                    {count(mine.length, 'kill')} · {[...new Set(mine.map((kill) => kill.weapon))].join(', ')}
-                  </span>
+                  <Facts facts={[count(mine.length, 'kill'), [...new Set(mine.map((kill) => kill.weapon))].join(', ')]} className={parts.rowFacts} />
                 </span>
                 <IconButton icon="x" label={`Take round ${r.n} out`} className={styles.smallIcon} iconSize={16} onClick={() => setRound(r, false)} />
               </li>
@@ -169,9 +168,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
       <header className={parts.head}>
         <BackLink to={back} label="Studio" />
         <h1 className="t-headline">{matchTitle(match)}</h1>
-        <p className="soft num">
-          {sourceName(match.gameId, match.sourceId)} · {shortDate(match.playedOn)} · {count(match.stats.kills, 'kill')}
-        </p>
+        <Facts facts={[whereAndWhen(match), amount(match.stats.kills, 'kill')]} className={parts.headFacts} />
       </header>
 
       <div className={cx(styles.split, styles.splitPick)}>
@@ -258,7 +255,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                   <h2 id="round-title" className={styles.roundTitle}>
                     Round {round.n}
                     <span>
-                      {round.won ? 'Won' : 'Lost'} · {round.side}
+                      {round.won ? 'Won' : 'Lost'} on {round.side} side
                     </span>
                   </h2>
                   {round.kills.length > 0 &&
@@ -299,7 +296,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
             <Dock label="Your cut">
               <div className={parts.makeRow}>
                 <Button variant="tonal" onClick={() => setSheet(true)} aria-haspopup="dialog">
-                  {summary}
+                  <Facts facts={summary} className={styles.dockFacts} />
                 </Button>
                 <span className={styles.dockNext}>{next}</span>
               </div>
@@ -320,7 +317,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                 )}
               </div>
               {cutList}
-              <p className={`${styles.summary} num`}>{summary}</p>
+              <Facts facts={summary} layout="ends" className={styles.summary} />
               {next}
             </section>
           </aside>
@@ -367,9 +364,11 @@ function KillRow({ kill, on, onToggle }: { kill: RoundKill; on: boolean; onToggl
   return (
     <button type="button" className={styles.killRow} aria-pressed={on} onClick={onToggle}>
       <span className={styles.killNo}>{kill.n}</span>
-      <span className={parts.rowText}>
+      <span className={styles.killText}>
         <span className={parts.rowTitle}>{kill.weapon}</span>
-        <span className={parts.rowMeta}>{dots(kill.victim, kill.headshot && 'Headshot', kill.area)}</span>
+        <span className={parts.rowMeta}>{kill.victim}</span>
+        <span className={styles.killWhere}>{kill.area}</span>
+        {kill.headshot && <span className={parts.rowMeta}>Headshot</span>}
       </span>
       <span className={styles.check} aria-hidden="true">
         {on && <Icon name="check" size={14} stroke={2.4} />}

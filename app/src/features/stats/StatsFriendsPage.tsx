@@ -107,5 +107,5 @@ export default function StatsFriendsPage() {
     )
   }
 
-  return <StatsFrame title="Stats · Friends">{body()}</StatsFrame>
+  return <StatsFrame title="Friends">{body()}</StatsFrame>
 }

@@ -2,7 +2,6 @@ import { Link, useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
-import { compact, dots, views } from '../../domain/format'
 import type { CreatorPage as CreatorPageData } from '../../domain/social'
 import { Missing } from '../../parts/Missing'
 import { ClipCard } from '../../ui/ClipCard'
@@ -12,7 +11,7 @@ import { PersonHeader } from './parts/PersonHeader'
 import { TallShelf, WideShelf } from './parts/Shelves'
 import { useOpenClips } from './parts/useOpenClips'
 import { useCreatorPage } from './useSocial'
-import { personLine, repLine, viewsAndRep, winLabel } from './words'
+import { repFacts, viewsAndRep, winLabel } from './words'
 import styles from './CreatorPage.module.css'
 
 /** A creator's public page: who they are, what they won, their clips and their videos. */
@@ -44,10 +43,6 @@ function CreatorView({ page }: { page: CreatorPageData }) {
       )}
       <PersonHeader
         person={creator}
-        line={personLine(creator.followers, [
-          [clips.length, 'clip'],
-          [videos.length, 'video'],
-        ])}
         wins={wins.map(winLabel)}
         self={self}
         aside={
@@ -57,7 +52,7 @@ function CreatorView({ page }: { page: CreatorPageData }) {
               shape="wide"
               badge="Best clip"
               own={self}
-              line={repLine(best)}
+              facts={repFacts(best)}
               onOpen={() => open(clips, clips.indexOf(best))}
             />
           )
@@ -69,16 +64,14 @@ function CreatorView({ page }: { page: CreatorPageData }) {
             title="Clips"
             clips={clips}
             own={self}
-            line={repLine}
-            phoneLine={(clip) => `${compact(clip.rep)} +rep`}
+            facts={repFacts}
             onOpen={(index) => open(clips, index)}
           />
           <WideShelf
             title="Videos"
             clips={videos}
             own={self}
-            line={viewsAndRep}
-            phoneLine={(clip) => dots(clip.creator.name, views(clip.views))}
+            facts={viewsAndRep}
             onOpen={(index) => open(videos, index)}
           />
         </div>

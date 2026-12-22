@@ -45,9 +45,8 @@
   text-wrap: balance;
 }
 
-.line {
-  color: var(--ink-muted);
-  font-size: 13px;
+.facts {
+  font-size: 14px;
 }
 
 /* Who made it and what you can do with it. */

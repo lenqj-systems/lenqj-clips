@@ -2,15 +2,15 @@ import { useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useAdapter } from '../../data/hooks'
-import { count, score } from '../../domain/format'
-import { mapName } from '../../domain/library'
+import { count, known, score } from '../../domain/format'
+import { mapName, matchFacts, matchTitle } from '../../domain/library'
 import { names, type Invite, type TeamPlay } from '../../domain/team'
 import { ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useInvite, useLinkSignIn } from './hooks'
-import { factsLine, watchPlayItem } from './items'
+import { watchPlayItem } from './items'
 import styles from './LinkPage.module.css'
 import { Crest } from './parts/Crest'
 import { Faces } from './parts/Faces'
@@ -31,16 +31,16 @@ function useWatch(invite: Invite) {
   const viewer = useViewer()
   const items = invite.plays.map((play) => {
     const match = invite.matches[play.matchId]
-    return watchPlayItem(play, match ? factsLine(match) : '', { kind: 'join', code: invite.code })
+    return watchPlayItem(play, match ? matchFacts(match) : [mapName(play.gameId, play.mapId)], { kind: 'join', code: invite.code })
   })
   return (index: number) => viewer.open(items, index)
 }
 
-function playLine(invite: Invite) {
-  return (play: TeamPlay) => {
+/** Under a play's card: "Inferno 13–7" and "Round 17". */
+function playFacts(invite: Invite) {
+  return (play: TeamPlay): string[] => {
     const match = invite.matches[play.matchId]
-    const where = match ? `${mapName(match.gameId, match.mapId)} ${score(match.score.us, match.score.them)} · ` : ''
-    return `${where}Round ${play.round}`
+    return known(match && matchTitle(match), `Round ${play.round}`)
   }
 }
 
@@ -50,7 +50,7 @@ function Invited({ invite }: { invite: Invite }) {
   const watch = useWatch(invite)
   const { busy, signIn } = useLinkSignIn((provider) => adapter.team.acceptInvite(invite.code, provider))
   const members = invite.members.map((member) => member.name)
-  const meta = playLine(invite)
+  const facts = playFacts(invite)
 
   return (
     <div className={cx('page', styles.page, styles.split)}>
@@ -69,10 +69,10 @@ function Invited({ invite }: { invite: Invite }) {
             </span>
           </p>
         </div>
-        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" meta={meta} onOpen={watch} />}
+        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} />}
         <SignInButtons busy={busy} onSignIn={signIn} note="Your plays go into the team’s montages." />
       </div>
-      {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" meta={meta} onOpen={watch} className={styles.playsWide} />}
+      {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsWide} />}
     </div>
   )
 }
@@ -80,7 +80,7 @@ function Invited({ invite }: { invite: Invite }) {
 function Joined({ invite }: { invite: Invite }) {
   const phone = usePhone()
   const watch = useWatch(invite)
-  const meta = playLine(invite)
+  const facts = playFacts(invite)
 
   return (
     <div className={cx('page', styles.page, styles.split)}>
@@ -92,7 +92,7 @@ function Joined({ invite }: { invite: Invite }) {
             ? `${count(invite.playCount, 'play')} from team matches, now in My plays.`
             : 'Team matches show up in My plays.'}
         </p>
-        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" meta={meta} onOpen={watch} />}
+        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} />}
         <div className={styles.buttons}>
           <ButtonLink to={pathTo('team') ?? '/'} variant="next" size="lg">
             Open the team page
@@ -102,7 +102,7 @@ function Joined({ invite }: { invite: Invite }) {
           </ButtonLink>
         </div>
       </div>
-      {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" meta={meta} onOpen={watch} className={styles.playsWide} />}
+      {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsWide} />}
     </div>
   )
 }

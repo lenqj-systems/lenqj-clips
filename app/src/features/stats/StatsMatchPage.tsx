@@ -5,8 +5,8 @@ import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
 import { useLibrary } from '../../data/hooks'
 import { won } from '../../domain/stats'
-import { count, duration, score, shortDate } from '../../domain/format'
-import { matchTitle, playsOf, roundLine, sourceName } from '../../domain/library'
+import { count, duration, score } from '../../domain/format'
+import { matchTitle, playsOf, roundFacts, whereAndWhen } from '../../domain/library'
 import type { Play } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
@@ -39,7 +39,7 @@ export default function StatsMatchPage() {
   const phone = usePhone()
   const match = library.data?.matches.find((m) => m.id === matchId)
   const overview = useStatsOverview(match?.gameId ?? games.list()[0]?.id ?? 'cs2')
-  usePageTitle(match ? `${matchTitle(match)} · Stats` : 'Stats')
+  usePageTitle(match ? `${matchTitle(match)} stats` : 'Stats')
   const stats = pathTo('stats') ?? '/'
 
   const back = (
@@ -88,7 +88,8 @@ export default function StatsMatchPage() {
   const playsBlock =
     plays.length > 0 ? (
       <Section
-        title={`Your plays · ${plays.length}`}
+        title="Your plays"
+        count={plays.length}
         className={styles.plays}
         aside={
           <span className={styles.aside}>
@@ -99,14 +100,15 @@ export default function StatsMatchPage() {
                 onClick={() => viewer.open([montage], 0)}
                 aria-label={`Watch your montage, ${count(match.montage.playIds.length, 'play', 'plays')}, ${duration(match.montage.durationSec)}`}
               >
-                Montage · {duration(match.montage.durationSec)}
+                Montage
+                <span className={cx(styles.length, 'num')}>{duration(match.montage.durationSec)}</span>
               </Button>
             )}
             {myPlays && <MoreLink to={myPlays}>My plays</MoreLink>}
           </span>
         }
       >
-        <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} meta={roundLine} />
+        <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} facts={roundFacts} />
       </Section>
     ) : (
       <p className={styles.none}>No plays in this one. {games.get(match.gameId).playRule}</p>
@@ -119,9 +121,7 @@ export default function StatsMatchPage() {
         <h1 className={styles.title}>{matchTitle(match)}</h1>
         <ResultPill win={win} large />
       </div>
-      <p className={styles.meta}>
-        {sourceName(match.gameId, match.sourceId)} · {shortDate(match.playedOn)}
-      </p>
+      <p className={styles.meta}>{whereAndWhen(match)}</p>
       <Tiles tiles={tiles} framed caption={average ? 'Change: this match against your average' : undefined} className={styles.tiles} />
 
       {detail.data && (

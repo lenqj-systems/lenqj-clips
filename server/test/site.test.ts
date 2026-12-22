@@ -52,7 +52,7 @@ describe('the site', () => {
       const html = await page(address)
       expect(html).toContain('<meta property="og:title" content="Ace with the AK-47" />')
       expect(html).toContain(`<meta property="og:image" content="http://localhost:8787/media/${ace}/poster.jpg" />`)
-      expect(html).toContain('content="frost&quot;&gt;&lt;script&gt; · Inferno, round 12 · AK-47 · 5 kills"')
+      expect(html).toContain('content="frost&quot;&gt;&lt;script&gt; on Inferno, 5 kills in round 12."')
       expect(html).not.toContain('<script>')
     }
   })

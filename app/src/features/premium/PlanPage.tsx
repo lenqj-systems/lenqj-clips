@@ -134,7 +134,7 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
               <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'sm' : 'xl'} />
             )}
           </span>
-          <Pill className={styles.frameTag}>1440p · 60</Pill>
+          <Pill className={styles.frameTag}>1440p60</Pill>
         </Frame>
       </div>
       <div className={styles.switches}>
@@ -166,7 +166,7 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
   const next = plan.nextPayment ? dayMonth(plan.nextPayment) : undefined
   const yearly = plan.billing === 'year'
 
-  const price = yearly ? `Premium · ${money(plan.prices.year)} a year` : `Premium · ${money(plan.prices.month)} a month`
+  const price = yearly ? `${money(plan.prices.year)} a year` : `${money(plan.prices.month)} a month`
   const nextLine = !next
     ? ''
     : plan.ending
@@ -196,7 +196,11 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
         </h2>
         {plan.ending ? <span className={styles.lineOutline}>Ending</span> : <Pill tone="bone">Active</Pill>}
       </div>
-      <p className={cx(styles.planLine, 'num')}>{price}</p>
+      <p className={cx(styles.planLine, 'num')}>
+        <span>Premium</span>
+        <span className="visually-hidden">, </span>
+        <span>{price}</span>
+      </p>
       <p role="status" className={cx(styles.planNext, 'num')}>
         {nextLine}
       </p>
@@ -237,7 +241,7 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
         <div className={styles.cardActions}>
           {!yearly && (
             <Button variant="tonal" block onClick={() => void adapter.plan.setYearlyNext(!plan.yearlyNext).catch(failed)}>
-              {plan.yearlyNext ? 'Stay on monthly' : `Switch to yearly · save ${money(plan.prices.yearSaves)}`}
+              {plan.yearlyNext ? 'Stay on monthly' : `Switch to yearly and save ${money(plan.prices.yearSaves)}`}
             </Button>
           )}
           <button type="button" className={cx(parts.textButton, styles.centered)} onClick={() => setAsking(true)}>

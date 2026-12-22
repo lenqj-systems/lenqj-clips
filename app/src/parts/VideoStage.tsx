@@ -37,8 +37,8 @@ interface VideoStageProps {
   /** The frame it opens on. */
   picture: PictureData
   durationSec: number
-  /** The broadcast band: who, what, and the line under it. */
-  band: Pick<ComponentProps<typeof LowerThird>, 'name' | 'avatar' | 'title' | 'meta' | 'as'>
+  /** The broadcast band: who, what, and what else there is to say. */
+  band: Pick<ComponentProps<typeof LowerThird>, 'name' | 'avatar' | 'title' | 'facts' | 'as'>
   /** Runs as soon as it opens, for where opening it is asking for it. */
   autoPlay?: boolean
   /** Where Play sits while the video stands still: over the middle, or in the corner of a wide screen. */

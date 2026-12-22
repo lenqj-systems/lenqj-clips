@@ -24,7 +24,12 @@ export function Section({ id, title, count, aside, size = 'title', className, ch
       <div className={styles.head}>
         <h2 id={headingId} className={cx(styles.title, size === 'title' ? 't-title' : 't-title-sm')}>
           {title}
-          {count !== undefined && <span className={cx(styles.count, 'num')}>{count}</span>}
+          {count !== undefined && (
+            <>
+              {' '}
+              <span className={cx(styles.count, 'num')}>{count}</span>
+            </>
+          )}
         </h2>
         {aside}
       </div>

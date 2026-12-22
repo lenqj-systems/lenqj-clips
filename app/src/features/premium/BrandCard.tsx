@@ -25,7 +25,7 @@ export function BrandCard({ name, avatar, lines, size = 'lg' }: BrandCardProps) 
           {lines.length > 0 && (
             <span className={styles.introLine}>
               {lines.map((line, i) => (
-                <span key={i}>{i > 0 ? `· ${line}` : line}</span>
+                <span key={i}>{line}</span>
               ))}
             </span>
           )}

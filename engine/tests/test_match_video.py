@@ -11,7 +11,7 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(build_summary(data, ME, find_moments(data, ME)), {
             'map': 'de_dust2', 'result': 'Victorie', 'score': [13, 10], 'player': 'player1',
             'kills': 16, 'deaths': 18, 'assists': 6, 'headshots': 68, 'adr': 82,
-            'highlights': ['R12 3K'],
+            'highlights': [['R12', '3K']],
         })
 
     def test_summary_loss_and_draw(self):
@@ -25,7 +25,7 @@ class SummaryTest(unittest.TestCase):
     def test_highlight_labels(self):
         moment = Moment(19, ('ace', 'clutch1v3'), 0, 1)
         self.assertEqual(build_summary(match(), ME, [moment])['highlights'],
-                         ['R19 ACE + CLUTCH 1v3'])
+                         [['R19', 'ACE + CLUTCH 1v3']])
 
 
 if __name__ == '__main__':

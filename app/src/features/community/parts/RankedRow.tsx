@@ -1,10 +1,10 @@
-import { compact, duration } from '../../../domain/format'
+import { duration, rep as repOf } from '../../../domain/format'
 import type { Clip } from '../../../domain/types'
+import { Facts } from '../../../ui/Facts'
 import { Keyline } from '../../../ui/Keyline'
 import { Frame, Picture } from '../../../ui/Picture'
 import { Pill } from '../../../ui/Pill'
 import { usePhone } from '../../../ui/useMediaQuery'
-import { byLine } from '../words'
 import styles from './RankedRow.module.css'
 
 interface RankedRowProps {
@@ -15,10 +15,10 @@ interface RankedRowProps {
   onOpen: () => void
 }
 
-/** A place in a ranking: the number, the thumbnail with its length, the title over who and where, the +rep. */
+/** A place in a ranking: the number, the thumbnail with its length, the title over who made it, the +rep at the end. */
 export function RankedRow({ clip, rank, own = false, onOpen }: RankedRowProps) {
   const phone = usePhone()
-  const rep = `${compact(clip.rep)} +rep`
+  const rep = repOf(clip.rep)
   const thumb = (
     <Frame ratio="16 / 9" radius={own ? 7 : 'var(--r-md)'}>
       <Picture picture={clip.picture} alt="" />
@@ -40,7 +40,7 @@ export function RankedRow({ clip, rank, own = false, onOpen }: RankedRowProps) {
       {own ? <Keyline className={styles.keyline}>{thumb}</Keyline> : thumb}
       <span className={styles.text}>
         <span className={styles.title}>{clip.title}</span>
-        <span className={styles.meta}>{phone ? `${clip.creator.name} · ${rep}` : byLine(clip)}</span>
+        <Facts facts={phone ? [clip.creator.name, rep] : [clip.creator.name]} layout="ends" className={styles.meta} />
       </span>
       {!phone && <span className={`${styles.rep} num`}>{rep}</span>}
     </button>

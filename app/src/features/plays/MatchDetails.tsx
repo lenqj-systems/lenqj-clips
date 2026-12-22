@@ -1,7 +1,7 @@
 import { Slot } from '../../app/Slot'
 import { games } from '../../config/games'
 import { count, duration } from '../../domain/format'
-import { playsOf, roundLine } from '../../domain/library'
+import { playsOf, roundFacts } from '../../domain/library'
 import type { Match, Montage, Play, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
@@ -72,7 +72,7 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
         <ul className={styles.playGrid} aria-label="Plays">
           {list.map((play, index) => (
             <li key={play.id}>
-              <PlayCard play={play} meta={roundLine(play)} onOpen={() => watch(index)} />
+              <PlayCard play={play} facts={roundFacts(play)} onOpen={() => watch(index)} />
             </li>
           ))}
         </ul>

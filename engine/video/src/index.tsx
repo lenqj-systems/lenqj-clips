@@ -18,7 +18,7 @@ const sample: SummaryProps = {
   headshots: 68,
   adr: 82,
   heading: 'Highlight-uri',
-  highlights: ['R12 3K'],
+  highlights: [['R12', '3K']],
 };
 
 const Root: React.FC = () => (

@@ -341,6 +341,12 @@
   gap: var(--s2) var(--s4);
 }
 
+/* How long the montage is, quieter than what the button does. */
+.length {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
 .none {
   margin: 0;
   padding-top: var(--s10);

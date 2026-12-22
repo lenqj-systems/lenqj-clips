@@ -16,7 +16,7 @@ const PRICES: Plan['prices'] = {
 
 const FEATURES: Plan['features'] = [
   { id: 'videos', name: 'Studio videos', free: `${FREE_VIDEOS} a month`, premium: `${PREMIUM_VIDEOS} a month` },
-  { id: 'quality', name: 'Quality', free: '1080p · 30 fps', premium: '1440p · 60 fps' },
+  { id: 'quality', name: 'Quality', free: '1080p at 30 fps', premium: '1440p at 60 fps' },
   { id: 'intro', name: 'Intro and outro', free: 'Lenqj', premium: 'Yours' },
   { id: 'mark', name: 'Lenqj mark', free: 'On', premium: 'Off' },
   { id: 'processing', name: 'Demo processing', free: 'Normal', premium: 'First in line' },
@@ -25,7 +25,7 @@ const FEATURES: Plan['features'] = [
 
 const GAINS = [
   `${PREMIUM_VIDEOS} Studio videos a month`,
-  '1440p · 60 fps',
+  '1440p at 60 fps',
   'Your own intro and outro',
   'No Lenqj mark',
   'Your demos go first',

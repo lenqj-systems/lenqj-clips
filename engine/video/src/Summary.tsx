@@ -13,7 +13,8 @@ export type SummaryProps = {
   headshots: number;
   adr: number;
   heading: string;
-  highlights: string[];
+  /** The round, and what happened in it: ['R12', '3K']. */
+  highlights: [string, string][];
 };
 
 const Enter: React.FC<{at: number; children: React.ReactNode; style?: React.CSSProperties}> = ({
@@ -58,8 +59,9 @@ export const Summary: React.FC<SummaryProps> = (props) => {
   return (
     <AbsoluteFill style={{backgroundColor: BLACK, color: TEXT, fontFamily: FONT}}>
       <AbsoluteFill style={{padding: '110px 160px', opacity: 1 - progress(frame, 276, 299)}}>
-        <Enter at={12} style={label}>
-          {props.map} · {props.result}
+        <Enter at={12} style={{...label, display: 'flex', justifyContent: 'space-between'}}>
+          <span>{props.map}</span>
+          <span style={{color: TEXT}}>{props.result}</span>
         </Enter>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 20}}>
           <Enter at={24} style={{fontWeight: 900, fontStretch: '78%', fontSize: 230, lineHeight: 1}}>
@@ -103,9 +105,17 @@ export const Summary: React.FC<SummaryProps> = (props) => {
             lineHeight: 1.4,
             marginTop: 12,
             maxWidth: 1300,
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: '1.5em',
           }}
         >
-          {props.highlights.join('  ·  ')}
+          {props.highlights.map(([round, what], i) => (
+            <span key={i} style={{whiteSpace: 'nowrap'}}>
+              <span style={{color: GRAY, marginRight: '0.4em'}}>{round}</span>
+              {what}
+            </span>
+          ))}
         </Enter>
         <Enter at={150} style={{position: 'absolute', right: 160, bottom: 90}}>
           <Logo width={200} />

@@ -1,5 +1,6 @@
-import { count } from '../../../domain/format'
+import { score } from '../../../domain/format'
 import type { Team } from '../../../domain/team'
+import { Facts } from '../../../ui/Facts'
 import { Crest } from './Crest'
 import { InviteButton } from './InviteButton'
 import { TeamNav, type TeamView } from './TeamNav'
@@ -19,9 +20,7 @@ export function TeamHead({ team, record, view }: TeamHeadProps) {
         <Crest tag={team.tag} className={styles.crest} />
         <div className={styles.title}>
           <h1 className="t-headline">{team.name}</h1>
-          <p className="soft num">
-            {count(team.members.length, 'player')} · {record.won}–{record.lost} in the last 30 days
-          </p>
+          <Facts facts={[[score(record.won, record.lost), 'in the last 30 days']]} className={styles.record} />
         </div>
         <InviteButton code={team.inviteCode} />
       </div>

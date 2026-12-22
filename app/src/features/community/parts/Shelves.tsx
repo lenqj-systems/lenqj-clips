@@ -10,10 +10,8 @@ interface ShelfProps {
   clips: readonly Clip[]
   /** The signed-in player's own: their keyline on every card. */
   own: boolean
-  /** Under each card on a computer: "61.2K +rep · Nuke". */
-  line: (clip: Clip) => string
-  /** Under each on a phone, where less fits: "61.2K +rep". */
-  phoneLine: (clip: Clip) => string
+  /** Under each card: "61.2K +rep" and "Nuke". */
+  facts: (clip: Clip) => readonly string[]
   onOpen: (index: number) => void
 }
 
@@ -21,11 +19,11 @@ interface ShelfProps {
  * A public page's short clips: six tall cards across, three on a phone. The page is the person's, so the
  * cards leave their name off the picture.
  */
-export function TallShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfProps) {
+export function TallShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
   const phone = usePhone()
   if (!clips.length) return null
   return (
-    <Section title={title}>
+    <Section title={title} count={clips.length}>
       <div className={styles.tall}>
         {clips.map((clip, index) => (
           <ClipCard
@@ -34,7 +32,7 @@ export function TallShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfP
             own={own}
             byline={false}
             titleLines={phone ? 2 : undefined}
-            line={phone ? phoneLine(clip) : line(clip)}
+            facts={facts(clip)}
             onOpen={() => onOpen(index)}
           />
         ))}
@@ -44,11 +42,11 @@ export function TallShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfP
 }
 
 /** A public page's longer videos: wide cards on a computer, rows on a phone. */
-export function WideShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfProps) {
+export function WideShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
   const phone = usePhone()
   if (!clips.length) return null
   return (
-    <Section title={title}>
+    <Section title={title} count={clips.length}>
       {phone ? (
         <ol className={styles.rows}>
           {clips.map((clip, index) => (
@@ -56,7 +54,7 @@ export function WideShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfP
               <VideoRow
                 title={clip.title}
                 by={clip.creator.name}
-                meta={phoneLine(clip)}
+                facts={facts(clip)}
                 picture={clip.picture}
                 durationSec={clip.durationSec}
                 own={own}
@@ -68,7 +66,7 @@ export function WideShelf({ title, clips, own, line, phoneLine, onOpen }: ShelfP
       ) : (
         <div className={styles.wide}>
           {clips.map((clip, index) => (
-            <ClipCard key={clip.id} clip={clip} shape="wide" own={own} line={line(clip)} onOpen={() => onOpen(index)} />
+            <ClipCard key={clip.id} clip={clip} shape="wide" own={own} facts={facts(clip)} onOpen={() => onOpen(index)} />
           ))}
         </div>
       )}

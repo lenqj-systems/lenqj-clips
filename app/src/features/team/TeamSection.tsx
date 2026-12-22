@@ -3,6 +3,7 @@ import type { SlotProps } from '../../app/slots'
 import { destinations } from '../../config/destinations'
 import { useAdapter } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
+import { matchFacts } from '../../domain/library'
 import { montageTicks, waitForPlays, type MatchMate, type MatchTeam } from '../../domain/team'
 import type { Match, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
@@ -11,7 +12,7 @@ import { postedLine } from '../../parts/usePosted'
 import { Button } from '../../ui/Button'
 import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { useViewer } from '../../viewer/context'
-import { matchLine, playItem } from '../../viewer/items'
+import { playItem } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
 import { useCopiedLinks, useMatchTeam, useTeamPosted } from './hooks'
 import { watchMontageItem, watchPlayItem } from './items'
@@ -30,9 +31,9 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
 function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; player: Player }) {
   const viewer = useViewer()
   const { markCopied, isCopied } = useCopiedLinks()
-  const line = matchLine(match)
+  const facts = matchFacts(match)
   const context = { kind: 'demo', matchId: match.id } as const
-  const matePlays = (mate: MatchMate) => mate.plays.map((play) => watchPlayItem(play, line, context, mate.avatar))
+  const matePlays = (mate: MatchMate) => mate.plays.map((play) => watchPlayItem(play, facts, context, mate.avatar))
 
   return (
     <section aria-labelledby={`team-${match.id}`} className={styles.section}>
@@ -95,12 +96,12 @@ function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; pla
           })}
         </ul>
       </div>
-      {team.montage && <DemoMontage match={match} team={team} player={player} line={line} />}
+      {team.montage && <DemoMontage match={match} team={team} player={player} facts={facts} />}
     </section>
   )
 }
 
-function DemoMontage({ match, team, player, line }: { match: Match; team: MatchTeam; player: Player; line: string }) {
+function DemoMontage({ match, team, player, facts }: { match: Match; team: MatchTeam; player: Player; facts: readonly string[] }) {
   const adapter = useAdapter()
   const viewer = useViewer()
   const montage = team.montage
@@ -126,7 +127,7 @@ function DemoMontage({ match, team, player, line }: { match: Match; team: MatchT
         name: player.name,
         avatar: player.avatar,
         players: montage.players.length,
-        line,
+        facts,
       },
       context,
     )
@@ -134,7 +135,7 @@ function DemoMontage({ match, team, player, line }: { match: Match; team: MatchT
       const play = team.plays[id]
       if (!play) return []
       if (play.by === player.name) return [playItem(play, match, player)]
-      return [watchPlayItem(play, line, context, avatars.get(play.by))]
+      return [watchPlayItem(play, facts, context, avatars.get(play.by))]
     })
     viewer.open([video, ...plays], 0)
   }
@@ -153,7 +154,7 @@ function DemoMontage({ match, team, player, line }: { match: Match; team: MatchT
       <div className={styles.montageText}>
         <h4 className="t-title-sm">Team montage</h4>
         <p className="soft num">
-          {count(playCount, 'play')} · {count(montage.players.length, 'player')}
+          {count(playCount, 'play')} from {count(montage.players.length, 'player')}
         </p>
       </div>
       <div className={styles.buttons}>

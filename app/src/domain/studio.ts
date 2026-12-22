@@ -1,3 +1,4 @@
+import type { Fact } from './format'
 import type { Picture } from './types'
 
 /**
@@ -202,16 +203,16 @@ export interface StudioVideo {
   ref: VideoRef
   /** "Ace through banana", "Redline", "Your montage". */
   title: string
-  /** The line under the title: "Inferno 13–7 · round 17 · AK-47 · 0:21". */
-  meta: string
+  /** Under the title: "Inferno 13–7", "Round 17", "AK-47". */
+  facts: readonly Fact[]
   picture: Picture
   /** Length with the default settings. */
   baseSec: number
   kills: number
   /** The kills in the preview's feed, the player's first. */
   feed: readonly FeedKill[]
-  /** The nameplate: "5 kills · round 17 · 13–7". */
-  plate: string
+  /** On the nameplate: "Round 17", "AK-47", "5 kills". */
+  plate: readonly string[]
   /** The weapon in hand, for the ammo count. */
   weapon: string
   settings: VideoSettings

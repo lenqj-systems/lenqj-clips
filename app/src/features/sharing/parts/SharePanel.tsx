@@ -153,7 +153,7 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
               name={item.band.name}
               avatar={item.band.avatar}
               title={item.title}
-              meta={item.band.meta}
+              facts={item.band.facts}
               address={page?.label ?? player.name}
               width={storyWidth}
             />

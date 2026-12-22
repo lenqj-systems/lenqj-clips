@@ -3,13 +3,14 @@ import { useSessionState } from '../../app/session'
 import { autoPosts, destinations, platforms, type PlatformDefinition } from '../../config/destinations'
 import { offered } from '../../config/site'
 import { useAdapter } from '../../data/hooks'
-import { ago, count, dots, followers } from '../../domain/format'
+import { ago, amount } from '../../domain/format'
 import type { PageSettings, PageShows, PlatformLink, Post } from '../../domain/sharing'
 import type { Player } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { useSwitch } from '../../parts/useSwitch'
 import { Button, ButtonLink } from '../../ui/Button'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Avatar, Picture } from '../../ui/Picture'
 import { Progress } from '../../ui/Progress'
@@ -63,9 +64,10 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
         <Avatar name={player.name} picture={player.avatar} size={64} radius={16} />
         <div className={styles.whoText}>
           <p className={styles.address}>{address?.label ?? player.name}</p>
-          <p className={`${styles.line} num`}>
-            {dots(followers(page.followers), count(page.plays, 'play'), count(page.montages, 'montage'))}
-          </p>
+          <Facts
+            facts={[amount(page.followers, 'follower'), amount(page.plays, 'play'), amount(page.montages, 'montage')]}
+            className={styles.counts}
+          />
         </div>
       </div>
       <div className={styles.pageButtons}>
@@ -192,9 +194,7 @@ function PostRow({ post }: { post: Post }) {
       </span>
       <div className={styles.postText}>
         <p className={styles.postTitle}>{post.title}</p>
-        <p className={styles.line}>
-          {where} · {ago(post.sentAt)}
-        </p>
+        <Facts facts={[where, ago(post.sentAt)]} className={styles.counts} />
       </div>
       <div className={styles.postState}>
         {post.status.kind === 'live' && (
@@ -205,7 +205,7 @@ function PostRow({ post }: { post: Post }) {
         )}
         {post.status.kind === 'posting' && (
           <span className={styles.posting}>
-            <Progress label={`Posting · ${post.status.progress}%`} value={post.status.progress / 100} />
+            <Progress label="Posting" figure={`${post.status.progress}%`} value={post.status.progress / 100} />
           </span>
         )}
         {post.status.kind === 'failed' && (

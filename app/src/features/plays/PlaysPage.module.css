@@ -214,7 +214,7 @@ a.linked:hover {
 
 .demoButton {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) auto 32px;
+  grid-template-columns: 120px minmax(0, 1fr) 84px 84px 32px;
   gap: 20px;
   align-items: center;
   width: 100%;
@@ -251,13 +251,10 @@ a.linked:hover {
   font-size: 13px;
 }
 
-.demoSummary {
+/* When it was played and what came out of it: a column each, so the list reads down as well as across. */
+.demoCell {
   color: var(--ink-soft);
   font-size: 14px;
-}
-
-.phoneOnly {
-  display: none;
 }
 
 .chevron {
@@ -427,6 +424,12 @@ a.linked:hover {
 }
 
 @media (max-width: 1100px) {
+  /* What is happening keeps to one line. */
+  .rows {
+    grid-template-columns: 80px minmax(0, 1fr) minmax(256px, 1.3fr) auto;
+    column-gap: 16px;
+  }
+
   .summaryRow {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -486,14 +489,6 @@ a.linked:hover {
     grid-template-columns: 92px minmax(0, 1fr) 32px;
     gap: 14px;
     padding: 8px 8px 8px 6px;
-  }
-
-  .wideOnly {
-    display: none;
-  }
-
-  .phoneOnly {
-    display: block;
   }
 
   .demoTitle {

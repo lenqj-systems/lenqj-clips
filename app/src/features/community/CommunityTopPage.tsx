@@ -12,7 +12,7 @@ import { FeatureCard } from './parts/FeatureCard'
 import { RankedRow } from './parts/RankedRow'
 import { useOpenClips } from './parts/useOpenClips'
 import { useWeek } from './useSocial'
-import { kindLabel, repLine } from './words'
+import { kindLabel, repFacts } from './words'
 import styles from './CommunityTopPage.module.css'
 
 const ALL = 'all'
@@ -66,7 +66,7 @@ export default function CommunityTopPage() {
               <div className={styles.top}>
                 <FeatureCard
                   clip={first}
-                  meta={repLine(first)}
+                  facts={repFacts(first)}
                   badge="No. 1 this week"
                   own={isMine(first.creator.id)}
                   onOpen={() => open(ranked, 0)}
@@ -101,7 +101,7 @@ export default function CommunityTopPage() {
                     clip={clip}
                     badge={`${kindLabel(clip.gameId, playKind)} of the week`}
                     own={isMine(clip.creator.id)}
-                    line={repLine(clip)}
+                    facts={repFacts(clip)}
                     onOpen={() =>
                       open(
                         lastWeek.map((winner) => winner.clip),

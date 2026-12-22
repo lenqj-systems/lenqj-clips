@@ -14,7 +14,7 @@ describe('the site', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in with Steam' }))
     await findHeading('My plays')
     expect(location().pathname).toBe('/plays')
-    expect(document.title).toBe('My plays · LENQJ')
+    expect(document.title).toBe('My plays – LENQJ')
   })
 
   it('never returns to another site after signing in', async () => {
@@ -71,7 +71,7 @@ describe('the site', () => {
 
     const upload = (await screen.findByText('mirage_premier.dem')).closest('li')
     if (!upload) throw new Error('The upload has no row.')
-    expect(within(upload).getByText('Uploading · 0%')).toBeInTheDocument()
+    expect(within(upload).getByRole('progressbar', { name: 'Uploading' })).toHaveAttribute('aria-valuetext', '0%')
 
     const refused = screen.getByText('notes.txt').closest('li')
     if (!refused) throw new Error('The refused file has no row.')

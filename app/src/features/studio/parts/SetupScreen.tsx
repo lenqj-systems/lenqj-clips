@@ -30,6 +30,7 @@ import { useFailed } from '../../../parts/useFailed'
 import { IconButton } from '../../../ui/Button'
 import { Chips } from '../../../ui/Chips'
 import { cx } from '../../../ui/cx'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { LowerThird } from '../../../ui/LowerThird'
@@ -238,7 +239,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
           onClick={() => navigate(setupPath(ref, true), { replace: true })}
         >
           <span className={parts.rowText}>
-            <span className={parts.switchTitle}>{current ? 'Fine-tune' : 'Your own mix · Fine-tune'}</span>
+            <span className={parts.switchTitle}>{current ? 'Fine-tune' : 'Your own mix'}</span>
             <span className={parts.switchNote}>{tuneSummary(settings)}</span>
           </span>
           <Icon name="next" size={18} />
@@ -274,7 +275,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
       <header className={parts.head}>
         <BackLink to={back.to} label={back.label} />
         <h1 className="t-headline">{video.title}</h1>
-        <p className="soft num">{video.meta}</p>
+        <Facts facts={video.facts} className={parts.headFacts} />
       </header>
 
       <div className={cx(styles.split, styles.split400)}>
@@ -369,12 +370,13 @@ function Preview({ video, settings, player }: { video: StudioVideo; settings: Vi
               </svg>
             )}
             {settings.plate === 'on' && (
-              <LowerThird className={styles.plate} name={player.name} avatar={player.avatar} title={video.title} meta={video.plate} size="md" animate={false} />
+              <LowerThird className={styles.plate} name={player.name} avatar={player.avatar} title={video.title} facts={video.plate} size="md" animate={false} />
             )}
             {settings.hud !== 'off' && (
               <span className={styles.hud}>
-                <span>
-                  + 100 {settings.hud === 'all' && <span className={styles.hudSmall}>· 100</span>}
+                <span className={styles.hudPair}>
+                  + 100
+                  {settings.hud === 'all' && <span className={styles.hudSmall}>100</span>}
                 </span>
                 <span>
                   30 <span className={styles.hudSmall}>/ 90</span>

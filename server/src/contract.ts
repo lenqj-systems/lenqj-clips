@@ -32,4 +32,5 @@ export type { PageSettings, PublicVideo, PublicVideoCard, PublicVideoPage, Shari
 export type { ClipThread, Comment, CreatorPage, ProfileStats, PublicProfile, SearchResults, WeekTop } from '../../app/src/domain/social.ts'
 export type { MatchStatsDetail, RoundRecord, ScoreboardRow, StatsOverview, WeaponKills } from '../../app/src/domain/stats.ts'
 export type { RefusalCode, WireLibrary, WireMatch, WireRefusal, WireSwitch } from '../../app/src/data/http/wire.ts'
+export { count, duration, known } from '../../app/src/domain/format.ts'
 export { recentChange, summarize, won } from '../../app/src/domain/stats.ts'

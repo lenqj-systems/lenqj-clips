@@ -1,4 +1,4 @@
-import { duration } from '../../../domain/format'
+import { duration, said } from '../../../domain/format'
 import type { Clip } from '../../../domain/types'
 import { cx } from '../../../ui/cx'
 import { Keyline } from '../../../ui/Keyline'
@@ -10,8 +10,8 @@ import styles from './FeatureCard.module.css'
 
 interface FeatureCardProps {
   clip: Clip
-  /** Under the title on the band: "61.2K +rep · Nuke". */
-  meta: string
+  /** On the band, under the title: "61.2K +rep" and "Nuke". */
+  facts: readonly string[]
   /** A word on the picture's top left: "No. 1 this week". */
   badge?: string
   /** "16 / 9" for a page's lead, "16 / 10" beside a panel. */
@@ -25,7 +25,7 @@ interface FeatureCardProps {
 }
 
 /** The one clip a section leads with: big, with the name band over it, the way a broadcast shows a replay. */
-export function FeatureCard({ clip, meta, badge, ratio = '16 / 9', own = false, band = 'lg', onOpen, className }: FeatureCardProps) {
+export function FeatureCard({ clip, facts, badge, ratio = '16 / 9', own = false, band = 'lg', onOpen, className }: FeatureCardProps) {
   const phone = usePhone()
   const length = duration(clip.durationSec)
   const frame = (
@@ -43,7 +43,7 @@ export function FeatureCard({ clip, meta, badge, ratio = '16 / 9', own = false, 
         name={clip.creator.name}
         avatar={clip.creator.avatar}
         title={clip.title}
-        meta={meta}
+        facts={facts}
         size={phone ? 'md' : band}
         animate={false}
         className={styles.band}
@@ -55,7 +55,7 @@ export function FeatureCard({ clip, meta, badge, ratio = '16 / 9', own = false, 
       type="button"
       className={cx(styles.feature, className)}
       onClick={onOpen}
-      aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}${badge ? `, ${badge}` : ''}, ${meta}, ${length}`}
+      aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}${badge ? `, ${badge}` : ''}, ${said([...facts, length])}`}
     >
       {own ? <Keyline className={styles.keyline}>{frame}</Keyline> : frame}
     </button>

@@ -132,8 +132,8 @@ describe('A creator’s page', () => {
   it('shows their clips and videos', async () => {
     renderApp('/creators/kr4ken')
     await findHeading('kr4ken')
-    expect(screen.getByRole('heading', { name: 'Clips' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Videos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Clips \d+$/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Videos \d+$/ })).toBeInTheDocument()
     expect(screen.getByText('Clutch of the week ×3')).toBeInTheDocument()
   })
 

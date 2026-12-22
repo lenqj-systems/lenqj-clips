@@ -251,7 +251,7 @@ function Done({ frames, gains, phone }: { frames: FrameData; gains: readonly str
 interface Shot {
   picture: PictureData
   title: string
-  meta: string
+  facts: readonly string[]
 }
 
 interface FrameData {
@@ -264,13 +264,13 @@ interface FrameData {
 function bestShot(library: Library | undefined): Shot {
   for (const match of library?.matches ?? []) {
     const best = playsOf(match, library?.plays ?? {}).find((play) => play.best)
-    if (best) return { picture: best.picture, title: best.title, meta: `${matchTitle(match)} · round ${best.round}` }
+    if (best) return { picture: best.picture, title: best.title, facts: [matchTitle(match), `Round ${best.round}`] }
   }
   const game = games.list()[0]
   const map = game?.maps.list()[0]
   const picture = map?.pictures[0]
   if (!picture) throw new Error('The game config needs a map picture for the plans.')
-  return { picture, title: 'Your best play', meta: map.name }
+  return { picture, title: 'Your best play', facts: [map.name] }
 }
 
 /** Free: the Lenqj lower third and the Lenqj mark, 1080p. */
@@ -281,12 +281,12 @@ function FreeFrame({ player, shot }: FrameData) {
         <Picture picture={shot.picture} alt="" />
         <span className={styles.frameShadeFree} />
         <span className={styles.third}>
-          <LowerThird name={player?.name ?? 'You'} avatar={player?.avatar} title={shot.title} meta={shot.meta} animate={false} />
+          <LowerThird name={player?.name ?? 'You'} avatar={player?.avatar} title={shot.title} facts={shot.facts} animate={false} />
         </span>
         <span className={styles.mark}>
           <Logo height={13} />
         </span>
-        <Pill className={styles.frameTag}>1080p · 30</Pill>
+        <Pill className={styles.frameTag}>1080p30</Pill>
       </Frame>
     </div>
   )
@@ -302,7 +302,7 @@ function PremiumFrame({ player, plan, shot, size = 'sm' }: FrameData & { size?: 
         <span className={styles.center}>
           <BrandCard name={player?.name ?? 'You'} avatar={player?.avatar} lines={player ? introLines(plan.brandText, plan.brand) : []} size={size} />
         </span>
-        <Pill className={styles.frameTag}>1440p · 60</Pill>
+        <Pill className={styles.frameTag}>1440p60</Pill>
       </Frame>
     </div>
   )

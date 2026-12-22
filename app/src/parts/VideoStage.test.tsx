@@ -13,7 +13,7 @@ function show(props: Partial<ComponentProps<typeof VideoStage>> = {}) {
   const counted = vi.spyOn(adapter, 'countView')
   render(
     <DataProvider adapter={adapter}>
-      <VideoStage video={FILES} picture={{ src: '/media/a/poster.jpg' }} durationSec={21} band={{ name: 'lenqj', title: 'Ace', meta: 'Inferno' }} {...props} />
+      <VideoStage video={FILES} picture={{ src: '/media/a/poster.jpg' }} durationSec={21} band={{ name: 'lenqj', title: 'Ace', facts: ['Inferno'] }} {...props} />
     </DataProvider>,
   )
   const film = document.querySelector('video')

@@ -68,7 +68,7 @@ def build_summary(match, steam_id, moments, language='ro'):
         'assists': player['assistCount'],
         'headshots': round(player['headshotPercentage']),
         'adr': round(player['averageDamagePerRound']),
-        'highlights': [f"R{m.round_number} {' + '.join(map(text, m.labels))}" for m in moments],
+        'highlights': [[f'R{m.round_number}', ' + '.join(map(text, m.labels))] for m in moments],
     }
 
 

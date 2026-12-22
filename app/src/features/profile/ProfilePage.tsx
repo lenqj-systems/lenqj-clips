@@ -1,18 +1,17 @@
 import { useParams } from 'react-router-dom'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
-import { ago, compact, count, dots, views } from '../../domain/format'
+import { count } from '../../domain/format'
 import type { PublicProfile } from '../../domain/social'
 import { Missing } from '../../parts/Missing'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
 import { Section } from '../../ui/Section'
-import { useNow } from '../../ui/useNow'
 import { PersonHeader } from '../community/parts/PersonHeader'
 import { TallShelf, WideShelf } from '../community/parts/Shelves'
 import { useOpenClips } from '../community/parts/useOpenClips'
 import { usePublicProfile } from '../community/useSocial'
-import { personLine, repLine, viewsAndRep } from '../community/words'
+import { repFacts, viewsAndRep } from '../community/words'
 import NotFoundPage from '../not-found/NotFoundPage'
 import { isReservedHandle } from './reservedHandles'
 import { StatStrip } from './StatStrip'
@@ -38,7 +37,6 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
   const { player, plays, montages } = profile
   const { session } = useSessionState()
   const open = useOpenClips()
-  const now = useNow()
   const self = session?.player.id === player.id
   // The player sees their own page as visitors do: only the parts they chose to show.
   const shows = usePageShows(self).data
@@ -50,10 +48,6 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
     <div className={cx('page', styles.page)}>
       <PersonHeader
         person={player}
-        line={personLine(player.followers, [
-          [plays.length, 'play'],
-          [montages.length, 'montage'],
-        ])}
         self={self}
         aside={
           best && (
@@ -62,7 +56,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
               shape="wide"
               badge="Best play"
               own={self}
-              line={viewsAndRep(best)}
+              facts={viewsAndRep(best)}
               onOpen={() => open(plays, plays.indexOf(best))}
             />
           )
@@ -78,16 +72,14 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           title="Plays"
           clips={plays}
           own={self}
-          line={repLine}
-          phoneLine={(clip) => `${compact(clip.rep)} +rep`}
+          facts={repFacts}
           onOpen={(index) => open(plays, index)}
         />
         <WideShelf
           title="Montages"
           clips={montages}
           own={self}
-          line={viewsAndRep}
-          phoneLine={(clip) => dots(views(clip.views), ago(clip.postedAt, now))}
+          facts={viewsAndRep}
           onOpen={(index) => open(montages, index)}
         />
         {!plays.length && !montages.length && <p className={styles.empty}>Nothing posted yet.</p>}

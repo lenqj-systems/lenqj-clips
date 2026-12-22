@@ -1,5 +1,6 @@
 import { useSessionState } from '../../app/session'
 import { useLibrary } from '../../data/hooks'
+import { known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { cx } from '../../ui/cx'
@@ -55,7 +56,7 @@ export default function StatsAimPage() {
             <h2 id="stats-reaction" className={panel.title}>
               Reaction time
             </h2>
-            <p className={cx(panel.sub, 'num')}>From first sight to first damage · {data.duels} duels</p>
+            <p className={cx(panel.sub, 'num')}>From first sight to first damage, over {data.duels} duels</p>
             <ReactionHistogram bins={data.reactionBins} medianMs={data.medianMs} />
           </section>
           <section aria-labelledby="stats-placement" className={cx(panel.panel, aimStyles.placement)}>
@@ -69,16 +70,19 @@ export default function StatsAimPage() {
         </div>
         {fastest.length > 0 && (
           <section aria-labelledby="stats-fastest" className={aimStyles.fastest}>
-            <TitleLine id="stats-fastest" title="Your fastest" line={phone ? undefined : 'Plays where you reacted quickest'} />
+            <TitleLine id="stats-fastest" title="Your fastest">
+              {!phone && 'Plays where you reacted quickest'}
+            </TitleLine>
             <div className={aimStyles.grid}>
               <PlayGrid
                 plays={fastest}
                 library={lib}
                 player={session.player}
                 label="Your fastest"
-                meta={(play) => {
+                facts={(play) => {
+                  const ms = reaction.get(play.id)
                   const match = lib.matches.find((m) => m.id === play.matchId)
-                  return `${reaction.get(play.id) ?? ''} ms${match ? ` · ${matchTitle(match)}` : ''}`
+                  return known(ms !== undefined && `${ms} ms`, match && matchTitle(match))
                 }}
               />
             </div>
@@ -88,5 +92,5 @@ export default function StatsAimPage() {
     )
   }
 
-  return <StatsFrame title="Stats · Aim">{body()}</StatsFrame>
+  return <StatsFrame title="Aim">{body()}</StatsFrame>
 }

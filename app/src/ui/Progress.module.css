@@ -1,4 +1,4 @@
-/* Status is a short line of text over a thin red bar, as on the approved boards. */
+/* What is happening and how far it is, at the two ends of a thin red bar. */
 .progress {
   display: flex;
   flex-direction: column;
@@ -7,9 +7,19 @@
 }
 
 .line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.35;
+}
+
+.figure {
+  flex: none;
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .track {

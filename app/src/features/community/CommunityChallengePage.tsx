@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useSessionState } from '../../app/session'
 import { useSignInHere } from '../../app/useSignInHere'
 import { useAdapter } from '../../data/hooks'
-import { compact, count } from '../../domain/format'
+import { count, rep } from '../../domain/format'
 import { mapName } from '../../domain/library'
 import type { Challenge } from '../../domain/social'
 import type { Play } from '../../domain/types'
@@ -11,6 +11,7 @@ import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
+import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Frame, Picture } from '../../ui/Picture'
 import { Section } from '../../ui/Section'
@@ -22,7 +23,7 @@ import { FeatureCard } from './parts/FeatureCard'
 import { PickCard } from './parts/PickCard'
 import { useOpenClips } from './parts/useOpenClips'
 import { useChallenge } from './useSocial'
-import { kindLabel, repLine, timeLeft } from './words'
+import { kindLabel, repFacts, timeLeft } from './words'
 import styles from './CommunityChallengePage.module.css'
 
 const POSTS = 'Entering posts it to the community.'
@@ -142,9 +143,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
         <div className={styles.about}>
           <h2 className={cx(styles.title, 't-display')}>{challenge.title}</h2>
           <p className={styles.rule}>{challenge.rule}</p>
-          <p className={cx(styles.small, 'num')}>
-            {timeLeft(challenge.endsAt, now)} · {count(challenge.entries, 'entry', 'entries')}
-          </p>
+          <Facts facts={[timeLeft(challenge.endsAt, now), count(challenge.entries, 'entry', 'entries')]} className={styles.standing} />
           <div className={styles.action}>{action}</div>
         </div>
         {showPicks ? (
@@ -154,7 +153,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
           !phone && (
             <FeatureCard
               clip={lead}
-              meta={repLine(lead)}
+              facts={repFacts(lead)}
               badge="No. 1 so far"
               ratio="16 / 10"
               band="md"
@@ -166,7 +165,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
       </div>
 
       {phone && lead && (
-        <FeatureCard clip={lead} meta={repLine(lead)} badge="No. 1 so far" onOpen={() => open(entries, entries.indexOf(lead))} />
+        <FeatureCard clip={lead} facts={repFacts(lead)} badge="No. 1 so far" onOpen={() => open(entries, entries.indexOf(lead))} />
       )}
       </div>
 
@@ -197,7 +196,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
                   clip={clip}
                   own={yours}
                   {...(yours ? { badge: 'You' } : { rank })}
-                  line={repLine(clip)}
+                  facts={repFacts(clip)}
                   onOpen={() => open(entries, index)}
                 />
               )
@@ -218,10 +217,8 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
           </Frame>
           <span className={styles.lastText}>
             <span className={styles.lastTitle}>{challenge.last.title}</span>
-            <span className={styles.lastLine}>
-              {challenge.last.winner.name} won with {challenge.last.clip.title}.
-            </span>
-            <span className={cx(styles.small, 'num')}>{compact(challenge.last.clip.rep)} +rep</span>
+            <span className={styles.lastLine}>Won by {challenge.last.winner.name}</span>
+            <Facts facts={[challenge.last.clip.title, rep(challenge.last.clip.rep)]} className={styles.lastFacts} />
           </span>
         </button>
       </Section>
@@ -250,7 +247,7 @@ function Picks({ plays, chosen, onChoose, legend, legendHidden }: PicksProps) {
             key={play.id}
             play={play}
             name={name}
-            meta={`${mapName(play.gameId, play.mapId)}, round ${play.round}`}
+            facts={[mapName(play.gameId, play.mapId), `Round ${play.round}`]}
             checked={play.id === chosen}
             onChoose={() => onChoose(play.id)}
           />

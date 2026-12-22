@@ -151,7 +151,7 @@ describe('the live site', () => {
     const match = { gameId: 'cs2', mapId: 'inferno', sourceId: 'premier', score: { us: 13, them: 7 } }
     server.on('GET /api/demos', [{ ...demo('d1', 'mirage.dem', { kind: 'cutting', play: 2, plays: 7 }), match }])
     server.tell('demos')
-    expect(await screen.findByText('Cutting play 2 of 7')).toBeInTheDocument()
+    expect(await screen.findByRole('progressbar', { name: 'Cutting your plays' })).toHaveAttribute('aria-valuetext', '2 of 7')
     expect(screen.getByText('Inferno 13–7')).toBeInTheDocument()
     expect(screen.queryByText('mirage.dem')).not.toBeInTheDocument()
 
@@ -161,7 +161,7 @@ describe('the live site', () => {
     server.tell('library')
     expect(await screen.findByText('Your play, ready to share.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /In progress/ })).not.toBeInTheDocument()
-    expect(screen.getByText('Round 12 · AK-47')).toBeInTheDocument()
+    expect(screen.getByText('Round 12')).toBeInTheDocument()
     // Told twice, and shown in two places, but asked for once.
     expect(server.times('GET /api/library')).toBe(asked + 1)
   })
@@ -225,13 +225,13 @@ describe('the live site', () => {
     expect(await screen.findByText('Your plays didn’t load.', undefined, T)).toBeInTheDocument()
     server.on('GET /api/library', LIBRARY)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByText('Round 12 · AK-47')).toBeInTheDocument()
+    expect(await screen.findByText('Round 12')).toBeInTheDocument()
   })
 
   it('goes to sign in when the session ended somewhere else', async () => {
     const server = serverFor(PLAYER, { 'GET /api/library': LIBRARY })
     const { location } = await renderLive('/plays', server)
-    await screen.findByText('Round 12 · AK-47', undefined, T)
+    await screen.findByText('Round 12', undefined, T)
     expect(server.listeners).toBe(1)
     server.on('GET /api/session', null).on('GET /api/library', new No(401, 'sign-in')).on('GET /api/demos', new No(401, 'sign-in'))
     server.tell('library')

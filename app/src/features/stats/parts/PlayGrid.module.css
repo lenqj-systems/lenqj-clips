@@ -30,10 +30,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 14px;
+  gap: 4px 20px;
 }
 
-.lead span {
+.leadLine {
   color: var(--ink-muted);
   font-size: 15px;
 }
@@ -55,8 +55,7 @@
     display: block;
   }
 
-  .lead span {
-    display: block;
+  .leadLine {
     margin-top: 6px;
     font-size: 14px;
   }

@@ -34,7 +34,7 @@ export function FreeCounter() {
         <p role="status" className={`${styles.counterText} num`}>
           {left > 0
             ? `${left} of ${count(plan.videosPerMonth, 'free video', 'free videos')} left this month`
-            : `No free videos left · next on ${dayMonth(plan.nextVideos)}`}
+            : `No free videos left until ${dayMonth(plan.nextVideos)}`}
         </p>
       </div>
       {premium && (

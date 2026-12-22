@@ -220,8 +220,8 @@ describe('people', () => {
     await post(threeKill)
     await post(montage)
     const page = await visitor.get<PublicVideoPage>(`/api/videos/${ace}`)
-    expect(page).toMatchObject({ video: { meta: 'Inferno, round 12 · AK-47 · 5 kills', owner: { id: 'frostbyte' } }, more: [{ id: threeKill, kind: 'play' }] })
-    expect(await viewer.get<PublicVideoPage>(`/api/videos/${montage}`)).toMatchObject({ video: { kind: 'montage', meta: 'Montage · 2 plays · 1:41' } })
+    expect(page).toMatchObject({ video: { facts: ['Inferno, round 12', 'AK-47', '5 kills'], owner: { id: 'frostbyte' } }, more: [{ id: threeKill, kind: 'play' }] })
+    expect(await viewer.get<PublicVideoPage>(`/api/videos/${montage}`)).toMatchObject({ video: { kind: 'montage', facts: ['Montage', '2 plays'] } })
   })
 })
 

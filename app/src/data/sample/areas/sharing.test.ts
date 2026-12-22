@@ -12,7 +12,7 @@ describe('sample sharing', () => {
   it('shows a public play with its comments and the owner’s other plays by views', async () => {
     const page = await open().sharing.getPublicVideo('p6')
     if (!page) throw new Error('p6 is public.')
-    expect(page.video).toMatchObject({ kind: 'play', title: 'Ace through banana', meta: 'Inferno, round 17 · AK-47 · 5 kills', views: 48_000, rep: 6200 })
+    expect(page.video).toMatchObject({ kind: 'play', title: 'Ace through banana', facts: ['Inferno, round 17', 'AK-47', '5 kills'], views: 48_000, rep: 6200 })
     expect(page.video.owner).toMatchObject({ id: 'frostbyte', followers: 12_000 })
     expect(page.video.comments.map((c) => `${c.author.name}: ${c.text}`)).toEqual(['kapa: clean. nothing else to say', 'sarm4: sound on for this one'])
     expect(page.more.map((card) => card.title)).toEqual(['AWP 3K from window', 'Ace on B', '1v3 before the half', 'Clutch 1v2 on A', '3K under monster'])
@@ -21,7 +21,7 @@ describe('sample sharing', () => {
 
   it('shows a visitor a montage, and nothing for a video that is not public', async () => {
     const a = open({ signedIn: false })
-    expect((await a.sharing.getPublicVideo('mt-vtg'))?.video).toMatchObject({ kind: 'montage', title: 'Inferno 13–7 montage', meta: 'Montage · 7 plays · 1:41' })
+    expect((await a.sharing.getPublicVideo('mt-vtg'))?.video).toMatchObject({ kind: 'montage', title: 'Inferno 13–7 montage', facts: ['Montage', '7 plays'] })
     expect(await a.sharing.getPublicVideo('nothing')).toBeUndefined()
     expect(await a.sharing.getPublicVideo('p1')).toBeUndefined()
   })

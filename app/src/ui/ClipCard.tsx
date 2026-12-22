@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
-import { duration } from '../domain/format'
+import { duration, said, type Fact } from '../domain/format'
 import type { Clip } from '../domain/types'
 import { cx } from './cx'
+import { Facts } from './Facts'
 import styles from './MediaCard.module.css'
 import { Pill } from './Pill'
 import { Frame, Picture } from './Picture'
@@ -11,8 +12,8 @@ interface ClipCardProps {
   clip: Clip
   /** Its place in a ranking, shown before the title. */
   rank?: number
-  /** "2.4M views · Nuke". */
-  line: string
+  /** Under the title, one at each end: "2.4M views" and "Nuke". A tall card on a phone has room for the first. */
+  facts: readonly Fact[]
   /** "tall" for 9:16 trending clips; "wide" for 16:9 videos. */
   shape?: 'tall' | 'wide'
   isNew?: boolean
@@ -32,7 +33,7 @@ interface ClipCardProps {
 export function ClipCard({
   clip,
   rank,
-  line,
+  facts,
   shape = 'tall',
   isNew = false,
   badge,
@@ -46,6 +47,7 @@ export function ClipCard({
   const length = duration(clip.durationSec)
   const tall = shape === 'tall'
   const mark = badge ?? (isNew ? 'New' : undefined)
+  const shown = tall && phone ? facts.slice(0, 1) : facts
   // On a phone a badge needs the whole top of a tall card: the length gives way.
   const showLength = !(tall && phone && badge)
   const clamp: CSSProperties | undefined = titleLines
@@ -56,7 +58,7 @@ export function ClipCard({
       type="button"
       className={cx(styles.card, styles.large, className)}
       onClick={onOpen}
-      aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}, ${line}, ${length}`}
+      aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}, ${said([...facts, length])}`}
     >
       <span className={cx(styles.lift, own && styles.keyline)}>
         <Frame ratio={tall ? '9 / 16' : '16 / 9'} radius={own ? 11 : tall ? 'var(--r-frame)' : 'var(--r-row)'}>
@@ -84,7 +86,7 @@ export function ClipCard({
           <span className={styles.title} style={clamp}>
             {clip.title}
           </span>
-          <span className={styles.meta}>{line}</span>
+          <Facts facts={shown} layout="ends" className={styles.meta} />
         </span>
       ) : (
         <span className={styles.ranked}>
@@ -95,7 +97,7 @@ export function ClipCard({
             {clip.title}
           </span>
           <span />
-          <span className={styles.meta}>{line}</span>
+          <Facts facts={shown} layout="ends" className={styles.meta} />
         </span>
       )}
     </button>

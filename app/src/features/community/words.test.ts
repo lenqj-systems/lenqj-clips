@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSampleAdapter } from '../../data/sample/sampleAdapter'
-import { personLine, repLine, timeLeft, viewsAndRep, winLabel } from './words'
+import { repFacts, timeLeft, viewsAndRep, winLabel } from './words'
 
 const NOW = Date.parse('2026-12-21T12:00:00Z')
 const at = (ms: number) => new Date(NOW + ms).toISOString()
@@ -23,17 +23,12 @@ describe('community words', () => {
     expect(winLabel({ kind: 'challenge', title: 'Knife only', times: 1 })).toBe('Won Knife only')
   })
 
-  it('sums a person up in one line and leaves out what they have none of', () => {
-    expect(personLine(268_000, [[6, 'clip'], [1, 'video']])).toBe('268K followers · 6 clips · 1 video')
-    expect(personLine(1, [[0, 'clip'], [0, 'video']])).toBe('1 follower')
-  })
-
   it('puts +rep first and the map after, only when there is one', async () => {
     const thread = await createSampleAdapter({ paused: true, storage: null }).social.getClip('t1')
     if (!thread) throw new Error('t1 is in the seed')
     const clip = { ...thread.clip, rep: 61_234, views: 2_400_000 }
-    expect(repLine({ ...clip, mapId: 'nuke' })).toBe('61.2K +rep · Nuke')
-    expect(repLine({ ...clip, mapId: undefined })).toBe('61.2K +rep')
-    expect(viewsAndRep(clip)).toBe('2.4M views · 61.2K +rep')
+    expect(repFacts({ ...clip, mapId: 'nuke' })).toEqual(['61.2K +rep', 'Nuke'])
+    expect(repFacts({ ...clip, mapId: undefined })).toEqual(['61.2K +rep'])
+    expect(viewsAndRep(clip)).toEqual(['2.4M views', '61.2K +rep'])
   })
 })

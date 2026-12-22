@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { duration } from '../../../domain/format'
 import type { Picture as PictureData } from '../../../domain/types'
 import { cx } from '../../../ui/cx'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { Frame, Picture } from '../../../ui/Picture'
@@ -24,8 +25,8 @@ interface TeamMontageCardProps {
   onOpen?: () => void
   /** The broadcast band over the frame: the big card of a page. */
   band?: ReactNode
-  /** Title and meta laid over the frame where a band does not fit. */
-  caption?: { title: string; meta: string }
+  /** The title over the frame, and what else there is to say, where a band does not fit. */
+  caption?: { title: string; facts: readonly string[] }
   size?: 'lg' | 'sm'
   /** Being cut: the frame waits under a veil. */
   cutting?: boolean
@@ -61,7 +62,7 @@ export function TeamMontageCard({
       {caption && (
         <span aria-hidden="true" className={styles.caption}>
           <span className={styles.captionTitle}>{caption.title}</span>
-          <span className={styles.captionMeta}>{caption.meta}</span>
+          <Facts facts={caption.facts} className={styles.captionFacts} />
         </span>
       )}
       {open && (

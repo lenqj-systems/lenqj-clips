@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { duration } from '../domain/format'
+import { duration, said, type Fact } from '../domain/format'
 import type { Picture as PictureData } from '../domain/types'
 import { cx } from './cx'
+import { Facts } from './Facts'
 import { Keyline } from './Keyline'
 import { Pill } from './Pill'
 import { Frame, Picture } from './Picture'
@@ -11,8 +12,8 @@ interface VideoRowProps {
   title: string
   /** Who made it, for screen readers, where the page does not say so itself. */
   by?: string
-  /** The line under the title: "31K views · 4 days ago". */
-  meta: string
+  /** Under the title: "31K views" and "4 days ago". */
+  facts: readonly Fact[]
   picture: PictureData
   durationSec: number
   /** The player's own: the keyline on the thumbnail. */
@@ -24,7 +25,7 @@ interface VideoRowProps {
 type Press = { to: string } | { onOpen: () => void }
 
 /** A video as a row: a 16:9 thumbnail with its length, the title over one line. */
-export function VideoRow({ title, by, meta, picture, durationSec, own = false, className, ...press }: VideoRowProps & Press) {
+export function VideoRow({ title, by, facts, picture, durationSec, own = false, className, ...press }: VideoRowProps & Press) {
   const length = duration(durationSec)
   const thumb = (
     <Frame ratio="16 / 9" radius={own ? 7 : 'var(--r-md)'}>
@@ -36,13 +37,13 @@ export function VideoRow({ title, by, meta, picture, durationSec, own = false, c
   )
   const row = {
     className: cx(styles.row, className),
-    'aria-label': `Watch ${title}${own ? ', yours' : by ? ` by ${by}` : ''}, ${meta}, ${length}`,
+    'aria-label': `Watch ${title}${own ? ', yours' : by ? ` by ${by}` : ''}, ${said([...facts, length])}`,
     children: (
       <>
         {own ? <Keyline className={styles.keyline}>{thumb}</Keyline> : thumb}
         <span className={styles.text}>
           <span className={styles.title}>{title}</span>
-          <span className={cx(styles.meta, 'num')}>{meta}</span>
+          <Facts facts={facts} className={styles.meta} />
         </span>
       </>
     ),
