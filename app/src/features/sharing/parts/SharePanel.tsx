@@ -11,9 +11,9 @@ import { useNotice } from '../../../ui/notice'
 import type { ViewerItem } from '../../../viewer/types'
 import { StatusPill } from '../../connect/parts/StatusPill'
 import { useKeepFocus } from '../../connect/parts/useKeepFocus'
-import { usePublicAddress } from '../usePublicAddress'
+import { usePublicAddress } from '../../../ui/usePublicAddress'
 import { useShare } from '../useSharing'
-import { CopyLinkButton } from './CopyLinkButton'
+import { CopyLinkButton } from '../../../ui/CopyLinkButton'
 import styles from './SharePanel.module.css'
 import { StoryCard } from './StoryCard'
 
@@ -155,10 +155,10 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
                 <Icon name="link" size={16} />
                 <span className={styles.addressText}>{link.label}</span>
               </p>
-              <CopyLinkButton url={link.url} variant="next" block withIcon={false} onCopied={publish} />
+              <CopyLinkButton url={link.url} variant="next" size="md" block withIcon={false} onCopied={publish} />
             </>
           )}
-          <p className={styles.small}>Anyone with the link can watch it.</p>
+          <p className={styles.small}>Copying the link posts it to Community.</p>
         </div>
       ) : (
         <div className={styles.format}>

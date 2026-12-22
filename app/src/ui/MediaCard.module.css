@@ -97,12 +97,17 @@
   bottom: 9px;
 }
 
+/*
+ * Kind bottom-left, length bottom-right. On a card too narrow for both (three across on a phone),
+ * the length steps up a line on the right and the kind keeps the whole width: "Deagle", not "Dea…".
+ */
 .pillRow {
   position: absolute;
   right: 8px;
   bottom: 9px;
   left: 8px;
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
@@ -110,6 +115,10 @@
 
 .shrink {
   min-width: 0;
+}
+
+.length {
+  margin-left: auto;
 }
 
 .clip {

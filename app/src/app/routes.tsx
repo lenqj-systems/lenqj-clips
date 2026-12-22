@@ -10,7 +10,7 @@ export function appRoutes(): RouteObject[] {
     {
       element: <Shell />,
       children: [
-        ...features.list().map((feature) => ({ path: feature.path, element: <Gate feature={feature} /> })),
+        ...features.list().map((feature) => ({ id: feature.id, path: feature.path, element: <Gate feature={feature} /> })),
         { path: '*', element: <NotFoundPage /> },
       ],
     },

@@ -29,6 +29,21 @@ describe('the site', () => {
     expect(location().pathname).toBe('/community')
   })
 
+  it('marks My plays as the current tab on Linked accounts, which sits under it', async () => {
+    renderApp('/connect', { signedIn: true })
+    await findHeading('Link your matches')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: /My plays/ })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Stats' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks Community as the current tab on a clip’s page', async () => {
+    renderApp('/clips/t1', { signedIn: true })
+    await findHeading('1v5 on Nuke B site, no utility left')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Community' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('says so when a page does not exist', async () => {
     renderApp('/nope/deeper')
     expect(await findHeading('Nothing here.')).toBeInTheDocument()

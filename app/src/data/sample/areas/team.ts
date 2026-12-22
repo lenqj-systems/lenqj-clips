@@ -56,6 +56,8 @@ interface MontageState {
   refs: readonly TeamPlayRef[]
   madeAt: string
   status: 'cutting' | 'ready'
+  /** 0 to 1 while it is cut. */
+  progress: number
 }
 
 /**
@@ -82,6 +84,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
     // "Made today": a little before the sample started.
     madeAt: seed.madeOn ? `${seed.madeOn}T18:00:00.000Z` : new Date(ctx.startedAt - 10 * 60_000).toISOString(),
     status: 'ready',
+    progress: 1,
   }))
   /** Someone signed in on the team's own link: the sample has no one new to add, so it only remembers the yes. */
   let openJoined = false
@@ -284,6 +287,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
             picture: cover?.picture ?? { src: '' },
             madeAt: m.madeAt,
             status: m.status,
+            progress: m.progress,
             posted: posted.has(m.id),
             ...(at ? { postedAt: at } : {}),
           },
@@ -421,15 +425,21 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
           refs: seed.plays.filter(([by]) => names.has(by)).map(([by, playId, round]) => ({ by, playId, round })),
           madeAt: new Date().toISOString(),
           status: 'cutting',
+          progress: 0,
         },
       ]
       ctx.emit('team')
-      if (!ctx.paused) {
-        later(ctx.tickMs * 2, () => {
-          montages = montages.map((m) => (m.id === id ? { ...m, status: 'ready', madeAt: new Date().toISOString() } : m))
-          ctx.emit('team')
+      // The cut moves on a quarter a tick; held still, it waits at the start.
+      const step = () => {
+        montages = montages.map((m) => {
+          if (m.id !== id) return m
+          const progress = Math.min(1, m.progress + 0.25)
+          return progress < 1 ? { ...m, progress } : { ...m, progress, status: 'ready', madeAt: new Date().toISOString() }
         })
+        ctx.emit('team')
+        if (montages.some((m) => m.id === id && m.status === 'cutting')) later(ctx.tickMs, step)
       }
+      if (!ctx.paused) later(ctx.tickMs, step)
       return answer(undefined)
     },
 

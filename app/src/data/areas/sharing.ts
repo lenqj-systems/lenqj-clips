@@ -22,7 +22,10 @@ export interface SharingData {
   getShare(target: DownloadTarget): Promise<VideoShare>
   /** Posts one of the player's videos to a linked site; its progress arrives under 'sharing'. */
   postTo(platform: PlatformId, target: DownloadTarget): Promise<void>
-  /** Makes the video watchable by anyone with its link: its public page opens. */
+  /**
+   * Makes the video public, as posting it to the community does: its link opens, and it shows on
+   * the player's page and in Community. A player's video is either private or public, never half.
+   */
   publish(target: DownloadTarget): Promise<void>
   /** The video as a 9:16 story with the player's name and link on it, to download. */
   requestStory(target: DownloadTarget): Promise<{ kind: 'ready'; url: string } | { kind: 'sample' }>

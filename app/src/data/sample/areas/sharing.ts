@@ -4,20 +4,14 @@ import { mapName, matchTitle } from '../../../domain/library'
 import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard, VideoComment } from '../../../domain/sharing'
 import type { Creator, DownloadTarget, Match, Play } from '../../../domain/types'
 import type { SharingData } from '../../areas/sharing'
-import type { SampleContext } from '../context'
-import { SAMPLE_PAGE, SAMPLE_PLATFORMS, SAMPLE_POSTS, SAMPLE_PUBLIC_VIDEOS } from './sharingSeed'
+import type { SampleContext, SamplePublicVideo } from '../context'
+import { SAMPLE_PAGE, SAMPLE_PLATFORMS, SAMPLE_POSTS, SAMPLE_PUBLIC_THREADS } from './sharingSeed'
 
 /** Where an upload to another site starts, and how far each step of the pretend server takes it. */
 const POST_START = 8
 const POST_STEP = 14
 const MONTAGE_PREFIX = 'mt-'
 
-interface PublicState {
-  views: number
-  rep: number
-  postedAt: string
-  comments: VideoComment[]
-}
 
 interface PlatformState {
   status: PlatformLink['status']
@@ -36,20 +30,17 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
 
   let page = { ...SAMPLE_PAGE }
 
-  const publicVideos = new Map<string, PublicState>(
-    SAMPLE_PUBLIC_VIDEOS.map((seed) => [
+  // Which videos are public, and their numbers, live in the core's record (ctx.publicVideos);
+  // the comments under them live here.
+  const threads = new Map<string, VideoComment[]>(
+    SAMPLE_PUBLIC_THREADS.map((seed) => [
       seed.id,
-      {
-        views: seed.views,
-        rep: seed.rep,
-        postedAt: minutesAgo(seed.postedMinutesAgo),
-        comments: seed.comments.map((comment, index) => ({
-          id: `${seed.id}-c${index + 1}`,
-          author: { name: comment.by, ...avatarOf(ctx, comment.by) },
-          writtenAt: minutesAgo(comment.minutesAgo),
-          text: comment.text,
-        })),
-      },
+      seed.comments.map((comment, index) => ({
+        id: `${seed.id}-c${index + 1}`,
+        author: { name: comment.by, ...avatarOf(ctx, comment.by) },
+        writtenAt: minutesAgo(comment.minutesAgo),
+        text: comment.text,
+      })),
     ]),
   )
   const repGiven = new Set<string>()
@@ -133,7 +124,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
     return creator ?? { id: ctx.player.id, name: ctx.player.name, ...(ctx.player.avatar ? { avatar: ctx.player.avatar } : {}), followers: 0, following: false }
   }
 
-  const card = (id: string, state: PublicState): PublicVideoCard | undefined => {
+  const card = (id: string, state: SamplePublicVideo): PublicVideoCard | undefined => {
     const video = findVideo(id)
     if (!video) return undefined
     if (video.kind === 'montage') {
@@ -156,7 +147,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
     return `${mapName(play.gameId, play.mapId)}, round ${play.round} · ${play.weapon} · ${count(play.kills, 'kill', 'kills')}`
   }
 
-  const publicCount = (kind: DownloadTarget['kind']) => [...publicVideos.keys()].filter((id) => findVideo(id)?.kind === kind).length
+  const publicCount = (kind: DownloadTarget['kind']) => ctx.publicVideos.list().filter((v) => findVideo(v.id)?.kind === kind).length
 
   const postStatusFor = (platform: PlatformId, target: DownloadTarget): PostStatus | undefined =>
     posts.find((post) => post.platform === platform && keyOf(post.target) === keyOf(target))?.status
@@ -256,7 +247,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       if (platformState(platform).status !== 'linked') return Promise.reject(new Error(`${destinations.get(platform).name} is not linked.`))
       const existing = postStatusFor(platform, target)
       if (existing && existing.kind !== 'failed') return Promise.resolve()
-      const video = card(target.id, { views: 0, rep: 0, postedAt: new Date().toISOString(), comments: [] })
+      const video = card(target.id, { id: target.id, views: 0, rep: 0, postedAt: new Date().toISOString() })
       if (!video) return Promise.reject(new Error('That video is gone.'))
       posts = posts.filter((post) => !(post.platform === platform && keyOf(post.target) === keyOf(target)))
       postCount += 1
@@ -275,10 +266,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
       } catch (error) {
         return Promise.reject(error instanceof Error ? error : new Error(String(error)))
       }
-      if (!publicVideos.has(target.id)) {
-        publicVideos.set(target.id, { views: 0, rep: 0, postedAt: new Date().toISOString(), comments: [] })
-        ctx.emit('sharing')
-      }
+      ctx.publicVideos.add(target.id)
       return Promise.resolve()
     },
 
@@ -293,7 +281,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
     },
 
     getPublicVideo(id) {
-      const state = publicVideos.get(id)
+      const state = ctx.publicVideos.get(id)
       const summary = state && card(id, state)
       if (!state || !summary) return Promise.resolve(undefined)
       const who = owner()
@@ -304,12 +292,13 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
         rep: state.rep + (repGiven.has(id) ? 1 : 0),
         repGiven: signedIn && repGiven.has(id),
         owner: signedIn ? who : { ...who, following: false },
-        comments: [...state.comments],
+        comments: [...(threads.get(id) ?? [])],
       }
-      const more = [...publicVideos.entries()]
-        .filter(([other]) => other !== id)
-        .flatMap(([other, otherState]) => {
-          const found = card(other, otherState)
+      const more = ctx.publicVideos
+        .list()
+        .filter((other) => other.id !== id)
+        .flatMap((other) => {
+          const found = card(other.id, other)
           return found?.kind === 'play' ? [found] : []
         })
         .sort((a, b) => b.views - a.views)
@@ -319,7 +308,7 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
 
     setRep(id, given) {
       if (!ctx.isSignedIn()) return Promise.reject(new Error('Sign in to give +rep.'))
-      if (owner().id === ctx.player.id && publicVideos.has(id)) return Promise.reject(new Error('Your own videos take no +rep from you.'))
+      if (owner().id === ctx.player.id && ctx.publicVideos.get(id)) return Promise.reject(new Error('Your own videos take no +rep from you.'))
       if (given) repGiven.add(id)
       else repGiven.delete(id)
       ctx.emit('sharing')

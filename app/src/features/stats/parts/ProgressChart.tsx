@@ -71,7 +71,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
             options={measures.map((m) => ({ value: m.id, label: m.label }))}
             value={measure.id}
             onChange={setChosen}
-            className={panel.chips}
+            size="sm"
           />
         </div>
       </div>

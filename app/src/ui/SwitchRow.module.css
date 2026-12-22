@@ -78,3 +78,13 @@
 .row[aria-checked='true']:not(:disabled):hover .track {
   background: var(--ink-soft);
 }
+
+/* The keyboard ring sits on the switch, not around the full-width row. */
+.row:focus-visible {
+  outline: none;
+}
+
+.row:focus-visible .track {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

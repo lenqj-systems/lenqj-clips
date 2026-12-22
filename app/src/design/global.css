@@ -30,7 +30,15 @@ h1,
 h2,
 h3,
 h4,
-p {
+h5,
+h6,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
   margin: 0;
 }
 

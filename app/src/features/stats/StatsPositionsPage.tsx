@@ -62,7 +62,7 @@ export default function StatsPositionsPage() {
         <div className={styles.filters}>
           <Chips
             label="Map"
-            className={panel.chips}
+            size="sm"
             scroll={phone}
             options={maps.map((entry) => ({ value: entry.mapId, label: mapLabel(entry.mapId), count: entry.matches }))}
             value={map.mapId}
@@ -72,8 +72,8 @@ export default function StatsPositionsPage() {
             }}
           />
           <div className={styles.choices}>
-            <Chips label="Side" className={panel.chips} options={SIDES} value={side} onChange={setSide} />
-            <Chips label="Show" className={panel.chips} options={KINDS} value={kind} onChange={setKind} />
+            <Chips label="Side" size="sm" options={SIDES} value={side} onChange={setSide} />
+            <Chips label="Show" size="sm" options={KINDS} value={kind} onChange={setKind} />
           </div>
         </div>
         {map.areas && map.marks ? (

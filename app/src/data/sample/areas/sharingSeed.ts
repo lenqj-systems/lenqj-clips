@@ -1,21 +1,18 @@
 import type { PlatformId, PlatformStatus } from '../../../domain/sharing'
 
-/** A video of the sample player that anyone with its link can watch. Every number and name is made up. */
-export interface SeedPublicVideo {
+/**
+ * The comments under the sample player's public videos (which videos are public, and their
+ * numbers, are in SAMPLE_PUBLIC in the core seed). Every name and word is made up.
+ */
+export interface SeedPublicThread {
   /** A play's id, or a montage's ("mt-" and the match). */
   id: string
-  views: number
-  rep: number
-  postedMinutesAgo: number
   comments: readonly { by: string; minutesAgo: number; text: string }[]
 }
 
-export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
+export const SAMPLE_PUBLIC_THREADS: readonly SeedPublicThread[] = [
   {
     id: 'p6',
-    views: 48_000,
-    rep: 6_200,
-    postedMinutesAgo: 2_880,
     comments: [
       { by: 'kapa', minutesAgo: 40, text: 'clean. nothing else to say' },
       { by: 'sarm4', minutesAgo: 60, text: 'sound on for this one' },
@@ -23,9 +20,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'm2',
-    views: 31_000,
-    rep: 3_900,
-    postedMinutesAgo: 5_760,
     comments: [
       { by: 'vortex', minutesAgo: 180, text: 'smooth' },
       { by: 'h3x', minutesAgo: 300, text: 'how did you hear the last one' },
@@ -33,9 +27,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'a1',
-    views: 26_000,
-    rep: 3_100,
-    postedMinutesAgo: 8_640,
     comments: [
       { by: 'tek', minutesAgo: 2, text: 'they never saw it coming' },
       { by: 'zyr0', minutesAgo: 40, text: 'sound on for this one' },
@@ -44,9 +35,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'p4',
-    views: 21_000,
-    rep: 2_400,
-    postedMinutesAgo: 2_880,
     comments: [
       { by: 'b0b', minutesAgo: 14, text: 'sound on for this one' },
       { by: 'd4n', minutesAgo: 60, text: 'never in danger' },
@@ -56,9 +44,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'm1',
-    views: 12_000,
-    rep: 1_100,
-    postedMinutesAgo: 5_760,
     comments: [
       { by: 'kapa', minutesAgo: 14, text: 'the flick at the end is unreal' },
       { by: 'nyx', minutesAgo: 40, text: 'clean. nothing else to say' },
@@ -67,9 +52,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'o1',
-    views: 9_400,
-    rep: 870,
-    postedMinutesAgo: 10_080,
     comments: [
       { by: 'zyr0', minutesAgo: 2, text: 'this is why I stopped peeking there' },
       { by: 'd4n', minutesAgo: 14, text: 'they never saw it coming' },
@@ -79,9 +61,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'mt-vtg',
-    views: 18_000,
-    rep: 2_200,
-    postedMinutesAgo: 2_880,
     comments: [
       { by: 'ashfall', minutesAgo: 14, text: 'never in danger' },
       { by: 'm0rph', minutesAgo: 60, text: 'they never saw it coming' },
@@ -89,9 +68,6 @@ export const SAMPLE_PUBLIC_VIDEOS: readonly SeedPublicVideo[] = [
   },
   {
     id: 'mt-mrg',
-    views: 7_900,
-    rep: 640,
-    postedMinutesAgo: 5_760,
     comments: [
       { by: 'd4n', minutesAgo: 14, text: 'the walk before the peek' },
       { by: 'ashfall', minutesAgo: 540, text: 'the flick at the end is unreal' },

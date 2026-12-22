@@ -1,6 +1,16 @@
 import type { Clip, Creator, Library, Player, ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
 
+/** One of the player's videos that anyone can watch, with what the community gave it. */
+export interface SamplePublicVideo {
+  /** A play's id, or a montage's. */
+  id: string
+  views: number
+  rep: number
+  /** ISO time it went public. */
+  postedAt: string
+}
+
 /**
  * What every area of the sample adapter shares: the signed-in player, the core data, and the way
  * to tell screens that something changed. An area reads the core through this and never reaches
@@ -19,6 +29,17 @@ export interface SampleContext {
     creators(): Creator[]
     clip(id: string): Clip | undefined
     clips(): Clip[]
+  }
+  /**
+   * The player's public videos: the one record that My plays, Sharing and the player's page read,
+   * so posting in one place shows in all three. Adding or removing one tells their screens.
+   */
+  readonly publicVideos: {
+    get(id: string): SamplePublicVideo | undefined
+    /** Newest first. */
+    list(): SamplePublicVideo[]
+    add(id: string): void
+    remove(id: string): void
   }
   /** The accounts the player's matches come in from; the session reads this. */
   readonly linked: Set<ProviderId>

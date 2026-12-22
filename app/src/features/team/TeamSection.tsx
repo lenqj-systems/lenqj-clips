@@ -13,9 +13,9 @@ import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { useViewer } from '../../viewer/context'
 import { matchLine, playItem } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
-import { useCopyLinks, useMatchTeam, useTeamPosted } from './hooks'
+import { useCopiedLinks, useMatchTeam, useTeamPosted } from './hooks'
 import { watchMontageItem, watchPlayItem } from './items'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { HasThem } from './parts/Tags'
 import { TeamMontageCard } from './parts/TeamMontageCard'
 import styles from './TeamSection.module.css'
@@ -29,7 +29,7 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
 
 function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; player: Player }) {
   const viewer = useViewer()
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
   const line = matchLine(match)
   const context = { kind: 'demo', matchId: match.id } as const
   const matePlays = (mate: MatchMate) => mate.plays.map((play) => watchPlayItem(play, line, context, mate.avatar))
@@ -85,7 +85,7 @@ function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; pla
                   ) : claim ? (
                     <CopyLinkButton
                       copied={isCopied(claim)}
-                      onCopy={() => copy(claim, pathTo('claim', { code: claim }) ?? '/')}
+                      url={pathTo('claim', { code: claim }) ?? '/'} onCopied={() => markCopied(claim)}
                       what={`${mate.name}’s link`}
                     />
                   ) : null}

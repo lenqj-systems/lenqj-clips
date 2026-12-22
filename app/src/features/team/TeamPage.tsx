@@ -11,6 +11,7 @@ import { mapName, matchTitle, sourceName } from '../../domain/library'
 import {
   bestPlayer,
   decimal,
+  isWin,
   montageTicks,
   playersWithPlays,
   summarize,
@@ -32,13 +33,13 @@ import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
-import { useCopyLinks, useTeam, useTeamPosted } from './hooks'
+import { useCopiedLinks, useTeam, useTeamPosted } from './hooks'
 import { NoTeam, TeamFailed } from './parts/NoTeam'
 import { madeLine, montageMeta, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Faces } from './parts/Faces'
-import { Result } from './parts/Result'
+import { ResultPill } from '../../ui/ResultPill'
 import { InvitedTag, YouTag } from './parts/Tags'
 import { TeamHead } from './parts/TeamHead'
 import { TeamMontageCard } from './parts/TeamMontageCard'
@@ -142,7 +143,7 @@ function Montages({ team }: { team: Team }) {
 
 function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
   const adapter = useAdapter()
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
   const [posted, toggle] = useTeamPosted(montage.id, montage.posted, (id, next) => adapter.team.setTeamMontagePosted(id, next))
 
   if (montage.status === 'cutting') {
@@ -168,7 +169,7 @@ function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
           {only && code && (
             <CopyLinkButton
               copied={isCopied(code)}
-              onCopy={() => copy(code, pathTo('team-join', { code }) ?? '/')}
+              url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
               what={`${only.name}’s link`}
               size="md"
             />
@@ -185,7 +186,7 @@ function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
 
 function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
   const { session } = useSessionState()
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
 
   return (
     <section aria-labelledby="team-players" className={styles.panel}>
@@ -205,7 +206,7 @@ function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
                 {code && (
                   <CopyLinkButton
                     copied={isCopied(code)}
-                    onCopy={() => copy(code, pathTo('team-join', { code }) ?? '/')}
+                    url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
                     what={`${member.name}’s link`}
                   />
                 )}
@@ -407,7 +408,7 @@ function MatchRow({ team, match, order, phone }: { team: Team; match: TeamMatch;
         </>
       )}
       <span className={styles.colResult}>
-        <Result score={match.score} />
+        <ResultPill win={isWin(match.score)} />
       </span>
     </Link>
   )

@@ -50,7 +50,7 @@ export default function StatsFriendsPage() {
         <div className={styles.filters}>
           <Chips
             label="Compare by"
-            className={panel.chips}
+            size="sm"
             scroll={phone}
             options={FRIEND_MEASURES.map(([id, m]) => ({ value: id, label: m.label }))}
             value={measureId}

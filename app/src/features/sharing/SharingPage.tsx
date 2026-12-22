@@ -13,11 +13,11 @@ import { Avatar, Picture } from '../../ui/Picture'
 import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
 import { StatusPill } from '../connect/parts/StatusPill'
-import { SwitchRow } from '../connect/parts/Switch'
+import { SwitchRow } from '../../ui/SwitchRow'
 import { useKeepFocus } from '../connect/parts/useKeepFocus'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import styles from './SharingPage.module.css'
-import { usePublicAddress } from './usePublicAddress'
+import { usePublicAddress } from '../../ui/usePublicAddress'
 import { useSharingSettings } from './useSharing'
 
 /** The player's page, the sites their videos go to on their own, and what went there. */
@@ -85,7 +85,7 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
         </div>
       </div>
       <div className={styles.pageButtons}>
-        {address && <CopyLinkButton url={address.url} />}
+        {address && <CopyLinkButton url={address.url} size="md" />}
         {profilePath && (
           <ButtonLink to={profilePath} iconEnd="arrow">
             View page

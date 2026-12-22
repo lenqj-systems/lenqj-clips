@@ -44,7 +44,7 @@ import { BackLink } from './BackLink'
 import { Dock } from './Dock'
 import { MakeArea } from './MakeArea'
 import parts from './parts.module.css'
-import { Switch } from './Switch'
+import { SwitchRow } from '../../../ui/SwitchRow'
 
 export type SetupLevel = 'setup' | 'advanced'
 
@@ -318,10 +318,10 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
         <aside className={styles.aside} aria-label="Video settings">
           <section className={parts.panel}>
             {panel}
-            <Switch
-              title="Use for every video"
+            <SwitchRow
+              label="Use for every video"
               note={every ? 'New plays and montages get these too.' : 'Only this video.'}
-              checked={every}
+              on={every}
               onChange={(on) => save(settings, on)}
             />
             {!phone && make}

@@ -4,7 +4,8 @@ import styles from './Sheet.module.css'
 interface SheetProps {
   open: boolean
   onClose: () => void
-  title: string
+  /** The heading; it also names the panel for screen readers. Text, or text with a quiet part. */
+  title: ReactNode
   children: ReactNode
 }
 

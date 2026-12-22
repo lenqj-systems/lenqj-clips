@@ -10,7 +10,7 @@ import { cx } from '../../../ui/cx'
 import { Frame, Picture } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
 import styles from './Overview.module.css'
-import { ResultPill } from './ResultPill'
+import { ResultPill } from '../../../ui/ResultPill'
 
 const FIRST = 8
 

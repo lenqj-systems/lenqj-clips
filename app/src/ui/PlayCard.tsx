@@ -44,7 +44,9 @@ export function PlayCard({ play, meta, frame = 'own', onOpen, className }: PlayC
             <Pill className={styles.shrink}>
               <span className={styles.clip}>{play.tag}</span>
             </Pill>
-            <Pill numeric>{length}</Pill>
+            <Pill numeric className={styles.length}>
+              {length}
+            </Pill>
           </span>
         </Frame>
       </span>

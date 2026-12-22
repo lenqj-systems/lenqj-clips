@@ -8,9 +8,9 @@ import type { ProviderId } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
 import { Button } from '../../ui/Button'
-import { useClaim, useCopyLinks, useInvite, useLinkSignIn, useMatchTeam, useTeam, useTeamPosted } from './hooks'
+import { useClaim, useCopiedLinks, useInvite, useLinkSignIn, useMatchTeam, useTeam, useTeamPosted } from './hooks'
 import { readWatchKey, type WatchRef } from './items'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import styles from './TeamWatchActions.module.css'
 
 /**
@@ -45,7 +45,7 @@ function Row({ note, children }: { note?: string; children?: ReactNode }) {
 function DemoActions({ matchId, watching }: { matchId: string; watching: WatchRef }) {
   const adapter = useAdapter()
   const { data: team } = useMatchTeam(matchId)
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
   const montage = team?.montage
   const [posted, toggle] = useTeamPosted(montage?.id ?? '', montage?.posted ?? false, (id, next) =>
     adapter.team.setDemoMontagePosted(id, next),
@@ -71,7 +71,7 @@ function DemoActions({ matchId, watching }: { matchId: string; watching: WatchRe
     <Row note={`Private until ${mate.name} posts it.`}>
       <CopyLinkButton
         copied={isCopied(claim)}
-        onCopy={() => copy(claim, pathTo('claim', { code: claim }) ?? '/')}
+        url={pathTo('claim', { code: claim }) ?? '/'} onCopied={() => markCopied(claim)}
         what={`${mate.name}’s link`}
         label={`Copy ${mate.name}’s link`}
         size="md"
@@ -84,7 +84,7 @@ function DemoActions({ matchId, watching }: { matchId: string; watching: WatchRe
 function TeamActions({ watching }: { watching: WatchRef }) {
   const adapter = useAdapter()
   const { data: team } = useTeam()
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
   const montage = watching.what === 'montage' ? team?.montages.find((m) => m.id === watching.montageId) : undefined
   const [posted, toggle] = useTeamPosted(montage?.id ?? '', montage?.posted ?? false, (id, next) =>
     adapter.team.setTeamMontagePosted(id, next),
@@ -112,7 +112,7 @@ function TeamActions({ watching }: { watching: WatchRef }) {
     <Row note={`Private until ${member.name} joins.`}>
       <CopyLinkButton
         copied={isCopied(code)}
-        onCopy={() => copy(code, pathTo('team-join', { code }) ?? '/')}
+        url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
         what={`${member.name}’s link`}
         label={`Copy ${member.name}’s link`}
         size="md"

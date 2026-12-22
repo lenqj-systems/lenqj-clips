@@ -41,40 +41,15 @@ export function useInvite(code: string) {
   return useResource(load, TEAM_ONLY)
 }
 
-/** A page path as the full address someone else can open. */
-export function absoluteUrl(path: string): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  return new URL(`${base}${path}`, window.location.origin).href
-}
-
-/** The address without "https://": how the invite panel shows the team's link. */
-export function shownUrl(path: string): string {
-  return absoluteUrl(path).replace(/^https?:\/\//, '')
-}
-
 /**
- * Copies links and remembers which ones were copied, so their buttons read "Link copied".
- * The keys are whatever the screen uses to tell its links apart.
+ * Remembers which links the player sent from a list (one per teammate), so their buttons keep
+ * reading "Link copied". The keys are whatever the screen uses to tell its links apart.
  */
-export function useCopyLinks() {
-  const notice = useNotice()
+export function useCopiedLinks() {
   const [copied, setCopied] = useState<ReadonlySet<string>>(() => new Set())
-
-  const copy = useCallback(
-    (key: string, path: string) => {
-      const done = () => setCopied((was) => new Set(was).add(key))
-      const failed = () => notice('The link didn’t copy. Try again.')
-      if (!navigator.clipboard?.writeText) {
-        failed()
-        return
-      }
-      navigator.clipboard.writeText(absoluteUrl(path)).then(done, failed)
-    },
-    [notice],
-  )
-
+  const markCopied = useCallback((key: string) => setCopied((was) => new Set(was).add(key)), [])
   const isCopied = useCallback((key: string) => copied.has(key), [copied])
-  return { copy, isCopied }
+  return { markCopied, isCopied }
 }
 
 /**

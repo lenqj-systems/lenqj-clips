@@ -12,7 +12,7 @@ import { Bar } from './parts/Bar'
 import { NoTeam, TeamFailed } from './parts/NoTeam'
 import { YouTag } from './parts/Tags'
 import { TeamHead } from './parts/TeamHead'
-import { Tiles } from './parts/Tiles'
+import { Tiles } from '../../ui/Tiles'
 import styles from './TeamStatsPage.module.css'
 
 /** Scrims first: they are the team's own matches. Other sources follow in the order they come. */
@@ -76,7 +76,7 @@ function Stats({ team }: { team: Team }) {
             <p className={cx(styles.span, 'num')}>{span}</p>
           </div>
 
-          <Tiles tiles={summary.tiles} className={styles.tiles} />
+          <Tiles tiles={summary.tiles} framed className={styles.tiles} />
 
           <div className={styles.panels}>
             <section aria-labelledby="team-maps" className={styles.panel}>

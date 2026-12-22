@@ -67,6 +67,6 @@ export function clipItem(clip: Clip, now = Date.now()): ViewerItem {
     durationSec: clip.durationSec,
     band: { name: clip.creator.name, avatar: clip.creator.avatar, meta: clipLine(clip) },
     line: `${clipLine(clip)} · ${ago(clip.postedAt, now)}`,
-    actions: { kind: 'community', creator: clip.creator },
+    actions: { kind: 'community', creator: clip.creator, clipId: clip.id },
   }
 }

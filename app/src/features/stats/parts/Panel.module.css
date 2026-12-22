@@ -28,13 +28,6 @@
   font-weight: 650;
 }
 
-/* Chips a size down, inside a panel or beside a heading. */
-.chips > button {
-  min-height: 36px;
-  padding: 0 13px;
-  font-size: 13px;
-}
-
 @media (max-width: 720px) {
   .panel {
     padding: var(--pad-phone, 18px 16px);
@@ -47,10 +40,5 @@
 
   .sub {
     font-size: 13px;
-  }
-
-  .chips > button {
-    padding: 0 14px;
-    font-size: 14px;
   }
 }

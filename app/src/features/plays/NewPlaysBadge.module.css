@@ -3,7 +3,7 @@
   place-items: center;
   min-width: 20px;
   height: 20px;
-  padding: 0 6px;
+  padding: 4px 6px;
   border-radius: var(--r-pill);
   background: var(--red);
   color: var(--on-red);

@@ -83,6 +83,6 @@ describe('viewer items', () => {
   it('offers a community clip its creator to follow', () => {
     const item = clipItem(clip(), Date.parse('2026-12-20T12:00:00Z'))
     expect(item.line).toBe('2.4M views · Nuke · 2 h ago')
-    expect(item.actions).toEqual({ kind: 'community', creator })
+    expect(item.actions).toEqual({ kind: 'community', creator, clipId: 'c1' })
   })
 })

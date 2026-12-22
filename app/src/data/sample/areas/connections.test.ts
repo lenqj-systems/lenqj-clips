@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { providers } from '../../../config/providers'
 import { CodeRejected, codeProblem, codeProblems, type CodesConnection } from '../../../domain/connections'
 import type { Topic } from '../../adapter'
-import { createSampleAdapter, type SampleAdapter } from '../sampleAdapter'
+import { createSampleAdapter, sampleOptionsFrom, type SampleAdapter } from '../sampleAdapter'
 import { SAMPLE_CODES, SAMPLE_EXPIRED_CODES } from './connectionsSeed'
 
 const steamCodes = () => {
@@ -12,16 +12,13 @@ const steamCodes = () => {
 }
 
 let adapter: SampleAdapter | undefined
+/** The sample set up as the page at `address` would set it up (?connect=). */
 const open = (address = '/') => {
-  // The sample reads ?connect= from the address it starts on.
-  window.history.replaceState(null, '', address)
-  adapter = createSampleAdapter({ paused: true, storage: null, signedIn: true, tickMs: 5 })
+  const { search } = new URL(address, 'https://site.invalid')
+  adapter = createSampleAdapter({ ...sampleOptionsFrom(search), paused: true, storage: null, signedIn: true, tickMs: 5 })
   return adapter
 }
-afterEach(() => {
-  adapter?.dispose()
-  window.history.replaceState(null, '', '/')
-})
+afterEach(() => adapter?.dispose())
 
 const steamOf = async (a: SampleAdapter): Promise<CodesConnection> => {
   const steam = (await a.connections.getConnections()).find((c) => c.provider === 'steam')

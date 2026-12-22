@@ -9,12 +9,9 @@ import type { SeedClip } from '../seedTypes'
 import {
   CHALLENGE,
   LAST_WEEK,
-  POSTED_MONTAGES,
-  POSTED_PLAYS,
   PROFILE_STATS,
   SOCIAL_CLIPS,
   SOCIAL_COMMENTS,
-  SOCIAL_PEOPLE,
   SOCIAL_WINS,
   WEEK,
 } from './socialSeed'
@@ -29,12 +26,6 @@ const TOP_ENTRIES = 6
 const MAX_COMMENT = 500
 /** The sample player's trust, as the Stats area estimates it from their demos. */
 const PROFILE_TRUST: TrustLevel = 'good'
-
-interface Posted {
-  views: number
-  rep: number
-  postedAt: string
-}
 
 /** What the player's page shows beside their posts, as they chose on /settings/sharing. */
 export type PageShows = Pick<PageSettings, 'showStats' | 'showTrust'>
@@ -59,19 +50,11 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
   const said = new Map<string, Comment[]>()
   let comments = 0
   let entered: string | undefined
-  const postedPlays = new Map<string, Posted>(
-    POSTED_PLAYS.map((p) => [p.playId, { views: p.views, rep: p.rep, postedAt: at(p.postedMinutesAgo) }]),
-  )
-  const montageStats = new Map<string, Posted>(
-    POSTED_MONTAGES.map((m) => [m.montageId, { views: m.views, rep: m.rep, postedAt: at(m.postedMinutesAgo) }]),
-  )
-  /** When a montage the seed does not know was first seen posted. */
-  const montageSeen = new Map<string, string>()
 
   // ---------------------------------------------------------------- people and clips
-  const others = new Map<string, Person>(SOCIAL_PEOPLE.map((p) => [p.id, { ...p, following: false }]))
-  const person = (id: string): Person | undefined => ctx.community.creator(id) ?? others.get(id)
-  const people = (): Person[] => [...ctx.community.creators(), ...others.values()]
+  // Everyone the community shows is one of the core's creators, so Follow works on all of them.
+  const person = (id: string): Person | undefined => ctx.community.creator(id)
+  const people = (): Person[] => ctx.community.creators()
 
   const withRep = (clip: Clip): Clip => (given.has(clip.id) ? { ...clip, rep: clip.rep + 1 } : clip)
 
@@ -98,8 +81,9 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
     const creator = person(me())
     if (!creator) return []
     const { plays } = ctx.library()
-    return [...postedPlays].flatMap(([playId, posted]) => {
-      const play = plays[playId]
+    // Which of the player's videos are public, and their numbers, live in the core's record.
+    return ctx.publicVideos.list().flatMap((posted) => {
+      const play = plays[posted.id]
       if (!play) return []
       const clip: Clip = {
         id: play.id,
@@ -124,10 +108,8 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
     if (!creator) return []
     return ctx.library().matches.flatMap((match: Match) => {
       const montage = match.montage
-      if (!montage?.posted) return []
-      const seen = montageSeen.get(montage.id) ?? new Date().toISOString()
-      montageSeen.set(montage.id, seen)
-      const stats = montageStats.get(montage.id) ?? { views: 0, rep: 0, postedAt: seen }
+      const stats = montage && ctx.publicVideos.get(montage.id)
+      if (!montage || !stats) return []
       const clip: Clip = {
         id: montage.id,
         kind: 'clip',
@@ -204,9 +186,7 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
   }
 
   /** Posts one of the player's plays to the community, if it is not posted yet. */
-  const post = (playId: string) => {
-    if (!postedPlays.has(playId)) postedPlays.set(playId, { views: 0, rep: 0, postedAt: new Date().toISOString() })
-  }
+  const post = (playId: string) => ctx.publicVideos.add(playId)
 
   // ---------------------------------------------------------------- answers
   return {

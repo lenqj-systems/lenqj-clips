@@ -32,6 +32,11 @@ export interface FeatureDefinition {
   sections?: readonly PageSection[]
   /** Where a signed-in player goes instead of a page for visitors. */
   signedInPath?: string
+  /**
+   * The navigation entry this page sits under when its address does not say so: Linked accounts
+   * under My plays, a clip's page under Community. That entry shows as the current one.
+   */
+  under?: string
   /** Listed in the account menu, in this order; `params` fills the address from the player. */
   account?: { order: number; label: string; params?: (player: Player) => Record<string, string> }
   /** Parts this area adds to shared screens (slots.ts). */
@@ -153,6 +158,7 @@ export const features = createRegistry<FeatureDefinition>('feature', [
   // Matches coming in, and videos leaving the platform
   {
     id: 'connect',
+    under: 'plays',
     path: '/connect',
     title: 'Link your matches',
     audience: 'signedIn',
@@ -173,8 +179,8 @@ export const features = createRegistry<FeatureDefinition>('feature', [
   // The community beyond the feed, and players' public pages
   { id: 'community-top', path: '/community/top', title: 'Top of the week', audience: 'public', page: lazy(() => import('../features/community/CommunityTopPage')) },
   { id: 'community-challenge', path: '/community/challenge', title: 'Challenge', audience: 'public', page: lazy(() => import('../features/community/CommunityChallengePage')) },
-  { id: 'clip', path: '/clips/:clipId', title: 'Clip', audience: 'public', page: lazy(() => import('../features/community/ClipPage')) },
-  { id: 'creator', path: '/creators/:creatorId', title: 'Creator', audience: 'public', page: lazy(() => import('../features/community/CreatorPage')) },
+  { id: 'clip', path: '/clips/:clipId', title: 'Clip', audience: 'public', under: 'community', page: lazy(() => import('../features/community/ClipPage')) },
+  { id: 'creator', path: '/creators/:creatorId', title: 'Creator', audience: 'public', under: 'community', page: lazy(() => import('../features/community/CreatorPage')) },
   {
     // A player's public page sits at the root, as in "lenqj.gg/frostbyte"; any fixed address wins over it.
     id: 'profile',

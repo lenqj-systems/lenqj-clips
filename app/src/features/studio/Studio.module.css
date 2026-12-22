@@ -334,17 +334,27 @@
 }
 
 /* Match: rounds strip, map, kills. */
+/*
+ * The match's rounds on one line. Rounds narrow to 30px before anything moves; past that the line
+ * scrolls sideways, so the halves never run into each other. The block padding keeps the focus
+ * ring and the open round's keyline clear of the scroller's edge.
+ */
 .strip {
   display: flex;
   gap: 24px;
-  margin-bottom: 14px;
+  margin: -4px 0 10px;
+  padding-block: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .half {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 8px;
-  min-width: 0;
+  /* Its rounds at their narrowest (30px) with the gaps between them. */
+  min-width: calc(var(--rounds, 1) * 34px - 4px);
 }
 
 .halfHead {
@@ -361,10 +371,12 @@
 
 .round {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   width: 44px;
+  min-width: 30px;
   padding: 8px 0 8px;
   border: 1.5px solid transparent;
   border-radius: var(--r-md);
@@ -1072,10 +1084,15 @@
   }
 
   .strip {
-    overflow-x: auto;
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
     scrollbar-width: none;
+  }
+
+  /* On a phone the line scrolls from the start, so halves and rounds keep their size. */
+  .half,
+  .round {
+    flex: none;
   }
 
   .round {

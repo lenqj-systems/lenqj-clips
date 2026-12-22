@@ -7,7 +7,7 @@ import type { Creator, DownloadTarget, Picture } from '../domain/types'
  */
 export type ViewerActions =
   | { kind: 'own'; download: DownloadTarget; montage?: { id: string; posted: boolean } }
-  | { kind: 'community'; creator: Creator }
+  | { kind: 'community'; creator: Creator; clipId: string }
   | { kind: 'watch' }
 
 /** One video in the viewer, whatever it is: a play, a montage, a community clip. */

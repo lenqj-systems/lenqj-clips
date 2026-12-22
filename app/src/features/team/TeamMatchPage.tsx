@@ -11,6 +11,7 @@ import {
   coverPlay,
   decimal,
   halvesOf,
+  isWin,
   matchTiles,
   montageTicks,
   playersWithPlays,
@@ -31,6 +32,7 @@ import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
 import { useNotice } from '../../ui/notice'
 import { PlayCard } from '../../ui/PlayCard'
+import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
@@ -41,10 +43,10 @@ import { watchPlayItem } from './items'
 import { montagePeople, teamMontageItem } from './montage'
 import { Crest } from './parts/Crest'
 import { NoTeam, TeamFailed } from './parts/NoTeam'
-import { Result } from './parts/Result'
+import { ResultPill } from '../../ui/ResultPill'
 import { YouTag } from './parts/Tags'
 import { TeamMontageCard } from './parts/TeamMontageCard'
-import { Tiles } from './parts/Tiles'
+import { Tiles } from '../../ui/Tiles'
 import styles from './TeamMatchPage.module.css'
 
 /** One team match, round by round: who played how, the plays, and its montage. */
@@ -102,7 +104,7 @@ function MatchView({ team, match, player }: { team: Team; match: TeamMatch; play
   }
 
   const head = <Head team={team} match={match} phone={phone} />
-  const tiles = <Tiles tiles={matchTiles(match)} className={styles.tiles} />
+  const tiles = <Tiles tiles={matchTiles(match)} framed className={styles.tiles} />
   const rounds = <Rounds team={team} match={match} onOpen={open} phone={phone} />
   const boards = <Scoreboards team={team} match={match} phone={phone} />
   const grid = <Plays plays={plays} you={player.name} onOpen={open} />
@@ -143,15 +145,15 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
           <span className={styles.side}>
             <Crest tag={team.tag} size={52} />
             <span className={styles.sideName}>{team.name}</span>
-          </span>
-          {score}
+          </span>{' '}
+          {score}{' '}
           <span className={styles.side}>
             {them ? <Crest tag={them.tag} size={52} them /> : <span aria-hidden="true" className={styles.noCrest} />}
             <span className={styles.sideName}>{them?.name ?? 'Opponents'}</span>
           </span>
         </h1>
         <p className={styles.factsPhone}>
-          <Result score={match.score} />
+          <ResultPill win={isWin(match.score)} />
           <span className="num">{facts}</span>
         </p>
       </header>
@@ -163,16 +165,17 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
       <div className={styles.headRow}>
         <h1 className={styles.scoreline}>
           <Crest tag={team.tag} size={56} />
-          <span className={styles.name}>{team.name}</span>
+          <span className={styles.name}>{team.name}</span>{' '}
           {score}
           {them && (
             <>
+              {' '}
               <span className={styles.name}>{them.name}</span>
               <Crest tag={them.tag} size={56} them />
             </>
           )}
         </h1>
-        <Result score={match.score} className={styles.result} />
+        <ResultPill win={isWin(match.score)} className={styles.result} />
       </div>
       <p className={cx(styles.facts, 'num')}>{facts}</p>
     </header>
@@ -426,10 +429,7 @@ function MadeMontage({ team, montage, onOpen, you }: { team: Team; montage: Team
         </h2>
         {cutting ? (
           <div className={styles.cutting}>
-            <p className="soft">Cutting {count(montage.playIds.length, 'play')}…</p>
-            <span role="progressbar" aria-label={`Cutting ${count(montage.playIds.length, 'play')}`} className={styles.track}>
-              <span className={styles.runner} />
-            </span>
+            <Progress label={`Cutting ${count(montage.playIds.length, 'play')}…`} value={montage.progress} />
           </div>
         ) : (
           <>

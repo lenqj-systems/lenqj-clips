@@ -1,4 +1,4 @@
-import { Link, NavLink, useMatch, useNavigate } from 'react-router-dom'
+import { Link, useMatch, useNavigate } from 'react-router-dom'
 import { Button, ButtonLink } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Logo } from '../ui/logo/Logo'
@@ -9,6 +9,7 @@ import { accountLinks, navFor, pathTo, signedInHome, visitorLinks } from './feat
 import styles from './Header.module.css'
 import { useSessionState } from './session'
 import { useUpload } from './upload'
+import { NavItem } from './NavItem'
 
 export function Header() {
   const { session } = useSessionState()
@@ -29,10 +30,10 @@ export function Header() {
           <nav aria-label="Main" className={styles.nav}>
             {session
               ? navFor(true).map((feature) => (
-                  <NavLink key={feature.id} to={feature.path} className={styles.link}>
+                  <NavItem key={feature.id} feature={feature} className={styles.link}>
                     <span className={styles.label}>{feature.title}</span>
                     {feature.Badge && <feature.Badge />}
-                  </NavLink>
+                  </NavItem>
                 ))
               : visitorLinks().map((link) => (
                   <Link key={link.to} to={link.to} className={styles.link}>

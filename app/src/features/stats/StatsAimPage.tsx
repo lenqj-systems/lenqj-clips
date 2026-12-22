@@ -10,7 +10,7 @@ import { CrosshairTarget } from './parts/CrosshairTarget'
 import panel from './parts/Panel.module.css'
 import { PlayGrid, TitleLine } from './parts/PlayGrid'
 import { ReactionHistogram } from './parts/ReactionHistogram'
-import { Tiles, type Tile } from './parts/Tiles'
+import { Tiles, type Tile } from '../../ui/Tiles'
 import { StatsEmpty, StatsFrame, StatsQuiet } from './StatsFrame'
 import { useAim, useStatsGame } from './useStats'
 

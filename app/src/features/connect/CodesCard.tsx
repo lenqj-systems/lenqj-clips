@@ -16,7 +16,7 @@ import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ConnectPage.module.css'
 import { CodeField } from './parts/CodeField'
 import { StatusPill } from './parts/StatusPill'
-import { SwitchRow } from './parts/Switch'
+import { SwitchRow } from '../../ui/SwitchRow'
 import { useKeepFocus } from './parts/useKeepFocus'
 
 interface CodesCardProps {

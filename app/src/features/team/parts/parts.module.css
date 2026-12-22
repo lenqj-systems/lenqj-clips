@@ -183,27 +183,6 @@
 }
 
 /* Win / Loss */
-.result {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.win {
-  background: var(--ink);
-  color: var(--ground);
-}
-
-.loss {
-  box-shadow: inset 0 0 0 1.5px var(--outline);
-  color: var(--ink-soft);
-}
 
 /* A share as a bar, with a mark at half. */
 .bar {

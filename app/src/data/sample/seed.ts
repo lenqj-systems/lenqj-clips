@@ -824,6 +824,17 @@ export const SAMPLE_CREATORS: readonly SeedCreator[] = [
   { id: 'frostbyte', name: 'frostbyte', avatar: pic('a1', '50% 22%'), followers: 12000, focus: 'Inferno' },
   { id: 'zyr0', name: 'zyr0', followers: 2400 },
   { id: 'm0rph', name: 'm0rph', followers: 8100 },
+  // Players the community pages show (the week's top, comments, challenges).
+  { id: 'ashfall', name: 'ashfall', followers: 5100 },
+  { id: 'h3x', name: 'h3x', followers: 3300 },
+  { id: 'nyx', name: 'nyx', followers: 2700 },
+  { id: 'tek', name: 'tek', followers: 2200 },
+  { id: 'vortex', name: 'vortex', followers: 1200 },
+  { id: 'd4n', name: 'd4n', followers: 640 },
+  { id: 'b0b', name: 'b0b', followers: 410 },
+  { id: 'mihu', name: 'mihu', followers: 380 },
+  { id: 'kapa', name: 'kapa', followers: 290 },
+  { id: 'sarm4', name: 'sarm4', followers: 150 },
 ]
 
 export const SAMPLE_CLIPS: readonly SeedClip[] = [
@@ -1027,4 +1038,19 @@ export const SAMPLE_DEMOS: readonly SeedDemo[] = [
     status: { kind: 'processing', round: 14, rounds: 19 },
   },
   { id: 'd-cache', fileName: 'old_cache_2019.dem', sizeBytes: 96_000_000, addedMinutesAgo: 107, status: { kind: 'rejected', reason: 'not-a-demo' } },
+]
+
+/**
+ * The player's videos that are public: plays and montages ("mt-" and the match), with what the
+ * community gave them. My plays, Sharing and the player's page all read this one list.
+ */
+export const SAMPLE_PUBLIC: readonly { id: string; views: number; rep: number; postedMinutesAgo: number }[] = [
+  { id: 'p6', views: 48_000, rep: 6_200, postedMinutesAgo: 2_880 },
+  { id: 'm2', views: 31_000, rep: 3_900, postedMinutesAgo: 5_760 },
+  { id: 'a1', views: 26_000, rep: 3_100, postedMinutesAgo: 8_640 },
+  { id: 'p4', views: 21_000, rep: 2_400, postedMinutesAgo: 2_880 },
+  { id: 'm1', views: 12_000, rep: 1_100, postedMinutesAgo: 5_760 },
+  { id: 'o1', views: 9_400, rep: 870, postedMinutesAgo: 10_080 },
+  { id: 'mt-vtg', views: 18_000, rep: 2_200, postedMinutesAgo: 2_880 },
+  { id: 'mt-mrg', views: 7_900, rep: 640, postedMinutesAgo: 5_760 },
 ]

@@ -142,6 +142,8 @@ export interface TeamMontage {
   /** ISO time it was made, or asked for while it is still being cut. */
   madeAt: string
   status: 'cutting' | 'ready'
+  /** 0 to 1: how far the cut has got. 1 once it is ready. */
+  progress: number
   posted: boolean
   /** ISO time it was posted. */
   postedAt?: string

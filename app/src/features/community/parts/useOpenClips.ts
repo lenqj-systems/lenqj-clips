@@ -9,7 +9,7 @@ import type { ViewerItem } from '../../../viewer/types'
 
 /** The id of the community clip a viewer item shows, if it shows one. */
 export function clipIdOf(item: ViewerItem): string | undefined {
-  return item.actions.kind === 'community' && item.key.startsWith('clip:') ? item.key.slice('clip:'.length) : undefined
+  return item.actions.kind === 'community' ? item.actions.clipId : undefined
 }
 
 /**

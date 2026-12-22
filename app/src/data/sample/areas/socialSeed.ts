@@ -7,26 +7,6 @@ import type { PlayKindId } from '../../../domain/types'
 import type { SeedClip } from '../seedTypes'
 import { pic } from '../seedTypes'
 
-/** Someone who posts or comments but is not among the core's creators. */
-export interface SeedPerson {
-  id: string
-  name: string
-  followers: number
-}
-
-export const SOCIAL_PEOPLE: readonly SeedPerson[] = [
-  { id: 'ashfall', name: 'ashfall', followers: 5100 },
-  { id: 'h3x', name: 'h3x', followers: 3300 },
-  { id: 'nyx', name: 'nyx', followers: 2700 },
-  { id: 'tek', name: 'tek', followers: 2200 },
-  { id: 'd4n', name: 'd4n', followers: 640 },
-  { id: 'b0b', name: 'b0b', followers: 410 },
-  { id: 'mihu', name: 'mihu', followers: 380 },
-  { id: 'kapa', name: 'kapa', followers: 290 },
-  { id: 'vortex', name: 'vortex', followers: 1200 },
-  { id: 'sarm4', name: 'sarm4', followers: 150 },
-]
-
 /** What a player has won: a week's top for a kind of play, or a challenge. */
 export type SeedWin = { kind: 'week'; playKind: PlayKindId; times: number } | { kind: 'challenge'; title: string; times: number }
 
@@ -110,20 +90,6 @@ export const CHALLENGE = {
 } as const
 
 /** The player's plays and montages posted to the community, with what they gathered. */
-export const POSTED_PLAYS: readonly { playId: string; views: number; rep: number; postedMinutesAgo: number }[] = [
-  { playId: 'p6', views: 48000, rep: 6200, postedMinutesAgo: 2880 },
-  { playId: 'm2', views: 31000, rep: 3900, postedMinutesAgo: 5760 },
-  { playId: 'a1', views: 26000, rep: 3100, postedMinutesAgo: 8640 },
-  { playId: 'p4', views: 21000, rep: 2400, postedMinutesAgo: 2880 },
-  { playId: 'm1', views: 12000, rep: 1100, postedMinutesAgo: 5760 },
-  { playId: 'o1', views: 9400, rep: 870, postedMinutesAgo: 10080 },
-]
-
-export const POSTED_MONTAGES: readonly { montageId: string; views: number; rep: number; postedMinutesAgo: number }[] = [
-  { montageId: 'mt-vtg', views: 18000, rep: 2200, postedMinutesAgo: 2880 },
-  { montageId: 'mt-mrg', views: 7900, rep: 640, postedMinutesAgo: 5760 },
-]
-
 /** The numbers the player shows on their page, over their last matches. */
 export const PROFILE_STATS = { matches: 21, rating: 1.07, kd: 1.19, adr: 80, headshotPercent: 49, winPercent: 62 } as const
 

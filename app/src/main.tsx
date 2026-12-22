@@ -5,10 +5,10 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router-dom'
 import { App } from './app/App'
 import { appRoutes } from './app/routes'
-import { createSampleAdapter } from './data/sample/sampleAdapter'
+import { createSampleAdapter, sampleOptionsFrom } from './data/sample/sampleAdapter'
 
-// The sample adapter stands in for the server. ?still holds every demo where it is, for screenshots.
-const adapter = createSampleAdapter({ paused: new URLSearchParams(window.location.search).has('still') })
+// The sample adapter stands in for the server; the address can set it up for screenshots (?still, ?connect=).
+const adapter = createSampleAdapter(sampleOptionsFrom(window.location.search))
 const router = createBrowserRouter(appRoutes(), { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || undefined })
 
 const root = document.getElementById('root')

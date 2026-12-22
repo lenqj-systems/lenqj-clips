@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { cx } from '../../../ui/cx'
-import styles from './Switch.module.css'
+import { cx } from './cx'
+import styles from './SwitchRow.module.css'
 
 interface SwitchRowProps {
   label: string
@@ -12,7 +12,7 @@ interface SwitchRowProps {
   className?: string
 }
 
-/** A setting that is on or off: the label and its line on the left, the switch on the right. Never red. */
+/** A setting that is on or off: the label and its line on the left, the switch on the right. Never red. The whole row is the switch. */
 export function SwitchRow({ label, note, on, onChange, disabled, className }: SwitchRowProps) {
   const labelId = useId()
   const noteId = useId()

@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { sampleOptionsFrom } from '../../data/sample/sampleAdapter'
 import { renderApp } from '../../test/renderApp'
 
 const T = { timeout: 5000 }
@@ -7,12 +8,9 @@ const HISTORY = 'AJ7K-QM4ZT-9WXB'
 const MATCH = 'CSGO-Rt4Wq-8nZp2-K7mXc-Lb3Vd-9hJsF'
 const EXPIRED = 'CSGO-8kL2P-vQ9xa-T3mRw-Yp7Zc-H4nBd'
 
-/** The sample reads ?connect= from the page's own address, so the test puts it there too. Checking a code takes 60 ms. */
-const open = (address = '/connect') => {
-  window.history.replaceState(null, '', address)
-  return renderApp(address, { signedIn: true, tickMs: 60 })
-}
-afterEach(() => window.history.replaceState(null, '', '/'))
+/** The sample set up as the page at `address` would set it up (?connect=). Checking a code takes 60 ms. */
+const open = (address = '/connect') =>
+  renderApp(address, { ...sampleOptionsFrom(new URL(address, 'https://site.invalid').search), paused: true, signedIn: true, tickMs: 60 })
 
 describe('connect', () => {
   it('shows Steam linked with its newest match, then unlinks it and links it again', async () => {

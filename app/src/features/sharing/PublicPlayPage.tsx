@@ -10,10 +10,10 @@ import { Button, ButtonLink } from '../../ui/Button'
 import { useNotice } from '../../ui/notice'
 import { Avatar, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { PlayStage } from './parts/PlayStage'
 import styles from './PublicPlayPage.module.css'
-import { usePublicAddress } from './usePublicAddress'
+import { usePublicAddress } from '../../ui/usePublicAddress'
 import { usePublicVideo } from './useSharing'
 
 /** "40 min", "1 h", "2 d": how long ago a comment was written, short. */
@@ -99,7 +99,7 @@ function PublicVideoView({ page }: { page: PublicVideoPage }) {
           </div>
           <div className={styles.actions}>
             <Rep video={video} mine={mine} signedIn={session !== null} signIn={signIn} />
-            {here && <CopyLinkButton url={here.url} />}
+            {here && <CopyLinkButton url={here.url} size="md" />}
           </div>
         </div>
 

@@ -18,6 +18,8 @@
 }
 
 .chip {
+  /* Holds the hidden ", " before a count, so it stays inside a row that scrolls sideways. */
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -55,6 +57,20 @@
 .count {
   color: var(--ink-muted);
   font-weight: 500;
+}
+
+/* A size down, inside a panel or beside a heading. */
+.small > .chip {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .small > .chip {
+    padding: 0 14px;
+    font-size: 14px;
+  }
 }
 
 .chip[aria-pressed='true'] .count {

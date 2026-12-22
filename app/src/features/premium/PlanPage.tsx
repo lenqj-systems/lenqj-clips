@@ -14,7 +14,7 @@ import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
 import parts from '../studio/parts/parts.module.css'
 import { Segmented } from '../studio/parts/Segmented'
-import { Switch } from '../studio/parts/Switch'
+import { SwitchRow } from '../../ui/SwitchRow'
 import { BrandCard, OutroCard } from './BrandCard'
 import { introLines, outroLines } from './brandLines'
 import { usePlan } from './hooks'
@@ -144,13 +144,13 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
       <div className={styles.switches}>
         {card === 'intro' ? (
           <>
-            <Switch title="Team" note={brandText.team} checked={brand.team} onChange={(on) => set('team', on)} />
-            <Switch title="Rating" note={brandText.rating && `Your rating, ${brandText.rating}`} checked={brand.rating} onChange={(on) => set('rating', on)} />
+            <SwitchRow label="Team" note={brandText.team} on={brand.team} onChange={(on) => set('team', on)} />
+            <SwitchRow label="Rating" note={brandText.rating && `Your rating, ${brandText.rating}`} on={brand.rating} onChange={(on) => set('rating', on)} />
           </>
         ) : (
           <>
-            <Switch title="Your page" note={brandText.page} checked={brand.page} onChange={(on) => set('page', on)} />
-            <Switch title="Score" note="The match the video is from" checked={brand.score} onChange={(on) => set('score', on)} />
+            <SwitchRow label="Your page" note={brandText.page} on={brand.page} onChange={(on) => set('page', on)} />
+            <SwitchRow label="Score" note="The match the video is from" on={brand.score} onChange={(on) => set('score', on)} />
           </>
         )}
       </div>

@@ -19,6 +19,7 @@ import type { DataAdapter, Topic } from '../adapter'
 import {
   SAMPLE_CLIPS,
   SAMPLE_CREATORS,
+  SAMPLE_PUBLIC,
   SAMPLE_DEMOS,
   SAMPLE_FEATURED_CREATORS,
   SAMPLE_FRAGMOVIES,
@@ -30,13 +31,14 @@ import {
   SAMPLE_TRENDING,
 } from './seed'
 import { createSampleConnections } from './areas/connections'
+import type { SampleConnectStart } from './areas/connectionsSeed'
 import { createSamplePlan } from './areas/plan'
 import { createSampleSharing } from './areas/sharing'
 import { createSampleSocial } from './areas/social'
 import { createSampleStats } from './areas/stats'
 import { createSampleStudio } from './areas/studio'
 import { createSampleTeam } from './areas/team'
-import type { SampleContext } from './context'
+import type { SampleContext, SamplePublicVideo } from './context'
 import { cutPlays, hash } from './simulate'
 
 export interface SampleAdapterOptions {
@@ -48,6 +50,21 @@ export interface SampleAdapterOptions {
   signedIn?: boolean
   /** Where the sign-in is remembered between visits; null remembers nothing. */
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
+  /** How Steam and FACEIT start: linked (the default), not linked, or needing a new code. */
+  connect?: SampleConnectStart
+}
+
+/**
+ * The sample's settings from a page address, for screenshots: ?still holds every demo where it is,
+ * ?connect=off or ?connect=needs-code starts linking there.
+ */
+export function sampleOptionsFrom(search: string): SampleAdapterOptions {
+  const params = new URLSearchParams(search)
+  const connect = params.get('connect')
+  return {
+    paused: params.has('still'),
+    ...(connect === 'off' || connect === 'needs-code' ? { connect } : {}),
+  }
 }
 
 export interface SampleAdapter extends DataAdapter {
@@ -82,6 +99,11 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   )
   const player = { id: SAMPLE_PLAYER_ID, name: creators.get(SAMPLE_PLAYER_ID)?.name ?? SAMPLE_PLAYER_ID, avatar: creators.get(SAMPLE_PLAYER_ID)?.avatar }
 
+  // What the player made public: My plays, Sharing and the player's page all read this.
+  const posted = new Map<string, SamplePublicVideo>(
+    SAMPLE_PUBLIC.map((seed) => [seed.id, { id: seed.id, views: seed.views, rep: seed.rep, postedAt: minutesAgo(seed.postedMinutesAgo) }]),
+  )
+
   let plays: Record<string, Play> = Object.fromEntries(
     SAMPLE_PLAYS.map((p) => {
       const match = SAMPLE_MATCHES.find((m) => m.id === p.matchId)
@@ -92,7 +114,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   let matches: Match[] = SAMPLE_MATCHES.map((m) => {
     const montage: Montage | undefined =
       m.montageSec && m.montagePicture
-        ? { id: `mt-${m.id}`, matchId: m.id, durationSec: m.montageSec, playIds: m.playIds, posted: false, picture: m.montagePicture }
+        ? { id: `mt-${m.id}`, matchId: m.id, durationSec: m.montageSec, playIds: m.playIds, posted: posted.has(`mt-${m.id}`), picture: m.montagePicture }
         : undefined
     const picture = m.picture ?? games.get(GAME).maps.get(m.mapId).pictures[0] ?? { src: '' }
     return {
@@ -193,6 +215,24 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   // ---------------------------------------------------------------- what the areas share
   const linked = new Set<ProviderId>(['steam', 'faceit'])
   const disposers: (() => void)[] = []
+  const flagMontage = (id: string, value: boolean) => {
+    matches = matches.map((m) => (m.montage?.id === id ? { ...m, montage: { ...m.montage, posted: value } } : m))
+  }
+  const publicVideos: SampleContext['publicVideos'] = {
+    get: (id) => posted.get(id),
+    list: () => [...posted.values()].sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+    add(id) {
+      if (posted.has(id)) return
+      posted.set(id, { id, views: 0, rep: 0, postedAt: new Date().toISOString() })
+      flagMontage(id, true)
+      emit('library', 'sharing', 'social')
+    },
+    remove(id) {
+      if (!posted.delete(id)) return
+      flagMontage(id, false)
+      emit('library', 'sharing', 'social')
+    },
+  }
   const ctx: SampleContext = {
     emit,
     isSignedIn: () => signedIn,
@@ -204,6 +244,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       clip: (id) => (SAMPLE_CLIPS.some((c) => c.id === id) ? clipOf(id) : undefined),
       clips: () => SAMPLE_CLIPS.map((c) => clipOf(c.id)),
     },
+    publicVideos,
     linked,
     startedAt,
     tickMs,
@@ -215,6 +256,8 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
   const session = (): Session | null =>
     signedIn ? { player, linked: providers.list().flatMap((p) => (linked.has(p.id) ? [p.id] : [])) } : null
   const answer = <T>(value: T) => Promise.resolve(value)
+
+  const sharing = createSampleSharing(ctx)
 
   return {
     subscribe(topic, listener) {
@@ -265,7 +308,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       if (!signedIn) return Promise.reject(new Error('Sign in to follow.'))
       const change = following === creator.following ? 0 : following ? 1 : -1
       creators.set(creatorId, { ...creator, following, followers: creator.followers + change })
-      emit('community')
+      emit('community', 'social')
       return answer(undefined)
     },
 
@@ -283,9 +326,9 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       return answer(undefined)
     },
 
-    setMontagePosted(montageId, posted) {
-      matches = matches.map((m) => (m.montage?.id === montageId ? { ...m, montage: { ...m.montage, posted } } : m))
-      emit('library')
+    setMontagePosted(montageId, isPosted) {
+      if (isPosted) publicVideos.add(montageId)
+      else publicVideos.remove(montageId)
       return answer(undefined)
     },
 
@@ -327,9 +370,10 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
     team: createSampleTeam(ctx),
     studio: createSampleStudio(ctx),
     plan: createSamplePlan(ctx),
-    connections: createSampleConnections(ctx),
-    sharing: createSampleSharing(ctx),
-    social: createSampleSocial(ctx),
+    connections: createSampleConnections(ctx, options.connect),
+    sharing,
+    // A visitor sees on a player's page only what the player chose to show (Sharing settings).
+    social: createSampleSocial(ctx, { pageShows: async () => (await sharing.getSettings()).page }),
 
     dispose() {
       stop()
@@ -347,6 +391,7 @@ function readHeader(demo: Demo): NonNullable<Demo['match']> {
   const map = maps.find((m) => name.includes(m.id)) ?? maps[seed % maps.length]
   const sources = game.sources.list()
   const source = sources.find((s) => name.includes(s.id)) ?? sources[seed % sources.length]
+
   return {
     gameId: game.id,
     mapId: map?.id ?? '',

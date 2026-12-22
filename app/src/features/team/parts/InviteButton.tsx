@@ -3,8 +3,9 @@ import { pathTo } from '../../../app/features'
 import { Button } from '../../../ui/Button'
 import { Sheet } from '../../../ui/Sheet'
 import { usePhone } from '../../../ui/useMediaQuery'
-import { shownUrl, useCopyLinks } from '../hooks'
-import { CopyLinkButton } from './CopyLinkButton'
+import { usePublicAddress } from '../../../ui/usePublicAddress'
+import { useCopiedLinks } from '../hooks'
+import { CopyLinkButton } from '../../../ui/CopyLinkButton'
 import styles from './head.module.css'
 
 /** "+ Invite": the team's own link, to copy. A panel under the button on a computer, a sheet on a phone. */
@@ -67,11 +68,12 @@ export function InviteButton({ code }: { code: string }) {
 }
 
 function InviteLink({ path }: { path: string }) {
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
+  const address = usePublicAddress(path)
   return (
     <div className={styles.inviteBody}>
-      <p className={`${styles.url} num`}>{shownUrl(path)}</p>
-      <CopyLinkButton size="md" block copied={isCopied('team')} onCopy={() => copy('team', path)} what="the team’s link" />
+      <p className={`${styles.url} num`}>{address?.label}</p>
+      <CopyLinkButton size="md" block copied={isCopied('team')} url={path} onCopied={() => markCopied('team')} what="the team’s link" />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import { cx } from '../../../ui/cx'
-import { Icon } from '../../../ui/Icon'
-import { usePhone } from '../../../ui/useMediaQuery'
+import { cx } from './cx'
+import { Icon } from './Icon'
+import { usePhone } from './useMediaQuery'
 import styles from './Tiles.module.css'
 
 export interface Tile {
@@ -9,6 +9,8 @@ export interface Tile {
   value: string
   /** How it changed: "+0.08" going up, "−10 pts" going down. */
   change?: { text: string; up: boolean }
+  /** A quieter line under the number: "of 16 matches". */
+  sub?: string
 }
 
 interface TilesProps {
@@ -22,7 +24,10 @@ interface TilesProps {
   className?: string
 }
 
-/** Headline numbers in a row, with hairlines between them. The arrows say which way, never whether it is good. */
+/**
+ * Headline numbers in a row, with hairlines between them: the top of Stats, a match, a team.
+ * The arrows say which way, never whether it is good.
+ */
 export function Tiles({ tiles, caption, framed = false, phoneColumns = 3, className }: TilesProps) {
   const phone = usePhone()
   const withChange = tiles.some((tile) => tile.change)
@@ -48,6 +53,7 @@ export function Tiles({ tiles, caption, framed = false, phoneColumns = 3, classN
                   )}
                 </span>
               )}
+              {tile.sub && <span className={cx(styles.sub, 'num')}>{tile.sub}</span>}
             </dd>
           </div>
         ))}

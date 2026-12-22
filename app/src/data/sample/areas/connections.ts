@@ -20,12 +20,6 @@ interface ExtensionState {
 
 type State = CodesState | ExtensionState
 
-/** `?connect=off` or `?connect=needs-code` starts the sample there, for screenshots. */
-function startFromAddress(): SampleConnectStart | undefined {
-  const value = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('connect')
-  return value === 'off' || value === 'needs-code' ? value : undefined
-}
-
 function initialState(provider: ProviderDefinition, start: SampleConnectStart): State | undefined {
   const connect = provider.connect
   if (!connect) return undefined
@@ -49,7 +43,7 @@ function initialState(provider: ProviderDefinition, start: SampleConnectStart): 
  * The Connect area's sample answers, kept in memory. Steam and FACEIT start linked, as the sample
  * session says; checking codes, yes or no, takes one step of the pretend server, even while it holds still.
  */
-export function createSampleConnections(ctx: SampleContext, start: SampleConnectStart = startFromAddress() ?? 'linked'): ConnectionsData {
+export function createSampleConnections(ctx: SampleContext, start: SampleConnectStart = 'linked'): ConnectionsData {
   const states = new Map<ProviderId, State>()
   for (const provider of providers.list()) {
     const state = initialState(provider, start)

@@ -20,8 +20,8 @@ import { Icon } from '../../ui/Icon'
 import { useNotice } from '../../ui/notice'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
-import { useCopyLinks, useTeamCandidates } from './hooks'
-import { CopyLinkButton } from './parts/CopyLinkButton'
+import { useCopiedLinks, useTeamCandidates } from './hooks'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Crest } from './parts/Crest'
 import { Faces } from './parts/Faces'
 import styles from './TeamNewPage.module.css'
@@ -246,7 +246,7 @@ function Preview({ name, tag, people, you, record, phone = false }: PreviewProps
 /** The team is made: who got an invite, and the links still to send. */
 function Made({ made }: { made: MadeTeam }) {
   const phone = usePhone()
-  const { copy, isCopied } = useCopyLinks()
+  const { markCopied, isCopied } = useCopiedLinks()
   const links = made.invites.filter((invite) => !invite.sent)
   const sent = made.invites.filter((invite) => invite.sent)
   const first = links[0]
@@ -285,7 +285,7 @@ function Made({ made }: { made: MadeTeam }) {
                     Invite sent
                   </span>
                 ) : (
-                  <CopyLinkButton copied={isCopied(invite.name)} onCopy={() => copy(invite.name, path)} what={`${invite.name}’s link`} />
+                  <CopyLinkButton copied={isCopied(invite.name)} url={path} onCopied={() => markCopied(invite.name)} what={`${invite.name}’s link`} />
                 )}
               </li>
             )

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
@@ -177,7 +177,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
         <div className={styles.main}>
           <div className={styles.strip} role="group" aria-label="Rounds">
             {halves.map((half) => (
-              <div key={half.name} className={styles.half}>
+              <div key={half.name} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
                 <div className={`${styles.halfHead} num`}>
                   <span>{half.name}</span>
                   <span>

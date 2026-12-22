@@ -15,13 +15,15 @@ interface ChipsProps<T extends string> {
   onChange: (value: T) => void
   /** On a phone, keep them on one row and scroll sideways. */
   scroll?: boolean
+  /** A size down, inside a panel or beside a heading. */
+  size?: 'sm' | 'md'
   className?: string
 }
 
 /** One choice from a row of chips. They sit above what they filter. */
-export function Chips<T extends string>({ label, options, value, onChange, scroll = false, className }: ChipsProps<T>) {
+export function Chips<T extends string>({ label, options, value, onChange, scroll = false, size = 'md', className }: ChipsProps<T>) {
   return (
-    <div role="group" aria-label={label} className={cx(styles.chips, scroll && styles.scroll, className)}>
+    <div role="group" aria-label={label} className={cx(styles.chips, scroll && styles.scroll, size === 'sm' && styles.small, className)}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -31,7 +33,12 @@ export function Chips<T extends string>({ label, options, value, onChange, scrol
           onClick={() => onChange(option.value)}
         >
           {option.label}
-          {option.count !== undefined && <span className={cx(styles.count, 'num')}>{option.count}</span>}
+          {option.count !== undefined && (
+            <span className={cx(styles.count, 'num')}>
+              <span className="visually-hidden">, </span>
+              {option.count}
+            </span>
+          )}
         </button>
       ))}
     </div>
