@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from 'react'
-import type { TrendingPeriod } from '../domain/types'
+import type { DownloadTarget, TrendingPeriod } from '../domain/types'
 import type { DataAdapter, Topic } from './adapter'
 import { AdapterContext } from './context'
 
@@ -61,6 +61,7 @@ const SESSION: readonly Topic[] = ['session']
 const COMMUNITY: readonly Topic[] = ['community', 'session']
 const LIBRARY: readonly Topic[] = ['library', 'session']
 const DEMOS: readonly Topic[] = ['demos', 'session']
+const SHARING: readonly Topic[] = ['sharing', 'session']
 const NONE: readonly Topic[] = []
 
 export function useSession() {
@@ -85,6 +86,14 @@ export function useLibrary() {
   const adapter = useAdapter()
   const load = useCallback(() => adapter.getLibrary(), [adapter])
   return useResource(load, LIBRARY)
+}
+
+/** Whether one of the player's videos is public, and where it stands on each site. */
+export function useShare(target: DownloadTarget) {
+  const adapter = useAdapter()
+  const { kind, id } = target
+  const load = useCallback(() => adapter.sharing.getShare({ kind, id }), [adapter, kind, id])
+  return useResource(load, SHARING)
 }
 
 export function useDemos() {

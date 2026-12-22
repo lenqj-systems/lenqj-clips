@@ -30,7 +30,7 @@ export function demoStage(status: DemoStatus): DemoStage {
     case 'stopped':
       return { line: `Upload stopped at ${percent(status.progress)}. Add the file again to carry on.`, trouble: true, actions: ['remove'] }
     case 'waiting':
-      return { line: status.ahead === 0 ? 'Next in line' : `${count(status.ahead, 'demo')} ahead of yours`, actions: ['cancel'] }
+      return { line: status.ahead === 0 ? 'Next in line' : `${count(status.ahead, 'demo')} ahead`, actions: ['cancel'] }
     case 'finding':
       return status.at
         ? { line: `Finding your plays · round ${status.at.round} of ${status.at.rounds}`, progress: status.at.round / status.at.rounds, actions: [] }

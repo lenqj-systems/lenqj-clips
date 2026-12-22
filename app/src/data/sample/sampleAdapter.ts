@@ -324,12 +324,6 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       return answer(undefined)
     },
 
-    setMontagePosted(montageId, isPosted) {
-      if (isPosted) publicVideos.add(montageId)
-      else publicVideos.remove(montageId)
-      return answer(undefined)
-    },
-
     requestDownload() {
       // There is no video behind sample content; a server adapter answers with a link.
       return answer({ kind: 'sample' as const })

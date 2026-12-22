@@ -28,12 +28,12 @@ describe('what the player made public', () => {
 
   it('takes a montage off every page when the player unposts it in My plays, and puts it back', async () => {
     const a = open()
-    await a.setMontagePosted('mt-vtg', false)
+    await a.sharing.unpublish({ kind: 'montage', id: 'mt-vtg' })
     expect((await montageOf(a, 'mt-vtg'))?.posted).toBe(false)
     expect(await a.sharing.getPublicVideo('mt-vtg')).toBeUndefined()
     expect((await a.social.getProfile('frostbyte'))?.montages.map((c) => c.id)).not.toContain('mt-vtg')
 
-    await a.setMontagePosted('mt-vtg', true)
+    await a.sharing.publish({ kind: 'montage', id: 'mt-vtg' })
     expect((await a.sharing.getPublicVideo('mt-vtg'))?.video.views).toBe(0)
     expect((await a.social.getProfile('frostbyte'))?.montages.map((c) => c.id)).toContain('mt-vtg')
   })
@@ -52,7 +52,7 @@ describe('what the player made public', () => {
     const a = open()
     const heard: string[] = []
     for (const topic of ['library', 'sharing', 'social'] as const) a.subscribe(topic, () => heard.push(topic))
-    await a.setMontagePosted('mt-vtg', false)
+    await a.sharing.unpublish({ kind: 'montage', id: 'mt-vtg' })
     expect(heard.sort()).toEqual(['library', 'sharing', 'social'])
   })
 })

@@ -30,7 +30,8 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
   const montage = match.montage
   const montageVideo = montageItem(match, player)
   const items = list.map((play) => playItem(play, match, player))
-  const stats = (games.find(match.gameId)?.matchStats ?? []).flatMap((stat) => {
+  const game = games.find(match.gameId)
+  const stats = (game?.matchStats ?? []).flatMap((stat) => {
     const value = stat.read(match.stats)
     return value === undefined ? [] : [{ id: stat.id, label: stat.label, value }]
   })
@@ -67,13 +68,17 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
           )}
         </div>
       </div>
-      <ul className={styles.playGrid} aria-label="Plays">
-        {list.map((play, index) => (
-          <li key={play.id}>
-            <PlayCard play={play} meta={roundLine(play)} onOpen={() => watch(index)} />
-          </li>
-        ))}
-      </ul>
+      {list.length > 0 ? (
+        <ul className={styles.playGrid} aria-label="Plays">
+          {list.map((play, index) => (
+            <li key={play.id}>
+              <PlayCard play={play} meta={roundLine(play)} onOpen={() => watch(index)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="soft">No plays in this one. {game?.playRule}</p>
+      )}
       <Slot name="matchSection" props={{ match, plays, player }} />
     </div>
   )
@@ -121,12 +126,13 @@ function cutPoints(list: readonly Play[]): number[] {
 }
 
 function MontageActions({ montage, playCount }: { montage: Montage; playCount: number }) {
-  const [isPosted, toggle] = usePosted(montage.id, montage.posted)
+  const [isPosted, toggle] = usePosted({ kind: 'montage', id: montage.id }, montage.posted)
   const plays = playCount === 1 ? 'Your play' : `All ${playCount} plays`
+  const together = playCount === 1 ? 'Your play, ready to share.' : `${plays} in one video.`
   return (
     <div className={styles.montageText}>
-      <h4 className="t-title">Your montage</h4>
-      <p className="soft">{montage.music ? `${plays}, cut to music.` : `${plays} in one video.`}</p>
+      <h3 className="t-title">Your montage</h3>
+      <p className="soft">{montage.music ? `${plays}, cut to music.` : together}</p>
       <div className={styles.buttons}>
         <DownloadButton target={{ kind: 'montage', id: montage.id }} video={montage.video} />
         <PostButton posted={isPosted} onToggle={toggle} />

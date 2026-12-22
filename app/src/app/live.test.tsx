@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { WireLibrary } from '../data/http/wire'
-import type { PublicVideoPage } from '../domain/sharing'
 import type { Clip, CommunityFeed, Creator, Demo, DemoStatus, Play, Session } from '../domain/types'
 import { GONE, No, PretendServer, type Asked } from '../test/pretendServer'
 import { renderLive } from '../test/renderLive'
@@ -142,7 +141,7 @@ describe('the live site', () => {
   it('follows a demo from line to plays, on the server’s word alone', async () => {
     const server = serverFor(PLAYER, { 'GET /api/demos': [demo('d1', 'mirage.dem', { kind: 'waiting', ahead: 1 })] })
     await renderLive('/plays', server)
-    expect(await screen.findByText('1 demo ahead of yours', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('1 demo ahead', undefined, T)).toBeInTheDocument()
     expect(screen.getByText('You can close this page. Your plays will be here.')).toBeInTheDocument()
 
     server.on('GET /api/demos', [demo('d1', 'mirage.dem', { kind: 'finding' })])
@@ -160,11 +159,47 @@ describe('the live site', () => {
     const asked = server.times('GET /api/library')
     server.tell('demos', 'library')
     server.tell('library')
-    expect(await screen.findByText('Your play in one video.')).toBeInTheDocument()
+    expect(await screen.findByText('Your play, ready to share.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /In progress/ })).not.toBeInTheDocument()
     expect(screen.getByText('Round 12 · AK-47')).toBeInTheDocument()
     // Told twice, and shown in two places, but asked for once.
     expect(server.times('GET /api/library')).toBe(asked + 1)
+  })
+
+  it('says what makes a play when a match has none, and what needs the player when nothing moves', async () => {
+    const match = LIBRARY.matches[0]
+    if (!match) throw new Error('The library is empty.')
+    const server = serverFor(PLAYER, {
+      'GET /api/library': { matches: [{ ...match, playIds: [], montage: undefined }], plays: {} },
+      'GET /api/demos': [demo('d1', 'mirage.dem', { kind: 'failed' })],
+    })
+    const { user } = await renderLive('/plays', server)
+    expect(await screen.findByText('No plays in this one. A play is 3 kills in a round or a won clutch.', undefined, T)).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Plays' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Needs you/ })).toBeInTheDocument()
+    expect(screen.queryByText('You can close this page. Your plays will be here.')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'All plays' }))
+    expect(await screen.findByText('Your plays show up here.')).toBeInTheDocument()
+  })
+
+  it('posts a play from the viewer, and knows it when the play is opened again', async () => {
+    const posted = { on: false }
+    const server = serverFor(PLAYER, { 'GET /api/library': LIBRARY })
+    server.on('GET /api/videos/v-ace/post', () => ({ ...posted }))
+    server.on('PUT /api/videos/v-ace/post', ({ body }: Asked) => {
+      posted.on = (body as { on: boolean }).on
+      return undefined
+    })
+    const { user } = await renderLive('/plays', server)
+    await user.click(await screen.findByRole('button', { name: /^Watch AK-47 ace/ }, T))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Post to community' }))
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Posted' })).toBeInTheDocument()
+    await waitFor(() => expect(posted.on).toBe(true))
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByRole('button', { name: /^Watch AK-47 ace/ }))
+    expect(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Posted' })).toBeInTheDocument()
   })
 
   it('starts uploads in the order they were picked, and says why one was refused', async () => {
@@ -209,7 +244,7 @@ describe('the live site', () => {
     let posted = false
     const server = serverFor(PLAYER, {
       'GET /api/library': LIBRARY,
-      'GET /api/videos/v-ace': () => (posted ? ({ video: { id: 'v-ace' }, more: [] } as unknown as PublicVideoPage) : new No(404, 'not-found')),
+      'GET /api/videos/v-ace/post': () => ({ on: posted }),
       'PUT /api/videos/v-ace/post': ({ body }: Asked) => void (posted = (body as { on: boolean }).on),
     })
     const { user } = await renderLive('/plays', server)

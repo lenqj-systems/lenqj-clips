@@ -15,13 +15,11 @@ export function eventRoutes({ hub }: Services): Hono<Env> {
     // Tells nginx not to hold the events back.
     c.header('X-Accel-Buffering', 'no')
     return streamSSE(c, async (stream) => {
-      const stop = hub.listen(player.id, (topics) => void stream.writeSSE({ data: JSON.stringify(topics) }))
-      stream.onAbort(stop)
-      while (!stream.aborted && !stream.closed) {
+      stream.onAbort(hub.listen(player.id, (topics) => void stream.writeSSE({ data: JSON.stringify(topics) })))
+      while (!stream.aborted) {
         await stream.write(': still here\n\n')
         await stream.sleep(STILL_HERE_MS)
       }
-      stop()
     })
   })
   return routes

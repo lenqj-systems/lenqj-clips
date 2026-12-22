@@ -1,8 +1,5 @@
-import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
 import { rm, statfs } from 'node:fs/promises'
 import path from 'node:path'
-import { pipeline } from 'node:stream/promises'
 import type { Config } from '../config.ts'
 import type { Demo, DemoStatus } from '../contract.ts'
 import type { Hub } from '../events/hub.ts'
@@ -63,6 +60,8 @@ export class Demos {
   readonly #config: Config
   readonly #uploads: PartialFiles
   readonly #folder: string
+  /** Whole files on their way into the line. A sender whose connection broke may ask for it a second time. */
+  readonly #closing = new Map<string, Promise<void>>()
 
   constructor(options: { db: Store; clock: Clock; jobs: Jobs; hub: Hub; matches: Matches; config: Config }) {
     this.#db = options.db
@@ -134,7 +133,7 @@ export class Demos {
     if (this.byId(id)?.state !== 'uploading') throw notFound()
 
     if (offset === 0 && (await this.#isWrong(row))) await this.#refuse(row, 'not-a-demo')
-    else if (received === row.size_bytes) await this.#complete(row)
+    else if (received === row.size_bytes) await this.#close(row)
     this.#hub.tell(playerId, 'demos')
     return this.#place(id)
   }
@@ -211,11 +210,20 @@ export class Demos {
     this.settle(row, 'rejected', reason)
   }
 
+  #close(row: DemoRow): Promise<void> {
+    const underway = this.#closing.get(row.id)
+    if (underway) return underway
+    const closing = this.#complete(row).finally(() => this.#closing.delete(row.id))
+    this.#closing.set(row.id, closing)
+    return closing
+  }
+
+  /** Until its last step the file stays where uploads are, so one cut short here is closed by asking again. */
   async #complete(row: DemoRow): Promise<void> {
-    await this.#uploads.finish(row.id, this.file(row.id))
-    const hash = createHash('sha256')
-    await pipeline(createReadStream(this.file(row.id)), hash)
-    const sha256 = hash.digest('hex')
+    const sha256 = await this.#uploads.digest(row.id)
+    // Cancelled meanwhile.
+    if (this.byId(row.id)?.state !== 'uploading') return
+    this.#uploads.finish(row.id, this.file(row.id))
     const twin = this.#db
       .prepare(`SELECT 1 FROM demos WHERE player_id = ? AND sha256 = ? AND id <> ? AND state IN ('processing', 'ready')`)
       .get(row.player_id, sha256, row.id)

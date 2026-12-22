@@ -17,11 +17,8 @@ export function libraryRoutes({ matches }: Services): Hono<Env> {
 /** /api/stats: the numbers behind them. */
 export function statsRoutes({ stats }: Services): Hono<Env> {
   const routes = new Hono<Env>()
-  routes.get('/overview/:gameId', (c) => {
-    const overview = stats.overview(signedIn(c).id, c.req.param('gameId'))
-    if (!overview) throw notFound()
-    return c.json(overview)
-  })
+  // Null before the first match.
+  routes.get('/overview/:gameId', (c) => c.json(stats.overview(signedIn(c).id, c.req.param('gameId')) ?? null))
   routes.get('/matches/:matchId', (c) => {
     const detail = stats.match(signedIn(c).id, c.req.param('matchId'))
     if (!detail) throw notFound()

@@ -50,6 +50,14 @@ export function AllPlays({ library, player }: { library: Library; player: Player
     setShown(PAGE)
   }
 
+  if (all.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <p className="soft">Your plays show up here.</p>
+      </div>
+    )
+  }
+
   return (
     <div className={styles.allPlays}>
       <div className={styles.filters}>

@@ -15,8 +15,9 @@ describe('format', () => {
   })
 
   it('writes a date as day and month', () => {
-    expect(shortDate('2026-12-05')).toBe('5 Dec')
-    expect(shortDate('2026-12-05T23:30:00Z')).toBe('5 Dec')
+    expect(shortDate('2026-12-05')).toBe('5\u00a0Dec')
+    // Half past one at night where the tests run (vite.config.ts).
+    expect(shortDate('2026-12-05T23:30:00Z')).toBe('6\u00a0Dec')
   })
 
   it('sizes files', () => {

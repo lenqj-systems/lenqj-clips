@@ -273,8 +273,9 @@
 }
 
 @media (max-width: 720px) {
+  /* One line: a wrapping column is as wide as its widest panel wants to be, not as wide as the page. */
   .row {
-    flex-direction: column;
+    flex-flow: column nowrap;
     gap: 14px;
   }
 

@@ -57,7 +57,7 @@ export default function PlaysPage() {
       <header className={styles.head}>
         <div className={styles.titles}>
           <h1 className="t-headline">My plays</h1>
-          {library.data && (
+          {matches.length > 0 && (
             <p className="soft num">
               {count(playTotal, 'play', 'plays')} from {count(matches.length, 'demo', 'demos')}
             </p>
@@ -73,7 +73,7 @@ export default function PlaysPage() {
         onChange={setTab}
         options={[
           { value: 'demos', label: 'Demos' },
-          { value: 'all', label: 'All plays', count: playTotal },
+          { value: 'all', label: 'All plays', count: playTotal || undefined },
         ]}
         className={styles.tabs}
       />

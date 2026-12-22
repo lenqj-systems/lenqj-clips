@@ -17,6 +17,8 @@ export interface DestinationDefinition {
   name: string
   /** The button that posts there. */
   post: string
+  /** The same button where there is little room, such as beside Download on a phone. */
+  postShort?: string
   /** The same button once posted. */
   posted: string
   /** The line under the buttons before and after. */
@@ -35,6 +37,7 @@ export const destinations = createRegistry<DestinationDefinition>('destination',
     id: 'community',
     name: 'Community',
     post: 'Post to community',
+    postShort: 'Post',
     posted: 'Posted',
     before: 'Private until you post.',
     after: 'Posted to the community.',

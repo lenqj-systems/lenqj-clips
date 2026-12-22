@@ -3,14 +3,14 @@ import type { ClipThread, CommunityFeed, CreatorPage, PublicProfile, PublicVideo
 import { DAY } from '../src/lib/clock.ts'
 import { FROSTBYTE, playerWithMatch, startServer, ZYR0, type Browser } from './server.ts'
 
-const [SPECTATOR] = ['76561198000000099']
+const SPECTATOR = '76561198000000099'
 
 async function stage() {
   const server = startServer()
   const owner = await playerWithMatch(server)
   const [threeKill = '', ace = ''] = owner.match.playIds
   const viewer = server.browser()
-  await viewer.signIn(SPECTATOR ?? '', 'viewer')
+  await viewer.signIn(SPECTATOR, 'viewer')
   const post = (id: string, on = true, by: Browser = owner.browser) => by.send('PUT', `/api/videos/${id}/post`, { on })
   return { server, owner: owner.browser, match: owner.match, threeKill, ace, montage: owner.match.montage.id, viewer, visitor: server.browser(), post }
 }
@@ -27,12 +27,15 @@ describe('posting', () => {
       return [feed.trending, feed.fresh, profile.plays, creator.clips, search.clips, top.clips].map((list) => list.length)
     }
     const page = async () => [(await visitor.send('GET', `/api/clips/${ace}`)).status, (await visitor.send('GET', `/api/videos/${ace}`)).status]
+    const posted = () => owner.get(`/api/videos/${ace}/post`)
 
     expect(await everywhere()).toEqual([0, 0, 0, 0, 0, 0])
     expect(await page()).toEqual([404, 404])
+    expect(await posted()).toEqual({ on: false })
     expect((await post(ace)).status).toBe(204)
     expect(await everywhere()).toEqual([1, 1, 1, 1, 1, 1])
     expect(await page()).toEqual([200, 200])
+    expect(await posted()).toEqual({ on: true })
     await post(ace, false)
     expect(await everywhere()).toEqual([0, 0, 0, 0, 0, 0])
     expect(await page()).toEqual([404, 404])
@@ -43,6 +46,8 @@ describe('posting', () => {
     const { ace, viewer, visitor, post } = await stage()
     expect((await post(ace, true, viewer)).status).toBe(404)
     expect((await post(ace, true, visitor)).status).toBe(401)
+    expect((await viewer.send('GET', `/api/videos/${ace}/post`)).status).toBe(404)
+    expect((await visitor.send('GET', `/api/videos/${ace}/post`)).status).toBe(401)
   })
 })
 
@@ -76,6 +81,23 @@ describe('+rep and comments', () => {
     expect((await say(viewer, '   ')).status).toBe(400)
     expect((await say(viewer, 'x'.repeat(501))).status).toBe(400)
     expect((await say(visitor, 'hi')).status).toBe(401)
+  })
+
+  it('reach the open pages of everyone in the conversation', async () => {
+    const { server, owner, viewer, ace, post } = await stage()
+    await post(ace)
+    const passerBy = server.browser()
+    await passerBy.signIn(ZYR0, 'zyr0')
+    const heard: string[] = []
+    for (const steamId of [FROSTBYTE, SPECTATOR, ZYR0]) {
+      const player = server.services.players.bySteamId(steamId)
+      server.services.hub.listen(player?.id ?? '', (topics) => heard.push(`${player?.name}: ${topics.join()}`))
+    }
+    const say = (by: Browser) => by.send('POST', `/api/videos/${ace}/comments`, { text: 'clean' })
+    await say(viewer)
+    expect(heard.splice(0)).toEqual(['frostbyte: social,sharing'])
+    await say(owner)
+    expect(heard.splice(0)).toEqual(['viewer: social,sharing'])
   })
 
   it('cannot come in a flood', async () => {
@@ -124,7 +146,7 @@ describe('the feed', () => {
     const { visitor, threeKill, ace, montage, post } = await stage()
     await post(montage)
     await post(ace)
-    expect((await visitor.send('GET', '/api/showcase')).status).toBe(404)
+    expect(await visitor.get('/api/showcase')).toBeNull()
     await post(threeKill)
     const showcase = await visitor.get<Showcase>('/api/showcase')
     expect(showcase).toMatchObject({ player: { id: 'frostbyte' }, match: { mapId: 'inferno', montage: { id: montage } }, plays: [{ id: threeKill }, { id: ace }] })

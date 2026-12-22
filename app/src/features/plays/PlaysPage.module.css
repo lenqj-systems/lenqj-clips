@@ -105,11 +105,11 @@ a.linked:hover {
   font-size: 13px;
 }
 
-/* In progress */
+/* In progress: the rows share their columns, so every line starts at the same place whatever its buttons. */
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
+  gap: 10px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -117,18 +117,13 @@ a.linked:hover {
 
 .row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
-  grid-template-areas: 'thumb text status action';
-  gap: 20px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   min-height: 76px;
   padding: 12px 16px 12px 12px;
   border-radius: var(--r-row);
   background: var(--surface);
-}
-
-.rowThumb {
-  grid-area: thumb;
 }
 
 .fileBox {
@@ -141,7 +136,6 @@ a.linked:hover {
 }
 
 .rowText {
-  grid-area: text;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -162,12 +156,10 @@ a.linked:hover {
 }
 
 .rowStatus {
-  grid-area: status;
   min-width: 0;
 }
 
 .rowAction {
-  grid-area: action;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -458,13 +450,32 @@ a.linked:hover {
     gap: 32px;
   }
 
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The buttons go under the line when it would get too narrow beside them. */
   .row {
-    grid-template-columns: 64px minmax(0, 1fr) auto;
-    grid-template-areas:
-      'thumb text text'
-      'status status action';
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 12px;
+  }
+
+  .rowThumb {
+    width: 64px;
+  }
+
+  .rowText {
+    flex: 1 1 60%;
+  }
+
+  .rowStatus {
+    flex: 1 1 190px;
+  }
+
+  .rowAction {
+    margin-left: auto;
   }
 
   .rowAction:empty {

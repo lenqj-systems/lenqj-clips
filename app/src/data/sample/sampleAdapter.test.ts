@@ -129,9 +129,9 @@ describe('sample adapter', () => {
     const montage = withMontage?.montage
     if (!montage) throw new Error('The sample library needs a montage.')
 
-    await adapter.setMontagePosted(montage.id, true)
+    await adapter.sharing.publish({ kind: 'montage', id: montage.id })
     expect((await adapter.getLibrary()).matches.find((m) => m.montage?.id === montage.id)?.montage?.posted).toBe(true)
-    await adapter.setMontagePosted(montage.id, false)
+    await adapter.sharing.unpublish({ kind: 'montage', id: montage.id })
     expect((await adapter.getLibrary()).matches.find((m) => m.montage?.id === montage.id)?.montage?.posted).toBe(false)
   })
 

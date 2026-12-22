@@ -10,6 +10,7 @@ import type { SharingData } from '../areas/sharing'
 import type { SocialData } from '../areas/social'
 import type { StatsData } from '../areas/stats'
 import type { Client } from './client'
+import type { WireSwitch } from './wire'
 
 /** What every area works with: the way to ask, and the way to tell the screens that something changed. */
 export interface Line {
@@ -55,8 +56,8 @@ export function sharingArea({ client, tell, turn }: Line): SharingData {
     postTo: refuse('posts on other sites'),
 
     async getShare(target) {
-      const page = await client.find<PublicVideoPage>(`/api/videos/${part(target.id)}`)
-      return { target, posted: page !== undefined, platforms: [] }
+      const { on } = await client.get<WireSwitch>(`/api/videos/${part(target.id)}/post`)
+      return { target, posted: on, platforms: [] }
     },
     publish: ({ id }) => turn(`/api/videos/${part(id)}/post`, true, 'library', 'community', 'sharing', 'social'),
     unpublish: ({ id }) => turn(`/api/videos/${part(id)}/post`, false, 'library', 'community', 'sharing', 'social'),

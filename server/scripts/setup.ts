@@ -21,7 +21,7 @@ if (!existsSync(target)) {
 const read = (name: string) => new RegExp(`^${name}=(.*)$`, 'm').exec(readFileSync(target, 'utf8'))?.[1]?.trim() ?? ''
 
 console.log(`
-On the computer that makes the videos, add this to engine\\config.ini:
+On the computer that makes the videos, fill in this part of engine\\config.ini, or add it if it is missing:
 
 [Platform]
 server = ${read('PUBLIC_URL') || 'http://localhost:8787'}

@@ -45,6 +45,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
   useHashScroll()
 
   const mine = session?.player.id === creator.id
+  const hasAside = more.length > 0 || !session
   const framed = mine && !phone
   const stage = (
     <VideoStage
@@ -60,7 +61,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
   )
 
   return (
-    <div className={cx('page', styles.page)}>
+    <div className={cx('page', styles.page, !hasAside && styles.pair)}>
       <article className={styles.main}>
         {framed ? <Keyline as="div">{stage}</Keyline> : stage}
 
@@ -86,36 +87,39 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
         <h2 id={commentsTitle} className="t-title-sm">
           {comments.length ? count(comments.length, 'comment') : 'No comments yet.'}
         </h2>
-        <CommentList comments={comments} />
+        {/* The newest comment is on top, so the player's own lands right under the field. */}
         <CommentField videoId={video.id} className={styles.field} />
+        <CommentList comments={comments} />
       </section>
 
-      <aside className={styles.aside}>
-        {more.length > 0 && (
-          <section aria-labelledby={moreTitle}>
-            <h2 id={moreTitle} className={cx(styles.asideTitle, 't-title-sm')}>
-              More from {creator.name}
-            </h2>
-            <ol className={styles.more}>
-              {more.map(({ to, ...other }) =>
-                to ? (
-                  <li key={other.id}>
-                    <VideoRow
-                      title={other.title}
-                      meta={dots(views(other.views), ago(other.postedAt, now))}
-                      picture={other.picture}
-                      durationSec={other.durationSec}
-                      own={mine}
-                      to={to}
-                    />
-                  </li>
-                ) : null,
-              )}
-            </ol>
-          </section>
-        )}
-        {!session && <Invite />}
-      </aside>
+      {hasAside && (
+        <aside className={styles.aside}>
+          {more.length > 0 && (
+            <section aria-labelledby={moreTitle}>
+              <h2 id={moreTitle} className={cx(styles.asideTitle, 't-title-sm')}>
+                More from {creator.name}
+              </h2>
+              <ol className={styles.more}>
+                {more.map(({ to, ...other }) =>
+                  to ? (
+                    <li key={other.id}>
+                      <VideoRow
+                        title={other.title}
+                        meta={dots(views(other.views), ago(other.postedAt, now))}
+                        picture={other.picture}
+                        durationSec={other.durationSec}
+                        own={mine}
+                        to={to}
+                      />
+                    </li>
+                  ) : null,
+                )}
+              </ol>
+            </section>
+          )}
+          {!session && <Invite />}
+        </aside>
+      )}
     </div>
   )
 }

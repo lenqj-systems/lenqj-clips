@@ -38,9 +38,9 @@ function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; pla
     <section aria-labelledby={`team-${match.id}`} className={styles.section}>
       <div className={styles.people}>
         <div className={styles.intro}>
-          <h4 id={`team-${match.id}`} className="t-title">
+          <h3 id={`team-${match.id}`} className="t-title">
             Your team
-          </h4>
+          </h3>
           <p className="soft">Their plays stay private until they post them.</p>
         </div>
         <ul className={styles.rows}>
@@ -151,7 +151,7 @@ function DemoMontage({ match, team, player, line }: { match: Match; team: MatchT
         onOpen={open}
       />
       <div className={styles.montageText}>
-        <h5 className="t-title-sm">Team montage</h5>
+        <h4 className="t-title-sm">Team montage</h4>
         <p className="soft num">
           {count(playCount, 'play')} · {count(montage.players.length, 'player')}
         </p>

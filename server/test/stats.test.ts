@@ -54,7 +54,7 @@ describe('stats', () => {
   it('are not there before the first match', async () => {
     const browser = startServer().browser()
     await browser.signIn(FROSTBYTE, 'frostbyte')
-    expect((await browser.send('GET', '/api/stats/overview/cs2')).status).toBe(404)
+    expect(await browser.get('/api/stats/overview/cs2')).toBeNull()
   })
 })
 

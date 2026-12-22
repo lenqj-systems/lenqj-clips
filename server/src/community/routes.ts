@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import type { TrendingPeriod } from '../contract.ts'
+import type { TrendingPeriod, WireSwitch } from '../contract.ts'
 import { body, signedIn, type Env } from '../lib/http.ts'
 import { notFound } from '../lib/refusal.ts'
 import type { Services } from '../services.ts'
@@ -18,7 +18,7 @@ const commentText = z.object({
 })
 
 /** A switch: posted or not, followed or not, +rep or not. */
-const onOff = z.object({ on: z.boolean() })
+const onOff: z.ZodType<WireSwitch> = z.object({ on: z.boolean() })
 
 /** What anyone can look at, mounted at /api. */
 export function communityRoutes({ community, players, hub }: Services): Hono<Env> {
@@ -32,7 +32,8 @@ export function communityRoutes({ community, players, hub }: Services): Hono<Env
     const asked = c.req.query('period')
     return c.json(community.feed(PERIODS.find((period) => period === asked) ?? 'week', c.get('player')?.id))
   })
-  routes.get('/showcase', (c) => c.json(found(community.showcase())))
+  // Before anyone posted enough for one, there is none: that is an answer, not a mistake.
+  routes.get('/showcase', (c) => c.json(community.showcase() ?? null))
   routes.get('/top', (c) => c.json(community.week(c.get('player')?.id)))
   routes.get('/search', (c) => c.json(community.search(c.req.query('q') ?? '', c.get('player')?.id)))
   routes.get('/clips/:id', (c) => c.json(found(community.thread(c.req.param('id'), c.get('player')?.id))))
@@ -63,6 +64,10 @@ export function videoRoutes({ community, videos, viewers, limits, visitor }: Ser
   })
 
   // Public, or private again: the one switch behind Post to community, Make private and Copy link.
+  routes.get('/:id/post', (c) => {
+    const answer: WireSwitch = { on: videos.own(signedIn(c).id, c.req.param('id')).posted_at !== null }
+    return c.json(answer)
+  })
   routes.put('/:id/post', async (c) => {
     const player = signedIn(c)
     limits.write.check(player.id)

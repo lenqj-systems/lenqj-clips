@@ -7,7 +7,7 @@ import { notYet, part, sharingArea, socialArea, statsArea, type Line } from './a
 import { Client } from './client'
 import { LiveUpdates } from './liveUpdates'
 import { Uploads } from './uploads'
-import type { WireLibrary } from './wire'
+import type { WireLibrary, WireSwitch } from './wire'
 
 const EVERYTHING: readonly Topic[] = ['session', 'community', 'library', 'demos', 'stats', 'sharing', 'social']
 
@@ -78,7 +78,8 @@ export function createHttpAdapter(): DataAdapter {
     client,
     tell,
     async turn(path, on, ...changed) {
-      await client.ask(path, { method: 'PUT', body: { on } })
+      const body: WireSwitch = { on }
+      await client.ask(path, { method: 'PUT', body })
       tell(...changed)
     },
   }
@@ -123,7 +124,6 @@ export function createHttpAdapter(): DataAdapter {
       await client.ask(`/api/library/${part(matchId)}/seen`, { method: 'POST' })
       tell('library')
     },
-    setMontagePosted: (id, posted) => (posted ? sharing.publish({ kind: 'montage', id }) : sharing.unpublish({ kind: 'montage', id })),
     requestDownload: (target, format) => Promise.resolve({ kind: 'ready', url: `/media/${part(target.id)}/${part(format)}.mp4?download` }),
     async countView(videoId) {
       await client.ask(`/api/videos/${part(videoId)}/view`, { method: 'POST' })

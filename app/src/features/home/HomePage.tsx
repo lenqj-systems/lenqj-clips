@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { pathTo, signInPath } from '../../app/features'
+import { art } from '../../config/art'
 import { games } from '../../config/games'
 import { providers } from '../../config/providers'
 import { offered } from '../../config/site'
@@ -8,6 +9,7 @@ import { count, duration, list } from '../../domain/format'
 import { mapName } from '../../domain/library'
 import type { Showcase } from '../../domain/types'
 import { Button, ButtonLink } from '../../ui/Button'
+import { cx } from '../../ui/cx'
 import { Keyline, Sheen } from '../../ui/Keyline'
 import { LowerThird } from '../../ui/LowerThird'
 import { Frame, Picture } from '../../ui/Picture'
@@ -35,7 +37,7 @@ const START = offered('connect')
 
 function Hero() {
   const headingId = useId()
-  const { data } = useShowcase()
+  const { data, loading } = useShowcase()
   const madeFor = list(games.list().map((game) => game.shortName))
 
   return (
@@ -57,8 +59,19 @@ function Hero() {
           Made for {madeFor}. {START}
         </p>
       </div>
-      {data && <Proof showcase={data} />}
+      {data ? <Proof showcase={data} /> : <Place waiting={loading} />}
     </section>
+  )
+}
+
+/** Where the plays go: kept free while they load, and a still of the game until a player has posted enough of a demo. */
+function Place({ waiting }: { waiting: boolean }) {
+  return (
+    <div className={styles.showcase}>
+      <Frame ratio="5 / 4" radius="var(--r-frame)" className={cx(waiting && styles.waiting)}>
+        {waiting ? null : <Picture picture={art.home} alt="" eager />}
+      </Frame>
+    </div>
   )
 }
 

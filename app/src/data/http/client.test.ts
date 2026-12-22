@@ -45,6 +45,8 @@ describe('asking the server', () => {
     const server = new PretendServer()
     const client = new Client(() => {})
     expect(await client.find('/api/clips/nope')).toBeUndefined()
+    server.on('GET /api/showcase', null)
+    expect(await client.find('/api/showcase')).toBeUndefined()
     server.on('GET /api/clips/nope', new No(500, 'broken'))
     expect(await reasonOf(client.find('/api/clips/nope'))).toBe('broken')
   })

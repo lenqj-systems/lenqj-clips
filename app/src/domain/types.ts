@@ -74,7 +74,7 @@ export interface Match {
   gameId: GameId
   mapId: MapId
   sourceId: SourceId
-  /** ISO date the match was played. */
+  /** When the match was played: an ISO time, or an ISO date when only the day is known. */
   playedOn: string
   score: Score
   stats: MatchStats

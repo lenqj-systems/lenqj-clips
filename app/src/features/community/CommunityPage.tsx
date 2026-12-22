@@ -43,7 +43,7 @@ function NewPlays() {
         {match.montage && <span className={styles.newsMeta}>Your montage is ready too</span>}
       </span>
       <span className={styles.newsGo}>
-        See them
+        {match.playIds.length > 1 || match.montage ? 'See them' : 'See it'}
         <Icon name="arrow" size={16} />
       </span>
     </Link>

@@ -1,11 +1,13 @@
 import { destinations } from '../config/destinations'
 import { useAdapter } from '../data/hooks'
+import type { DownloadTarget } from '../domain/types'
 import { useSwitch } from './useSwitch'
 
-/** Whether a montage is posted, and the way to post it or take it back. */
-export function usePosted(montageId: string, posted: boolean) {
-  const adapter = useAdapter()
-  const [on, set] = useSwitch({ of: montageId, server: posted, change: (next) => adapter.setMontagePosted(montageId, next) })
+/** Whether one of the player's videos is posted, and the way to post it or take it back. */
+export function usePosted(target: DownloadTarget, posted: boolean) {
+  const { sharing } = useAdapter()
+  const change = (on: boolean) => (on ? sharing.publish(target) : sharing.unpublish(target))
+  const [on, set] = useSwitch({ of: target.id, server: posted, change })
   return [on, () => set(!on)] as const
 }
 

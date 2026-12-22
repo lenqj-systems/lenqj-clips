@@ -47,11 +47,7 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
       meta: dots('Montage', count(montage.playIds.length, 'play'), duration(montage.durationSec)),
     },
     line: matchLine(match),
-    actions: {
-      kind: 'own',
-      download: { kind: 'montage', id: montage.id },
-      montage: { id: montage.id, posted: montage.posted },
-    },
+    actions: { kind: 'own', download: { kind: 'montage', id: montage.id } },
   }
 }
 

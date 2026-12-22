@@ -10,6 +10,11 @@
   padding-top: 32px;
 }
 
+/* With nothing else to show there, the comments sit beside the video. */
+.pair {
+  grid-template-areas: 'main comments';
+}
+
 .main {
   grid-area: main;
   display: flex;
@@ -159,7 +164,8 @@ a.creatorLink:hover .creatorName {
 }
 
 @media (max-width: 1100px) {
-  .page {
+  .page,
+  .pair {
     grid-template-areas:
       'main'
       'comments'

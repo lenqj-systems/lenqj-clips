@@ -53,7 +53,6 @@ export interface CoreData {
   getLibrary(): Promise<Library>
   /** The player saw the plays of a match: it stops counting as new. */
   markSeen(matchId: string): Promise<void>
-  setMontagePosted(montageId: string, posted: boolean): Promise<void>
   requestDownload(target: DownloadTarget, format: FormatId): Promise<DownloadResult>
   /** Someone started watching a video: once it is public, that is a view. */
   countView(videoId: string): Promise<void>

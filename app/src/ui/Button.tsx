@@ -56,7 +56,7 @@ export function ButtonLink({ variant, size, block, icon, iconEnd, className, chi
   )
 }
 
-interface IconButtonProps extends ComponentProps<'button'> {
+interface IconLook {
   icon: IconName
   /** What it does, for people who cannot see the icon. */
   label: string
@@ -64,10 +64,19 @@ interface IconButtonProps extends ComponentProps<'button'> {
 }
 
 /** A round tonal button with only an icon: previous, next, close. */
-export function IconButton({ icon, label, iconSize = 18, className, type = 'button', ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, iconSize = 18, className, type = 'button', ...rest }: IconLook & ComponentProps<'button'>) {
   return (
     <button type={type} aria-label={label} className={cx(styles.round, className)} {...rest}>
       <Icon name={icon} size={iconSize} />
     </button>
+  )
+}
+
+/** The same for a step that goes somewhere. */
+export function IconLink({ icon, label, iconSize = 18, className, ...rest }: IconLook & LinkProps) {
+  return (
+    <Link aria-label={label} className={cx(styles.round, className)} {...rest}>
+      <Icon name={icon} size={iconSize} />
+    </Link>
   )
 }

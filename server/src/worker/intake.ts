@@ -145,7 +145,7 @@ export class Intake {
     const received = await this.#incoming.write(name, at.offset, body, at.size)
     this.#jobs.beat(work.job.id)
     if (received === at.size) {
-      await this.#incoming.finish(name, this.#videos.file(video.id, part))
+      this.#incoming.finish(name, this.#videos.file(video.id, part))
       this.#videos.addFile(video.id, part, received)
     }
     return received

@@ -15,8 +15,9 @@ import styles from './PlaysPage.module.css'
 
 /** Demos on their way: uploading, being read by the server, or in trouble. Each row says where it is, in words. */
 export function InProgress({ demos }: { demos: readonly Demo[] }) {
+  const moving = demos.some(isMoving)
   return (
-    <Section title="In progress" count={demos.length} size="small" aside={<p className={styles.aside}>{whatNext(demos)}</p>}>
+    <Section title={moving ? 'In progress' : 'Needs you'} count={demos.length} size="small" aside={<p className={styles.aside}>{whatNext(demos)}</p>}>
       <ul className={styles.rows}>
         {demos.map((demo) => (
           <DemoProgress key={demo.id} demo={demo} />
@@ -26,12 +27,17 @@ export function InProgress({ demos }: { demos: readonly Demo[] }) {
   )
 }
 
+/** On its way without the player's help. */
+function isMoving(demo: Demo): boolean {
+  return demoStage(demo.status).trouble !== true
+}
+
 /** What the player can do meanwhile. */
 function whatNext(demos: readonly Demo[]): string | undefined {
+  if (!demos.some(isMoving)) return undefined
   if (offered('connect')) return 'We’ll message you when they’re ready.'
-  if (demos.some((demo) => demo.status.kind === 'uploading' || demo.status.kind === 'queued')) return 'Keep this page open while it uploads.'
-  const onTheWay = demos.some((demo) => demoStage(demo.status).trouble !== true)
-  return onTheWay ? 'You can close this page. Your plays will be here.' : undefined
+  const uploading = demos.some((demo) => demo.status.kind === 'uploading' || demo.status.kind === 'queued')
+  return uploading ? 'Keep this page open while it uploads.' : 'You can close this page. Your plays will be here.'
 }
 
 const ACTIONS: Readonly<Record<DemoAction, { label: string; accessible: (fileName: string) => string }>> = {

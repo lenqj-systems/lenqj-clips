@@ -36,23 +36,23 @@ function top(value: number, measure: ProgressMeasure): number {
 
 /**
  * Progress: one dot per match, oldest first, filled for a win; the line is the last five matches'
- * average. One measure at a time, on its own scale; the chips switch it.
+ * average. One measure at a time, on its own scale; the chips switch it. It takes two matches to show
+ * any, and more than five to tell the last ones from the first.
  */
 export function ProgressChart({ matches }: { matches: readonly Match[] }) {
   const phone = usePhone()
   const measures = progressMeasures(matches)
   const [chosen, setChosen] = useState<ProgressMeasure['id']>('rating')
   const measure = measures.find((m) => m.id === chosen) ?? measures[0]
-  if (!measure || matches.length === 0) return null
+  if (!measure || matches.length < 2) return null
 
   const values = matches.map((match) => measure.read(match.stats) ?? measure.lo)
   const averages = rolling(values)
   const n = matches.length
   const line = averages.map((avg, i) => `${(((i + 0.5) / n) * 1000).toFixed(1)},${top(avg, measure).toFixed(1)}`).join(' ')
-  const firstFive = averages[Math.min(WINDOW - 1, n - 1)] ?? 0
+  const firstFive = averages[WINDOW - 1] ?? 0
   const lastFive = averages[n - 1] ?? 0
-  const first = matches[0]
-  const last = matches[n - 1]
+  const days = [...new Set([matches[0], matches[n - 1]].map((match) => (match ? shortDate(match.playedOn) : '')))]
 
   return (
     <section aria-labelledby="stats-progress" className={cx(panel.panel, styles.panel)}>
@@ -61,9 +61,11 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           <h2 id="stats-progress" className={panel.title}>
             Progress
           </h2>
-          <p className={cx(panel.sub, 'num')}>
-            Last 5 matches <b>{measure.format(lastFive)}</b> · First 5 {measure.format(firstFive)}
-          </p>
+          {n > WINDOW && (
+            <p className={cx(panel.sub, 'num')}>
+              Last {WINDOW} matches <b>{measure.format(lastFive)}</b> · First {WINDOW} {measure.format(firstFive)}
+            </p>
+          )}
         </div>
         <div className={styles.measures}>
           <Chips
@@ -87,7 +89,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
         </span>
         <span className={styles.key}>
           <span aria-hidden="true" className={styles.average} />
-          Last 5 average
+          Last {WINDOW} average
         </span>
         {measure.reference && (
           <span className={styles.key}>
@@ -142,7 +144,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
                       {title} · {value}
                     </b>
                     <span className="num">
-                      {date} · {win ? 'Win' : 'Loss'} · Last 5: {measure.format(averages[i] ?? 0)}
+                      {date} · {win ? 'Win' : 'Loss'} · Last {WINDOW}: {measure.format(averages[i] ?? 0)}
                     </span>
                   </span>
                 </Link>
@@ -151,12 +153,11 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           })}
         </ol>
       </div>
-      {first && last && (
-        <div aria-hidden="true" className={cx(styles.ends, 'num')}>
-          <span>{shortDate(first.playedOn)}</span>
-          <span>{shortDate(last.playedOn)}</span>
-        </div>
-      )}
+      <div aria-hidden="true" className={cx(styles.ends, 'num')}>
+        {days.map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
       {phone && <p className={styles.note}>Tap a match to open it.</p>}
     </section>
   )

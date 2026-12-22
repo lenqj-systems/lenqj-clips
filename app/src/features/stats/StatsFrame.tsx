@@ -39,10 +39,8 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
 
   const player = session.player
   const matches = (overview.data?.matchIds ?? []).flatMap((id) => library.data?.matches.find((m) => m.id === id) ?? [])
-  const newest = matches[0]
-  const oldest = matches.at(-1)
-  const span =
-    newest && oldest ? `${count(matches.length, 'match', 'matches')} · ${shortDate(oldest.playedOn)} to ${shortDate(newest.playedOn)}` : undefined
+  const days = [...new Set([matches.at(-1), matches[0]].flatMap((match) => (match ? shortDate(match.playedOn) : [])))]
+  const span = matches.length > 0 ? `${count(matches.length, 'match', 'matches')} · ${days.join(' to ')}` : undefined
 
   return (
     <div className={cx('page', styles.root)}>

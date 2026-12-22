@@ -60,7 +60,14 @@ class GameRunning(RuntimeError):
 def read_section(path, name, optional=False):
     """The settings filled in under one heading of config.ini."""
     parser = configparser.ConfigParser(interpolation=None)
-    if not parser.read(path, encoding='utf-8') or not parser.has_section(name):
+    try:
+        # -sig: Notepad can put a mark at the start of the file.
+        found = parser.read(path, encoding='utf-8-sig')
+    except configparser.DuplicateSectionError as error:
+        raise SystemExit(f'[{error.section}] is in {path} twice: keep one.') from None
+    except (configparser.Error, UnicodeDecodeError) as error:
+        raise SystemExit(f'Cannot read {path}: {error}') from None
+    if not found or not parser.has_section(name):
         if optional:
             return {}
         raise SystemExit(f'Missing [{name}] section in {path} (see config.ini.template).')

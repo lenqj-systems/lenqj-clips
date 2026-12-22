@@ -265,6 +265,17 @@ class SettingsTest(Base):
             with self.assertRaisesRegex(SystemExit, 'npm run setup'):
                 self.load(platform)
 
+    def test_a_file_filled_in_wrong_is_said_in_words(self):
+        with self.assertRaisesRegex(SystemExit, r'\[Platform\] is in .* twice'):
+            self.load('server =\ntoken =\n[Platform]\nserver = https://clips.example\ntoken = t')
+        with self.assertRaisesRegex(SystemExit, 'Cannot read'):
+            self.load('just a line')
+
+    def test_a_file_from_notepad(self):
+        path = self.root / 'config.ini'
+        path.write_text('[Platform]\nserver = https://clips.example\n', encoding='utf-8-sig')
+        self.assertEqual(make_clips.read_section(path, 'Platform'), {'server': 'https://clips.example'})
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -58,14 +58,14 @@ describe('viewer items', () => {
   })
 
   it('names a match by map, score, where and when', () => {
-    expect(matchLine(match)).toBe('Inferno 13–7 · FACEIT · 5 Dec')
+    expect(matchLine(match)).toBe('Inferno 13–7 · FACEIT · 5\u00a0Dec')
   })
 
   it('describes a play on the band and offers the player its download', () => {
     const item = playItem(play, match, player)
     expect(item.key).toBe('play:p1')
     expect(item.band.meta).toBe('Inferno, round 17 · AK-47 · 5 kills in 21 seconds')
-    expect(item.line).toBe('Inferno 13–7 · FACEIT · 5 Dec')
+    expect(item.line).toBe('Inferno 13–7 · FACEIT · 5\u00a0Dec')
     expect(item.actions).toEqual({ kind: 'own', download: { kind: 'play', id: 'p1' } })
   })
 

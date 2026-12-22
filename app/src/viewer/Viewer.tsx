@@ -1,5 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Slot } from '../app/Slot'
+import { useShare } from '../data/hooks'
+import type { DownloadTarget } from '../domain/types'
 import { DownloadButton } from '../parts/DownloadButton'
 import { FollowButton } from '../parts/FollowButton'
 import { PostButton } from '../parts/PostButton'
@@ -7,6 +9,7 @@ import { usePosted } from '../parts/usePosted'
 import { VideoStage } from '../parts/VideoStage'
 import { IconButton } from '../ui/Button'
 import { cx } from '../ui/cx'
+import { usePhone } from '../ui/useMediaQuery'
 import type { ViewerItem } from './types'
 import styles from './Viewer.module.css'
 
@@ -118,13 +121,15 @@ function Actions({ item }: { item: ViewerItem }) {
   return (
     <div className={styles.actions}>
       <DownloadButton target={actions.download} video={item.video} align="end" />
-      {actions.montage && <MontagePost id={actions.montage.id} posted={actions.montage.posted} />}
+      <Post target={actions.download} />
       <Slot name="videoActions" props={{ item, target: actions.download }} />
     </div>
   )
 }
 
-function MontagePost({ id, posted }: { id: string; posted: boolean }) {
-  const [isPosted, toggle] = usePosted(id, posted)
-  return <PostButton posted={isPosted} onToggle={toggle} />
+/** The item stays as it was when the viewer opened, so whether it is posted is asked for here. */
+function Post({ target }: { target: DownloadTarget }) {
+  const share = useShare(target)
+  const [posted, toggle] = usePosted(target, share.data?.posted ?? false)
+  return <PostButton posted={posted} onToggle={toggle} short={usePhone()} />
 }

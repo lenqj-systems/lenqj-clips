@@ -32,9 +32,7 @@ export function numberIn(c: Context, name: string): number {
   return Number(text)
 }
 
-/** The bytes of a request, for a file. */
+/** The bytes of a request, for a file. None at all is fine: whoever has a file whole already asks for it to be closed that way. */
 export function bytes(c: Context): ReadableStream<Uint8Array> {
-  const sent = c.req.raw.body
-  if (!sent) throw new Refusal(400, 'invalid', { problems: 'the request has no body' })
-  return sent
+  return c.req.raw.body ?? new Blob([]).stream()
 }

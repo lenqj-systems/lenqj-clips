@@ -35,10 +35,28 @@ CS2 opens on screen while recording, so leave the PC alone until it closes.
 Finished work is skipped on the next run. To redo a video, delete it; to record a demo again,
 remove its entry from `clips/processed.json` and delete its clips.
 
+## For the site
+
+`platform_worker.py` makes the plays for the demos players upload to the site (`../server`). It asks the
+site for the next demo, analyzes and records it here, and sends back the match, then each play as soon
+as it is cut, then the montage.
+
+1. Do the setup above. `steam_id` can stay empty: the site says whose plays to look for.
+2. Run `npm run setup` in `server/` and fill in `[Platform]` in `config.ini` with the two lines it prints.
+   The token is a password; `config.ini` is not in git.
+3. Keep Steam running and start `python platform_worker.py`. With `--once` it does the demos that are
+   waiting now, then stops.
+
+While you have CS2 open yourself, demos wait until you close it. Stop the worker with Ctrl+C: its demo goes
+back in line and carries on from the plays already made. Unfinished work stays in `work/` for three days.
+
+Every video is made for the site twice, 16:9 and 9:16 (the middle of the picture, without the kill feed).
+The 9:16 montage is the plays one after another, without the intro, the summary and the outro.
+
 ## Settings
 
 All in `config.ini`. `accent_color` sets the colour of the logo's J, the intro, the outro and the
-watermark (default `#2CE87A`).
+watermark (default `#2CE87A`). The site's videos have their own, in `[Platform]` (default `#B5121B`).
 
 CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
 `"csdm_voice_indicator": false` in `game/csgo/cfg/csdm_settings.json` inside the CS2 install
@@ -49,6 +67,13 @@ CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
 - `highlights.py` picks the moments from the analyzed match.
 - `make_clips.py` is the entry point: finds demos, analyzes, records, keeps track.
 - `match_video.py` renders the animations and joins the match video with FFmpeg.
+- `platform_worker.py` is the entry point for the site: takes a demo, makes its plays, sends them.
+- `platform_api.py` talks to the site: asks for work, says it is alive, downloads demos, sends videos in
+  parts and tries again when the connection drops.
+- `match_facts.py` is what the site gets to know about a match. `tests/facts.json` is an example, checked by
+  the site's tests too.
+- `web_video.py` makes the files a browser plays, `demo_files.py` unpacks and checks demos, `commands.py`
+  runs the other programs and closes them when asked to stop.
 - `video/` holds the animations ([Remotion](https://remotion.dev)): `Intro`, `Summary`, `Outro`,
   the `Overlay` watermark and the standalone `Logo` animation.
 

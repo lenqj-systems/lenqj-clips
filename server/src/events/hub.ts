@@ -12,8 +12,8 @@ export class Hub {
     listeners.add(listener)
     this.#listeners.set(playerId, listeners)
     return () => {
-      listeners.delete(listener)
-      if (listeners.size === 0) this.#listeners.delete(playerId)
+      // Said twice, the second time must not take away the lines opened since.
+      if (listeners.delete(listener) && listeners.size === 0) this.#listeners.delete(playerId)
     }
   }
 

@@ -109,7 +109,7 @@ export default function StatsMatchPage() {
         <PlayGrid plays={plays} library={lib} player={player} label="Your plays" columns={7} meta={roundLine} />
       </Section>
     ) : (
-      <p className={styles.none}>No plays in this match.</p>
+      <p className={styles.none}>No plays in this one. {games.get(match.gameId).playRule}</p>
     )
 
   return (

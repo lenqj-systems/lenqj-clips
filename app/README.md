@@ -16,7 +16,12 @@ npm run dev
 - `npm test` runs the tests once; `npm run test:watch` keeps them running.
 - `npm run build` and `npm run preview` build the site and serve the build.
 
-Everything runs on sample data in memory; there is no server yet. Two switches in the address shape the sample (`sampleOptionsFrom` in `src/data/sample/sampleAdapter.ts`):
+There are two builds of the same site:
+
+- **Sample** (`npm run dev`, `npm run build`): every approved screen, on made-up data kept in memory.
+- **Live** (`npm run dev:live`, `npm run build:live`): real players, demos and videos, from the server in `../server`. It shows only what the server can do. `../server/README.md` says how to run the two together.
+
+Two switches in the address shape the sample (`sampleOptionsFrom` in `src/data/sample/sampleAdapter.ts`):
 
 - `?still` holds the sample demos where they are, for screenshots.
 - `?connect=off` or `?connect=needs-code` opens Linked accounts with Steam not linked, or with a match code that stopped working.
@@ -35,16 +40,19 @@ Every screen of the approved design, for computers and phones:
 - **Linked accounts and sharing:** Steam and FACEIT, the share panel, auto-posting, a public play page, the player's public page.
 - **The viewer**, which opens any play, montage or clip over the page it is on.
 
+The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays, the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
+
 ## How it is put together
 
 ```
 src/
-  config/    what the platform knows, each a registry: games (CS2 only), formats, destinations, sign-in providers
+  config/    what the platform knows, each a registry: games (CS2 only), formats, destinations, sign-in providers;
+             site.ts says what each build offers
   domain/    the data's types, and how numbers, times and names read
-  data/      the DataAdapter every screen talks to; sample/ answers from memory with a pretend server
+  data/      the DataAdapter every screen talks to; http/ asks the server, sample/ answers from memory
   app/       the shell: the page list (features.ts), routes, header, footer, phone tab bar, session, upload, slots.ts
   features/  one folder per area: its pages, its parts, its hooks
-  parts/     pieces pages share: Download, Post, Follow
+  parts/     pieces pages share: Download, Post, Follow, comments, a video's page
   ui/        design-system components: Button, Pill, Menu, Sheet, Tabs, Chips, LowerThird, PlayCard, ClipCard,
              Picture, MapPlan, Tiles, SwitchRow, ResultPill, CopyLinkButton, copyText, usePublicAddress
   viewer/    the video viewer that opens over any page; the open video is in the address (?view=)
@@ -75,14 +83,20 @@ Write a `GameDefinition` (`src/config/games/types.ts`) next to `cs2.ts` and regi
 
 One entry in `src/config/formats.ts` (label, use, aspect) or `src/config/destinations.ts` (the button's words before and after posting). Download menus and post buttons list what is registered.
 
-### The real server
+### The server
 
-Implement `DataAdapter` (`src/data/adapter.ts`) over HTTP, with server-sent events calling the topic listeners when demos move or the library changes. Pass it to `<App adapter={...}>` in `src/main.tsx` instead of `createSampleAdapter()`.
+Screens talk only to `DataAdapter` (`src/data/adapter.ts`): the core (demos, library, community) plus one namespace per area: `stats`, `team`, `studio`, `plan`, `connections`, `sharing`, `social`, each typed in `src/data/areas/`. `src/data/http/` is the one that asks the server, `src/data/sample/` the one that keeps everything in memory. When something changes on the server, an open line (`liveUpdates.ts`) names what changed and the screens that show it load it again.
 
-The adapter is the core (demos, library, community) plus one namespace per area: `stats`, `team`, `studio`, `plan`, `connections`, `sharing`, `social`, each typed in `src/data/areas/`. They can move to the server one at a time. The sample adapter's tests (`src/data/sample/*.test.ts`) describe the behaviour a server adapter must keep, among them:
+To bring a designed part to the live site:
 
-- **One record of what the player posted** (`publicVideos` in the sample). My plays, Sharing, the public page and the profile all read it, so a video is either private or public everywhere at once. Copying a video's link posts it.
-- **Comments:** the sample keeps a clip's comments in two places, the community clip page and the public play page. The server should keep one thread per video.
+1. Give the server its routes (`../server/README.md`).
+2. Write its calls in `src/data/http/areas.ts`.
+3. Add its name to `LIVE` in `src/config/site.ts`. Its pages, links and buttons appear.
+
+The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves; `src/app/live.test.tsx` runs the live site against a stand-in for the server. Two rules hold in both:
+
+- **A video is private or public, never half.** My plays, Sharing, its page and the profile read the same record. Copying a video's link posts it.
+- **One conversation per video,** whichever page it is opened on. The sample still keeps two, one for the clip page and one for the public page.
 
 ## Rules the code keeps
 
@@ -95,4 +109,4 @@ The adapter is the core (demos, library, community) plus one namespace per area:
 
 ## Pictures
 
-`public/sample/` holds Valve screenshots used as placeholders, credited in `public/sample/SOURCES.md`. They must be replaced with frames from players' demos before launch.
+`public/sample/` holds Valve screenshots used as placeholders, credited in `public/sample/SOURCES.md`. On the live site plays and montages have frames from the videos themselves; the homepage's picture and the maps' pictures still come from this folder and must be replaced before launch.

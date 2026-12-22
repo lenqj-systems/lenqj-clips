@@ -37,10 +37,10 @@ export class Client {
     return answer
   }
 
-  /** Like get, but undefined when there is no such thing. */
+  /** Like get, but undefined when there is no such thing, or none yet (the server says null). */
   async find<T>(path: string): Promise<T | undefined> {
     try {
-      return await this.get<T>(path)
+      return (await this.get<T | null>(path)) ?? undefined
     } catch (error) {
       if (error instanceof Refused && error.reason === 'not-found') return undefined
       throw error

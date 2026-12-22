@@ -1,5 +1,6 @@
-import { createWriteStream, mkdirSync } from 'node:fs'
-import { open, readdir, rename, rm, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { createReadStream, createWriteStream, mkdirSync, renameSync } from 'node:fs'
+import { open, readdir, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -60,10 +61,17 @@ export class PartialFiles {
     }
   }
 
-  /** Hands over a finished file by moving it to where it stays. */
-  async finish(name: string, target: string): Promise<void> {
+  /** The SHA-256 of what is here. */
+  async digest(name: string): Promise<string> {
+    const hash = createHash('sha256')
+    await pipeline(createReadStream(this.#path(name)), hash)
+    return hash.digest('hex')
+  }
+
+  /** Hands over a finished file by moving it to where it stays. At once, so its record can change in the same step. */
+  finish(name: string, target: string): void {
     mkdirSync(path.dirname(target), { recursive: true })
-    await rename(this.#path(name), target)
+    renameSync(this.#path(name), target)
   }
 
   async drop(name: string): Promise<void> {

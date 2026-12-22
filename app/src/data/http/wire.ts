@@ -13,6 +13,11 @@ export interface WireLibrary {
   plays: Library['plays']
 }
 
+/** Something that is on or off: a posted video, a followed player, a +rep. Asked for and sent the same way. */
+export interface WireSwitch {
+  on: boolean
+}
+
 /** Why the server said no. The site puts it into words. */
 export type RefusalCode =
   | 'sign-in'

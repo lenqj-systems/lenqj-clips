@@ -10,6 +10,8 @@ export default defineConfig({
   server: { proxy: { '/api': SERVER, '/auth': SERVER, '/media': SERVER } },
   test: {
     environment: 'jsdom',
+    // Not the clock of the server: a time shown as if the player lived in UTC then fails a test.
+    env: { TZ: 'Europe/Bucharest' },
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     unstubEnvs: true,

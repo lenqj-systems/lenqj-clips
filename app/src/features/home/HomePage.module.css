@@ -44,6 +44,11 @@
   min-width: 0;
 }
 
+/* The place of the plays while they are on their way. */
+.waiting {
+  background: var(--raised);
+}
+
 .cards {
   position: relative;
   margin: 30px 22px 0 0;

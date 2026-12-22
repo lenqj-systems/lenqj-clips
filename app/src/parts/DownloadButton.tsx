@@ -44,7 +44,8 @@ export function DownloadMenu({ ask, video, variant = 'next', size, block, align 
       items={shapes.map((format) => ({ id: format.id, label: format.label, detail: format.use, onSelect: () => get(format.id) }))}
       align={align}
       trigger={(props) => (
-        <Button {...props} variant={variant} size={size} block={block} icon="download" iconEnd="down">
+        // On a phone the shapes come up from the bottom, so nothing opens under the button.
+        <Button {...props} variant={variant} size={size} block={block} icon="download" iconEnd={phone ? undefined : 'down'}>
           Download
         </Button>
       )}

@@ -87,6 +87,13 @@ export class Videos {
     return row?.ready_at && (row.posted_at || row.player_id === viewerId) ? row : undefined
   }
 
+  /** One of this player's own videos, once it is finished. */
+  own(playerId: string, id: string): VideoRow {
+    const row = this.byId(id)
+    if (row?.player_id !== playerId || !row.ready_at) throw notFound()
+    return row
+  }
+
   /** A match's finished videos, in the order they were played; the montage comes last. */
   ofMatch(matchId: string): VideoRow[] {
     return this.#db
@@ -154,8 +161,7 @@ export class Videos {
 
   /** Makes one of the player's videos public, or private again. */
   setPosted(playerId: string, id: string, on: boolean): VideoRow {
-    const row = this.byId(id)
-    if (row?.player_id !== playerId || !row.ready_at) throw notFound()
+    const row = this.own(playerId, id)
     if ((row.posted_at !== null) === on) return row
     const posted_at = on ? this.#now() : null
     this.#db.prepare('UPDATE videos SET posted_at = ? WHERE id = ?').run(posted_at, id)
@@ -197,8 +203,16 @@ export class Videos {
     if (!video) throw notFound()
     const row: CommentRow = { id: newId(), video_id: id, author_id: authorId, text, written_at: this.#now() }
     this.#db.prepare('INSERT INTO comments (id, video_id, author_id, text, written_at) VALUES (@id, @video_id, @author_id, @text, @written_at)').run(row)
-    if (video.player_id !== authorId) this.#hub.tell(video.player_id, 'social', 'sharing')
+    for (const playerId of this.#others(video, authorId)) this.#hub.tell(playerId, 'social', 'sharing')
     return row
+  }
+
+  /** Who else is in the conversation under a video: its owner and everyone who wrote there. */
+  #others(video: PostedRow, authorId: string): string[] {
+    const wrote = this.#db.prepare<[string], { author_id: string }>('SELECT DISTINCT author_id FROM comments WHERE video_id = ?').all(video.id)
+    const all = new Set([video.player_id, ...wrote.map((row) => row.author_id)])
+    all.delete(authorId)
+    return [...all]
   }
 
   /** Adds a view: one per viewer a day, and never the owner's own. */

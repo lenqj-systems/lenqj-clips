@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { Hub } from '../src/events/hub.ts'
 import { demoFile, FROSTBYTE, startServer, ZYR0 } from './server.ts'
 
 /** Reads an event stream until something shows up in it. */
@@ -32,5 +33,16 @@ describe('live updates', () => {
     await browser.upload(demoFile())
     expect(new Set(heard)).toEqual(new Set(['demos']))
     expect(await until(stream, 'demos')).toContain('data: ["demos"]')
+  })
+
+  it('go on for a page that was opened while another one was closing', () => {
+    const hub = new Hub()
+    const heard: string[] = []
+    const close = hub.listen('frostbyte', () => undefined)
+    close()
+    hub.listen('frostbyte', (topics) => heard.push(...topics))
+    close()
+    hub.tell('frostbyte', 'demos')
+    expect(heard).toEqual(['demos'])
   })
 })

@@ -1,0 +1,131 @@
+# LENQJ server
+
+Connects the site (`../app`) to the highlights engine (`../engine`). Players sign in with Steam and upload a CS2 demo here; the engine takes the demo, sends back the plays, the montage and the match's stats, and the player's page shows them as they arrive.
+
+```
+player's browser                 server/                      Windows PC with CS2
+                                                              engine/platform_worker.py
+  upload a demo    ──────────▶   keeps it, puts it in line
+                                          ◀──────────────     asks for the next demo
+  "round 14 of 20" ◀──────────   passes on where it is        analyzes, records, cuts
+  plays, one by one ◀─────────   stores them  ◀──────────     sends the match, then each video
+```
+
+One Node.js program, one SQLite file, and a folder with the demos and the videos. It also serves the built site, so everything runs on one address.
+
+## Try it on one PC
+
+On the Windows PC that has CS2. You need Node.js 22.18 or later, and the engine set up as in `../engine/README.md`.
+
+1. Build the site:
+
+   ```bash
+   cd app
+   npm install
+   npm run build:live
+   ```
+
+2. Start the server. `npm run setup` writes `.env` with a token of its own and prints two lines for the engine:
+
+   ```bash
+   cd server
+   npm install
+   npm run setup
+   npm start
+   ```
+
+3. Fill in `[Platform]` in `engine\config.ini` with the two printed lines (add the heading if your file has none) and start the worker:
+
+   ```bash
+   cd engine
+   python platform_worker.py
+   ```
+
+4. Open http://localhost:8787, sign in with Steam and upload a demo you played in.
+
+To work on the site with the server behind it, set `PUBLIC_URL=http://localhost:5173` in `.env`, start the server, run `npm run dev:live` in `app/` and open http://localhost:5173. The server takes changes only from the address in `PUBLIC_URL`, so set it back afterwards.
+
+## Put it on a domain
+
+The server can run anywhere; only the engine needs Windows and CS2. The engine reaches out to the server, so the PC it runs on needs no open port.
+
+In `.env`:
+
+- `PUBLIC_URL=https://your-domain`, without a path. Steam comes back to it after sign-in.
+- `TRUST_PROXY=1`, and keep `HOST=127.0.0.1`.
+
+In front of it, a web server with a certificate that passes everything on to port 8787. With Caddy that is the whole configuration:
+
+```
+your-domain {
+	reverse_proxy 127.0.0.1:8787
+}
+```
+
+With nginx, also set `client_max_body_size 40m`: demos arrive in parts of up to 32 MB.
+
+Run one copy of the server per data folder, and let the system restart it when the machine starts. Back up `data/` (the players, their matches and videos) and `.env`.
+
+## Settings
+
+All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of git.
+
+| Setting | Default | What it is |
+|---|---|---|
+| `PUBLIC_URL` | `http://localhost:8787` | The address people open |
+| `HOST`, `PORT` | `127.0.0.1`, `8787` | Where the server listens |
+| `TRUST_PROXY` | off | `1` behind a reverse proxy |
+| `DATA_DIR` | `data` | The database, the demos and the videos |
+| `SITE_DIR` | `../app/dist-live` | The built site |
+| `WORKER_TOKEN` | written by `npm run setup` | The engine's password, at least 32 characters |
+| `STEAM_API_KEY` | none | Optional; without it names and avatars come from public profile pages |
+| `MAX_DEMO_MB` | `1500` | The largest demo |
+| `DEMOS_AT_ONCE` | `5` | How many one player can have on the way |
+| `MIN_FREE_GB` | `5` | Disk space that uploads never use |
+
+## What happens to a demo
+
+1. It arrives in parts. A broken connection costs one part: the same file, picked again, carries on where it stopped. An upload nobody finishes is deleted after 7 days.
+2. The whole file is checked and goes in line. The worker that asks next gets it, and has to say every 20 seconds that it is still there. After 3 minutes of silence the demo goes back in line.
+3. The match comes first, then each play as soon as it is cut, then the montage. A second try goes on from what is already here.
+4. When it is done, the demo file is deleted; the match and its videos stay.
+5. A file that is not a demo, or a demo the player is not in, is refused and the player reads why. If something breaks on our side it is tried 3 times, and then the player can send it back with **Try again**.
+
+## How it is put together
+
+```
+src/
+  app.ts        the routes, and who may call them
+  services.ts   every part, made once and passed on; tests replace the clock, Steam and the disk here
+  contract.ts   the shapes of the answers, taken from the site's own types: the two cannot drift apart
+  auth/         Steam sign-in and sessions
+  demos/        uploads, from the first byte to the line
+  jobs/         the line of work; it knows nothing about demos, so a new kind of work is a new name
+  worker/       what the engine calls: take a demo, say how far it is, send the match and the videos
+  games/        what is specific to CS2: demo files, maps, weapons, and how plays are named
+  matches/      the library and the stats
+  videos/       the files, who may watch them, views
+  community/    posting, +rep, follows, comments, search, public pages
+  events/       tells open pages what changed
+  store/        SQLite and its migrations
+  site/         serves the built site, with a preview for links shared in chats
+```
+
+- **A private video** opens only for its owner. Posting it, or copying its link, opens it to everyone; Make private closes it again.
+- **Changes** are only taken from the site's own address, so another page cannot act for a signed-in player.
+- **The database** changes only by adding a step at the end of `src/store/migrations.ts`; it runs at the next start.
+
+## Extending it
+
+- **A game:** one file like `src/games/cs2.ts`, registered in `src/games/index.ts`, plus its entry in the site (`../app/README.md`).
+- **A part of the site that is only designed so far** (Team, Studio, Premium and the rest): its routes here, its calls in `../app/src/data/http/areas.ts`, then its name in `LIVE` in `../app/src/config/site.ts`. Its pages, links and buttons appear with that name.
+- **Another kind of work** for a machine, such as rendering an edit: a new job kind in `src/jobs/`, claimed in `src/worker/`.
+
+## Not here yet
+
+- Team, Studio, Premium, matches that come in from Steam or FACEIT on their own, posting to other sites. The live site does not show them.
+- Deleting a match, a comment or an account, and reporting a comment.
+
+## Checks
+
+`npm run check` runs types, lint and tests. It needs `npm install` in `app/` too, because the tests read the server's answers with the site's own code. The engine's half of the conversation is tested in `../engine/tests`; both halves read `../engine/tests/facts.json`.

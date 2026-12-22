@@ -73,8 +73,6 @@ export default function ShareAction({ item, target }: SlotProps['videoActions'])
           icon="share"
           label="Share"
           aria-haspopup="dialog"
-          // The viewer's phone actions share the width; this one keeps its round size.
-          style={{ flex: 'none' }}
           onClick={() => setOpen(true)}
         />
         <Sheet open={open} onClose={() => close(false)} title="Share">

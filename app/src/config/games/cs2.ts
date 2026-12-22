@@ -124,5 +124,6 @@ export const cs2: GameDefinition = {
   maps: createRegistry('map', maps),
   playKinds: createRegistry('play kind', playKinds),
   sources: createRegistry('source', sources),
+  playRule: 'A play is 3 kills in a round or a won clutch.',
   matchStats,
 }

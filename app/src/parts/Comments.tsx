@@ -38,7 +38,7 @@ export function CommentList({ comments, className }: { comments: readonly Commen
 }
 
 /**
- * The field under the comments. Post turns red once there is something to post; a visitor is asked to sign in.
+ * The field to write a comment in. Post turns red once there is something to post; a visitor is asked to sign in.
  * Arrow keys stay in the field instead of moving the viewer to another clip.
  */
 export function CommentField({ videoId, className }: { videoId: string; className?: string }) {

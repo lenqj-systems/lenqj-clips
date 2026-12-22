@@ -2,6 +2,11 @@
   padding-top: var(--s7);
 }
 
+/* After one match there is no progress to draw. */
+.panels:empty {
+  display: none;
+}
+
 .second {
   padding-top: var(--s6);
 }

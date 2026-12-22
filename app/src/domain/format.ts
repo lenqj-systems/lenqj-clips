@@ -1,8 +1,10 @@
 /** How numbers, times and sizes read in the interface. Sentence case, tabular figures, no jargon. */
 
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
-const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const calendarDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+const NO_BREAK = '\u00a0'
 
 /** 101 → "1:41". */
 export function duration(seconds: number): string {
@@ -25,9 +27,9 @@ export function followers(n: number): string {
   return `${compact(n)} ${n === 1 ? 'follower' : 'followers'}`
 }
 
-/** "2026-12-05" → "5 Dec". */
-export function shortDate(isoDate: string): string {
-  return dayMonth.format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
+/** "2026-12-05" → "5 Dec", never split over two lines. A full ISO time gives the day it was in the player's own time zone. */
+export function shortDate(iso: string): string {
+  return (iso.length > 10 ? dayMonth : calendarDay).format(new Date(iso)).replace(' ', NO_BREAK)
 }
 
 /** An ISO time → "14:02", in the player's own time zone. */

@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
 import { gzipSync, zstdCompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import type { Demo } from '../src/contract.ts'
@@ -47,6 +48,43 @@ describe('uploading a demo', () => {
     expect(again.answer).toMatchObject({ received: 100, demo: { id: answer.demo.id, status: { kind: 'uploading' } } })
     const rest = await browser.send('PUT', `/api/demos/${answer.demo.id}/file?offset=100`, file.subarray(100))
     expect(await rest.json()).toMatchObject({ demo: { status: { kind: 'waiting' } } })
+  })
+
+  it('closes a file that came in whole just before the server stopped, however often it is asked', async () => {
+    const { server, browser, list } = await signedIn()
+    const { answer } = await begin(browser, { fileName: 'mirage.dem', sizeBytes: 300 })
+    // Every byte is on the disk, and nobody heard of it.
+    writeFileSync(path.join(server.dataDir, 'uploads', answer.demo.id), demoFile(300))
+
+    const again = await begin(browser, { fileName: 'mirage.dem', sizeBytes: 300 })
+    expect(again.answer).toMatchObject({ received: 300, demo: { id: answer.demo.id, status: { kind: 'uploading' } } })
+    const close = () => browser.send('PUT', `/api/demos/${answer.demo.id}/file?offset=300`, new Uint8Array())
+    await Promise.all([close(), close(), close()])
+    expect(await list()).toMatchObject([{ id: answer.demo.id, status: { kind: 'waiting', ahead: 0 } }])
+    expect(readFileSync(path.join(server.dataDir, 'demos', answer.demo.id))).toHaveLength(300)
+
+    const worker = server.worker()
+    expect((await worker.claim())?.demo.id).toBe(answer.demo.id)
+    expect(await worker.claim()).toBeUndefined()
+  })
+
+  it('lets a file go that is cancelled while the server closes it', async () => {
+    const { server, browser, list } = await signedIn()
+    // Big enough for reading all of it to take a moment.
+    const sizeBytes = 200 * 1024 * 1024
+    const { answer } = await begin(browser, { fileName: 'mirage.dem', sizeBytes })
+    const partial = path.join(server.dataDir, 'uploads', answer.demo.id)
+    writeFileSync(partial, demoFile(300))
+    truncateSync(partial, sizeBytes)
+
+    const closing = browser.send('PUT', `/api/demos/${answer.demo.id}/file?offset=${sizeBytes}`, new Uint8Array())
+    await wait(20)
+    expect((await browser.send('DELETE', `/api/demos/${answer.demo.id}`)).status).toBe(204)
+    await closing
+    expect(await list()).toEqual([])
+    expect(existsSync(partial)).toBe(false)
+    expect(existsSync(path.join(server.dataDir, 'demos', answer.demo.id))).toBe(false)
+    expect(await server.worker().claim()).toBeUndefined()
   })
 
   it('says where to go on when a part does not fit', async () => {

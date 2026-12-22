@@ -61,14 +61,15 @@ interface DemoRowProps {
   onToggle: () => void
 }
 
-function DemoRow({ match, plays, player, open, onToggle }: DemoRowProps) {
+function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProps) {
   const panelId = useId()
   const meta = dots(sourceName(match.gameId, match.sourceId), shortDate(match.playedOn), match.uploadedBy && `from ${match.uploadedBy}`)
-  const summary = dots(count(match.playIds.length, 'play'), match.montage && `montage ${duration(match.montage.durationSec)}`)
+  const plays = match.playIds.length ? count(match.playIds.length, 'play') : 'No plays'
+  const summary = dots(plays, match.montage && `montage ${duration(match.montage.durationSec)}`)
 
   return (
     <li className={cx(styles.demo, open && styles.demoOpen)}>
-      <h3 className={styles.demoHeading}>
+      <h2 className={styles.demoHeading}>
         <button type="button" className={styles.demoButton} aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
           <Frame ratio="16 / 9" radius="var(--r-sm)" className={styles.demoThumb}>
             <Picture picture={match.picture} alt="" />
@@ -83,9 +84,9 @@ function DemoRow({ match, plays, player, open, onToggle }: DemoRowProps) {
             <Icon name={open ? 'up' : 'down'} size={18} />
           </span>
         </button>
-      </h3>
+      </h2>
       <div id={panelId} hidden={!open} className={styles.demoBody}>
-        {open && <MatchDetails match={match} plays={plays} player={player} />}
+        {open && <MatchDetails match={match} plays={allPlays} player={player} />}
       </div>
     </li>
   )
