@@ -7,11 +7,11 @@ import { compact, count } from '../../domain/format'
 import { mapName } from '../../domain/library'
 import type { Challenge } from '../../domain/social'
 import type { Play } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Section } from '../../ui/Section'
 import { Sheet } from '../../ui/Sheet'
@@ -38,7 +38,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
   const { session } = useSessionState()
   const navigate = useNavigate()
   const location = useLocation()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
   const now = useNow()
   const open = useOpenClips()
@@ -76,7 +76,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
     adapter.social
       .enterChallenge(challenge.id, chosen)
       .then(stop)
-      .catch(() => notice('Couldn’t enter your play. Try again.'))
+      .catch(failed('Couldn’t enter your play. Try again.'))
       .finally(() => setSending(false))
   }
 

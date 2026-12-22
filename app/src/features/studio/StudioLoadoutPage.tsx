@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { useAdapter } from '../../data/hooks'
 import type { LoadoutSlot } from '../../domain/studio'
+import { useFailed } from '../../parts/useFailed'
 import { Chips } from '../../ui/Chips'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { useDrafts, useLoadout } from './hooks'
 import { FreeCounter } from './parts/FreeCounter'
 import parts from './parts/parts.module.css'
@@ -23,7 +23,7 @@ export default function StudioLoadoutPage() {
   const loadout = useLoadout()
   const drafts = useDrafts()
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   /** The one item whose skins are open. */
   const [open, setOpen] = useState<string>()
   if (!session) return null
@@ -31,7 +31,7 @@ export default function StudioLoadoutPage() {
   const picks = loadout.data?.picks ?? {}
   const any = Object.keys(picks).length > 0
   const pick = (slot: LoadoutSlot, skin: string) =>
-    adapter.studio.setLoadoutSkin(slot.id, skin === slot.options[0] ? undefined : skin).catch(() => notice('That didn’t save. Try again.'))
+    adapter.studio.setLoadoutSkin(slot.id, skin === slot.options[0] ? undefined : skin).catch(failed('That didn’t save. Try again.'))
 
   return (
     <div className="page">

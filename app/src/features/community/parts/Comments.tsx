@@ -4,9 +4,9 @@ import { pathTo } from '../../../app/features'
 import { useSessionState } from '../../../app/session'
 import { useAdapter } from '../../../data/hooks'
 import type { Comment } from '../../../domain/social'
+import { useFailed } from '../../../parts/useFailed'
 import { Button, ButtonLink } from '../../../ui/Button'
 import { cx } from '../../../ui/cx'
-import { useNotice } from '../../../ui/notice'
 import { Avatar } from '../../../ui/Picture'
 import { useNow } from '../../../ui/useNow'
 import { shortAgo } from '../words'
@@ -46,7 +46,7 @@ export function CommentField({ clipId, className }: { clipId: string; className?
   const adapter = useAdapter()
   const { session } = useSessionState()
   const location = useLocation()
-  const notice = useNotice()
+  const failed = useFailed()
   const fieldId = useId()
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
@@ -68,7 +68,7 @@ export function CommentField({ clipId, className }: { clipId: string; className?
     adapter.social
       .addComment(clipId, draft)
       .then(() => setDraft(''))
-      .catch(() => notice('Couldn’t post your comment. Try again.'))
+      .catch(failed('Couldn’t post your comment. Try again.'))
       .finally(() => setSending(false))
   }
   const keepKeys = (event: KeyboardEvent) => {

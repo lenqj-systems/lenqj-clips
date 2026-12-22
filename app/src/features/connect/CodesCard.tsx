@@ -8,10 +8,11 @@ import { CodeRejected, codeProblems, type CodesConnection } from '../../domain/c
 import { count, shortDate } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import type { Library } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
+import { useSwitch } from '../../parts/useSwitch'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import { Picture } from '../../ui/Picture'
-import { useNotice } from '../../ui/notice'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ConnectPage.module.css'
 import { CodeField } from './parts/CodeField'
@@ -89,7 +90,7 @@ interface CodesFormProps {
 
 function CodesForm({ provider, connect, connection, focusFirst, arm, onDone, onCancel }: CodesFormProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const fields = useRef(new Map<string, HTMLInputElement>())
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...connection.codes }))
   const [tried, setTried] = useState(false)
@@ -135,7 +136,7 @@ function CodesForm({ provider, connect, connection, focusFirst, arm, onDone, onC
           if (error instanceof CodeRejected) setRefused({ field: error.field, message: error.message })
         })
         if (error instanceof CodeRejected) focus(error.field)
-        else notice('That didn’t work. Try again.')
+        else failed('That didn’t work. Try again.')(error)
       },
     )
   }
@@ -213,25 +214,20 @@ interface LinkedProps {
 
 function Linked({ provider, connect, connection, library, arm, onChange }: LinkedProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
-  const [messages, setMessages] = useState({ server: connection.messages, on: connection.messages })
-  if (messages.server !== connection.messages) setMessages({ server: connection.messages, on: connection.messages })
+  const [messages, setMessages] = useSwitch({
+    server: connection.messages,
+    change: (on) => adapter.connections.setMessages(provider.id, on),
+    otherwise: 'That didn’t save. Try again.',
+  })
 
   const plays = pathTo('plays')
   const latest = connection.latestMatchId ? library?.matches.find((match) => match.id === connection.latestMatchId) : undefined
 
-  const toggleMessages = (on: boolean) => {
-    setMessages((was) => ({ ...was, on }))
-    adapter.connections.setMessages(provider.id, on).catch(() => {
-      setMessages((was) => ({ ...was, on: !on }))
-      notice('That didn’t save. Try again.')
-    })
-  }
-
   const unlink = () => {
     arm()
-    adapter.connections.unlink(provider.id).catch(() => notice('That didn’t work. Try again.'))
+    adapter.connections.unlink(provider.id).catch(failed('That didn’t work. Try again.'))
   }
 
   const latestText = latest && (
@@ -274,9 +270,9 @@ function Linked({ provider, connect, connection, library, arm, onChange }: Linke
       <SwitchRow
         className={styles.switch}
         label={connect.messages.label}
-        note={messages.on ? connect.messages.on : 'Off'}
-        on={messages.on}
-        onChange={toggleMessages}
+        note={messages ? connect.messages.on : 'Off'}
+        on={messages}
+        onChange={setMessages}
       />
       <div className={styles.quiet}>
         <Button variant="text" onClick={onChange}>

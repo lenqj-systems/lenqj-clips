@@ -27,10 +27,10 @@ import type { Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
 import { postedLine } from '../../parts/usePosted'
+import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { PlayCard } from '../../ui/PlayCard'
 import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
@@ -361,7 +361,7 @@ function Plays({ plays, you, onOpen }: { plays: readonly TeamPlay[]; you: string
 
 function MontagePanel({ team, match, plays, you }: { team: Team; match: TeamMatch; plays: readonly TeamPlay[]; you: string }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const viewer = useViewer()
   const [asking, setAsking] = useState(false)
   const made = team.montages.find((m) => m.matchIds.length === 1 && m.matchIds[0] === match.matchId)
@@ -372,7 +372,7 @@ function MontagePanel({ team, match, plays, you }: { team: Team; match: TeamMatc
     setAsking(true)
     adapter.team
       .makeMatchMontage(match.matchId)
-      .catch(() => notice('The montage didn’t start. Try again.'))
+      .catch(failed('The montage didn’t start. Try again.'))
       .finally(() => setAsking(false))
   }
 

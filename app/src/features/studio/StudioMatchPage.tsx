@@ -9,11 +9,11 @@ import { count, duration, score, shortDate } from '../../domain/format'
 import { matchTitle, sourceName } from '../../domain/library'
 import { type Drafts, type MatchKills, type RoundKill, type StudioRound, cutLength } from '../../domain/studio'
 import type { Library, Match, Player } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { Icon } from '../../ui/Icon'
 import { MapPlan } from '../../ui/MapPlan'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Sheet } from '../../ui/Sheet'
@@ -72,7 +72,7 @@ function firstRoundWithKills(kills: MatchKills, picked: ReadonlySet<string>): nu
 
 function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const viewer = useViewer()
   const phone = usePhone()
   const cut = drafts.cuts[match.id] ?? { killIds: [], music: drafts.music[0]?.id ?? '' }
@@ -85,7 +85,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
   const perHalf = game?.roundsPerHalf ?? 12
   const round = kills.rounds.find((r) => r.n === open)
   const save = (ids: Iterable<string>, music = cut.music) =>
-    adapter.studio.setCut(match.id, [...ids], music).catch(() => notice('That didn’t save. Try again.'))
+    adapter.studio.setCut(match.id, [...ids], music).catch(failed('That didn’t save. Try again.'))
   const toggle = (id: string) => {
     const next = new Set(picked)
     if (next.has(id)) next.delete(id)

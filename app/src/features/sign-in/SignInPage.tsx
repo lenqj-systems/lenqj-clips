@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { safeReturn } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { art } from '../../config/art'
 import { providers } from '../../config/providers'
@@ -10,15 +12,26 @@ import styles from './SignInPage.module.css'
 /** One step: pick the account you play on. After it, the page you came from opens. */
 export default function SignInPage() {
   const { signIn } = useSessionState()
+  const [params] = useSearchParams()
   const [busy, setBusy] = useState<ProviderId | null>(null)
-  const [failed, setFailed] = useState(false)
+  // A provider that did not sign the player in sends them back here with its name.
+  const [failed, setFailed] = useState(params.get('failed'))
+
+  // The browser's Back, from the provider's page, brings this one back as it was left: busy.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setBusy(null)
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
 
   const start = (provider: ProviderId) => {
     setBusy(provider)
-    setFailed(false)
-    signIn(provider).catch(() => {
+    setFailed(null)
+    signIn(provider, safeReturn(params.get('next')) ?? '/').catch(() => {
       setBusy(null)
-      setFailed(true)
+      setFailed(provider)
     })
   }
 
@@ -48,7 +61,7 @@ export default function SignInPage() {
         </div>
         {failed && (
           <p role="alert" className={styles.alert}>
-            That didn’t work. Try again.
+            {providers.find(failed)?.name ?? 'That'} didn’t sign you in. Try again.
           </p>
         )}
         <p className={styles.small}>We never see your password. New here? Signing in makes your account.</p>

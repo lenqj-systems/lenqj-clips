@@ -1,4 +1,4 @@
-import type { PlatformId, PublicVideoPage, SharingSettings, VideoShare } from '../../domain/sharing'
+import type { PageShows, PlatformId, PublicVideoPage, SharingSettings, VideoShare } from '../../domain/sharing'
 import type { DownloadTarget } from '../../domain/types'
 
 /**
@@ -8,8 +8,7 @@ import type { DownloadTarget } from '../../domain/types'
 export interface SharingData {
   /** The player's page, the sites they post to on their own, and what was posted there. Signed in only. */
   getSettings(): Promise<SharingSettings>
-  /** What the player's page shows beside the posted plays: 'stats', 'trust'. */
-  setPageShows(part: 'stats' | 'trust', shown: boolean): Promise<void>
+  setPageShows(part: PageShows, shown: boolean): Promise<void>
   /** Signs in to a site to post there; resolves once it is linked. */
   linkPlatform(platform: PlatformId): Promise<void>
   unlinkPlatform(platform: PlatformId): Promise<void>

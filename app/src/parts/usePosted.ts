@@ -1,23 +1,12 @@
-import { useState } from 'react'
 import { destinations } from '../config/destinations'
 import { useAdapter } from '../data/hooks'
+import { useSwitch } from './useSwitch'
 
-/**
- * Whether a montage is posted, changed at once on screen and then on the server.
- * The server's answer wins when it arrives.
- */
-export function usePosted(montageId: string, serverPosted: boolean) {
+/** Whether a montage is posted, and the way to post it or take it back. */
+export function usePosted(montageId: string, posted: boolean) {
   const adapter = useAdapter()
-  const [state, setState] = useState({ server: serverPosted, posted: serverPosted })
-  if (state.server !== serverPosted) setState({ server: serverPosted, posted: serverPosted })
-
-  const toggle = () => {
-    const next = !state.posted
-    setState((was) => ({ ...was, posted: next }))
-    adapter.setMontagePosted(montageId, next).catch(() => setState((was) => ({ ...was, posted: !next })))
-  }
-
-  return [state.posted, toggle] as const
+  const [on, set] = useSwitch({ of: montageId, server: posted, change: (next) => adapter.setMontagePosted(montageId, next) })
+  return [on, () => set(!on)] as const
 }
 
 /** The line under the buttons: private until posted. */

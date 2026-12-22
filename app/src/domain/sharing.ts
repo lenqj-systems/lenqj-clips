@@ -3,6 +3,9 @@ import type { Creator, DownloadTarget, Picture, VideoFiles } from './types'
 /** A site the player's videos can go to on their own: 'youtube', 'tiktok'. */
 export type PlatformId = string
 
+/** What the player can show on their page beside the plays they posted. */
+export type PageShows = 'stats' | 'trust'
+
 /** The player's page and what it shows. */
 export interface PageSettings {
   /** What it shows beside the posted plays. */

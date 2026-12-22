@@ -2,9 +2,9 @@ import { pathTo } from '../../../app/features'
 import { useAdapter } from '../../../data/hooks'
 import { dayMonth } from '../../../domain/plan'
 import type { VideoRef } from '../../../domain/studio'
+import { useFailed } from '../../../parts/useFailed'
 import { Button, ButtonLink } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
-import { useNotice } from '../../../ui/notice'
 import styles from './parts.module.css'
 
 interface LimitPanelProps {
@@ -18,11 +18,11 @@ interface LimitPanelProps {
 /** No free videos left: Premium, or make it when the next month's come. */
 export function LimitPanel({ videoRef, nextFree, later }: LimitPanelProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const day = dayMonth(nextFree)
   const premium = pathTo('premium')
   const setLater = (value: boolean) =>
-    adapter.studio.setMakeLater(videoRef, value).catch(() => notice('That didn’t save. Try again.'))
+    adapter.studio.setMakeLater(videoRef, value).catch(failed('That didn’t save. Try again.'))
 
   if (later) {
     return (

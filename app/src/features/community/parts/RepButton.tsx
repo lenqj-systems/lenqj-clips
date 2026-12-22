@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
 import { useSessionState } from '../../../app/session'
 import { useAdapter } from '../../../data/hooks'
 import { compact } from '../../../domain/format'
 import type { Clip } from '../../../domain/types'
+import { useSwitch } from '../../../parts/useSwitch'
 import { Button, type ButtonSize } from '../../../ui/Button'
 import { cx } from '../../../ui/cx'
 import styles from './RepButton.module.css'
@@ -27,10 +27,9 @@ export function RepButton({ clip, given, size = 'md', block, className }: RepBut
   const { session } = useSessionState()
   const navigate = useNavigate()
   const location = useLocation()
-  const [state, setState] = useState({ server: given, on: given })
-  if (state.server !== given) setState({ server: given, on: given })
+  const [on, set] = useSwitch({ of: clip.id, server: given, change: (next) => adapter.social.setRep(clip.id, next) })
 
-  const shown = clip.rep + (state.on === state.server ? 0 : state.on ? 1 : -1)
+  const shown = clip.rep + (on === given ? 0 : on ? 1 : -1)
   const number = <span className="num">{compact(shown)}</span>
 
   if (session?.player.id === clip.creator.id) {
@@ -46,13 +45,11 @@ export function RepButton({ clip, given, size = 'md', block, className }: RepBut
       navigate(`${pathTo('sign-in') ?? '/'}?next=${encodeURIComponent(location.pathname)}`)
       return
     }
-    const next = !state.on
-    setState((was) => ({ ...was, on: next }))
-    adapter.social.setRep(clip.id, next).catch(() => setState((was) => ({ ...was, on: !next })))
+    set(!on)
   }
 
   return (
-    <Button size={size} block={block} aria-pressed={session ? state.on : undefined} className={className} onClick={toggle}>
+    <Button size={size} block={block} aria-pressed={session ? on : undefined} className={className} onClick={toggle}>
       +rep {number}
     </Button>
   )

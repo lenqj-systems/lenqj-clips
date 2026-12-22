@@ -5,3 +5,9 @@
   gap: 16px;
   padding-top: 96px;
 }
+
+@media (max-width: 720px) {
+  .wrap {
+    padding-top: 48px;
+  }
+}

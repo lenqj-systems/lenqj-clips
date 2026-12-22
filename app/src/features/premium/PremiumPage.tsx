@@ -8,12 +8,12 @@ import { useAdapter, useLibrary } from '../../data/hooks'
 import { matchTitle, playsOf } from '../../domain/library'
 import { type Billing, type Plan, money } from '../../domain/plan'
 import type { Library, Picture as PictureData, Player } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/logo/Logo'
 import { LowerThird } from '../../ui/LowerThird'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -32,7 +32,7 @@ export default function PremiumPage() {
   const plan = usePlan()
   const library = useLibrary()
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
   const [billing, setBilling] = useState<Billing>('month')
   const [busy, setBusy] = useState(false)
@@ -59,8 +59,8 @@ export default function PremiumPage() {
       await adapter.plan.checkout(billing)
       window.scrollTo?.(0, 0)
       setDone(true)
-    } catch {
-      notice('Checkout didn’t open. Try again.')
+    } catch (error) {
+      failed('Checkout didn’t open. Try again.')(error)
     } finally {
       setBusy(false)
     }

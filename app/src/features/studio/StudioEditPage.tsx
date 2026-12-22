@@ -8,10 +8,10 @@ import { count, duration } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import { type Edit, emptySlots, shortfallLine } from '../../domain/studio'
 import type { Library, Play } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button, IconButton } from '../../ui/Button'
 import { Keyline } from '../../ui/Keyline'
 import { LowerThird } from '../../ui/LowerThird'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -52,7 +52,7 @@ export default function StudioEditPage() {
 function EditView({ edit, library }: { edit: Edit; library: Library }) {
   const { session } = useSessionState()
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const viewer = useViewer()
   const phone = usePhone()
   const ref = { kind: 'edit', editId: edit.id } as const
@@ -78,7 +78,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
     const wasMade = Boolean(video.data?.made)
     adapter.studio.swapEditPlay(edit.id, slot).then(
       () => setSwapped(wasMade),
-      () => notice('That didn’t swap. Try again.'),
+      failed('That didn’t swap. Try again.'),
     )
   }
 

@@ -6,6 +6,7 @@ import { useAdapter, useLibrary } from '../../data/hooks'
 import { playsOf } from '../../domain/library'
 import { type Brand, type Plan, dayMonth, longDate, money } from '../../domain/plan'
 import type { Library, Picture as PictureData, Player } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { useNotice } from '../../ui/notice'
@@ -94,7 +95,7 @@ function backdrop(library: Library | undefined): PictureData | undefined {
 /** The intro or the outro, as the next videos will have it, with what each one shows. */
 function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Player; picture: PictureData | undefined; phone: boolean }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const [card, setCard] = useState<Card>('intro')
   const [saved, setSaved] = useState(false)
   const { brand, brandText } = plan
@@ -102,7 +103,7 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
   const set = (key: keyof Brand, on: boolean) => {
     adapter.plan.setBrand({ ...brand, [key]: on }).then(
       () => setSaved(true),
-      () => notice('That didn’t save. Try again.'),
+      failed('That didn’t save. Try again.'),
     )
   }
 
@@ -164,7 +165,7 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
 /** Premium: what it costs, when it renews, the videos used, the card, switching and cancelling. */
 function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const [asking, setAsking] = useState(false)
   const [opening, setOpening] = useState(false)
   const next = plan.nextPayment ? dayMonth(plan.nextPayment) : undefined
@@ -179,17 +180,17 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
         ? `Yearly from ${next}: ${money(plan.prices.year)} a year.`
         : `Next payment on ${next}.`
 
-  const failed = () => notice('That didn’t go through. Try again.')
+  const notDone = failed('That didn’t go through. Try again.')
   const changeCard = () => {
     if (opening) return
     setOpening(true)
     adapter.plan
       .changeCard()
-      .catch(failed)
+      .catch(notDone)
       .finally(() => setOpening(false))
   }
   const end = (ending: boolean) => {
-    adapter.plan.setEnding(ending).then(() => setAsking(false), failed)
+    adapter.plan.setEnding(ending).then(() => setAsking(false), notDone)
   }
 
   return (
@@ -297,6 +298,7 @@ function FreePlanCard({ plan }: { plan: Plan }) {
 function Receipts({ plan }: { plan: Plan }) {
   const adapter = useAdapter()
   const notice = useNotice()
+  const failed = useFailed()
   const [got, setGot] = useState<ReadonlySet<string>>(new Set())
 
   const get = (id: string) => {
@@ -312,7 +314,7 @@ function Receipts({ plan }: { plan: Plan }) {
         }
         setGot((known) => new Set(known).add(id))
       },
-      () => notice('The download didn’t start. Try again.'),
+      failed('The download didn’t start. Try again.'),
     )
   }
 

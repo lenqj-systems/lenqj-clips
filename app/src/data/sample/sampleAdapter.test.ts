@@ -30,7 +30,7 @@ describe('sample adapter', () => {
     expect(await adapter.getSession()).toBeNull()
     await expect(adapter.getLibrary()).rejects.toThrow()
 
-    const session = await adapter.signIn('steam')
+    const session = await adapter.signIn('steam', '/')
     expect(session.player.name).toBe('frostbyte')
     expect(session.linked).toEqual(['steam', 'faceit'])
     expect(await createSampleAdapter({ storage, paused: true }).getSession()).not.toBeNull()
@@ -46,7 +46,7 @@ describe('sample adapter', () => {
     const demos = vi.fn()
     const stop = adapter.subscribe('session', session)
     adapter.subscribe('demos', demos)
-    await adapter.signIn('faceit')
+    await adapter.signIn('faceit', '/')
     expect(session).toHaveBeenCalledTimes(1)
     expect(demos).not.toHaveBeenCalled()
     stop()
@@ -141,7 +141,7 @@ describe('sample adapter', () => {
     if (!creator) throw new Error('The sample feed needs a creator.')
 
     await expect(adapter.setFollowing(creator.id, true)).rejects.toThrow()
-    await adapter.signIn('steam')
+    await adapter.signIn('steam', '/')
     await adapter.setFollowing(creator.id, true)
     await adapter.setFollowing(creator.id, true)
     const after = (await adapter.getCommunity('week')).creators.find((c) => c.id === creator.id)

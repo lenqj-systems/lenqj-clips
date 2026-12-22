@@ -1,4 +1,4 @@
-import type { Creator, DownloadTarget, Picture } from '../domain/types'
+import type { Creator, DownloadTarget, Picture, VideoFiles } from '../domain/types'
 
 /**
  * What the viewer can do with an item: yours can be downloaded (and a montage posted); a community
@@ -16,6 +16,7 @@ export interface ViewerItem {
   key: string
   title: string
   picture: Picture
+  video?: VideoFiles | undefined
   durationSec: number
   /** The broadcast band on the video. */
   band: { name: string; avatar?: Picture | undefined; meta: string }

@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Slot } from '../app/Slot'
-import { duration } from '../domain/format'
+import { useAdapter } from '../data/hooks'
 import { DownloadButton } from '../parts/DownloadButton'
 import { FollowButton } from '../parts/FollowButton'
 import { PostButton } from '../parts/PostButton'
 import { usePosted } from '../parts/usePosted'
+import { VideoStage } from '../parts/VideoStage'
 import { IconButton } from '../ui/Button'
 import { cx } from '../ui/cx'
-import { Icon } from '../ui/Icon'
-import { LowerThird } from '../ui/LowerThird'
-import { Picture } from '../ui/Picture'
-import { Pill } from '../ui/Pill'
-import { usePhone } from '../ui/useMediaQuery'
 import type { ViewerItem } from './types'
 import styles from './Viewer.module.css'
 
@@ -87,57 +83,20 @@ export function Viewer({ items, index, onMove, onClose }: ViewerProps) {
   )
 }
 
-const TICK_MS = 100
-
-/** The video. Sample content has no video yet: the frame stands in, and the line under it runs for the clip's length. */
+/** The video plays as it opens. Someone else's counts as watched once it does. */
 function Stage({ item }: { item: ViewerItem }) {
-  const phone = usePhone()
-  const [playing, setPlaying] = useState(true)
-  const [elapsed, setElapsed] = useState(0)
-  const length = item.durationSec
-  const ended = elapsed >= length
-  const running = playing && !ended
-
-  useEffect(() => {
-    if (!running) return
-    const timer = window.setInterval(() => setElapsed((was) => Math.min(length, was + TICK_MS / 1000)), TICK_MS)
-    return () => window.clearInterval(timer)
-  }, [running, length])
-
-  const toggle = () => {
-    if (ended) {
-      setElapsed(0)
-      setPlaying(true)
-    } else setPlaying((was) => !was)
-  }
-
+  const adapter = useAdapter()
+  const { actions, band } = item
   return (
-    <div className={styles.stage} data-playing={running} style={{ '--length': `${length}s` } as CSSProperties}>
-      <span className={styles.zoom}>
-        <Picture picture={item.picture} alt="" eager />
-      </span>
-      <button type="button" className={styles.surface} aria-label={running ? 'Pause' : 'Play'} onClick={toggle} />
-      {!running && (
-        <span aria-hidden="true" className={styles.play}>
-          <Icon name="play" size={22} />
-        </span>
-      )}
-      <LowerThird
-        name={item.band.name}
-        avatar={item.band.avatar}
-        title={item.title}
-        meta={item.band.meta}
-        size={phone ? 'md' : 'lg'}
-        as="h2"
-        className={styles.band}
-      />
-      <Pill numeric className={styles.duration}>
-        {duration(length)}
-      </Pill>
-      <span aria-hidden="true" className={styles.progress}>
-        <span className={styles.bar} style={{ transform: `scaleX(${Math.min(1, elapsed / length)})` }} />
-      </span>
-    </div>
+    <VideoStage
+      video={item.video}
+      picture={item.picture}
+      durationSec={item.durationSec}
+      band={{ ...band, title: item.title, as: 'h2' }}
+      autoPlay
+      onStart={actions.kind === 'community' ? () => void adapter.countView(actions.clipId).catch(() => {}) : undefined}
+      className={styles.stage}
+    />
   )
 }
 
@@ -160,7 +119,7 @@ function Actions({ item }: { item: ViewerItem }) {
   }
   return (
     <div className={styles.actions}>
-      <DownloadButton target={actions.download} align="end" />
+      <DownloadButton target={actions.download} video={item.video} align="end" />
       {actions.montage && <MontagePost id={actions.montage.id} posted={actions.montage.posted} />}
       <Slot name="videoActions" props={{ item, target: actions.download }} />
     </div>

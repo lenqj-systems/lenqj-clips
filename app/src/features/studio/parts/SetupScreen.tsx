@@ -26,13 +26,13 @@ import {
   withSetting,
 } from '../../../domain/studio'
 import type { Player } from '../../../domain/types'
+import { useFailed } from '../../../parts/useFailed'
 import { IconButton } from '../../../ui/Button'
 import { Chips } from '../../../ui/Chips'
 import { cx } from '../../../ui/cx'
 import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { LowerThird } from '../../../ui/LowerThird'
-import { useNotice } from '../../../ui/notice'
 import { Frame, Picture } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
 import { useViewer } from '../../../viewer/context'
@@ -82,7 +82,7 @@ export function SetupScreen({ level }: { level: SetupLevel }) {
 
 function Setup({ video, level, tune, player }: { video: StudioVideo; level: SetupLevel; tune: boolean; player: Player }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
   const navigate = useNavigate()
   const viewer = useViewer()
@@ -97,7 +97,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
   const save = (next: VideoSettings, nextEvery = every) => {
     setSettings(next)
     setEvery(nextEvery)
-    adapter.studio.saveVideo(ref, next, nextEvery).catch(() => notice('That didn’t save. Try again.'))
+    adapter.studio.saveVideo(ref, next, nextEvery).catch(failed('That didn’t save. Try again.'))
   }
   const change = (group: SettingGroup, value: string) => save(withSetting(settings, group.key, value))
   const current = styleOf(settings)

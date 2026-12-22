@@ -15,9 +15,9 @@ import {
 } from '../../domain/team'
 import type { Picture } from '../../domain/types'
 import { Button, ButtonLink } from '../../ui/Button'
+import { useFailed } from '../../parts/useFailed'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useCopiedLinks, useTeamCandidates } from './hooks'
@@ -48,7 +48,7 @@ export default function TeamNewPage() {
 
 function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: (made: MadeTeam) => void }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
   const { session } = useSessionState()
   const nameId = useId()
@@ -93,7 +93,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
       })
       .then(onMade, (error: unknown) => {
         setAsking(false)
-        notice(error instanceof Error && error.message ? error.message : 'The team wasn’t made. Try again.')
+        failed('The team wasn’t made. Try again.')(error)
       })
   }
 

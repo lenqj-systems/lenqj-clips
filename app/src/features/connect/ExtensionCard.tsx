@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { ExtensionConnect, ProviderDefinition } from '../../config/providers'
 import { useAdapter } from '../../data/hooks'
 import type { ExtensionConnection } from '../../domain/connections'
+import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ConnectPage.module.css'
 import { StatusPill } from './parts/StatusPill'
@@ -19,7 +19,7 @@ interface ExtensionCardProps {
 /** A provider whose demos our browser extension sends (FACEIT). A phone cannot add one, so it says where to. */
 export function ExtensionCard({ provider, connect, connection }: ExtensionCardProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const phone = usePhone()
   const [busy, setBusy] = useState(false)
   const headingId = `connect-${provider.id}`
@@ -32,9 +32,9 @@ export function ExtensionCard({ provider, connect, connection }: ExtensionCardPr
     setBusy(true)
     adapter.connections.setExtension(provider.id, next).then(
       () => setBusy(false),
-      () => {
+      (error: unknown) => {
         setBusy(false)
-        notice('That didn’t work. Try again.')
+        failed('That didn’t work. Try again.')(error)
       },
     )
   }

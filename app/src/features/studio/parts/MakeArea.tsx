@@ -2,8 +2,8 @@ import { type ReactNode, useState } from 'react'
 import { useAdapter } from '../../../data/hooks'
 import { videosLeft } from '../../../domain/plan'
 import { type StudioVideo, type VideoSettings, sameSettings } from '../../../domain/studio'
+import { useFailed } from '../../../parts/useFailed'
 import { Button } from '../../../ui/Button'
-import { useNotice } from '../../../ui/notice'
 import { Progress } from '../../../ui/Progress'
 import { usePlan } from '../../premium/hooks'
 import { LimitPanel } from './LimitPanel'
@@ -33,7 +33,7 @@ interface MakeAreaProps {
 /** Make → making → Download, and the limit when the month's free videos are used up. */
 export function MakeArea({ video, settings = video.settings, makeLabel, againLabel, makingLabel, readyNote, blocked, beforeMake, extra }: MakeAreaProps) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const { data: plan } = usePlan()
   const [limit, setLimit] = useState<string>()
   const [made, setMade] = useState(false)
@@ -49,8 +49,8 @@ export function MakeArea({ video, settings = video.settings, makeLabel, againLab
       const result = await adapter.studio.makeVideo(video.ref)
       if (result.kind === 'limit') setLimit(result.nextFree)
       else setMade(true)
-    } catch {
-      notice('That didn’t start. Try again.')
+    } catch (error) {
+      failed('That didn’t start. Try again.')(error)
     } finally {
       setBusy(false)
     }

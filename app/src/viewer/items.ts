@@ -19,6 +19,7 @@ export function playItem(play: Play, match: PublicMatch | undefined, player: Pla
     key: `play:${play.id}`,
     title: play.title,
     picture: play.picture,
+    video: play.video,
     durationSec: play.durationSec,
     band: {
       name: player.name,
@@ -37,6 +38,7 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
     key: `montage:${montage.id}`,
     title: matchTitle(match),
     picture: montage.picture,
+    video: montage.video,
     durationSec: montage.durationSec,
     band: {
       name: player.name,
@@ -64,6 +66,7 @@ export function clipItem(clip: Clip, now = Date.now()): ViewerItem {
     key: `clip:${clip.id}`,
     title: clip.title,
     picture: clip.picture,
+    video: clip.video,
     durationSec: clip.durationSec,
     band: { name: clip.creator.name, avatar: clip.creator.avatar, meta: clipLine(clip) },
     line: `${clipLine(clip)} · ${ago(clip.postedAt, now)}`,

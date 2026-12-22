@@ -6,9 +6,9 @@ import { count, duration } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import type { Drafts } from '../../domain/studio'
 import type { Library, Play, Player } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips, type ChipOption } from '../../ui/Chips'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Keyline } from '../../ui/Keyline'
 import { Pill } from '../../ui/Pill'
@@ -50,7 +50,7 @@ export default function StudioMontagePage() {
 
 function Montage({ library, drafts, player }: { library: Library; drafts: Drafts; player: Player }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const viewer = useViewer()
   const phone = usePhone()
   const [kind, setKind] = useState(ALL)
@@ -74,7 +74,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
   const filtered = all.filter((play) => kind === ALL || play.kinds.includes(kind))
 
   const save = (playIds: readonly string[], nextMusic = music) =>
-    adapter.studio.setMix(playIds, nextMusic).catch(() => notice('That didn’t save. Try again.'))
+    adapter.studio.setMix(playIds, nextMusic).catch(failed('That didn’t save. Try again.'))
   const toggle = (id: string) => void save(picks.includes(id) ? picks.filter((p) => p !== id) : [...picks, id])
   const move = (index: number, step: number) => {
     const next = [...picks]

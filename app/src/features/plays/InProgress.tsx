@@ -3,10 +3,10 @@ import { useAdapter } from '../../data/hooks'
 import { clockTime, fileSize } from '../../domain/format'
 import { mapPicture, matchTitle, sourceName } from '../../domain/library'
 import type { Demo } from '../../domain/types'
+import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { useNotice } from '../../ui/notice'
 import { Frame, Picture } from '../../ui/Picture'
 import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
@@ -42,7 +42,7 @@ const ACTIONS: Readonly<Record<DemoAction, { label: string; accessible: (fileNam
 
 function DemoProgress({ demo }: { demo: Demo }) {
   const adapter = useAdapter()
-  const notice = useNotice()
+  const failed = useFailed()
   const { match } = demo
   const stage = demoStage(demo.status)
   const name = match ? matchTitle(match) : demo.fileName
@@ -89,7 +89,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
             key={action}
             size="sm"
             aria-label={ACTIONS[action].accessible(demo.fileName)}
-            onClick={() => act[action]().catch(() => notice('That didn’t work. Try again.'))}
+            onClick={() => act[action]().catch(failed('That didn’t work. Try again.'))}
           >
             {ACTIONS[action].label}
           </Button>
