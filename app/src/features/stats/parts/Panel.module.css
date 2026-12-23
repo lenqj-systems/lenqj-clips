@@ -25,7 +25,6 @@
 
 .sub b {
   color: var(--ink);
-  font-weight: var(--weight-strong);
 }
 
 @media (max-width: 720px) {

@@ -56,6 +56,11 @@ p {
   text-wrap: pretty;
 }
 
+b,
+strong {
+  font-weight: var(--weight-strong);
+}
+
 a {
   color: inherit;
   text-decoration: none;

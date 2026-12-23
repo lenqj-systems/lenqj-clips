@@ -62,7 +62,6 @@
 .halfHead strong {
   margin-left: 8px;
   color: var(--ink);
-  font-weight: var(--weight-strong);
 }
 
 .halfSide {

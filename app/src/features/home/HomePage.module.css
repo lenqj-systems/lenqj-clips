@@ -111,7 +111,6 @@ h1.title {
 
 .summary strong {
   color: var(--ink);
-  font-weight: var(--weight-strong);
 }
 
 .strip {
@@ -148,10 +147,6 @@ h1.title {
   font-size: var(--text-xs);
 }
 
-.stripLabel b {
-  font-weight: var(--weight-strong);
-}
-
 .stripLabel span {
   margin-left: 4px;
   color: var(--ink-muted);
@@ -176,6 +171,11 @@ h1.title {
 
   .pitch {
     gap: 16px;
+  }
+
+  /* The two lines run on, so the title breaks where it reads best. */
+  .line {
+    display: inline;
   }
 
   .lede {

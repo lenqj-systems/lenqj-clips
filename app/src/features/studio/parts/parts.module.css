@@ -96,7 +96,6 @@
 
 .limitText strong {
   color: var(--ink);
-  font-weight: var(--weight-strong);
 }
 
 .saved {
@@ -363,7 +362,6 @@
 .empty strong {
   color: var(--ink);
   font-size: var(--text-md);
-  font-weight: var(--weight-strong);
 }
 
 .textButton {

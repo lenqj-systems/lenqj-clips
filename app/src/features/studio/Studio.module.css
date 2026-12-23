@@ -364,7 +364,6 @@
 .halfHead strong {
   margin-left: 6px;
   color: var(--ink);
-  font-weight: var(--weight-strong);
 }
 
 .rounds {
