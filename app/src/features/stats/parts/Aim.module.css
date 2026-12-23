@@ -210,7 +210,6 @@
   color: var(--ink);
   font-size: var(--text-md);
   line-height: var(--lead-text);
-  text-wrap: pretty;
 }
 
 .fastest {

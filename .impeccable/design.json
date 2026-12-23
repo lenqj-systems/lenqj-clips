@@ -545,7 +545,7 @@
       },
       {
         "name": "The Balanced Lines Rule",
-        "body": "Titles balance their lines (text-wrap: balance) and paragraphs avoid a lone last word (text-wrap: pretty).",
+        "body": "Titles balance their lines (text-wrap: balance) and every other text avoids a lone last word (text-wrap: pretty, set once at the base).",
         "section": "typography"
       },
       {

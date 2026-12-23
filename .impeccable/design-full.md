@@ -313,7 +313,7 @@ Text drawn on the picture of a video (the game overlay in the preview, the intro
 
 **The Tabular Numbers Rule.** Every digit on the site is tabular, set once at the base: columns and timers never jitter, a score and a stat are written alike, and the 1 in a name ("sl1ce") never reads as an l. No component sets its own figures.
 
-**The Balanced Lines Rule.** Titles balance their lines (`text-wrap: balance`) and paragraphs avoid a lone last word (`text-wrap: pretty`).
+**The Balanced Lines Rule.** Titles balance their lines (`text-wrap: balance`) and every other text avoids a lone last word (`text-wrap: pretty`, set once at the base).
 
 **The Own Place Rule.** Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own, and position, room and weight tell them apart. The one that matters most comes first, in Soft Ink, and the rest follow in Muted Ink: side by side with 16px between them in a line, at the two ends under a card or in a row, in a cell each on the lower third. A number leads its unit ("**268K** followers", the figure in Bone Ink at 650). Say one or two, never what the picture, the heading or the page already says (under "3K with the AK-47" stands the round, not the weapon again; under "Ace on Nuke" no map); a narrow card has room for one. The cards of one row say the same things: when one clip has no known map, no card of that row shows a map. A comma belongs only inside a natural phrase ("FACEIT, 5 Dec"), and a screen reader hears one between facts. The browser tab is the one exception ("My plays – LENQJ").
 

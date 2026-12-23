@@ -130,7 +130,7 @@ The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves;
 
 - Words in the interface are short and plain, with no technical explanations. A headline, a label, a button and a sentence on its own end without a period.
 - Sizes, weights, line heights, spaces, corners, times and colours are read from `src/design/tokens.css`. When something falls between two steps, take the nearer one; add a step only for a whole kind of thing. `npm test` names the line that has a value of its own. What is drawn on the picture of a video is a share of its width instead (`cqw`).
-- Digits keep one width and bold text one weight across the site. Both are set once, in `src/design/global.css`, so there is no class to remember.
+- Digits keep one width, bold text one weight, and no text leaves one short word alone on its last line. All three are set once, in `src/design/global.css`, so there is no class to remember.
 - Facts are never joined with a dot or a bar. Hand them over as a list and show them with `<Facts>`, or give each its own place; the lint rule in `eslint.config.js` catches the rest.
 - Red (`variant="next"`) is only for the next step on a screen.
 - No page address or game name is typed into a screen; both come from the registries.

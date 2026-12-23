@@ -28,6 +28,8 @@ body {
   /* One shape for every digit: figures line up, and the 1 in a name does not read as an l. */
   font-variant-numeric: tabular-nums;
   line-height: var(--lead-text);
+  /* A text in two lines never leaves one short word alone on the last. */
+  text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -52,10 +54,6 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
 }
 
 b,

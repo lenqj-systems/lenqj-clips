@@ -33,7 +33,6 @@
   color: var(--ink-soft);
   font-size: var(--text-lg);
   line-height: var(--lead-text);
-  text-wrap: pretty;
 }
 
 .who {
