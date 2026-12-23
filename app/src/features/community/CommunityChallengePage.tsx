@@ -145,34 +145,34 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
   return (
     <div className={styles.page}>
       <div className={styles.head}>
-      <div className={cx(styles.panel, showPicks && styles.panelPicking)}>
-        <div className={styles.about}>
-          <h2 className={cx(styles.title, 't-display')}>{challenge.title}</h2>
-          <p className={styles.rule}>{challenge.rule}</p>
-          <Facts facts={[timeLeft(challenge.endsAt, now), count(challenge.entries, 'entry', 'entries')]} className={styles.standing} />
-          <div className={styles.action}>{action}</div>
+        <div className={cx(styles.panel, showPicks && styles.panelPicking)}>
+          <div className={styles.about}>
+            <h2 className={cx(styles.title, 't-display')}>{challenge.title}</h2>
+            <p className={styles.rule}>{challenge.rule}</p>
+            <Facts facts={[timeLeft(challenge.endsAt, now), count(challenge.entries, 'entry', 'entries')]} className={styles.standing} />
+            <div className={styles.action}>{action}</div>
+          </div>
+          {showPicks ? (
+            <div className={styles.side}>{picks}</div>
+          ) : (
+            lead &&
+            !phone && (
+              <FeatureCard
+                clip={lead}
+                facts={repFacts(lead)}
+                badge="No. 1 so far"
+                ratio="16 / 10"
+                band="md"
+                className={styles.side}
+                onOpen={() => open(entries, entries.indexOf(lead))}
+              />
+            )
+          )}
         </div>
-        {showPicks ? (
-          <div className={styles.side}>{picks}</div>
-        ) : (
-          lead &&
-          !phone && (
-            <FeatureCard
-              clip={lead}
-              facts={repFacts(lead)}
-              badge="No. 1 so far"
-              ratio="16 / 10"
-              band="md"
-              className={styles.side}
-              onOpen={() => open(entries, entries.indexOf(lead))}
-            />
-          )
-        )}
-      </div>
 
-      {phone && lead && (
-        <FeatureCard clip={lead} facts={repFacts(lead)} badge="No. 1 so far" onOpen={() => open(entries, entries.indexOf(lead))} />
-      )}
+        {phone && lead && (
+          <FeatureCard clip={lead} facts={repFacts(lead)} badge="No. 1 so far" onOpen={() => open(entries, entries.indexOf(lead))} />
+        )}
       </div>
 
       {phone && (
