@@ -42,7 +42,7 @@ export default function PlanPage() {
   const picture = backdrop(library.data)
   const card = free ? <FreePlanCard plan={data} /> : <PlanCard plan={data} phone={phone} />
   const Videos = free ? PremiumAdds : BrandSection
-  const videos = <Videos plan={data} player={session.player} picture={picture} phone={phone} />
+  const videos = <Videos plan={data} player={session.player} picture={picture} />
   const receipts = data.receipts.length > 0 && <Receipts plan={data} />
 
   return (
@@ -81,11 +81,10 @@ interface VideosProps {
   plan: Plan
   player: Player
   picture: PictureData | undefined
-  phone: boolean
 }
 
 /** On Free: a video as Premium would make it, on the player's own best play, and what else it adds. */
-function PremiumAdds({ plan, player, picture, phone }: VideosProps) {
+function PremiumAdds({ plan, player, picture }: VideosProps) {
   const lines = introLines(plan.brandText, plan.brand)
   return (
     <section aria-labelledby="adds-head" className={styles.brand}>
@@ -93,8 +92,8 @@ function PremiumAdds({ plan, player, picture, phone }: VideosProps) {
         With Premium
       </h2>
       <div className={styles.adds}>
-        <BrandVideo label={['A Premium video with your intro', player.name, ...lines].join(', ')} picture={picture} radius={phone ? 'var(--r-row)' : 'var(--r-frame)'}>
-          <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
+        <BrandVideo label={['A Premium video with your intro', player.name, ...lines].join(', ')} picture={picture} radius="var(--r-lg)">
+          <BrandCard name={player.name} avatar={player.avatar} lines={lines} />
         </BrandVideo>
         <Gains gains={plan.gains} wide />
       </div>
@@ -103,7 +102,7 @@ function PremiumAdds({ plan, player, picture, phone }: VideosProps) {
 }
 
 /** The intro or the outro, as the next videos will have it, with what each one shows. */
-function BrandSection({ plan, player, picture, phone }: VideosProps) {
+function BrandSection({ plan, player, picture }: VideosProps) {
   const adapter = useAdapter()
   const failed = useFailed()
   const [card, setCard] = useState<Card>('intro')
@@ -137,12 +136,11 @@ function BrandSection({ plan, player, picture, phone }: VideosProps) {
           ]}
         />
       </div>
-      <BrandVideo label={label} picture={picture} radius={phone ? 'var(--r-row)' : 'var(--r-frame)'}>
+      <BrandVideo label={label} picture={picture} radius="var(--r-lg)">
         {card === 'intro' ? (
-          <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
+          <BrandCard name={player.name} avatar={player.avatar} lines={lines} />
         ) : (
-          // The taller of the two: on a phone only its small size stays inside the picture.
-          <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'sm' : 'xl'} />
+          <OutroCard name={player.name} avatar={player.avatar} lines={lines} />
         )}
       </BrandVideo>
       <div className={styles.switches}>
@@ -222,7 +220,7 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
       )}
       {plan.ending ? (
         <div className={styles.confirm}>
-          <Button variant="next" size={phone ? 'md' : 'lg'} block onClick={() => end(false)}>
+          <Button variant="next" block onClick={() => end(false)}>
             Keep Premium
           </Button>
         </div>
@@ -288,7 +286,7 @@ function FreePlanCard({ plan }: { plan: Plan }) {
       <p className={cx(styles.planNext, 'num')}>New videos on {dayMonth(plan.nextVideos)}.</p>
       <Usage plan={plan} />
       <div className={styles.freeAction}>
-        <ButtonLink to={pathTo('premium') ?? '/'} variant="next" size="lg" block>
+        <ButtonLink to={pathTo('premium') ?? '/'} variant="next" block>
           Get Premium
         </ButtonLink>
         <p className={styles.cancelAnytime}>Cancel anytime.</p>

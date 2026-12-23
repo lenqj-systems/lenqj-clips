@@ -46,8 +46,8 @@
 
 .counter {
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .middle {
@@ -71,7 +71,7 @@
   width: var(--stage-w);
   max-height: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card);
 }
 
@@ -86,13 +86,13 @@
 }
 
 .facts {
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .actions {
   display: flex;
   flex: none;
-  gap: 10px;
+  gap: 8px;
 }
 
 .side {
@@ -103,7 +103,7 @@
   .layout {
     --stage-w: min(100cqw - 24px, (100dvh - 236px) * 9 / 16);
     gap: 12px;
-    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
   }
 
   .middle {
@@ -116,17 +116,17 @@
 
   .stage {
     aspect-ratio: 9 / 16;
-    border-radius: var(--r-frame);
+    border-radius: var(--r-lg);
   }
 
   .side {
     position: absolute;
     top: 50%;
-    right: calc((100% - var(--stage-w)) / 2 + 10px);
+    right: calc((100% - var(--stage-w)) / 2 + 12px);
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     translate: 0 -50%;
   }
 
@@ -138,14 +138,13 @@
   .info {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
   }
 
   .actions {
     --round: 48px;
     flex-wrap: wrap;
-    gap: 8px;
   }
 
   /* They share the row; a round one keeps its size. */

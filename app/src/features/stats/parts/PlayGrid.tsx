@@ -38,7 +38,7 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
   return (
     <Link to={to} className={styles.more}>
       {children}
-      <Icon name="arrow" size={16} />
+      <Icon name="arrow" size="sm" />
     </Link>
   )
 }

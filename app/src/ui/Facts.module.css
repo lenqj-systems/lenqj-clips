@@ -11,11 +11,11 @@
 /* On a card: under the picture's two corners. Too narrow for both, the second takes the next line. */
 .ends {
   justify-content: space-between;
-  gap: 1px 12px;
+  gap: 0 12px;
 }
 
 .apart {
-  gap: 2px 18px;
+  gap: 0 16px;
 }
 
 .fact {
@@ -29,5 +29,5 @@
 /* A number leads its unit. */
 .value {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }

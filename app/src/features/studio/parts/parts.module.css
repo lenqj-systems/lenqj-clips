@@ -5,8 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s5);
-  padding: 22px 22px 24px;
-  border-radius: var(--r-panel);
+  padding: 24px;
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -19,20 +19,20 @@
 }
 
 .panelTitle {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-title);
 }
 
 /* "‹ Styles" above a panel's title: the panel already has room above it. */
 .panelBack {
-  margin-top: -10px;
+  margin-top: -8px;
 }
 
 .intro {
   margin-bottom: 24px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 /* Free videos left: three segments, Bone Ink left, Hairline used. */
@@ -40,7 +40,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 14px;
+  gap: 0 16px;
   min-height: 44px;
 }
 
@@ -51,7 +51,7 @@
 
 .segment {
   width: 20px;
-  height: 6px;
+  height: 4px;
   border-radius: var(--r-pill);
   background: var(--hairline);
 }
@@ -62,7 +62,7 @@
 
 .counterText {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .premiumLink {
@@ -70,14 +70,14 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-left: 10px;
+  margin-left: 8px;
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .premiumLink:hover {
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 /* The limit moment. */
@@ -90,21 +90,21 @@
 .limitText {
   margin: 0 0 4px;
   color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: var(--lead-text);
 }
 
 .limitText strong {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .saved {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 14px 14px 16px;
-  border-radius: var(--r-row);
+  padding: 12px 16px;
+  border-radius: var(--r-md);
   background: var(--raised);
 }
 
@@ -114,14 +114,14 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .savedText span:last-child {
   color: var(--ink-muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-text);
 }
 
 /* Making a video. */
@@ -134,7 +134,7 @@
 .makeRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .makeRow > :first-child {
@@ -144,8 +144,8 @@
 .note {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 /* A two-way choice in one track: Monthly / Yearly, Intro / Outro. */
@@ -162,20 +162,20 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 16px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   transition:
     background-color var(--fast) var(--ease),
     color var(--fast) var(--ease);
 }
 
 .segmentedOption:hover {
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 .segmentedOption[aria-checked='true'] {
@@ -185,7 +185,7 @@
 
 .segmentedNote {
   color: var(--ink-muted);
-  font-weight: 500;
+  font-weight: var(--weight-text);
   white-space: nowrap;
 }
 
@@ -199,11 +199,11 @@
     flex-direction: column;
     justify-content: center;
     gap: 0;
-    line-height: 1.25;
+    line-height: var(--lead-label);
   }
 
   .segmentedNote {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }
 
@@ -217,7 +217,8 @@
 .bars {
   display: flex;
   align-items: center;
-  gap: 2px;
+  /* Closer on the narrowest screens, so the track ends before its length. */
+  gap: min(2px, 0.5%);
   height: 52px;
   position: relative;
 }
@@ -225,13 +226,13 @@
 .bar {
   flex: 1;
   min-width: 1px;
-  border-radius: 2px;
+  border-radius: var(--r-bar);
   background: var(--hairline);
 }
 
 .marks {
   position: relative;
-  height: 26px;
+  height: 28px;
 }
 
 .mark {
@@ -239,16 +240,16 @@
   top: 4px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
+  width: 24px;
+  height: 24px;
   padding: 0;
+  translate: -50% 0;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
   transition: background-color var(--fast) var(--ease);
 }
@@ -268,8 +269,8 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
+  translate: -50% 0;
+  border-radius: var(--r-bar);
   background: var(--red);
 }
 
@@ -288,7 +289,7 @@
   gap: 12px;
   min-height: 56px;
   padding: 6px 8px;
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
 }
 
 .rowText {
@@ -301,38 +302,38 @@
 
 /* A choice's name and what it does, as on a switch's row. */
 .optionTitle {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
 }
 
 .optionNote {
   color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 /* The title takes a second line before it loses a word. */
 .rowTitle {
   overflow-wrap: anywhere;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
   text-wrap: pretty;
 }
 
 .rowMeta {
   overflow: hidden;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* The same line with more than one thing to say. */
 .rowFacts {
-  gap: 1px 14px;
-  font-size: 12px;
+  gap: 0 16px;
+  font-size: var(--text-xs);
 }
 
 .thumb {
@@ -342,10 +343,10 @@
 
 .num {
   flex: none;
-  width: 22px;
+  width: 24px;
   color: var(--ink-muted);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
 }
 
@@ -356,13 +357,13 @@
   gap: 4px;
   padding: 6px 0 2px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .empty strong {
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .textButton {
@@ -374,8 +375,8 @@
   border: 0;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   transition: color var(--fast) var(--ease);
 }
 
@@ -384,15 +385,10 @@
 }
 
 .textButton:hover {
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 @media (max-width: 720px) {
-  /* The bars get closer, so the track ends before its length. */
-  .bars {
-    gap: 1px;
-  }
-
   /* One line: the words say it, so the segments give their room. */
   .counter {
     justify-content: space-between;
@@ -411,6 +407,6 @@
   }
 
   .panel {
-    padding: 18px 16px 20px;
+    padding: 20px 16px;
   }
 }

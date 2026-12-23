@@ -61,7 +61,7 @@ function Search({ value, onChange }: { value: string; onChange: (value: string) 
       <label htmlFor={id} className="visually-hidden">
         Search clips and players
       </label>
-      <Icon name="search" size={18} className={styles.searchIcon} />
+      <Icon name="search" className={styles.searchIcon} />
       <input
         id={id}
         className={cx(styles.input, value && styles.filled)}
@@ -78,7 +78,7 @@ function Search({ value, onChange }: { value: string; onChange: (value: string) 
           }
         }}
       />
-      {value && <IconButton icon="x" label="Clear the search" iconSize={16} className={styles.clear} onClick={() => onChange('')} />}
+      {value && <IconButton icon="x" label="Clear the search" size="sm" className={styles.clear} onClick={() => onChange('')} />}
     </div>
   )
 }

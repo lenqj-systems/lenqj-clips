@@ -25,7 +25,7 @@ export function PersonHeader({ person, wins = [], self = false, aside }: PersonH
   return (
     <div className={cx(styles.top, aside !== undefined && styles.withAside)}>
       <div className={styles.person}>
-        <Avatar name={person.name} picture={person.avatar} size={phone ? 92 : 152} radius={phone ? 20 : 30} className={styles.portrait} />
+        <Avatar name={person.name} picture={person.avatar} size={phone ? 96 : 152} radius="var(--r-xl)" className={styles.portrait} />
         <div className={styles.text}>
           <h1 className={styles.name}>{person.name}</h1>
           <Facts facts={[amount(person.followers, 'follower')]} className={styles.followers} />
@@ -36,7 +36,7 @@ export function PersonHeader({ person, wins = [], self = false, aside }: PersonH
               <ul className={styles.wins} aria-label="Won">
                 {wins.map((win) => (
                   <li key={win} className={styles.win}>
-                    <Icon name="check" size={14} stroke={2.2} />
+                    <Icon name="check" size="sm" />
                     {win}
                   </li>
                 ))}

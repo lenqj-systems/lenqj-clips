@@ -8,7 +8,7 @@
 .span {
   flex: none;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .tiles {
@@ -31,10 +31,10 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  padding: 26px;
-  border-radius: var(--r-panel);
+  padding: 24px;
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -54,8 +54,8 @@
   grid-template-columns: 136px minmax(0, 1fr) 56px 64px 64px;
   gap: 16px;
   align-items: center;
-  min-height: 63px;
-  padding: 10px 0;
+  min-height: 64px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--raised);
 }
 
@@ -65,7 +65,7 @@
   padding: 0;
   border-bottom: 0;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .mapText {
@@ -75,13 +75,13 @@
 }
 
 .rowLabel {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .rowSub {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .right {
@@ -90,17 +90,17 @@
 
 .strong,
 .table .strong {
-  font-weight: 750;
+  font-weight: var(--weight-strong);
 }
 
 .soft {
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: var(--weight-text);
 }
 
 .foot {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Rounds won: a group a question, a row an answer. */
@@ -113,8 +113,8 @@
 
 .groupLabel {
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .rateRow {
@@ -122,8 +122,8 @@
   grid-template-columns: 132px minmax(0, 1fr) 40px 76px;
   gap: 16px;
   align-items: center;
-  min-height: 42px;
-  padding: 9px 0;
+  min-height: 44px;
+  padding: 8px 0;
 }
 
 .rateRow + .rateRow {
@@ -131,7 +131,7 @@
 }
 
 .rate {
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-align: right;
   white-space: nowrap;
 }
@@ -145,10 +145,10 @@
 
 .table th,
 .table td {
-  height: 54px;
+  height: 56px;
   padding: 0 12px;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-text);
   text-align: right;
   white-space: nowrap;
 }
@@ -156,7 +156,7 @@
 .table thead th {
   height: 36px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .table th:first-child {
@@ -170,11 +170,11 @@
 }
 
 .you th:first-child {
-  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  border-radius: var(--r-md) 0 0 var(--r-md);
 }
 
 .you td:last-child {
-  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
 }
 
 .who {
@@ -184,8 +184,8 @@
 }
 
 .whoName {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 @media (max-width: 1100px) {
@@ -205,11 +205,7 @@
   .filters {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-  }
-
-  .span {
-    font-size: 13px;
+    gap: 8px;
   }
 
   .tiles {
@@ -231,22 +227,14 @@
     min-height: 60px;
   }
 
-  .rowLabel {
-    font-size: 15px;
-  }
-
   .rowSides {
     column-gap: 12px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 
   .rateRow {
     grid-template-columns: 104px minmax(0, 1fr) 36px 72px;
-    gap: 10px;
-  }
-
-  .rate {
-    font-size: 13px;
+    gap: 8px;
   }
 
   .players {
@@ -255,9 +243,8 @@
 
   .table th,
   .table td {
-    height: 46px;
-    padding: 0 8px;
-    font-size: 14px;
+    height: 48px;
+    font-size: var(--text-sm);
   }
 
   .table th:first-child {
@@ -265,6 +252,6 @@
   }
 
   .who {
-    gap: 10px;
+    gap: 8px;
   }
 }

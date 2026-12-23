@@ -21,7 +21,7 @@ export function BackLink({ to, label, replace = false, className }: BackLinkProp
   if (!to) return null
   return (
     <Link to={to} replace={replace} className={cx(styles.back, className)}>
-      <Icon name="back" size={16} />
+      <Icon name="back" size="sm" />
       {label}
     </Link>
   )

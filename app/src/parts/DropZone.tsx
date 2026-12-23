@@ -25,7 +25,7 @@ export function DropZone({ dragging, first }: DropZoneProps) {
   return (
     <div className={cx(styles.drop, isFirst && styles.first, dragging && styles.dragging)}>
       <span aria-hidden="true" className={styles.icon}>
-        <Icon name="upload" size={isFirst ? 24 : 20} />
+        <Icon name="upload" size={isFirst ? 'lg' : 'md'} />
       </span>
       <div className={styles.text}>
         {isFirst ? (

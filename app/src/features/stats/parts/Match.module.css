@@ -6,14 +6,14 @@
 .pips {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .pip {
   display: block;
-  width: 10px;
-  height: 6px;
-  border-radius: 2px;
+  width: 12px;
+  height: 4px;
+  border-radius: var(--r-bar);
   background: var(--hover);
 }
 
@@ -40,19 +40,19 @@
 /* How long the montage is, quieter than what the button does. */
 .length {
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: var(--weight-text);
 }
 
 .none {
   margin: 0;
   padding-top: var(--s10);
   color: var(--ink-muted);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 @media (max-width: 720px) {
   .rounds {
-    padding-top: 22px;
+    padding-top: 20px;
   }
 
   .pips {
@@ -61,8 +61,6 @@
 
   .pip {
     width: 8px;
-    height: 4px;
-    border-radius: 1px;
   }
 
   .boards {
@@ -70,10 +68,10 @@
   }
 
   .plays {
-    padding-top: 22px;
+    padding-top: 20px;
   }
 
   .none {
-    padding-top: 22px;
+    padding-top: 20px;
   }
 }

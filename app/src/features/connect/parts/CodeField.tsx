@@ -45,7 +45,7 @@ export function CodeField({ step, label, placeholder, value, onChange, problem, 
       <p id={messageId} className={styles.message}>
         {problem && (
           <>
-            <Icon name="warn" size={15} />
+            <Icon name="warn" size="sm" />
             {problem}
           </>
         )}

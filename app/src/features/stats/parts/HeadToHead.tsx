@@ -45,7 +45,7 @@ export function HeadToHead({ you, friend, measures }: HeadToHeadProps) {
         </tbody>
       </table>
       <p className={cx(styles.together, 'num')}>
-        <Icon name="people" size={18} />
+        <Icon name="people" />
         {friend.together > 0
           ? `Won ${friend.togetherWon} of ${count(friend.together, 'match', 'matches')} together`
           : 'Not played together yet'}

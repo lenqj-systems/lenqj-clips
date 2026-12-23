@@ -17,10 +17,10 @@
 }
 
 .score {
-  font-size: 26px;
+  font-size: var(--text-xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.022em;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
   line-height: 1;
 }
 
@@ -38,8 +38,8 @@
   height: 44px;
   padding: 0 0 0 4px;
   color: var(--ink-soft);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-text);
   text-align: right;
   white-space: nowrap;
 }
@@ -47,7 +47,7 @@
 .table thead th {
   height: 32px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .table th:first-child {
@@ -57,7 +57,7 @@
 
 .table tbody th {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .table th:last-child,
@@ -67,7 +67,7 @@
 
 .table td:last-child {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .table abbr {
@@ -119,6 +119,6 @@
   .table th,
   .table td {
     height: 40px;
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 }

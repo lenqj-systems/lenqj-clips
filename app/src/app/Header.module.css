@@ -18,35 +18,35 @@
   display: inline-flex;
   flex: none;
   padding: 6px 0;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 28px;
 }
 
 .link {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 44px;
   color: var(--ink-soft);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-text);
   white-space: nowrap;
   transition: color var(--fast) var(--ease);
 }
 
 .link:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: none;
 }
 
 .link[aria-current='page'] {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 /* The current page is underlined with the logo's J-hook. */
@@ -57,36 +57,36 @@
 .link[aria-current='page'] .label::after {
   content: '';
   position: absolute;
-  right: -7px;
+  right: -8px;
   bottom: -8px;
   left: -2px;
-  height: 11px;
+  height: 12px;
   border: 0 solid var(--red);
   border-width: 0 2px 2px 0;
-  border-bottom-right-radius: 7px;
+  border-bottom-right-radius: var(--r-sm);
 }
 
 .end {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
   margin-left: auto;
 }
 
 .sample {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 
 .signIn {
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .signIn:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: underline;
 }
 
@@ -98,7 +98,7 @@
   border-radius: 50%;
   background: transparent;
   transition:
-    transform 160ms var(--ease),
+    transform var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease);
 }
 
@@ -125,7 +125,7 @@
   border-radius: 0;
   background: none;
   opacity: 0;
-  animation: show 0s 0.4s forwards;
+  animation: show 0s var(--slow) forwards;
 }
 
 @keyframes show {
@@ -140,11 +140,11 @@
   }
 
   .nav {
-    gap: 18px;
+    gap: 16px;
   }
 
   .end {
-    gap: 14px;
+    gap: 16px;
   }
 }
 

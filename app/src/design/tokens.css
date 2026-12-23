@@ -1,4 +1,5 @@
-/* LENQJ design tokens, from DESIGN.md. Components read these; nothing hard-codes a colour. */
+/* LENQJ design tokens, from DESIGN.md. Components read these and set nothing of their own beside them:
+   scale.test.ts reads every stylesheet and names what is off the scale. */
 :root {
   /* Accent: red marks the next step, never what is selected. */
   --red: #b5121b;
@@ -18,9 +19,11 @@
   --tonal-dim: rgba(246, 245, 242, 0.05);
   --scrim: rgba(22, 21, 20, 0.8);
   --veil: rgba(14, 13, 12, 0.9);
+  --film: #000000; /* behind a video or a picture until it shows */
 
   /* Ink */
   --ink: #f6f5f2; /* Bone Ink: text, the keyline of your plays, every selected state */
+  --ink-hover: #ffffff; /* Bone Ink under a pointer */
   --ink-soft: #d2cfc9;
   --ink-muted: #a29f98;
 
@@ -34,19 +37,43 @@
   --wide: 108%;
   --word-gap: 0.06em; /* the typeface sets its words very close */
 
-  /* Shape */
-  --r-bar: 2px;
-  --r-xs: 6px;
-  --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 12px;
-  --r-row: 14px;
-  --r-frame: 16px;
-  --r-panel: 20px;
-  --r-sheet: 22px;
-  --r-pill: 999px;
+  /* Nine sizes, and nothing between two of them. */
+  --text-xs: 12px; /* facts under a small card, heads of tables, tags */
+  --text-sm: 14px; /* labels, chips, notes */
+  --text-md: 16px; /* rows, buttons, sentences */
+  --text-lg: 20px; /* heads of panels, a match in a list */
+  --text-xl: 24px;
+  --text-2xl: 30px;
+  --text-3xl: 36px;
+  --text-4xl: 48px;
+  --text-5xl: 58px;
+  /* Titles shrink with the page, from one step to another. */
+  --text-title: clamp(var(--text-xl), 1.2vw + 14px, var(--text-2xl)); /* a section's */
+  --text-video: clamp(var(--text-xl), 1.6vw + 14px, var(--text-3xl)); /* the video a page is about, a team in a match */
+  --text-headline: clamp(var(--text-3xl), 2.6vw + 12px, var(--text-4xl)); /* the page's */
+  --text-display: clamp(var(--text-3xl), 4.2vw + 8px, var(--text-5xl)); /* the homepage's, a player's name, a score */
 
-  /* Space */
+  --weight-text: 500;
+  --weight-strong: 650;
+  --weight-title: 780; /* with --wide; from 24px up with --track-title */
+  --track-title: -0.022em;
+
+  --lead-tight: 1.05; /* titles from 30px up */
+  --lead-title: 1.2; /* smaller titles */
+  --lead-label: 1.35; /* labels and short lines */
+  --lead-text: 1.5; /* sentences */
+
+  /* Shape: on the grid of the spaces, so a corner inside another is the outer one less the room between them. */
+  --r-bar: 2px; /* lines and bars */
+  --r-xs: 4px; /* the innermost */
+  --r-sm: 8px; /* small things: tags on a map, a menu's rows */
+  --r-md: 12px; /* rows, fields, thumbnails */
+  --r-lg: 16px; /* frames of videos and cards */
+  --r-xl: 20px; /* panels and sheets */
+  --r-pill: 999px;
+  --keyline: 4px; /* the off-white line around what is the player's own */
+
+  /* Space: steps of 4px; 2px and 6px only inside a small control */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -67,7 +94,7 @@
   --page-max: 1440px;
   --page-end: 104px; /* space between a page and the footer */
   --row-bleed: 12px; /* a row's content keeps to the page's edge; its tint runs this far past it */
-  --ring-room: 6px; /* what a focus ring needs around it: a row that scrolls sideways keeps this much above and below */
+  --ring-room: 4px; /* what a focus ring needs around it: a row that scrolls sideways keeps this much above and below */
 
   /* Depth: only cards and menus cast a shadow */
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 18px 36px -14px rgb(0 0 0 / 0.75);
@@ -75,7 +102,9 @@
 
   /* Motion */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 180ms;
+  --fast: 160ms; /* what answers a pointer or a finger */
+  --open: 240ms; /* what opens: menus, tips, short messages */
+  --slow: 480ms; /* what travels: a card that lifts, a sheet, a bar */
 }
 
 @media (max-width: 720px) {

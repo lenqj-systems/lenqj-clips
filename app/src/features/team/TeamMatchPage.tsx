@@ -166,7 +166,7 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
             </>
           )}
         </h1>
-        <ResultPill win={isWin(match.score)} className={styles.result} />
+        <ResultPill large win={isWin(match.score)} />
       </div>
       <Facts facts={facts} className={styles.facts} />
     </header>
@@ -284,7 +284,7 @@ function MontagePanel({ team, match, plays, you }: { team: Team; match: TeamMatc
         <p className="soft">
           {count(plays.length, 'play')} from {count(players.length, 'player')}.
         </p>
-        <Button variant="next" size="lg" onClick={make} disabled={asking} className={styles.make}>
+        <Button variant="next" onClick={make} disabled={asking} className={styles.make}>
           Make the montage
         </Button>
       </div>

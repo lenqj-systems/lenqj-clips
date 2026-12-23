@@ -45,22 +45,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: 16px;
   margin-top: 16px;
 }
 
 .name {
-  font-size: 60px;
+  font-size: var(--text-display);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.03em;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
   line-height: 1;
   overflow-wrap: anywhere;
 }
 
 .followers {
-  margin-top: 10px;
-  font-size: 16px;
+  margin-top: 8px;
+  font-size: var(--text-md);
 }
 
 .wins {
@@ -75,14 +75,14 @@
 .win {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 32px;
-  padding: 0 13px 0 11px;
+  padding: 0 12px 0 12px;
   border-radius: var(--r-pill);
   background: var(--tonal);
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
 
@@ -113,21 +113,15 @@
 
   .more {
     align-items: stretch;
-    gap: 16px;
-    margin-top: 18px;
   }
 
   .wins {
     align-self: flex-start;
   }
 
-  .name {
-    font-size: 40px;
-  }
-
   .followers {
     margin-top: 6px;
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 
   .follow {

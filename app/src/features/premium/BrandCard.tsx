@@ -1,25 +1,19 @@
 import type { Player } from '../../domain/types'
-import { cx } from '../../ui/cx'
 import { Avatar } from '../../ui/Picture'
 import styles from './Premium.module.css'
-
-export type BrandSize = 'sm' | 'lg' | 'xl'
 
 interface BrandCardProps {
   name: string
   avatar?: Player['avatar']
   lines: readonly string[]
-  size?: BrandSize
 }
 
-const SIZE_CLASS: Record<BrandSize, string | undefined> = { sm: styles.small, lg: undefined, xl: styles.xl }
-
 /** The card a Premium video opens with: the player's name and a line under it. */
-export function BrandCard({ name, avatar, lines, size = 'lg' }: BrandCardProps) {
+export function BrandCard({ name, avatar, lines }: BrandCardProps) {
   return (
-    <span className={cx(styles.brandCard, SIZE_CLASS[size])}>
+    <span className={styles.brandCard}>
       <span className={styles.introCard}>
-        <Avatar name={name} picture={avatar} size={{ sm: 34, lg: 52, xl: 78 }[size]} radius="var(--r-md)" />
+        <Avatar name={name} picture={avatar} size="11cqw" radius="2cqw" />
         <span className={styles.introText}>
           <span className={styles.introName}>{name}</span>
           {lines.length > 0 && (
@@ -36,11 +30,11 @@ export function BrandCard({ name, avatar, lines, size = 'lg' }: BrandCardProps) 
 }
 
 /** The card a Premium video closes with: the player, their page and the match's score. */
-export function OutroCard({ name, avatar, lines, size = 'lg' }: BrandCardProps) {
+export function OutroCard({ name, avatar, lines }: BrandCardProps) {
   return (
-    <span className={cx(styles.brandCard, SIZE_CLASS[size])}>
+    <span className={styles.brandCard}>
       <span className={styles.outroCard}>
-        <Avatar name={name} picture={avatar} size={{ sm: 30, lg: 56, xl: 72 }[size]} />
+        <Avatar name={name} picture={avatar} size="10cqw" />
         <span className={styles.outroName}>{name}</span>
         {lines.map((line, i) => (
           <span key={i} className={i === 0 ? styles.outroLine : styles.outroLineSoft}>

@@ -1,5 +1,5 @@
 /**
- * The interface's icons: one 20-unit grid, one 1.8 stroke, round caps. Drawn for LENQJ;
+ * The interface's icons: one 20-unit grid, one line, round caps. Drawn for LENQJ;
  * add one here and it is available to every <Icon>.
  */
 export const ICONS = {

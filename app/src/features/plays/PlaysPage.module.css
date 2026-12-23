@@ -4,12 +4,12 @@
   gap: 8px;
   min-height: 44px;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 a.linked:hover {
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 /* Every row and what opens under it keep to one inset, so pictures and words stand on the same two lines all the way down. */
@@ -31,7 +31,7 @@ a.linked:hover {
 /* What happens next, beside the heading. */
 .aside {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* In progress: the rows share their columns, so every line starts at the same place whatever its buttons. */
@@ -51,7 +51,7 @@ a.linked:hover {
   align-items: center;
   min-height: 76px;
   padding: 12px var(--inset);
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
@@ -73,15 +73,15 @@ a.linked:hover {
 
 .rowName {
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .rowMeta {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .rowStatus {
@@ -99,8 +99,8 @@ a.linked:hover {
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.35;
+  font-size: var(--text-sm);
+  line-height: var(--lead-label);
 }
 
 .rowLine svg {
@@ -128,12 +128,12 @@ a.linked:hover {
 }
 
 .demo {
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
 .demoOpen {
-  border-radius: var(--r-panel);
+  border-radius: var(--r-xl);
 }
 
 .demoHeading {
@@ -163,27 +163,27 @@ a.linked:hover {
 .demoText {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .demoTitle {
-  font-size: 24px;
+  font-size: var(--text-xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-title);
 }
 
 .demoMeta {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* When it was played and what came out of it: a column each, so the list reads down as well as across. */
 .demoCell {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .chevron {
@@ -191,7 +191,7 @@ a.linked:hover {
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-right: -7px; /* the arrow, not its room, ends at the inset */
+  margin-right: -8px; /* the arrow, not its room, ends at the inset */
   border-radius: 50%;
   color: var(--ink-soft);
   transition:
@@ -224,16 +224,16 @@ a.linked:hover {
 .side {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .montage {
   display: block;
   padding: 0;
   border: 0;
-  border-radius: var(--r-frame);
+  border-radius: var(--r-lg);
   background: transparent;
-  transition: transform 0.45s var(--ease);
+  transition: transform var(--slow) var(--ease);
 }
 
 .montage:hover,
@@ -251,7 +251,7 @@ a.linked:hover {
 .montagePlay {
   position: absolute;
   bottom: 20px;
-  left: 18px;
+  left: 16px;
   display: grid;
   place-items: center;
   width: 48px;
@@ -293,13 +293,13 @@ a.linked:hover {
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .private {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .stats {
@@ -319,15 +319,15 @@ a.linked:hover {
 
 .stat dt {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .stat dd {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
 }
 
 /* All plays */
@@ -389,7 +389,7 @@ a.linked:hover {
   }
 
   .rowStatus {
-    flex: 1 1 190px;
+    flex: 1 1 192px;
   }
 
   .rowAction {
@@ -403,11 +403,10 @@ a.linked:hover {
   .demoButton {
     grid-template-columns: 88px minmax(0, 1fr) 32px;
     gap: 12px;
-    padding-block: 10px;
   }
 
   .demoTitle {
-    font-size: 20px;
+    font-size: var(--text-lg);
   }
 
   .demoBody {
@@ -434,7 +433,7 @@ a.linked:hover {
   }
 
   .stat dd {
-    font-size: 19px;
+    font-size: var(--text-lg);
     white-space: nowrap;
   }
 }

@@ -10,7 +10,7 @@
 .who {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .layout {
@@ -21,7 +21,7 @@
 }
 
 .ranking {
-  --pad: 10px;
+  --pad: 8px;
 }
 
 .list {
@@ -37,12 +37,12 @@
   display: grid;
   grid-template-columns: 28px 44px minmax(0, 1.1fr) minmax(0, 1fr) 76px;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
   min-height: 64px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 0;
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -50,7 +50,7 @@
 
 button.row {
   cursor: pointer;
-  transition: background var(--fast) var(--ease);
+  transition: background-color var(--fast) var(--ease);
 }
 
 button.row:hover {
@@ -64,7 +64,7 @@ button.row[aria-pressed='true'] {
 
 .place {
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-align: center;
 }
 
@@ -73,13 +73,13 @@ button.row[aria-pressed='true'] {
 .versusHead .avatar {
   background: var(--hover);
   color: var(--ink-soft);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .who2 {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -88,8 +88,8 @@ button.row[aria-pressed='true'] {
   align-items: center;
   gap: var(--s2);
   min-width: 0;
-  font-size: 16px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .nameText {
@@ -100,7 +100,7 @@ button.row[aria-pressed='true'] {
 
 .matches {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
@@ -123,16 +123,12 @@ button.row[aria-pressed='true'] {
 }
 
 .value {
-  font-size: 16px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
   text-align: right;
 }
 
 /* You vs a friend */
-.versus {
-  --pad: 22px 24px;
-}
-
 .versusHead {
   display: flex;
   align-items: center;
@@ -141,43 +137,43 @@ button.row[aria-pressed='true'] {
 
 .versusHead h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
 }
 
 .table {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 16px;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
 .table col.figureCol {
-  width: 94px;
+  width: 96px;
 }
 
 .table th,
 .table td {
   padding: 12px 0;
   border-top: 1px solid var(--raised);
-  font-weight: 500;
+  font-weight: var(--weight-text);
   vertical-align: baseline;
 }
 
 .table tr > * + * {
-  padding-left: 10px;
+  padding-left: 8px;
 }
 
 .table thead tr > * {
   padding-top: 0;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   border-top: 0;
 }
 
 .table thead th {
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--text-xs);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,45 +181,45 @@ button.row[aria-pressed='true'] {
 
 .table tbody th {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--text-md);
   text-align: left;
 }
 
 .table td {
   color: var(--ink-muted);
-  font-size: 16px;
+  font-size: var(--text-md);
   text-align: right;
 }
 
 .table td.better {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .together {
   display: flex;
   align-items: center;
   gap: var(--s2);
-  margin: 18px 0 0;
+  margin: 16px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--raised);
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .note {
   margin: 12px 0 0;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .done {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 /* In the sheet the lines sit on the sheet's surface. */
 .inSheet .table {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .inSheet .table col.figureCol {
@@ -251,8 +247,7 @@ button.row[aria-pressed='true'] {
   /* Names before bars: the numbers are there anyway. */
   .row {
     grid-template-columns: 20px 44px minmax(0, 1fr) auto;
-    gap: 12px;
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 
   .row > .track {
@@ -267,7 +262,6 @@ button.row[aria-pressed='true'] {
 
   .who {
     margin-top: 12px;
-    font-size: 13px;
   }
 
   .layout {
@@ -276,14 +270,12 @@ button.row[aria-pressed='true'] {
   }
 
   .ranking {
-    --pad-phone: 6px;
+    --pad-phone: 4px;
   }
 
   .row {
-    grid-template-columns: 18px 36px minmax(0, 1fr) auto;
-    gap: 12px;
-    min-height: 62px;
-    padding: 8px 10px;
+    grid-template-columns: 20px 36px minmax(0, 1fr) auto;
+    padding: 8px 12px;
   }
 
   button.row[aria-pressed='true'] {
@@ -291,16 +283,8 @@ button.row[aria-pressed='true'] {
     box-shadow: none;
   }
 
-  .place {
-    font-size: 13px;
-  }
-
   .who2 {
-    gap: 7px;
-  }
-
-  .name {
-    font-size: 15px;
+    gap: 8px;
   }
 
   .track {
@@ -311,11 +295,11 @@ button.row[aria-pressed='true'] {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 3px;
+    gap: 4px;
     min-width: 64px;
   }
 
   .matches {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }

@@ -14,7 +14,7 @@ export function Gains({ gains, wide = false }: GainsProps) {
     <ul className={cx(styles.gains, wide && styles.gainsWide)}>
       {gains.map((gain) => (
         <li key={gain}>
-          <Icon name="check" size={17} stroke={2.4} />
+          <Icon name="check" />
           {gain}
         </li>
       ))}

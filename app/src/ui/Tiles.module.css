@@ -22,9 +22,9 @@
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
-  row-gap: 6px;
+  row-gap: 8px;
   min-width: 0;
-  padding: 0 var(--s6);
+  padding: 0 24px;
   border-left: 1px solid var(--raised);
 }
 
@@ -35,27 +35,23 @@
 
 .label {
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .data {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
 }
 
 .value {
-  font-size: 44px;
+  font-size: var(--text-3xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.022em;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
   line-height: 1;
   white-space: nowrap;
-}
-
-.framed .value {
-  font-size: 40px;
 }
 
 .change {
@@ -64,30 +60,25 @@
   gap: 4px;
   min-height: 20px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
 .sub {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .caption {
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Less room, the same row: numbers that stay on one line. */
 @media (max-width: 1240px) {
   .tile {
-    padding-inline: 14px;
-  }
-
-  .value,
-  .framed .value {
-    font-size: 36px;
+    padding-inline: 16px;
   }
 }
 
@@ -96,9 +87,8 @@
     padding-inline: 12px;
   }
 
-  .value,
-  .framed .value {
-    font-size: 26px;
+  .value {
+    font-size: var(--text-xl);
   }
 }
 
@@ -119,8 +109,8 @@
 
   .tile {
     grid-column: span var(--span);
-    row-gap: 5px;
-    padding: 14px 0 14px 12px;
+    row-gap: 4px;
+    padding: 16px 0 16px 12px;
     border-top: 1px solid var(--raised);
   }
 
@@ -135,36 +125,18 @@
     border-top: 0;
   }
 
-  .label {
-    font-size: 13px;
-  }
-
   .data {
     gap: 4px;
   }
 
-  .value {
-    font-size: 28px;
-  }
-
-  .framed .value {
-    font-size: 26px;
-  }
-
-  .change {
-    gap: 3px;
-    min-height: 18px;
-    font-size: 12px;
-  }
-
-  .sub {
-    font-size: 12px;
+  .change,
+  .sub,
+  .caption {
+    font-size: var(--text-xs);
   }
 
   .caption {
     margin: 0;
-    padding: 0 0 14px;
-    font-size: 12px;
-    line-height: 1.45;
+    padding: 0 0 16px;
   }
 }

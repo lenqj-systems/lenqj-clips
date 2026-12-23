@@ -119,7 +119,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
       <div className={styles.entered}>
         <p className={styles.status} role="status">
           <span className={styles.statusIcon} aria-hidden="true">
-            <Icon name="check" size={14} />
+            <Icon name="check" size="sm" />
           </span>
           <span>
             You’re in with <span className={styles.play}>{enteredPlay.title}</span>.

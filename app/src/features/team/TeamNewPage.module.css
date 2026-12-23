@@ -21,7 +21,7 @@
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .title {
@@ -30,14 +30,14 @@
 
 .lead {
   color: var(--ink-soft);
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: var(--lead-text);
   text-wrap: pretty;
 }
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-columns: minmax(0, 1fr) 152px;
   gap: 16px;
 }
 
@@ -50,8 +50,8 @@
 
 .label {
   padding: 0;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 /* Same as every field: ground fill, 1.5px hairline, 12px corners. */
@@ -60,10 +60,10 @@
   height: 52px;
   padding: 0 16px;
   border: 1.5px solid var(--hairline);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--ground);
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--text-md);
   transition: border-color var(--fast) var(--ease);
 }
 
@@ -82,7 +82,7 @@
 
 .tagInput {
   font-stretch: var(--wide);
-  font-weight: 750;
+  font-weight: var(--weight-strong);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -99,17 +99,17 @@
 }
 
 .players > legend {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .player {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-height: 64px;
   margin-inline: calc(var(--row-bleed) * -1);
   padding: 6px var(--row-bleed);
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--fast) var(--ease);
@@ -128,21 +128,21 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .playerName {
   overflow: hidden;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sub {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .check {
@@ -173,7 +173,7 @@
 
 .hint {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 /* The preview */
@@ -183,7 +183,7 @@
   gap: 24px;
   min-width: 0;
   padding: 28px;
-  border-radius: var(--r-panel);
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -199,7 +199,7 @@
   width: 88px;
   height: 88px;
   border: 2px dashed var(--outline);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
 }
 
 .previewName {
@@ -214,11 +214,11 @@
   display: -webkit-box;
   padding-bottom: 0.08em;
   overflow: hidden;
-  font-size: 40px;
+  font-size: var(--text-3xl);
   font-stretch: var(--wide);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-title);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -229,7 +229,7 @@
 }
 
 .previewSub {
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .window {
@@ -242,8 +242,8 @@
 
 .windowTitle {
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .windowStats {
@@ -267,15 +267,15 @@
 
 .stat dt {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .stat dd {
   margin: 0;
-  font-size: 38px;
+  font-size: var(--text-3xl);
   font-stretch: var(--wide);
-  font-weight: 800;
-  line-height: 1.1;
+  font-weight: var(--weight-title);
+  line-height: var(--lead-title);
 }
 
 /* Made: the invites */
@@ -310,7 +310,7 @@
 .invite {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-height: 64px;
 }
 
@@ -321,10 +321,10 @@
 .sent {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .open {
@@ -333,26 +333,26 @@
 
 /* In one line under the heading, where there is no room beside the form. */
 .compact {
-  padding: 14px;
-  border-radius: var(--r-lg);
+  padding: 16px;
+  border-radius: var(--r-md);
 }
 
 .compact .previewTop {
-  gap: 14px;
+  gap: 16px;
 }
 
 .compact .crestEmpty {
   width: 60px;
   height: 60px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 
 .compact .teamName {
-  font-size: 24px;
+  font-size: var(--text-xl);
 }
 
 .compact .previewSub {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 1100px) {
@@ -381,11 +381,7 @@
   }
 
   .intro {
-    gap: 10px;
-  }
-
-  .lead {
-    font-size: 15px;
+    gap: 8px;
   }
 
   .fields {
@@ -393,16 +389,8 @@
     gap: 12px;
   }
 
-  .input {
-    height: 50px;
-  }
-
   .player {
     min-height: 60px;
-  }
-
-  .playerName {
-    font-size: 16px;
   }
 
   .hint {
@@ -415,6 +403,6 @@
   }
 
   .madeHead {
-    gap: 14px;
+    gap: 12px;
   }
 }

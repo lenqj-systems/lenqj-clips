@@ -109,15 +109,15 @@ function Linked({ linked }: { linked: readonly ProviderId[] }) {
   if (connect) {
     return (
       <Link to={connect} className={styles.linked}>
-        <Icon name="link" size={16} />
+        <Icon name="link" size="sm" />
         {text}
-        <Icon name="arrow" size={14} />
+        <Icon name="arrow" size="sm" />
       </Link>
     )
   }
   return (
     <p className={styles.linked}>
-      <Icon name="link" size={16} />
+      <Icon name="link" size="sm" />
       {text}
     </p>
   )

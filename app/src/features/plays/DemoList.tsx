@@ -99,7 +99,7 @@ function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProp
             </>
           )}
           <span aria-hidden="true" className={styles.chevron}>
-            <Icon name={open ? 'up' : 'down'} size={18} />
+            <Icon name={open ? 'up' : 'down'} />
           </span>
         </button>
       </h2>

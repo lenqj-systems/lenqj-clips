@@ -16,13 +16,13 @@
 .title {
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .count {
   color: var(--ink-muted);
-  font-size: 0.8em;
-  font-weight: 600;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-text);
   letter-spacing: 0;
 }
 

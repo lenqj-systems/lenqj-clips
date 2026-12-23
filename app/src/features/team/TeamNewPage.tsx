@@ -94,7 +94,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   }
 
   const button = (
-    <Button type="submit" variant="next" size="lg" block={phone} disabled={Boolean(hint) || asking} aria-describedby={hintId}>
+    <Button type="submit" variant="next" block={phone} disabled={Boolean(hint) || asking} aria-describedby={hintId}>
       Make the team
     </Button>
   )
@@ -164,7 +164,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
                 <span className={cx(styles.sub, 'num')}>{count(candidate.together, 'match', 'matches')} with you</span>
               </span>
               <span aria-hidden="true" className={styles.check}>
-                <Icon name="check" size={15} stroke={2.4} />
+                <Icon name="check" size="sm" />
               </span>
             </label>
           ))}
@@ -273,7 +273,7 @@ function Made({ made }: { made: MadeTeam }) {
                 <span className={styles.playerName}>{invite.name}</span>
                 {invite.sent || !path ? (
                   <span className={styles.sent}>
-                    <Icon name="check" size={16} stroke={2.2} />
+                    <Icon name="check" size="sm" />
                     Invite sent
                   </span>
                 ) : (
@@ -284,7 +284,7 @@ function Made({ made }: { made: MadeTeam }) {
           })}
         </ul>
 
-        <ButtonLink to={pathTo('team') ?? '/'} variant="next" size="lg" block={phone} className={styles.open}>
+        <ButtonLink to={pathTo('team') ?? '/'} variant="next" block={phone} className={styles.open}>
           Open the team page
         </ButtonLink>
       </div>

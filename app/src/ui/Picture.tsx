@@ -14,7 +14,7 @@ interface FrameProps {
 }
 
 /** A rounded box of a fixed shape that clips what is in it: a picture and the marks on it. */
-export function Frame({ ratio, radius = 'var(--frame-radius, var(--r-lg))', className, style, children }: FrameProps) {
+export function Frame({ ratio, radius = 'var(--frame-radius, var(--r-md))', className, style, children }: FrameProps) {
   return (
     <span className={cx(styles.frame, className)} style={{ aspectRatio: ratio, borderRadius: radius, ...style }}>
       {children}
@@ -51,7 +51,8 @@ export function Picture({ picture, alt, eager = false, className }: PictureProps
 interface AvatarProps {
   name: string
   picture?: PictureData | undefined
-  size?: number
+  /** In px, or a length: "11cqw" for one drawn in a picture. */
+  size?: number | string
   radius?: number | string
   className?: string
 }
@@ -62,7 +63,7 @@ export function Avatar({ name, picture, size = 32, radius = '50%', className }: 
     <span
       aria-hidden="true"
       className={cx(styles.avatar, className)}
-      style={{ width: size, height: size, borderRadius: radius, fontSize: Math.round(size * 0.44) }}
+      style={{ width: size, height: size, borderRadius: radius, fontSize: typeof size === 'number' ? Math.round(size * 0.44) : `calc(${size} * 0.44)` }}
     >
       {picture ? <Picture picture={{ ...picture, focus: picture.focus ?? '50% 22%' }} alt="" /> : name.slice(0, 1).toUpperCase()}
     </span>

@@ -9,9 +9,11 @@
   position: absolute;
   padding: 0;
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   background: var(--raised);
-  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  transition:
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
 }
 
 .compact .zone {
@@ -42,10 +44,10 @@ button.zone:hover {
 /* A marker is centred on its point; the area that draws it sets its colour and size. */
 .marker {
   position: absolute;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+  width: 8px;
+  height: 8px;
   padding: 0;
+  translate: -50% -50%;
   border: 0;
   border-radius: 50%;
   background: var(--ink);
@@ -61,7 +63,7 @@ button.marker {
 button.marker::after {
   content: '';
   position: absolute;
-  inset: -10px;
+  inset: -12px;
   border-radius: 50%;
 }
 
@@ -69,9 +71,9 @@ button.marker::after {
 .nameOn {
   position: absolute;
   color: var(--ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 17px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-text);
+  line-height: 16px;
   white-space: nowrap;
 }
 
@@ -80,7 +82,7 @@ button.marker::after {
   display: flex;
   flex-wrap: wrap;
   height: 24px;
-  padding: 7px 5px 0 8px;
+  padding: 8px 4px 0 8px;
   overflow: hidden;
 }
 
@@ -92,13 +94,13 @@ button.marker::after {
 /* The picked area is always named: a longer name lies over its edge, on the area's own tone. */
 .nameOn {
   margin: 4px 0 0 4px;
-  padding: 3px 6px 3px 4px;
+  padding: 4px 8px 4px 4px;
   border-radius: var(--r-xs);
   background: var(--hover);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .compact .nameOn {
-  padding: 2px 7px;
+  padding: 2px 8px;
 }

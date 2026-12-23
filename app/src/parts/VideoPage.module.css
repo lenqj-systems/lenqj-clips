@@ -24,29 +24,29 @@
 
 .stage {
   aspect-ratio: 16 / 9;
-  border-radius: var(--r-frame);
+  border-radius: var(--r-lg);
 }
 
 /* Inside the keyline of the player's own. */
 .framed {
-  border-radius: 11px;
+  border-radius: calc(var(--r-lg) - var(--keyline));
 }
 
 .head {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 28px 0 18px;
+  padding: 28px 0 16px;
   border-bottom: 1px solid var(--raised);
 }
 
 .title {
-  font-size: clamp(28px, 1.6vw + 14px, 38px);
+  font-size: var(--text-video);
   text-wrap: balance;
 }
 
 .facts {
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 /* Who made it and what you can do with it. */
@@ -56,20 +56,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  padding: 18px 0 32px;
+  padding: 16px 0 32px;
 }
 
 .creator {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
 .creatorLink {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   margin-right: 6px;
 }
@@ -83,8 +83,8 @@
 
 .creatorName {
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 a.creatorLink:hover {
@@ -100,7 +100,7 @@ a.creatorLink:hover .creatorName {
 
 .followers {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .actions {
@@ -114,7 +114,7 @@ a.creatorLink:hover .creatorName {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 18px;
+  gap: 16px;
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
@@ -132,13 +132,13 @@ a.creatorLink:hover .creatorName {
 }
 
 .asideTitle {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .more {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -147,18 +147,18 @@ a.creatorLink:hover .creatorName {
 .invite {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 26px 24px 24px;
-  border-radius: var(--r-panel);
+  gap: 20px;
+  padding: 24px;
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
 .inviteTitle {
-  font-size: 30px;
+  font-size: var(--text-title);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.022em;
-  line-height: 1.05;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-tight);
   text-wrap: balance;
 }
 
@@ -236,10 +236,5 @@ a.creatorLink:hover .creatorName {
   .invite {
     flex-direction: column;
     align-items: stretch;
-    padding: 26px 24px 24px;
-  }
-
-  .inviteTitle {
-    font-size: 26px;
   }
 }

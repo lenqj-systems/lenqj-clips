@@ -1,45 +1,74 @@
 /* The broadcast replay band: red name band, off-white plate, a charcoal cell for each fact, the red J-hook around them. */
 .lt {
+  --room: 12px; /* between the band and the hook around it */
+  --name: var(--text-md);
+  --title: var(--text-2xl);
+  --fact: var(--text-sm);
+  --plate-space: 8px 24px 8px 16px;
+  --fact-space: 8px 16px;
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   width: fit-content;
   max-width: 78%;
-  padding: 0 12px 12px 0;
+  padding: 0 var(--room) var(--room) 0;
   text-align: left;
+}
+
+/* Smaller: in small frames, and everywhere on a phone. */
+.md {
+  --room: 8px;
+  --name: var(--text-sm);
+  --title: var(--text-lg);
+  --fact: var(--text-xs);
+  --plate-space: 8px 16px 8px 12px;
+  --fact-space: 8px 12px;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .lt {
+    --room: 8px;
+    --name: var(--text-sm);
+    --title: var(--text-lg);
+    --fact: var(--text-xs);
+    --plate-space: 8px 16px 8px 12px;
+    --fact-space: 8px 12px;
+    max-width: 100%;
+  }
 }
 
 .name {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 14px 5px 5px;
+  gap: 8px;
+  padding: 4px 16px 4px 4px;
   border-radius: var(--r-sm) var(--r-sm) 0 0;
   background: var(--red);
   color: var(--on-red);
 }
 
 .nameText {
-  font-size: 17px;
-  font-weight: 750;
+  font-size: var(--name);
+  font-weight: var(--weight-title);
   line-height: 1;
 }
 
 .plate {
   align-self: stretch;
-  padding: 7px 22px 9px 14px;
+  padding: var(--plate-space);
   border-radius: 0 var(--r-sm) 0 0;
   background: var(--ink);
   color: var(--ground);
 }
 
 .title {
-  font-size: 30px;
+  font-size: var(--title);
   font-stretch: var(--wide);
-  font-weight: 780;
-  line-height: 1.05;
-  letter-spacing: -0.022em;
+  font-weight: var(--weight-title);
+  line-height: var(--lead-tight);
+  letter-spacing: var(--track-title);
 }
 
 /* With nothing to add, the plate closes the band. */
@@ -59,62 +88,25 @@
 }
 
 .fact {
-  padding: 8px 14px;
+  padding: var(--fact-space);
   background: var(--ground);
   color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: var(--fact);
+  line-height: var(--lead-label);
 }
 
 .fact:last-child {
   flex-grow: 1;
 }
 
+/* Its corner follows the band's, as far out as the room between them. */
 .hook {
   position: absolute;
-  inset: 18px 0 0 40px;
+  inset: 16px 0 0 40px;
   border-right: 3px solid var(--red);
   border-bottom: 3px solid var(--red);
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: calc(var(--r-sm) + var(--room));
   pointer-events: none;
-}
-
-/* Smaller: on phone cards and small frames. */
-.md {
-  max-width: 100%;
-  padding: 0 10px 10px 0;
-}
-
-.md .name {
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 7px 7px 0 0;
-}
-
-.md .nameText {
-  font-size: 15px;
-}
-
-.md .plate {
-  padding: 6px 16px 8px 12px;
-  border-radius: 0 7px 0 0;
-}
-
-.md .title {
-  font-size: 22px;
-}
-
-.md.bare .plate {
-  border-radius: 0 7px 7px 7px;
-}
-
-.md .fact {
-  padding: 7px 12px;
-  font-size: 12px;
-}
-
-.md .hook {
-  inset: 16px 0 0 34px;
 }
 
 /* The one authored motion: the band wipes in from the left in three steps. */
@@ -143,37 +135,5 @@
 
   .animate .hook {
     animation: wipe 0.8s var(--ease) 0.49s both;
-  }
-}
-
-@media (max-width: 720px) {
-  .lt:not(.md) {
-    max-width: 100%;
-    padding: 0 10px 10px 0;
-  }
-
-  .lt:not(.md) .title {
-    font-size: 22px;
-  }
-
-  .lt:not(.md) .nameText {
-    font-size: 15px;
-  }
-
-  .lt:not(.md) .name {
-    padding: 4px 12px 4px 4px;
-  }
-
-  .lt:not(.md) .plate {
-    padding: 6px 16px 8px 12px;
-  }
-
-  .lt:not(.md) .fact {
-    padding: 7px 12px;
-    font-size: 12px;
-  }
-
-  .lt:not(.md) .hook {
-    inset: 16px 0 0 34px;
   }
 }

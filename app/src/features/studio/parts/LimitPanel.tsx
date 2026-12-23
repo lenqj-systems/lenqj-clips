@@ -27,7 +27,7 @@ export function LimitPanel({ videoRef, nextFree, later }: LimitPanelProps) {
   if (later) {
     return (
       <div className={styles.saved} role="status">
-        <Icon name="check" size={18} />
+        <Icon name="check" />
         <span className={styles.savedText}>
           <span>Saved for {day}</span>
           <span>We’ll make it then.</span>
@@ -45,7 +45,7 @@ export function LimitPanel({ videoRef, nextFree, later }: LimitPanelProps) {
         <strong>No free videos left.</strong> Your next one comes on {day}.
       </p>
       {premium && (
-        <ButtonLink to={premium} variant="next" size="lg" block>
+        <ButtonLink to={premium} variant="next" block>
           Get Premium
         </ButtonLink>
       )}

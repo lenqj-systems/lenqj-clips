@@ -160,7 +160,7 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
   return (
     <>
       <div className={styles.layout}>
-        <section aria-label={`${name} plan`} className={cx(panel.panel, styles.map)}>
+        <section aria-label={`${name} plan`} className={panel.panel}>
           <div className={styles.planBox}>
             <MapPlan
               label={`${name}: where you ${kind === 'kill' ? 'kill' : 'die'}${sideText}. Pick an area to see its plays.`}

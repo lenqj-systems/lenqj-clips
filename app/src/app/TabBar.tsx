@@ -9,7 +9,7 @@ export function TabBar({ items }: { items: readonly FeatureDefinition[] }) {
       {items.map((feature) => (
         <NavItem key={feature.id} feature={feature} className={styles.tab}>
           <span className={styles.icon}>
-            {feature.nav && <Icon name={feature.nav.icon} size={22} />}
+            {feature.nav && <Icon name={feature.nav.icon} size="lg" />}
             {feature.Badge && <feature.Badge className={styles.badge} />}
           </span>
           <span className={styles.label}>{feature.title}</span>

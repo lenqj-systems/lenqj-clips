@@ -60,7 +60,7 @@ export function ClipCard({
       aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}, ${said([...facts, length])}`}
     >
       <span className={cx(own && styles.keyline, styles.shape, styles.lift)} style={{ aspectRatio: tall ? '9 / 16' : '16 / 9' }}>
-        <Frame radius={own ? undefined : tall ? 'var(--r-frame)' : 'var(--r-row)'} className={styles.face}>
+        <Frame radius={own ? undefined : tall ? 'var(--r-lg)' : 'var(--r-md)'} className={styles.face}>
           <Picture picture={clip.picture} alt="" />
           {tall && <span aria-hidden="true" className={styles.shade} />}
           {mark && (
@@ -81,9 +81,7 @@ export function ClipCard({
                 {length}
               </Pill>
               {name && (
-                <Pill size="lg" className={styles.bottomLeft}>
-                  {name}
-                </Pill>
+                <Pill className={styles.bottomLeft}>{name}</Pill>
               )}
             </>
           )}

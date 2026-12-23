@@ -8,34 +8,33 @@
 .card {
   display: flex;
   flex-direction: column;
-  padding: 26px 28px 18px;
-  border-radius: var(--r-panel);
+  padding: 24px 24px 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
 .cardTitle {
-  font-size: 28px;
+  font-size: var(--text-title);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.022em;
-  line-height: 1.05;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-tight);
 }
 
 .line {
   color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 .counts {
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 @media (max-width: 720px) {
   .counts {
     gap: 2px 12px;
-    font-size: 13px;
   }
 }
 
@@ -44,29 +43,29 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .whoText {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 /* An address is never cut short: a long one goes on after the slash. */
 .address {
   overflow-wrap: anywhere;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-title);
 }
 
 .pageButtons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 @media (max-width: 1000px) {
@@ -77,21 +76,21 @@
 }
 
 .switches {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .note {
-  padding: 14px 0 8px;
+  padding: 16px 0 8px;
   border-top: 1px solid var(--raised);
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Post automatically: a block per site */
 .platforms {
   display: flex;
   flex-direction: column;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .platform {
@@ -102,7 +101,7 @@
 
 .platform + .platform {
   border-top: 1px solid var(--raised);
-  padding-top: 22px;
+  padding-top: 24px;
 }
 
 .platformHead {
@@ -110,7 +109,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
 }
 
 .platformText {
@@ -121,14 +120,14 @@
 }
 
 .platformName {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-title);
 }
 
 .autoSwitch {
   min-height: 56px;
-  padding: 10px 0;
+  padding: 8px 0;
 }
 
 .unlink {
@@ -169,26 +168,26 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--r-sm);
-  background: #000;
+  background: var(--film);
 }
 
 .postText {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .postTitle {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
 }
 
 .postState {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin-left: auto;
   flex: none;
 }
@@ -198,8 +197,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
 
@@ -215,20 +214,16 @@
   }
 
   .card {
-    padding: 22px 18px 14px;
-  }
-
-  .cardTitle {
-    font-size: 24px;
+    padding: 20px 16px 12px;
   }
 
   .who {
-    gap: 14px;
-    margin-top: 18px;
+    gap: 12px;
+    margin-top: 16px;
   }
 
   .address {
-    font-size: 17px;
+    font-size: var(--text-md);
   }
 
   .posted {
@@ -241,7 +236,7 @@
     grid-template-columns: 96px minmax(0, 1fr) auto;
     align-content: center;
     align-items: baseline;
-    gap: 3px 14px;
+    gap: 4px 12px;
   }
 
   .thumb {
@@ -256,15 +251,14 @@
 
   .postTitle {
     grid-column: 2 / -1;
-    font-size: 16px;
   }
 
   .postState {
     grid-row: 3;
     grid-column: 2 / -1;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    margin: 5px 0 0;
+    gap: 6px 12px;
+    margin: 4px 0 0;
   }
 
   .postLive {
@@ -276,7 +270,6 @@
   .live,
   .failed {
     gap: 6px;
-    font-size: 14px;
   }
 
   .posting {

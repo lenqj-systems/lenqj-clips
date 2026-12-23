@@ -25,7 +25,7 @@ export function PickCard({ play, name, facts, checked, onChoose }: PickCardProps
       <input type="radio" name={name} value={play.id} checked={checked} onChange={onChoose} className={styles.input} />
       <PlayFace play={play} className={styles.face}>
         <span aria-hidden="true" className={styles.tick}>
-          {checked && <Icon name="check" size={14} />}
+          {checked && <Icon name="check" size="sm" />}
         </span>
       </PlayFace>
       <span className={styles.title}>{play.title}</span>

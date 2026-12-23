@@ -22,7 +22,7 @@ interface PlayFaceProps {
 export function PlayFace({ play, own = true, best = false, children, className }: PlayFaceProps) {
   return (
     <span className={cx(own && styles.keyline, best && styles.foil, styles.shape, className)} style={{ aspectRatio: '9 / 16' }}>
-      <Frame radius={own ? undefined : 'var(--r-frame)'} className={styles.face}>
+      <Frame radius={own ? undefined : 'var(--r-lg)'} className={styles.face}>
         <Picture picture={play.picture} alt="" />
         {best && <Sheen />}
         <span aria-hidden="true" className={styles.shade} />

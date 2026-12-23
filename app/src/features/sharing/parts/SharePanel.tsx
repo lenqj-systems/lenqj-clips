@@ -115,7 +115,7 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
               >
                 <span aria-hidden="true" className={cx(styles.shape, id === 'story' ? styles.tall : styles.wide)} />
                 <span aria-hidden="true" className={styles.check}>
-                  {on && <Icon name="check" size={12} stroke={2.6} />}
+                  {on && <Icon name="check" size="sm" />}
                 </span>
                 <span className={styles.tileLabel}>{FORMATS[id].label}</span>
                 <span className={styles.tileUse}>{FORMATS[id].use}</span>
@@ -130,7 +130,7 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
           {link && (
             <>
               <p className={styles.address}>
-                <Icon name="link" size={16} />
+                <Icon name="link" size="sm" />
                 <span className={styles.addressText}>{link.label}</span>
               </p>
               <CopyLinkButton url={link.url} variant="next" size="md" block withIcon={false} onCopied={publish} />

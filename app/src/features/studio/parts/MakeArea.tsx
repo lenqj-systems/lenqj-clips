@@ -70,7 +70,7 @@ export function MakeArea({ video, settings = video.settings, makeLabel, againLab
   if (ready) {
     return (
       <div className={styles.make}>
-        <DownloadMenu ask={(format) => adapter.studio.requestVideoDownload(video.ref, format)} size="lg" block align="end" />
+        <DownloadMenu ask={(format) => adapter.studio.requestVideoDownload(video.ref, format)} block align="end" />
         {extra}
         <p role="status" className={styles.note}>
           {made ? readyNote : ''}
@@ -87,7 +87,7 @@ export function MakeArea({ video, settings = video.settings, makeLabel, againLab
 
   return (
     <div className={styles.make}>
-      <Button variant="next" size="lg" block disabled={Boolean(blocked) || busy} onClick={() => void make()}>
+      <Button variant="next" block disabled={Boolean(blocked) || busy} onClick={() => void make()}>
         {blocked ?? (video.made && againLabel ? againLabel : makeLabel)}
       </Button>
     </div>

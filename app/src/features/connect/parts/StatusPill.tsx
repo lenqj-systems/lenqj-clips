@@ -14,8 +14,8 @@ interface StatusPillProps {
 export function StatusPill({ tone, children, className }: StatusPillProps) {
   return (
     <span className={cx(styles.pill, styles[tone], className)}>
-      {tone === 'on' && <Icon name="check" size={14} stroke={2.4} />}
-      {tone === 'warn' && <Icon name="warn" size={14} />}
+      {tone === 'on' && <Icon name="check" size="sm" />}
+      {tone === 'warn' && <Icon name="warn" size="sm" />}
       {children}
     </span>
   )

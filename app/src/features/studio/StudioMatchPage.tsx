@@ -111,11 +111,11 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
 
   const next =
     cutKills.length >= 2 ? (
-      <ButtonLink to={setupPath({ kind: 'cut', matchId: match.id })} variant="next" size="lg" block iconEnd="arrow">
+      <ButtonLink to={setupPath({ kind: 'cut', matchId: match.id })} variant="next" block iconEnd="arrow">
         Next
       </ButtonLink>
     ) : (
-      <Button variant="next" size="lg" block disabled iconEnd="arrow">
+      <Button variant="next" block disabled iconEnd="arrow">
         Next
       </Button>
     )
@@ -143,7 +143,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                   <span className={parts.rowTitle}>Round {r.n}</span>
                   <Facts facts={[count(mine.length, 'kill'), [...new Set(mine.map((kill) => kill.weapon))].join(', ')]} className={parts.rowFacts} />
                 </span>
-                <IconButton icon="x" label={`Take round ${r.n} out`} className={styles.smallIcon} iconSize={16} onClick={() => setRound(r, false)} />
+                <IconButton icon="x" label={`Take round ${r.n} out`} size="sm" onClick={() => setRound(r, false)} />
               </li>
             )
           })}
@@ -273,7 +273,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                     if (play) viewer.open([playItem(play, match, player)], 0)
                   }}
                 >
-                  <Icon name="play" size={14} />
+                  <Icon name="play" size="sm" />
                   {library.plays[round.playId]?.title}
                 </button>
               )}
@@ -364,7 +364,7 @@ function KillRow({ kill, on, onToggle }: { kill: RoundKill; on: boolean; onToggl
         {kill.headshot && <span className={parts.rowMeta}>Headshot</span>}
       </span>
       <span className={styles.check} aria-hidden="true">
-        {on && <Icon name="check" size={14} stroke={2.4} />}
+        {on && <Icon name="check" size="sm" />}
       </span>
     </button>
   )

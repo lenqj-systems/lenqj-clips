@@ -38,7 +38,7 @@ export function FreeCounter() {
       {premium && (
         <Link to={premium} className={styles.premiumLink}>
           Premium
-          <Icon name="arrow" size={16} />
+          <Icon name="arrow" size="sm" />
         </Link>
       )}
     </div>

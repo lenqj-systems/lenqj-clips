@@ -133,7 +133,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
           {group.key === 'skins' && (
             <Link to={pathTo('studio-loadout') ?? '/'} className={cx(parts.textButton, styles.groupLink)}>
               Edit your loadout
-              <Icon name="arrow" size={14} />
+              <Icon name="arrow" size="sm" />
             </Link>
           )}
         </div>
@@ -154,12 +154,12 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
 
   const reset = changedFromMade ? (
     <button type="button" className={parts.textButton} onClick={() => video.made && save(video.made)}>
-      <Icon name="reset" size={16} />
+      <Icon name="reset" size="sm" />
       Undo changes
     </button>
   ) : current !== 'clean' || !sameAdvanced(settings) ? (
     <button type="button" className={parts.textButton} onClick={() => save(DEFAULT_SETTINGS)}>
-      <Icon name="reset" size={16} />
+      <Icon name="reset" size="sm" />
       Reset to Clean
     </button>
   ) : null
@@ -188,7 +188,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
             <span className={parts.optionTitle}>Camera, sound and skins</span>
             <span className={parts.optionNote}>{advancedSummary(settings)}</span>
           </span>
-          <Icon name="next" size={18} />
+          <Icon name="next" size="sm" />
         </Link>
       </>
     )
@@ -218,7 +218,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
                   <span className={parts.optionNote}>{style.line}</span>
                 </span>
                 <span className={styles.radio} aria-hidden="true">
-                  {on && <Icon name="check" size={13} stroke={2.6} />}
+                  {on && <Icon name="check" size="sm" />}
                 </span>
               </button>
             )
@@ -234,7 +234,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
             <span className={parts.optionTitle}>{current ? 'Fine-tune' : 'Your own mix'}</span>
             <span className={parts.optionNote}>{TUNE_NAMES}</span>
           </span>
-          <Icon name="next" size={18} />
+          <Icon name="next" size="sm" />
         </button>
         <div>
           <p className={styles.sectionLabel}>
@@ -295,7 +295,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
                   onClick={() => save({ ...settings, look: look.id })}
                 >
                   <span className={styles.lookFrame}>
-                    <Frame ratio="16 / 9" radius="var(--r-lg)">
+                    <Frame ratio="16 / 9" radius="var(--r-md)">
                       <Picture picture={video.picture} alt="" />
                     </Frame>
                   </span>

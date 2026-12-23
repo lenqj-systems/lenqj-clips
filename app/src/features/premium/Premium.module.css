@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 24px;
-  padding-top: 34px;
+  padding-top: 32px;
 }
 
 /* A row of the plans table lays its cells straight into the grid. */
@@ -13,9 +13,9 @@
 }
 
 .sample {
-  margin-top: 18px;
+  margin-top: 16px;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .labelHead {
@@ -29,28 +29,28 @@
 .sub {
   max-width: 30ch;
   color: var(--ink-muted);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: var(--lead-text);
 }
 
 .switchRow {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .always {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   max-width: 30ch;
   margin-top: auto;
   color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: var(--lead-text);
 }
 
 .always svg {
   flex: none;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .colHead {
@@ -64,15 +64,15 @@
 }
 
 .premiumHead {
-  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
 
 .planName {
-  margin-top: 22px;
-  font-size: 28px;
-  font-weight: 780;
+  margin-top: 20px;
+  font-size: var(--text-title);
+  font-weight: var(--weight-title);
   font-stretch: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   line-height: 1;
 }
 
@@ -81,17 +81,17 @@
   align-items: baseline;
   gap: 8px;
   margin-top: 12px;
-  font-size: 40px;
-  font-weight: 780;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-title);
   font-stretch: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   line-height: 1;
 }
 
 .unit {
   color: var(--ink-soft);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-text);
   font-stretch: normal;
   letter-spacing: 0;
 }
@@ -100,39 +100,39 @@
   min-height: 20px;
   margin-top: 8px;
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .quiet {
   display: grid;
   place-items: center;
   min-height: 52px;
-  margin-top: 18px;
+  margin-top: 16px;
   border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1.5px var(--hover);
   color: var(--ink-muted);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .premiumCol > button,
 .premiumCol > a {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .cancelAnytime {
-  min-height: 18px;
-  margin-top: 10px;
+  min-height: 20px;
+  margin-top: 8px;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-align: center;
 }
 
 .inlineLink {
   color: var(--ink-soft);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   transition: color var(--fast) var(--ease);
 }
 
@@ -143,15 +143,15 @@
 .cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 60px;
   border-top: 1px solid var(--raised);
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 
 .cellLabel {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .cellValue {
@@ -162,7 +162,7 @@
 .cellPremium {
   border-top-color: var(--hover);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .cellEnd {
@@ -172,7 +172,7 @@
 .cellLast {
   min-height: 72px;
   padding-bottom: 12px;
-  border-radius: 0 0 var(--r-panel) var(--r-panel);
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
 }
 
 /* The frames at the head of each column. */
@@ -253,26 +253,30 @@
   text-overflow: ellipsis;
 }
 
-/* The intro card: the player's name over their best play. */
+/*
+ * The intro card: the player's name over their best play. Both cards are part of the video, so their
+ * sizes are shares of the picture's width; the small words stop shrinking where they would stop reading.
+ */
 .introCard {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 18px 12px 12px;
-  border-radius: var(--r-lg);
+  gap: 2.6cqw;
+  padding: 2.4cqw 4cqw 2.4cqw 2.4cqw;
+  border-radius: 3cqw;
   background: var(--scrim);
   box-shadow: inset 0 0 0 2px var(--ink);
   white-space: nowrap;
 }
 
-.introName {
+.introName,
+.outroName {
   display: block;
   margin-bottom: -0.18em;
   padding-bottom: 0.18em;
-  font-size: 34px;
-  font-weight: 800;
+  font-size: 7cqw;
+  font-weight: var(--weight-title);
   font-stretch: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   line-height: 1;
 }
 
@@ -282,39 +286,36 @@
   justify-content: space-between;
   gap: 1.4em;
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 1.2cqw;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: max(var(--text-xs), 2.6cqw);
 }
 
-.small .introCard {
-  gap: 10px;
-  padding: 8px 12px 8px 8px;
+/* The outro card: the player, their page and the score, centred. */
+.outroCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.7cqw;
+  padding: 3.6cqw 6cqw;
+  border-radius: 3cqw;
+  background: var(--scrim);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  text-align: center;
+  white-space: nowrap;
 }
 
-.small .introName {
-  font-size: 22px;
+.outroLine,
+.outroLineSoft {
+  font-size: max(var(--text-xs), 2.7cqw);
 }
 
-.small .introLine {
-  margin-top: 4px;
-  font-size: 12px;
+.outroLine {
+  font-weight: var(--weight-strong);
 }
 
-.xl .introCard {
-  gap: 18px;
-  padding: 16px 28px 16px 16px;
-  border-radius: var(--r-panel);
-}
-
-.xl .introName {
-  font-size: 48px;
-}
-
-.xl .introLine {
-  margin-top: 8px;
-  font-size: 17px;
+.outroLineSoft {
+  color: var(--ink-soft);
 }
 
 /* In a small picture the band shrinks with it; in the smallest the card keeps the name alone. */
@@ -331,85 +332,9 @@
     transform: scale(0.3);
   }
 
-  .small .introCard {
-    gap: 8px;
-    padding: 6px 12px 6px 6px;
-  }
-
-  .small .introName {
-    font-size: 18px;
-  }
-
-  .small .introLine {
+  .introLine {
     display: none;
   }
-}
-
-/* The outro card: the player, their page and the score, centred. */
-.outroCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 22px 32px;
-  border-radius: var(--r-lg);
-  background: var(--scrim);
-  box-shadow: inset 0 0 0 2px var(--ink);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.outroName {
-  margin-bottom: -0.18em;
-  padding-bottom: 0.18em;
-  font-size: 34px;
-  font-weight: 800;
-  font-stretch: var(--wide);
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.outroLine {
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.outroLineSoft {
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.small .outroCard {
-  gap: 5px;
-  padding: 10px 16px;
-}
-
-.small .outroName {
-  font-size: 20px;
-}
-
-.small .outroLine,
-.small .outroLineSoft {
-  font-size: 12px;
-}
-
-.xl .outroCard {
-  gap: 12px;
-  padding: 26px 40px;
-  border-radius: var(--r-panel);
-}
-
-.xl .outroName {
-  font-size: 46px;
-}
-
-.xl .outroLine {
-  font-size: 19px;
-}
-
-.xl .outroLineSoft {
-  font-size: 18px;
 }
 
 /* Done */
@@ -422,7 +347,7 @@
 }
 
 .gains {
-  margin: 26px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -431,10 +356,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 46px;
+  min-height: 48px;
   border-top: 1px solid var(--raised);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .gains svg {
@@ -473,12 +398,12 @@
 .adds {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin-top: 20px;
 }
 
 .freeAction {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .brand {
@@ -486,17 +411,17 @@
 }
 
 .brandTitle {
-  font-size: 28px;
-  font-weight: 780;
+  font-size: var(--text-title);
+  font-weight: var(--weight-title);
   font-stretch: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   line-height: 1;
 }
 
 .receiptsTitle {
   margin-bottom: 6px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
 }
 
 .centered {
@@ -516,20 +441,20 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 28px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .side {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 32px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  padding: 24px 26px 20px;
-  border-radius: var(--r-panel);
+  padding: 24px;
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -541,32 +466,32 @@
 }
 
 .cardTitle {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
 }
 
 .lineOutline {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 0 11px;
+  min-height: 24px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1.5px var(--outline);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .planLine {
-  margin-top: 14px;
-  font-size: 16px;
-  font-weight: 650;
+  margin-top: 16px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .planNext {
   margin-top: 4px;
   color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 .usage {
@@ -577,7 +502,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .usageBar {
@@ -600,40 +525,40 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
   padding-top: 6px;
   border-top: 1px solid var(--raised);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .cardActions {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .confirm {
-  margin-top: 14px;
+  margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--raised);
 }
 
 .confirmTitle {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .confirmText {
   margin-top: 6px;
   color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 .confirmButtons {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
 }
 
@@ -662,7 +587,7 @@
   gap: 12px;
   min-height: 56px;
   border-top: 1px solid var(--raised);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .receipt > :first-child {
@@ -672,21 +597,21 @@
 .note {
   margin-top: 12px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Phone: the Premium video first, then Free and Premium side by side, a row at a time. */
 .phonePlans {
-  padding-top: 22px;
+  padding-top: 24px;
 }
 
 .phoneFrame {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .phonePrice {
   margin-top: 20px;
-  font-size: 36px;
+  font-size: var(--text-3xl);
 }
 
 .phoneSwitch {
@@ -701,9 +626,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  padding-bottom: 10px;
-  font-size: 14px;
-  font-weight: 700;
+  padding-bottom: 8px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .phoneTableHead > :first-child {
@@ -718,14 +643,14 @@
 .phoneRowName {
   margin-bottom: 6px;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .phoneRowValues {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .phoneRowValues > :first-child {
@@ -735,23 +660,23 @@
 .phoneRowValues > :last-child {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-weight: 700;
+  gap: 8px;
+  font-weight: var(--weight-strong);
 }
 
 .phoneAlways {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .phoneAlways .always {
   max-width: none;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 1100px) {
   .plans {
     grid-template-columns: 284px minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 14px;
+    column-gap: 16px;
   }
 
   /* Beside a column of text the video's picture would be too small for its card. */
@@ -782,17 +707,17 @@
   }
 
   .colHead {
-    padding: 16px 14px 24px;
+    padding: 16px 16px 24px;
   }
 
   .price {
     flex-wrap: wrap;
     gap: 4px 6px;
-    font-size: 32px;
+    font-size: var(--text-2xl);
   }
 
   .cellValue {
-    padding-inline: 14px;
+    padding-inline: 16px;
   }
 }
 
@@ -817,10 +742,10 @@
   }
 
   .introName {
-    font-size: 24px;
+    font-size: var(--text-xl);
   }
 
   .card {
-    padding: 20px 18px 16px;
+    padding: 20px 16px 16px;
   }
 }

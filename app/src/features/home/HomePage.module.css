@@ -16,7 +16,7 @@
 
 /* Beside the plays it gives them room as the window narrows, and stays on two lines. */
 h1.title {
-  font-size: min(4.2vw, 58px);
+  font-size: min(4.2vw, var(--text-5xl));
 }
 
 .line {
@@ -25,10 +25,10 @@ h1.title {
 }
 
 .lede {
-  max-width: 470px;
+  max-width: 472px;
   color: var(--ink-soft);
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: var(--text-lg);
+  line-height: var(--lead-text);
 }
 
 .actions {
@@ -40,13 +40,13 @@ h1.title {
 
 .note {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .showcase {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -57,7 +57,7 @@ h1.title {
 
 .cards {
   position: relative;
-  margin: 30px 22px 0 0;
+  margin: 32px 24px 0 0;
 }
 
 /* A second play leans behind the best one, like a card in a pack. */
@@ -74,11 +74,11 @@ h1.title {
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--r-frame);
+  border-radius: var(--r-lg);
   background: transparent;
   color: inherit;
   text-align: left;
-  transition: transform 0.45s var(--ease);
+  transition: transform var(--slow) var(--ease);
 }
 
 .best:hover,
@@ -88,8 +88,8 @@ h1.title {
 
 .band {
   position: absolute;
-  bottom: 30px;
-  left: 26px;
+  bottom: 28px;
+  left: 24px;
 }
 
 .corner {
@@ -111,18 +111,18 @@ h1.title {
   justify-content: space-between;
   gap: 16px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .summary strong {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -131,7 +131,7 @@ h1.title {
 .stripItem {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
   padding: 0;
   border: 0;
@@ -150,11 +150,11 @@ h1.title {
 }
 
 .stripLabel {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .stripLabel b {
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .stripLabel span {
@@ -169,7 +169,7 @@ h1.title {
   }
 
   h1.title {
-    font-size: clamp(40px, 4.2vw + 8px, 58px);
+    font-size: var(--text-display);
   }
 }
 
@@ -180,11 +180,11 @@ h1.title {
   }
 
   .pitch {
-    gap: 18px;
+    gap: 16px;
   }
 
   .lede {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
 
   .actions {
@@ -205,7 +205,7 @@ h1.title {
   }
 
   .band {
-    bottom: 22px;
+    bottom: 24px;
     left: 12px;
   }
 

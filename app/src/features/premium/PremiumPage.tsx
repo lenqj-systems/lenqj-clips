@@ -87,7 +87,7 @@ export default function PremiumPage() {
     <>
       {session ? (
         <>
-          <Button variant="next" size="lg" block aria-disabled={busy || undefined} onClick={() => void get()}>
+          <Button variant="next" block aria-disabled={busy || undefined} onClick={() => void get()}>
             {busy ? 'Opening checkout' : 'Get Premium'}
           </Button>
           <span role="status" className="visually-hidden">
@@ -95,7 +95,7 @@ export default function PremiumPage() {
           </span>
         </>
       ) : (
-        <ButtonLink to={signIn} variant="next" size="lg" block>
+        <ButtonLink to={signIn} variant="next" block>
           Get Premium
         </ButtonLink>
       )}
@@ -117,7 +117,7 @@ export default function PremiumPage() {
 
   const always = (
     <p className={styles.always}>
-      <Icon name="check" size={16} stroke={2.4} />
+      <Icon name="check" size="sm" />
       {data.alwaysFree}
     </p>
   )
@@ -149,7 +149,7 @@ export default function PremiumPage() {
                 <div className={styles.phoneRowValues}>
                   <span role="cell">{feature.free}</span>
                   <span role="cell">
-                    <Icon name="check" size={15} stroke={2.4} />
+                    <Icon name="check" size="sm" />
                     {feature.premium}
                   </span>
                 </div>
@@ -208,7 +208,7 @@ export default function PremiumPage() {
                 {feature.free}
               </div>
               <div role="cell" className={cx(styles.cell, styles.cellValue, styles.cellPremium, styles.premiumCol, last && styles.cellLast)}>
-                <Icon name="check" size={16} stroke={2.4} />
+                <Icon name="check" size="sm" />
                 {feature.premium}
               </div>
             </div>
@@ -225,15 +225,15 @@ function Done({ frames, gains, phone }: { frames: FrameData; gains: readonly str
   return (
     <div className="page">
       <div className={styles.done}>
-        <PremiumFrame {...frames} size={phone ? 'sm' : 'lg'} />
+        <PremiumFrame {...frames} />
         <div>
           <h1 className="t-display">You’re Premium.</h1>
           <Gains gains={gains} />
           <div className={styles.actions}>
-            <ButtonLink to={pathTo('studio') ?? '/'} variant="next" size="lg" block={phone}>
+            <ButtonLink to={pathTo('studio') ?? '/'} variant="next" block={phone}>
               Open Studio
             </ButtonLink>
-            <ButtonLink to={pathTo('plan') ?? '/'} variant="tonal" size="lg" block={phone}>
+            <ButtonLink to={pathTo('plan') ?? '/'} variant="tonal" block={phone}>
               Set your intro
             </ButtonLink>
           </div>
@@ -272,7 +272,7 @@ function bestShot(library: Library | undefined): Shot {
 function FreeFrame({ player, shot }: FrameData) {
   return (
     <div role="img" aria-label="A free video: the Lenqj lower third and the Lenqj mark, 1080p at 30 frames a second" className={styles.frame}>
-      <Frame ratio="16 / 9" radius="var(--r-row)">
+      <Frame ratio="16 / 9" radius="var(--r-md)">
         <Picture picture={shot.picture} alt="" />
         <span className={styles.frameShadeFree} />
         <span className={styles.third}>
@@ -288,10 +288,10 @@ function FreeFrame({ player, shot }: FrameData) {
 }
 
 /** Premium: the player's own intro card and no mark, 1440p. */
-function PremiumFrame({ player, plan, shot, size = 'sm' }: FrameData & { size?: 'lg' | 'sm' }) {
+function PremiumFrame({ player, plan, shot }: FrameData) {
   return (
     <BrandVideo label="A Premium video: your own intro card and no mark, 1440p at 60 frames a second" picture={shot.picture}>
-      <BrandCard name={player?.name ?? 'You'} avatar={player?.avatar} lines={player ? introLines(plan.brandText, plan.brand) : []} size={size} />
+      <BrandCard name={player?.name ?? 'You'} avatar={player?.avatar} lines={player ? introLines(plan.brandText, plan.brand) : []} />
     </BrandVideo>
   )
 }

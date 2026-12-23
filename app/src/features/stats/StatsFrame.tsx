@@ -51,7 +51,7 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
     <div className={cx('page', styles.root)}>
       <PageHead
         title={player.name}
-        mark={<Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius={phone ? 15 : 18} className={styles.portrait} />}
+        mark={<Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius="var(--r-lg)" className={styles.portrait} />}
       >
         {span && <p className="num">{span}</p>}
       </PageHead>

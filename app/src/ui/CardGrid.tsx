@@ -57,7 +57,7 @@ export function CardGrid({ label, columns, narrow = columns, fit, phone = 3, sid
 export function WaitingCard({ ratio }: { ratio: string }) {
   return (
     <div className={styles.waiting}>
-      <Frame ratio={ratio} radius="var(--r-row)">
+      <Frame ratio={ratio} radius="var(--r-md)">
         {null}
       </Frame>
     </div>

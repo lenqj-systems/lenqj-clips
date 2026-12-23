@@ -8,7 +8,7 @@
 .people {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -19,7 +19,7 @@
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 10px 20px 10px 10px;
+  padding: 8px 20px 8px 8px;
   border-radius: var(--r-pill);
   background: var(--surface);
   transition: background-color var(--fast) var(--ease);
@@ -36,14 +36,14 @@
 }
 
 .personName {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-title);
 }
 
 .personMeta {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .clear {

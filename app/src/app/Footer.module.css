@@ -21,7 +21,7 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 26px;
+  gap: 4px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,12 +35,12 @@
   border: 0;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-text);
 }
 
 .link:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: underline;
 }
 
@@ -48,8 +48,8 @@
   min-width: 0;
   max-width: 440px;
   color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--lead-text);
 }
 
 @media (max-width: 1000px) {

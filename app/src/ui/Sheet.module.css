@@ -9,7 +9,7 @@
   padding: var(--s2) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
   overflow-y: auto;
   border: 0;
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-menu);
@@ -22,7 +22,7 @@
 .handle {
   width: 40px;
   height: 4px;
-  margin: 2px auto var(--s4);
+  margin: 0 auto var(--s4);
   border-radius: var(--r-pill);
   background: var(--hairline);
 }
@@ -33,11 +33,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .sheet[open] {
-    animation: rise 0.34s var(--ease);
+    animation: rise var(--slow) var(--ease);
   }
 
   .sheet[open]::backdrop {
-    animation: fade 0.34s var(--ease);
+    animation: fade var(--slow) var(--ease);
   }
 }
 

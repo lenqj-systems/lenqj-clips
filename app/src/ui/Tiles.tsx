@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { cx } from './cx'
 import { Icon } from './Icon'
-import { usePhone } from './useMediaQuery'
 import styles from './Tiles.module.css'
 
 export interface Tile {
@@ -34,7 +33,6 @@ function phoneRows(count: number): number[] {
  * The arrows say which way, never whether it is good.
  */
 export function Tiles({ tiles, caption, framed = false, className }: TilesProps) {
-  const phone = usePhone()
   const withChange = tiles.some((tile) => tile.change)
   const places = phoneRows(tiles.length).flatMap((inRow, row) => Array.from({ length: inRow }, (_, i) => ({ span: 6 / inRow, row, start: i === 0 })))
   return (
@@ -55,7 +53,7 @@ export function Tiles({ tiles, caption, framed = false, className }: TilesProps)
                 <span className={cx(styles.change, 'num')}>
                   {tile.change && (
                     <>
-                      <Icon name={tile.change.up ? 'up' : 'down'} size={phone ? 13 : 14} stroke={2.2} />
+                      <Icon name={tile.change.up ? 'up' : 'down'} size="sm" />
                       {tile.change.text}
                     </>
                   )}

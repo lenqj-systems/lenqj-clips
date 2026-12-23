@@ -63,7 +63,7 @@ export default function StudioLoadoutPage() {
                                   {current}
                                 </span>
                               </span>
-                              <Icon name={shown ? 'up' : 'down'} size={18} />
+                              <Icon name={shown ? 'up' : 'down'} />
                             </button>
                             {shown && (
                               <div id={`skins-${slot.id}`} className={styles.loadoutSkins}>
@@ -94,7 +94,7 @@ export default function StudioLoadoutPage() {
                 void adapter.studio.resetLoadout()
               }}
             >
-              <Icon name="reset" size={16} />
+              <Icon name="reset" size="sm" />
               Back to default
             </button>
           )}

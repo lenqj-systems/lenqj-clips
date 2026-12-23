@@ -175,7 +175,7 @@ function CodesForm({ provider, connect, connection, focusFirst, arm, onDone, onC
       <div className={styles.formEnd}>
         <a href={connect.help.url} target="_blank" rel="noopener noreferrer" className={styles.textLink}>
           {connect.help.label}
-          <Icon name="out" size={15} />
+          <Icon name="out" size="sm" />
         </a>
         <div className={styles.formButtons}>
           {onCancel && !checking && (
@@ -253,7 +253,7 @@ function Linked({ provider, connect, connection, library, arm, onChange }: Linke
           <Link to={plays} className={styles.latest}>
             {latestText}
             <span className={styles.latestGo}>
-              <Icon name="arrow" size={17} />
+              <Icon name="arrow" size="sm" />
               <span className="visually-hidden">My plays</span>
             </span>
           </Link>
@@ -262,7 +262,7 @@ function Linked({ provider, connect, connection, library, arm, onChange }: Linke
             {latestText}
             <Link to={plays} className={styles.latestLink}>
               My plays
-              <Icon name="arrow" size={15} />
+              <Icon name="arrow" size="sm" />
             </Link>
           </div>
         ))}

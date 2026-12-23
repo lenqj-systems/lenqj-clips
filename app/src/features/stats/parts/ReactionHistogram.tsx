@@ -32,7 +32,7 @@ export function ReactionHistogram({ bins, medianMs }: { bins: readonly ReactionB
             return (
               <li key={bin.from ?? 'under'} className={styles.bin} aria-label={text}>
                 <span aria-hidden="true" className={styles.bar} style={{ height }} />
-                <span aria-hidden="true" className={cx(styles.tip, 'num')} style={{ bottom: `calc(${height} + 10px)` }}>
+                <span aria-hidden="true" className={cx(styles.tip, 'num')} style={{ bottom: `calc(${height} + 8px)` }}>
                   {text}
                 </span>
               </li>

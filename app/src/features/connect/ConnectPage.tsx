@@ -41,7 +41,7 @@ export default function ConnectPage() {
           LAN, scrim or another demo?
           <Link to={plays} className={styles.footLink}>
             Upload it in My plays
-            <Icon name="arrow" size={15} />
+            <Icon name="arrow" size="sm" />
           </Link>
         </p>
       )}

@@ -15,7 +15,6 @@ export function SignInButtons({ busy, onSignIn, note }: { busy: ProviderId | nul
         <Button
           key={provider.id}
           variant={index === 0 ? 'next' : 'tonal'}
-          size="lg"
           block
           disabled={busy !== null}
           onClick={() => onSignIn(provider.id)}

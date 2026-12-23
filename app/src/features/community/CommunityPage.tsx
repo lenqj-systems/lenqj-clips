@@ -44,7 +44,7 @@ function NewPlays() {
       </span>
       <span className={styles.newsGo}>
         {match.playIds.length > 1 || match.montage ? 'See them' : 'See it'}
-        <Icon name="arrow" size={16} />
+        <Icon name="arrow" size="sm" />
       </span>
     </Link>
   )

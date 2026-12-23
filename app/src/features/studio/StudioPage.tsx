@@ -60,7 +60,7 @@ function EditCard({ edit }: { edit: Edit }) {
   return (
     <Link to={to} className={styles.card}>
       <span className={styles.cardFrame}>
-        <Frame ratio="16 / 9" radius="var(--r-frame)">
+        <Frame ratio="16 / 9" radius="var(--r-lg)">
           <Picture picture={edit.picture} alt="" />
           <span aria-hidden="true" className={styles.cardShade} />
           <span aria-hidden="true" className={styles.cardWave}>
@@ -106,7 +106,7 @@ function MatchCards({ library, picked }: { library: Library; picked: Readonly<Re
             <li key={match.id}>
               <Link to={pathTo('studio-match', { matchId: match.id }) ?? '/'} className={styles.card}>
                 <span className={styles.cardFrame}>
-                  <Frame ratio="16 / 9" radius="var(--r-frame)">
+                  <Frame ratio="16 / 9" radius="var(--r-lg)">
                     <Picture picture={best?.picture ?? match.picture} alt="" />
                     <span className={styles.cardPills} aria-hidden="true">
                       <Pill>{result(match)}</Pill>

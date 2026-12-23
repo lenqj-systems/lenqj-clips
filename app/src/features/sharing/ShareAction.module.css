@@ -7,7 +7,7 @@
 .panel {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 8px);
   z-index: 40;
   width: 340px;
   /* As tall as the room above the button allows, so both formats fit on most screens. */
@@ -15,21 +15,21 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 20px;
-  border-radius: var(--r-panel);
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--shadow-menu);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .panel {
-    animation: rise 220ms var(--ease) both;
+    animation: rise var(--open) var(--ease) both;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 
   to {

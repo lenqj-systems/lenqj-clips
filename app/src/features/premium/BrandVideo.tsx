@@ -14,7 +14,7 @@ interface BrandVideoProps {
 }
 
 /** A Premium video as it opens or closes: the player's own card over their play, and no mark. */
-export function BrandVideo({ label, picture, radius = 'var(--r-row)', children }: BrandVideoProps) {
+export function BrandVideo({ label, picture, radius = 'var(--r-md)', children }: BrandVideoProps) {
   return (
     <div role="img" aria-label={label} className={styles.frame}>
       <Frame ratio="16 / 9" radius={radius}>

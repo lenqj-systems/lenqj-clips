@@ -4,19 +4,19 @@
 }
 
 .heading {
-  margin-bottom: 14px;
-  font-size: 26px;
+  margin-bottom: 16px;
+  font-size: var(--text-xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.022em;
-  line-height: 1.05;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-tight);
 }
 
 /* Two format tiles side by side: the chosen one is Raised Ash with a Bone Ink ring and a ticked check. */
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .tile {
@@ -25,9 +25,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 14px;
+  padding: 16px;
   border: 1.5px solid var(--hairline);
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -46,24 +46,28 @@
   background: var(--raised);
 }
 
+/* The format's shape, drawn like the icons beside it, in a box as high whatever it is. */
 .shape {
-  display: block;
-  margin-bottom: 14px;
-  border: 1.8px solid currentColor;
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  margin-bottom: 12px;
 }
 
-.wide {
-  width: 22px;
-  height: 13px;
-  margin-top: 4px;
+.shape::before {
+  content: '';
+  border: 1.7px solid currentColor;
+  border-radius: var(--r-xs);
 }
 
-.tall {
-  width: 13px;
-  height: 22px;
-  margin-top: -2px;
-  margin-bottom: 11px;
+.wide::before {
+  width: 20px;
+  height: 12px;
+}
+
+.tall::before {
+  width: 12px;
+  height: 20px;
 }
 
 .check {
@@ -85,36 +89,36 @@
 }
 
 .tileLabel {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
 }
 
 .tileUse {
   color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: var(--text-sm);
+  line-height: var(--lead-label);
 }
 
 /* What the chosen format does */
 .format {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
 }
 
 .address {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   height: 48px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1.5px solid var(--hairline);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--ground);
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .address > svg {
@@ -131,7 +135,7 @@
 
 .small {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Who can see it, and once posted the way to take it back. As tall either way, so nothing jumps. */
@@ -151,20 +155,20 @@
 
 .storyLine {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 /* Post to: a row per site */
 .postTo {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--raised);
 }
 
 .postToTitle {
   margin-bottom: 4px;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .rows {
@@ -177,7 +181,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   min-height: 56px;
   padding: 6px 0;
 }
@@ -190,14 +194,14 @@
 }
 
 .rowName {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
 }
 
 .rowLine {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .auto {

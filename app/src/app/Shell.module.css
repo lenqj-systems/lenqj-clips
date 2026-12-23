@@ -18,11 +18,11 @@
   top: 12px;
   left: 12px;
   z-index: 100;
-  padding: 10px 16px;
+  padding: 12px 16px;
   border-radius: var(--r-pill);
   background: var(--ink);
   color: var(--ground);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
   transform: translateY(-200%);
 }
 

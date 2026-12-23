@@ -20,11 +20,10 @@ interface LowerThirdProps {
 
 /** Your name in the red band and the play's title on the plate, the way a broadcast shows a replay. */
 export function LowerThird({ name, avatar, title, facts = [], size = 'lg', animate = true, as: Title = 'p', className }: LowerThirdProps) {
-  const avatarSize = size === 'lg' ? 26 : 24
   return (
     <div className={cx(styles.lt, size === 'md' && styles.md, facts.length === 0 && styles.bare, animate && styles.animate, className)}>
       <span className={styles.name}>
-        <Avatar name={name} picture={avatar} size={avatarSize} radius={6} />
+        <Avatar name={name} picture={avatar} size={size === 'lg' ? 28 : 24} radius="var(--r-xs)" />
         <span className={styles.nameText}>{name}</span>
       </span>
       <span className={styles.plate}>

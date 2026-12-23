@@ -39,8 +39,8 @@
 
 .line {
   color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: var(--lead-text);
 }
 
 .aside {
@@ -60,7 +60,7 @@
 
 @media (max-width: 720px) {
   .head {
-    padding: 14px 0 12px;
+    padding: 16px 0 12px;
   }
 
   .row {
@@ -68,20 +68,20 @@
   }
 
   .start {
-    gap: 14px;
+    gap: 16px;
     min-height: 64px;
   }
 
   .text {
-    gap: 6px;
+    gap: 4px;
   }
 
   .titleRow {
-    gap: 6px 12px;
+    gap: 4px 12px;
   }
 
   .line {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 
   .under {
@@ -91,7 +91,7 @@
 
   /* Beside a portrait or a crest the name gives a little, so it stays on one line. */
   .marked .title {
-    font-size: 32px;
+    font-size: var(--text-2xl);
   }
 
   .within {

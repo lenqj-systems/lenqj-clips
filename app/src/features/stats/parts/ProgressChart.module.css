@@ -1,6 +1,5 @@
 .panel {
   flex: 2 1 640px;
-  --pad: 22px 26px 18px;
 }
 
 .top {
@@ -15,22 +14,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   margin-top: var(--s4);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .key {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .won,
 .lost {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
@@ -46,7 +45,7 @@
 .average {
   width: 16px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--r-bar);
   background: var(--ink);
 }
 
@@ -58,7 +57,7 @@
 .plot {
   position: relative;
   height: 220px;
-  margin: 26px 0 0 44px;
+  margin: 24px 0 0 44px;
 }
 
 .grid {
@@ -75,7 +74,7 @@
   position: absolute;
   left: -44px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 16px;
 }
 
@@ -118,7 +117,6 @@
   bottom: 0;
   left: 50%;
   width: 1px;
-  margin-left: -0.5px;
   background: var(--outline);
   opacity: 0;
   transition: opacity var(--fast) var(--ease);
@@ -129,11 +127,11 @@
   left: 50%;
   width: 10px;
   height: 10px;
-  margin: -5px 0 0 -5px;
   border: 2px solid var(--ink);
   border-radius: 50%;
   background: var(--ink);
   box-shadow: 0 0 0 2px var(--surface);
+  translate: -50% -50%;
 }
 
 .dotLost {
@@ -149,10 +147,10 @@
   grid-template-columns: auto auto;
   align-items: baseline;
   gap: 4px 20px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: var(--r-md);
   background: var(--hover);
-  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.8);
+  box-shadow: var(--shadow-menu);
   text-align: left;
   white-space: nowrap;
   transform: translateX(-50%);
@@ -172,13 +170,13 @@
 
 .tip b {
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .tip span {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 /* The second column holds the figures. */
@@ -196,7 +194,7 @@
   .hit:hover .tip,
   .hit:focus-visible .tip {
     display: grid;
-    animation: tip-in 150ms ease-out;
+    animation: tip-in var(--open) var(--ease);
   }
 }
 
@@ -209,21 +207,20 @@
 .ends {
   display: flex;
   justify-content: space-between;
-  margin: 10px 0 0 44px;
+  margin: 8px 0 0 44px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .note {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 720px) {
   .panel {
     flex: none;
-    --pad-phone: 18px 16px 14px;
   }
 
   .top {
@@ -231,7 +228,7 @@
   }
 
   .measures {
-    margin: calc(14px - var(--ring-room)) -16px calc(var(--ring-room) * -1);
+    margin: calc(12px - var(--ring-room)) -16px calc(var(--ring-room) * -1);
     padding: var(--ring-room) 16px;
     overflow-x: auto;
     scroll-padding-inline: 16px;
@@ -245,13 +242,13 @@
   /* Close enough together for all four to fit the panel. */
   .measures > [role='group'] {
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
   }
 
   .legend {
-    gap: 14px;
-    margin-top: 14px;
-    font-size: 12px;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: var(--text-xs);
   }
 
   .plot {
@@ -263,6 +260,6 @@
   }
 
   .ends {
-    margin: 8px 0 0 32px;
+    margin-left: 32px;
   }
 }

@@ -59,7 +59,7 @@ export function ExtensionCard({ provider, connect, connection }: ExtensionCardPr
         )
       ) : phone ? (
         <p className={styles.elsewhere}>
-          <Icon name="screen" size={18} />
+          <Icon name="screen" />
           {connect.elsewhere}
         </p>
       ) : (

@@ -232,7 +232,7 @@ function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
             <li key={member.name}>
               <Link to={pathTo('profile', { handle }) ?? '/'} className={cx(styles.member, styles.memberLink)}>
                 {body}
-                <Icon name="next" size={18} className={styles.chevron} />
+                <Icon name="next" size="sm" className={styles.chevron} />
               </Link>
             </li>
           )
@@ -271,7 +271,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
         </h2>
         <Link to={pathTo('team-stats') ?? '/'} className={styles.allStats}>
           All stats
-          <Icon name="next" size={16} />
+          <Icon name="next" size="sm" />
         </Link>
       </div>
       {summary.matches === 0 ? (
@@ -426,7 +426,7 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
           <span className={styles.best}>
             {best && bestMember && (
               <>
-                <Avatar name={bestMember.name} picture={bestMember.avatar} size={30} className={cx(bestMember.you && styles.ring)} />
+                <Avatar name={bestMember.name} picture={bestMember.avatar} size={32} className={cx(bestMember.you && styles.ring)} />
                 <span className={styles.bestName}>{bestName}</span>
                 <span className={cx(styles.bestRating, 'num')}>{decimal(best.rating)}</span>
               </>

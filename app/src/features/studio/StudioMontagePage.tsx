@@ -92,11 +92,11 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
   const summary = picked.length > 0 ? [count(picked.length, 'play'), duration(length)] : ['No plays yet']
   const next =
     picked.length >= 2 ? (
-      <ButtonLink to={setupPath({ kind: 'mix' })} variant="next" size="lg" block iconEnd="arrow">
+      <ButtonLink to={setupPath({ kind: 'mix' })} variant="next" block iconEnd="arrow">
         Next
       </ButtonLink>
     ) : (
-      <Button variant="next" size="lg" block disabled iconEnd="arrow">
+      <Button variant="next" block disabled iconEnd="arrow">
         Next
       </Button>
     )
@@ -123,16 +123,16 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                 <Facts facts={known(play.tag, from(play))} className={parts.rowFacts} />
               </span>
               <span className={styles.rowButtons}>
-                <IconButton icon="up" label={`Move ${play.title} up`} className={styles.smallIcon} iconSize={16} disabled={i === 0} onClick={() => move(i, -1)} />
+                <IconButton icon="up" label={`Move ${play.title} up`} size="sm" disabled={i === 0} onClick={() => move(i, -1)} />
                 <IconButton
                   icon="down"
                   label={`Move ${play.title} down`}
-                  className={styles.smallIcon}
-                  iconSize={16}
+                 
+                  size="sm"
                   disabled={i === picked.length - 1}
                   onClick={() => move(i, 1)}
                 />
-                <IconButton icon="x" label={`Remove ${play.title}`} className={styles.smallIcon} iconSize={16} onClick={() => toggle(play.id)} />
+                <IconButton icon="x" label={`Remove ${play.title}`} size="sm" onClick={() => toggle(play.id)} />
               </span>
             </li>
           ))}
@@ -185,7 +185,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                   <span className={styles.pickTitle}>{play.title}</span>
                   <span className={cx(parts.rowMeta, styles.pickMeta)}>{from(play)}</span>
                 </button>
-                <IconButton icon="play" label={`Watch ${play.title}`} className={`${styles.pickWatch} ${styles.smallIcon}`} iconSize={14} onClick={() => watch(index)} />
+                <IconButton icon="play" label={`Watch ${play.title}`} className={styles.pickWatch} size="sm" onClick={() => watch(index)} />
               </div>
             )
           })}

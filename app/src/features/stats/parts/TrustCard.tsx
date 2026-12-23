@@ -20,7 +20,7 @@ export function TrustCard({ trust }: { trust: TrustEstimate }) {
     <section aria-labelledby="stats-trust" className={cx(panel.panel, styles.trust)}>
       <div className={styles.trustHead}>
         <h2 id="stats-trust" className={panel.title}>
-          <Icon name="shield" size={18} />
+          <Icon name="shield" />
           Trust
         </h2>
         <span className={styles.estimate}>Our estimate</span>

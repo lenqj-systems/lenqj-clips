@@ -3,18 +3,18 @@
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 5px;
+  gap: 4px;
   width: fit-content;
   min-height: 44px;
-  margin-left: -5px;
+  margin-left: -4px;
   padding-right: 8px;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   transition: color var(--fast) var(--ease);
 }
 
 .back:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: none;
 }

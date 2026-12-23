@@ -82,7 +82,7 @@ export default function StatsFriendsPage() {
               <p className={styles.note}>Tap a friend to compare.</p>
             ) : (
               friend && (
-                <section aria-labelledby="stats-versus" className={cx(panel.panel, styles.versus)}>
+                <section aria-labelledby="stats-versus" className={panel.panel}>
                   <div className={styles.versusHead}>
                     <Avatar name={friend.player.name} picture={friend.player.avatar} size={44} className={styles.avatar} />
                     <h2 id="stats-versus">You vs {friend.player.name}</h2>

@@ -49,10 +49,10 @@ function Hero() {
         </h1>
         <p className={styles.lede}>We find your best rounds and cut them into clips and a montage. Your stats come with them.</p>
         <div className={styles.actions}>
-          <ButtonLink to={signInPath(pathTo('plays'))} variant="next" size="lg" icon="upload">
+          <ButtonLink to={signInPath(pathTo('plays'))} variant="next" icon="upload">
             Upload a demo
           </ButtonLink>
-          <ButtonLink to="#clips" size="lg">
+          <ButtonLink to="#clips">
             Watch clips
           </ButtonLink>
         </div>
@@ -69,7 +69,7 @@ function Hero() {
 function Place({ waiting }: { waiting: boolean }) {
   return (
     <div className={styles.showcase}>
-      <Frame ratio="5 / 4" radius="var(--r-frame)" className={cx(waiting && styles.waiting)}>
+      <Frame ratio="5 / 4" radius="var(--r-lg)" className={cx(waiting && styles.waiting)}>
         {waiting ? null : <Picture picture={art.home} alt="" eager />}
       </Frame>
     </div>

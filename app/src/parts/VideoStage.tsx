@@ -304,7 +304,7 @@ function Stage({
         <>
           <button type="button" className={styles.surface} aria-label={running ? 'Pause' : 'Play'} onClick={onToggle} />
           <span aria-hidden="true" className={styles.play}>
-            <Icon name={running ? 'pause' : 'play'} size={22} />
+            <Icon name={running ? 'pause' : 'play'} size="lg" />
           </span>
           <LowerThird {...band} size={phone ? 'md' : 'lg'} className={cx(styles.band, bandAway && styles.away)} />
           <Pill numeric className={styles.time}>

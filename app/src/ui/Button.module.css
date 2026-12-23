@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   height: 48px;
   padding: 0 20px;
   border: 1.5px solid transparent;
   border-radius: var(--r-pill);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -17,17 +17,23 @@
     background-color var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
     color var(--fast) var(--ease),
-    transform 160ms var(--ease);
+    transform var(--fast) var(--ease);
 }
 
 .button:hover {
   text-decoration: none;
 }
 
-/* The narrowest phones: the words keep their size, the space beside them gives. */
+/* On a phone the words keep their size and the space beside them gives, most on the narrowest. */
+@media (max-width: 720px) {
+  .button {
+    padding: 0 16px;
+  }
+}
+
 @media (max-width: 380px) {
   .button {
-    padding: 0 14px;
+    padding: 0 12px;
   }
 }
 
@@ -55,7 +61,7 @@
 
 .tonal:hover:not(:disabled) {
   background: var(--tonal-hover);
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 /* A tonal button that holds a state (Posted) fills with Bone Ink. */
@@ -67,7 +73,7 @@
 
 .tonal[aria-pressed='true']:hover,
 .tonal[aria-expanded='true']:hover {
-  background: #fff;
+  background: var(--ink-hover);
   color: var(--ground);
 }
 
@@ -78,12 +84,11 @@
   border: 0;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
 }
 
 .text:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
@@ -96,12 +101,7 @@
 .sm {
   height: 40px;
   padding: 0 16px;
-  font-size: 14px;
-}
-
-.lg {
-  height: 52px;
-  font-size: 16px;
+  font-size: var(--text-sm);
 }
 
 .block {
@@ -137,12 +137,25 @@
   transition:
     background-color var(--fast) var(--ease),
     color var(--fast) var(--ease),
-    transform 160ms var(--ease);
+    transform var(--fast) var(--ease);
+}
+
+/* In a row or a field; under a finger it still answers over 44px. */
+.roundSm {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.roundSm::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .round:hover {
   background: var(--tonal-hover);
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 .round:active {

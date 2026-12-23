@@ -2,8 +2,8 @@
    other insets sets --pad (and --pad-phone), so it never depends on which stylesheet loads last. */
 .panel {
   min-width: 0;
-  padding: var(--pad, 22px 26px);
-  border-radius: var(--r-panel);
+  padding: var(--pad, 24px);
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -12,33 +12,25 @@
   align-items: center;
   gap: var(--s2);
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-title);
 }
 
 .sub {
   margin: 6px 0 0;
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .sub b {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 @media (max-width: 720px) {
   .panel {
-    padding: var(--pad-phone, 18px 16px);
-    border-radius: 18px;
-  }
-
-  .title {
-    font-size: 17px;
-  }
-
-  .sub {
-    font-size: 13px;
+    padding: var(--pad-phone, 16px);
+    border-radius: var(--r-lg);
   }
 }

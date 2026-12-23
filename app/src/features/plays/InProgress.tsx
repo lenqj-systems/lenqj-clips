@@ -69,7 +69,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
           </Frame>
         ) : (
           <span className={styles.fileBox}>
-            <Icon name="file" size={18} />
+            <Icon name="file" />
           </span>
         )}
       </span>
@@ -80,7 +80,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
       <span className={styles.rowStatus}>
         {stage.progress === undefined ? (
           <span className={cx(styles.rowLine, stage.trouble && styles.trouble)}>
-            {stage.trouble && <Icon name="warn" size={18} />}
+            {stage.trouble && <Icon name="warn" />}
             {stage.line}
           </span>
         ) : (

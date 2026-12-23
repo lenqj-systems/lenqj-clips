@@ -11,8 +11,8 @@
   display: flex;
   flex-direction: column;
   min-width: 248px;
-  padding: 6px;
-  border-radius: var(--r-row);
+  padding: 4px;
+  border-radius: var(--r-md);
   background: var(--raised);
   box-shadow: var(--shadow-menu);
 }
@@ -38,11 +38,11 @@
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
   text-align: left;
   white-space: nowrap;
   transition: background-color var(--fast) var(--ease);
@@ -56,8 +56,8 @@
 
 .detail {
   color: var(--ink-muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-text);
 }
 
 /* On a phone the same choices sit in a sheet as full-width rows. */
@@ -70,18 +70,13 @@
 .list .item {
   min-height: 56px;
   padding: 0 var(--s4);
-  border-radius: var(--r-row);
+  border-radius: var(--r-md);
   background: var(--tonal);
-  font-size: 16px;
-}
-
-.list .detail {
-  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .menu {
-    animation: drop 0.22s var(--ease);
+    animation: drop var(--open) var(--ease);
   }
 }
 

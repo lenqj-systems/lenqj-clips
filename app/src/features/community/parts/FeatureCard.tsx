@@ -29,7 +29,7 @@ export function FeatureCard({ clip, facts, badge, ratio = '16 / 9', own = false,
   const phone = usePhone()
   const length = duration(clip.durationSec)
   const frame = (
-    <Frame ratio={ratio} radius={own ? undefined : 'var(--r-row)'} className={styles.frame}>
+    <Frame ratio={ratio} radius={own ? undefined : 'var(--r-md)'} className={styles.frame}>
       <Picture picture={clip.picture} alt="" />
       {badge && (
         <Pill tone="bone" className={styles.badge}>

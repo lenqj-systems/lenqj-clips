@@ -73,7 +73,7 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
         Your page
       </h2>
       <div className={styles.who}>
-        <Avatar name={player.name} picture={player.avatar} size={64} radius={16} />
+        <Avatar name={player.name} picture={player.avatar} size={64} radius="var(--r-lg)" />
         <div className={styles.whoText}>
           <p className={styles.address}>{address ? <Address label={address.label} /> : player.name}</p>
           <Facts
@@ -211,7 +211,7 @@ function PostRow({ post }: { post: Post }) {
       <div className={cx(styles.postState, post.status.kind === 'live' && styles.postLive)}>
         {post.status.kind === 'live' && (
           <span className={styles.live}>
-            <Icon name="check" size={16} stroke={2.2} />
+            <Icon name="check" size="sm" />
             Live
           </span>
         )}
@@ -223,7 +223,7 @@ function PostRow({ post }: { post: Post }) {
         {post.status.kind === 'failed' && (
           <>
             <span className={styles.failed}>
-              <Icon name="warn" size={16} />
+              <Icon name="warn" size="sm" />
               Couldn’t post
             </span>
             <Button size="sm" aria-label={`Try posting ${post.title} again`} onClick={retry}>

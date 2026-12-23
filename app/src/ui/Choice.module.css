@@ -24,26 +24,26 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 7px;
-  min-height: 42px;
-  padding: 0 17px;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
   border: 1.5px solid transparent;
   border-radius: var(--r-pill);
   background: var(--tonal);
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--fast) var(--ease),
     color var(--fast) var(--ease),
-    transform 160ms var(--ease);
+    transform var(--fast) var(--ease);
 }
 
 .chip:hover {
   background: var(--tonal-hover);
-  color: #fff;
+  color: var(--ink-hover);
 }
 
 .chip:active {
@@ -57,20 +57,21 @@
 
 .count {
   color: var(--ink-muted);
-  font-weight: 500;
+  font-weight: var(--weight-text);
 }
 
 /* A size down, inside a panel or beside a heading. */
 .small > .chip {
   min-height: 36px;
-  padding: 0 13px;
-  font-size: 13px;
+  padding: 0 12px;
 }
 
+/* Under a finger both answer over 44px, whatever is drawn. */
 @media (max-width: 720px) {
-  .small > .chip {
-    padding: 0 14px;
-    font-size: 14px;
+  .chip::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
 }
 
@@ -96,20 +97,20 @@
   border: 0;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-text);
   white-space: nowrap;
   transition: color var(--fast) var(--ease);
 }
 
 .tab:hover {
-  color: #fff;
+  color: var(--ink-hover);
   text-decoration: none;
 }
 
 .tab:is([aria-selected='true'], [aria-current='page']) {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 .tab:is([aria-selected='true'], [aria-current='page'])::after {
@@ -117,7 +118,7 @@
   position: absolute;
   inset: auto 0 -1px;
   height: 3px;
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--r-bar) var(--r-bar) 0 0;
   background: var(--red);
 }
 
@@ -141,7 +142,6 @@
     flex: none;
     padding-inline: 8px;
     border-radius: var(--r-sm);
-    font-size: 15px;
   }
 
   .tab:focus-visible {

@@ -94,10 +94,10 @@ function Joined({ invite }: { invite: Invite }) {
         </p>
         {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}
         <div className={styles.buttons}>
-          <ButtonLink to={pathTo('team') ?? '/'} variant="next" size="lg">
+          <ButtonLink to={pathTo('team') ?? '/'} variant="next">
             Open the team page
           </ButtonLink>
-          <ButtonLink to={pathTo('plays') ?? '/'} size="lg">
+          <ButtonLink to={pathTo('plays') ?? '/'}>
             Open My plays
           </ButtonLink>
         </div>

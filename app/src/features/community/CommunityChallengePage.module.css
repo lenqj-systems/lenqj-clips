@@ -18,7 +18,7 @@
   gap: 48px;
   align-items: center;
   padding: 40px 40px 40px 48px;
-  border-radius: var(--r-panel);
+  border-radius: var(--r-xl);
   background: var(--surface);
 }
 
@@ -41,19 +41,19 @@
 .rule {
   max-width: 34ch;
   color: var(--ink-soft);
-  font-size: 18px;
-  line-height: 1.4;
+  font-size: var(--text-lg);
+  line-height: var(--lead-text);
 }
 
 .small {
   color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
 }
 
 /* How long is left, and how many are in. */
 .standing {
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .action {
@@ -81,10 +81,10 @@
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 
 .statusIcon {
@@ -99,7 +99,7 @@
 }
 
 .play {
-  font-weight: 750;
+  font-weight: var(--weight-strong);
 }
 
 .side {
@@ -115,7 +115,7 @@
 }
 
 .legend {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   padding: 0;
 }
 
@@ -133,9 +133,9 @@
   align-items: center;
   width: 100%;
   max-width: 760px;
-  padding: 10px 24px 10px 10px;
+  padding: 12px 24px 12px 12px;
   border: 0;
-  border-radius: var(--r-frame);
+  border-radius: var(--r-lg);
   background: var(--surface);
   color: inherit;
   text-align: left;
@@ -154,23 +154,23 @@
 }
 
 .lastTitle {
-  font-size: 26px;
+  font-size: var(--text-xl);
   font-stretch: var(--wide);
-  font-weight: 780;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-title);
 }
 
 .lastLine {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .lastFacts {
   --facts-lead: var(--ink-muted);
 
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .last:hover .lastTitle,
@@ -178,18 +178,18 @@
   text-decoration: underline;
   text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  text-underline-offset: 4px;
 }
 
 /* On a phone the choice rises in a sheet. */
 .sheet {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .sheet .pickRow {
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
@@ -211,16 +211,16 @@
 
   .panel {
     padding: 24px 20px;
-    border-radius: var(--r-frame);
+    border-radius: var(--r-lg);
   }
 
   .about {
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
   .rule {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
 
   .action {
@@ -230,15 +230,15 @@
 
   .last {
     grid-template-columns: 120px minmax(0, 1fr);
-    gap: 14px;
-    padding: 8px 14px 8px 8px;
+    gap: 12px;
+    padding: 8px 12px 8px 8px;
   }
 
   .lastTitle {
-    font-size: 20px;
+    font-size: var(--text-lg);
   }
 
   .lastLine {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 }

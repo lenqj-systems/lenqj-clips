@@ -100,7 +100,7 @@ function MontageCard({ match, list, onWatch }: { match: Match; list: readonly Pl
           <Picture picture={montage.picture} alt="" />
           <span aria-hidden="true" className={styles.montageShade} />
           <span aria-hidden="true" className={styles.montagePlay}>
-            <Icon name="play" size={20} />
+            <Icon name="play" />
           </span>
           <Pill numeric className={styles.montageLength}>
             {duration(montage.durationSec)}

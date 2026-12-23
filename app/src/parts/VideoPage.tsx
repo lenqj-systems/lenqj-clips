@@ -128,7 +128,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
 function CreatorLink({ creator, to }: { creator: Creator; to: string | undefined }) {
   const who = (
     <>
-      <Avatar name={creator.name} picture={creator.avatar} size={42} radius={10} />
+      <Avatar name={creator.name} picture={creator.avatar} size={44} radius="var(--r-md)" />
       <span className={styles.creatorText}>
         <span className={styles.creatorName}>{creator.name}</span>
         <span className={cx(styles.followers, 'num')}>{followers(creator.followers)}</span>

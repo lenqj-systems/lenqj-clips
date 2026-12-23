@@ -5,8 +5,8 @@
   display: block;
   aspect-ratio: 9 / 16;
   overflow: hidden;
-  border-radius: calc(16px * var(--scale));
-  background: #000;
+  border-radius: calc(var(--r-lg) * var(--scale));
+  background: var(--film);
   box-shadow: var(--shadow-card);
 }
 
@@ -14,8 +14,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 285px;
-  height: 507px;
+  width: 288px;
+  height: 512px;
   transform: scale(var(--scale));
   transform-origin: top left;
 }
@@ -28,16 +28,16 @@
 
 .logo {
   position: absolute;
-  top: 18px;
+  top: 20px;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .band {
   position: absolute;
-  right: 14px;
-  bottom: 54px;
-  left: 14px;
+  right: 12px;
+  bottom: 56px;
+  left: 12px;
 }
 
 .band > div {
@@ -47,10 +47,10 @@
 .address {
   position: absolute;
   right: 0;
-  bottom: 22px;
+  bottom: 24px;
   left: 0;
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   text-align: center;
 }

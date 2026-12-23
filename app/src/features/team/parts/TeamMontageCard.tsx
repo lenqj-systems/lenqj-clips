@@ -57,10 +57,10 @@ export function TeamMontageCard({
   const phone = usePhone()
   const open = cutting ? undefined : onOpen
   const frame = (
-    <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-row)'}>
+    <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
       <Picture picture={picture} alt="" eager={eager} />
       <span aria-hidden="true" className={styles.shade} />
-      {people && people.length > 0 && <Faces people={people} you={you} size={size === 'lg' ? 30 : phone ? 22 : 26} className={styles.montageFaces} />}
+      {people && people.length > 0 && <Faces people={people} you={you} size={size === 'lg' ? 32 : phone ? 24 : 28} className={styles.montageFaces} />}
       {caption && (
         <span aria-hidden="true" className={styles.caption}>
           <span className={styles.captionTitle}>{caption.title}</span>
@@ -69,7 +69,7 @@ export function TeamMontageCard({
       )}
       {open && (
         <span aria-hidden="true" className={cx(styles.play, band !== undefined && styles.bandPlay)}>
-          <Icon name="play" size={band !== undefined ? 22 : size === 'sm' && phone ? 16 : 20} />
+          <Icon name="play" size={band !== undefined ? 'lg' : size === 'sm' && phone ? 'sm' : 'md'} />
         </span>
       )}
       <Pill numeric className={cx(styles.length, band !== undefined && styles.bandLength)}>

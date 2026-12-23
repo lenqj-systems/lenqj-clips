@@ -50,7 +50,6 @@ export default function SignInPage() {
             <Button
               key={provider.id}
               variant={index === 0 ? 'next' : 'tonal'}
-              size="lg"
               block
               disabled={busy !== null}
               onClick={() => start(provider.id)}

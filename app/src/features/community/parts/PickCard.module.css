@@ -18,25 +18,25 @@
 }
 
 .face {
-  transition: transform 0.45s var(--ease);
+  transition: transform var(--slow) var(--ease);
 }
 
 .pick:hover .face {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
 }
 
 .input:focus-visible + .face {
   outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .face img {
-  transition: filter var(--fast) var(--ease);
+  transition: opacity var(--fast) var(--ease);
 }
 
 /* The others step back behind the chosen one. */
 .pick:not(.checked) .face img {
-  filter: brightness(0.68);
+  opacity: 0.6;
 }
 
 /* The round tick: an empty ring, Bone Ink and ticked when chosen. */
@@ -65,18 +65,18 @@
 }
 
 .title {
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 0 2px;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
 }
 
 .meta {
-  margin-top: 3px;
+  margin-top: 4px;
   padding: 0 2px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 720px) {

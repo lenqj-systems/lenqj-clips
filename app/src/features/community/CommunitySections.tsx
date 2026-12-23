@@ -162,7 +162,7 @@ function CreatorCard({ creator, self }: { creator: Creator; self: boolean }) {
   const to = pathTo('creator', { creatorId: creator.id })
   return (
     <li className={styles.creator}>
-      <Frame ratio="1 / 1" radius="var(--r-row)">
+      <Frame ratio="1 / 1" radius="var(--r-md)">
         {creator.avatar ? (
           <Picture picture={{ ...creator.avatar, focus: creator.avatar.focus ?? '50% 25%' }} alt="" />
         ) : (

@@ -10,7 +10,7 @@ export function InvitedTag() {
 export function HasThem() {
   return (
     <span className={styles.has}>
-      <Icon name="check" size={16} stroke={2.2} />
+      <Icon name="check" size="sm" />
       Has them
     </span>
   )
