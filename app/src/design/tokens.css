@@ -21,6 +21,11 @@
   --veil: rgba(14, 13, 12, 0.9);
   --film: #000000; /* behind a video or a picture until it shows */
 
+  /* Greys only charts use */
+  --loss: #7d7872; /* other players' bars, lost rounds */
+  --death: #8a857e; /* deaths on a map */
+  --sheet-line: #3a3734; /* a line that has to show inside a chart or a sheet */
+
   /* Ink */
   --ink: #f6f5f2; /* Bone Ink: text, the keyline of your plays, every selected state */
   --ink-hover: #ffffff; /* Bone Ink under a pointer */

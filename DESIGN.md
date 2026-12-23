@@ -17,6 +17,7 @@ colors:
   scrim: "rgba(22,21,20,.8)"
   loss-grey: "#7D7872"
   death-grey: "#8A857E"
+  sheet-line: "#3A3734"
   ink: "#F6F5F2"
   ink-soft: "#D2CFC9"
   ink-muted: "#A29F98"
@@ -30,14 +31,14 @@ typography:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
     fontSize: "58px"
     fontWeight: 780
-    lineHeight: 1.02
+    lineHeight: 1.05
     letterSpacing: "-0.022em"
     fontVariation: "'wdth' 108"
   headline:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
     fontSize: "48px"
     fontWeight: 780
-    lineHeight: 1
+    lineHeight: 1.05
     letterSpacing: "-0.022em"
     fontVariation: "'wdth' 108"
   title:
@@ -49,38 +50,41 @@ typography:
     fontVariation: "'wdth' 108"
   title-sm:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
-    fontSize: "18px"
-    fontWeight: 700
+    fontSize: "20px"
+    fontWeight: 650
     lineHeight: 1.2
   body:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 500
     lineHeight: 1.5
+  action:
+    fontFamily: "Hubot Sans, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 650
+    lineHeight: 1
   label:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 650
-    lineHeight: 1.3
+    lineHeight: 1.35
   caption:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: 1.35
   numeric:
     fontFamily: "Hubot Sans, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 650
     fontFeature: "'tnum' 1"
 rounded:
   bar: "2px"
-  xs: "6px"
+  xs: "4px"
   sm: "8px"
-  md: "10px"
-  lg: "12px"
-  frame: "16px"
-  panel: "20px"
-  sheet: "22px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -95,7 +99,7 @@ components:
   button-primary:
     backgroundColor: "{colors.ember-red}"
     textColor: "{colors.on-red}"
-    typography: "{typography.label}"
+    typography: "{typography.action}"
     rounded: "{rounded.pill}"
     padding: "0 20px"
     height: "48px"
@@ -104,45 +108,74 @@ components:
   button-tonal:
     backgroundColor: "{colors.tonal}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
+    typography: "{typography.action}"
     rounded: "{rounded.pill}"
     padding: "0 20px"
     height: "48px"
   button-tonal-hover:
     backgroundColor: "{colors.tonal-hover}"
-  button-row:
+  button-tonal-pressed:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.action}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "48px"
+  button-small:
     backgroundColor: "{colors.tonal}"
     textColor: "{colors.ink}"
-    rounded: "14px"
-    padding: "12px 14px"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
+    height: "40px"
+  button-round:
+    backgroundColor: "{colors.tonal}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    width: "44px"
+    height: "44px"
+  button-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "12px 16px"
   chip:
     backgroundColor: "{colors.tonal}"
     textColor: "{colors.ink-soft}"
+    typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0 14px"
-    height: "36px"
+    padding: "0 16px"
+    height: "40px"
   chip-selected:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"
+    typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0 14px"
+    padding: "0 16px"
+    height: "40px"
+  chip-small:
+    backgroundColor: "{colors.tonal}"
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
     height: "36px"
   input:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "0 14px"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
     height: "48px"
   panel:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "20px"
+    rounded: "{rounded.xl}"
+    padding: "24px"
   play-card-frame:
     backgroundColor: "{colors.ink}"
-    rounded: "{rounded.frame}"
-    padding: "5px"
+    rounded: "{rounded.lg}"
+    padding: "4px"
   play-tag:
     backgroundColor: "{colors.scrim}"
     textColor: "{colors.ink}"
@@ -153,70 +186,61 @@ components:
   lower-third-name:
     backgroundColor: "{colors.ember-red}"
     textColor: "{colors.on-red}"
-    rounded: "{rounded.sm}"
-    padding: "5px 14px 5px 5px"
+    rounded: "{rounded.sm} {rounded.sm} 0 0"
+    padding: "4px 16px 4px 4px"
   lower-third-title:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"
     typography: "{typography.title}"
-    padding: "7px 22px 9px 14px"
+    padding: "8px 24px 8px 16px"
   tab-bar:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.caption}"
-    padding: "4px 8px 22px"
+    height: "64px"
   bottom-sheet:
-    backgroundColor: "{colors.surface-raised}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.sheet} {rounded.sheet} 0 0"
-    padding: "10px 16px 30px"
-  play-card-frame-phone:
-    backgroundColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "4px"
-  button-tonal-pressed:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.ground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "0 20px"
-    height: "48px"
+    rounded: "{rounded.xl} {rounded.xl} 0 0"
+    padding: "8px 20px 20px"
   format-tile:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "14px"
-    padding: "14px"
+    rounded: "{rounded.md}"
+    padding: "16px"
   format-tile-selected:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink}"
-    rounded: "14px"
-    padding: "14px"
+    rounded: "{rounded.md}"
+    padding: "16px"
   switch-on:
     backgroundColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    width: "46px"
-    height: "26px"
+    width: "44px"
+    height: "24px"
   switch-off:
     backgroundColor: "{colors.hairline}"
     rounded: "{rounded.pill}"
-    width: "46px"
-    height: "26px"
+    width: "44px"
+    height: "24px"
 ---
 
 # Design System: LENQJ
 
 <!-- impeccable:design-map -->
 Name: LENQJ
-Colors: primary: ember-red #B5121B; tertiary: foil-rose #F3D8E5; neutral: ground #161514; brand: logo-red #FF0000; primary: ember-red-hover #C9161F; tertiary: foil-gold #F4EAC4 (+17 more in the sidecar)
-Fonts: Hubot Sans (display, headline, title, title-sm, body, label, caption, numeric)
+Colors: primary: ember-red #B5121B; tertiary: foil-rose #F3D8E5; neutral: ground #161514; brand: logo-red #FF0000; primary: ember-red-hover #C9161F; tertiary: foil-gold #F4EAC4 (+20 more in the sidecar)
+Fonts: Hubot Sans (display, headline, title, title-sm, body, action, label, caption, numeric); sizes 12, 14, 16, 20, 24, 30, 36, 48, 58px; weights 500, 650, 780
 Spacing: xs 4px, sm 8px, md 12px, lg 16px, xl 20px, column-gap 28px, page-gutter 48px, phone-gutter 20px
-Radius: bar 2px, xs 6px, sm 8px, md 10px, lg 12px, frame 16px, panel 20px, sheet 22px, pill 999px
+Radius: bar 2px, xs 4px, sm 8px, md 12px, lg 16px, xl 20px, pill 999px
 North Star: "The Replay You Own"
 Rules:
 - The Next Step Rule. Red marks what to do next, never what is selected.
 - The Quiet Second Choice Rule. Every choice that is not the next step is a tonal pill: a faint ink fill and no line.
 - The Logo Keeps Its Red Rule. The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.
 - The Own Place Rule. Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own (apart in a line, at the two ends under a card, a cell each on the lower third), the one that matters most first; one or two, never what the picture, the title or the page already says.
+- The One Scale Rule. Every size, weight, line height, space, corner and duration is a step in `app/src/design/tokens.css`; `scale.test.ts` names the line that is not. Text drawn on the picture of a video is a share of its width.
+- The Open Ending Rule. A headline, a label, a button and a sentence that stands alone end without a period; a text of two sentences or more keeps them.
 - (+8 more)
 Elevation:
 - Card float: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)

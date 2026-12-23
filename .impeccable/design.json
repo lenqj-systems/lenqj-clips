@@ -1,569 +1,610 @@
 {
- "schemaVersion": 2,
- "generatedAt": "2026-12-23T03:00:00Z",
- "title": "Design System: LENQJ",
- "extensions": {
-  "colorMeta": {
-   "ember-red": {
-    "role": "primary",
-    "displayName": "Ember Red",
-    "canonical": "#B5121B",
-    "tonalRamp": [
-     "#2E0507",
-     "#4F080C",
-     "#730C12",
-     "#951017",
-     "#B5121B",
-     "#D0333B",
-     "#E57A7F",
-     "#F6C9CB"
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T08:30:00Z",
+  "title": "Design System: LENQJ",
+  "extensions": {
+    "colorMeta": {
+      "ember-red": {
+        "role": "primary",
+        "displayName": "Ember Red",
+        "canonical": "#B5121B",
+        "tonalRamp": [
+          "#2E0507",
+          "#4F080C",
+          "#730C12",
+          "#951017",
+          "#B5121B",
+          "#D0333B",
+          "#E57A7F",
+          "#F6C9CB"
+        ]
+      },
+      "ember-red-hover": {
+        "role": "primary",
+        "displayName": "Ember Red Hover",
+        "canonical": "#C9161F"
+      },
+      "logo-red": {
+        "role": "brand",
+        "displayName": "Logo Red",
+        "canonical": "#FF0000"
+      },
+      "foil-rose": {
+        "role": "tertiary",
+        "displayName": "Foil Rose",
+        "canonical": "#F3D8E5"
+      },
+      "foil-gold": {
+        "role": "tertiary",
+        "displayName": "Foil Gold",
+        "canonical": "#F4EAC4"
+      },
+      "foil-mint": {
+        "role": "tertiary",
+        "displayName": "Foil Mint",
+        "canonical": "#D3F0E4"
+      },
+      "foil-blue": {
+        "role": "tertiary",
+        "displayName": "Foil Blue",
+        "canonical": "#D8E0F7"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm Charcoal Ground",
+        "canonical": "#161514",
+        "tonalRamp": [
+          "#161514",
+          "#201E1C",
+          "#2A2725",
+          "#33302D",
+          "#4D4945",
+          "#6E6A64",
+          "#A29F98",
+          "#F6F5F2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Ember Ash Surface",
+        "canonical": "#201E1C"
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised Ash",
+        "canonical": "#2A2725"
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Hover Ash",
+        "canonical": "#33302D"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#4D4945"
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#6E6A64"
+      },
+      "loss-grey": {
+        "role": "neutral",
+        "displayName": "Loss Grey",
+        "canonical": "#7D7872"
+      },
+      "death-grey": {
+        "role": "neutral",
+        "displayName": "Death Grey",
+        "canonical": "#8A857E"
+      },
+      "sheet-line": {
+        "role": "neutral",
+        "displayName": "Sheet Line",
+        "canonical": "#3A3734"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Bone Ink",
+        "canonical": "#F6F5F2"
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#FFFFFF"
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#D2CFC9"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#A29F98"
+      },
+      "on-red": {
+        "role": "neutral",
+        "displayName": "On Red",
+        "canonical": "#FFFFFF"
+      },
+      "tonal": {
+        "role": "neutral",
+        "displayName": "Tonal Fill",
+        "canonical": "rgba(246,245,242,.08)"
+      },
+      "tonal-hover": {
+        "role": "neutral",
+        "displayName": "Tonal Hover",
+        "canonical": "rgba(246,245,242,.14)"
+      },
+      "tonal-dim": {
+        "role": "neutral",
+        "displayName": "Tonal Dim",
+        "canonical": "rgba(246,245,242,.05)"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Picture Scrim",
+        "canonical": "rgba(22,21,20,.8)"
+      },
+      "film": {
+        "role": "neutral",
+        "displayName": "Film Black",
+        "canonical": "#000000"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The homepage's promise, a player's name on their page and the score of a match."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The one title of each signed-in screen and a match name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads and the play title on the lower-third plate."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Panel heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "One or two plain sentences under titles and in panels; at 650, the title of a row."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "The label of a button at its normal size."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Card titles, chips and small buttons; at 500, the notes beside them."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Facts under small cards, table heads, tags on pictures, the Sample content mark."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Scores, ratings, durations and counts. Every digit is tabular, set once at the base."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-float",
+        "value": "0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)",
+        "purpose": "Under every keyline or foil play card."
+      },
+      {
+        "name": "menu-float",
+        "value": "0 1px 2px rgba(0,0,0,.4), 0 22px 44px -16px rgba(0,0,0,.8)",
+        "purpose": "Under what opens over content: menus, chart tips, the Share panel, sheets and short messages."
+      },
+      {
+        "name": "viewer-scrim",
+        "value": "background: rgba(14,13,12,.9); backdrop-filter: blur(14px)",
+        "purpose": "Behind the play viewer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "The one curve: state changes, menus, card lift, sheets and the lower-third wipe."
+      },
+      {
+        "name": "lower-third-wipe",
+        "value": "clip-path inset 100% to 0, 0.6s / 0.8s / 0.8s, delays 0.25s / 0.37s / 0.49s",
+        "purpose": "The one authored motion; off under reduced motion."
+      },
+      {
+        "name": "card-lift",
+        "value": "translateY(-4px), 0.48s",
+        "purpose": "Hover and focus on play cards; off under reduced motion."
+      },
+      {
+        "name": "holo-sweep",
+        "value": "background-position 0% to 100%, 1.4s",
+        "purpose": "Sheen across the best play's foil on hover."
+      },
+      {
+        "name": "state-change",
+        "value": "background-color, border-color, color and transform .16s, ease-out-expo",
+        "purpose": "Hover, press and selection on buttons, chips, rows, fields and nav items. Hover only where there is a pointer."
+      },
+      {
+        "name": "open",
+        "value": "opacity and transform .24s, ease-out-expo",
+        "purpose": "Menus, chart tips and short messages."
+      },
+      {
+        "name": "travel",
+        "value": "transform .48s, ease-out-expo",
+        "purpose": "A sheet rising, a bar filling, a card lifting."
+      },
+      {
+        "name": "press",
+        "value": "scale(.97)",
+        "purpose": "Buttons and chips while pressed; off under reduced motion."
+      },
+      {
+        "name": "pick-lift",
+        "value": "translateY(-4px), 0.48s",
+        "purpose": "Hover on cards that pick a play; the ring to tick half fills."
+      },
+      {
+        "name": "loading-line",
+        "value": "2px along the header's bottom edge, after 0.4s",
+        "purpose": "Something the page asked for is still on its way."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "390px"
+      },
+      {
+        "name": "desktop",
+        "value": "1440px"
+      }
     ]
-   },
-   "ember-red-hover": {
-    "role": "primary",
-    "displayName": "Ember Red Hover",
-    "canonical": "#C9161F"
-   },
-   "logo-red": {
-    "role": "brand",
-    "displayName": "Logo Red",
-    "canonical": "#FF0000"
-   },
-   "foil-rose": {
-    "role": "tertiary",
-    "displayName": "Foil Rose",
-    "canonical": "#F3D8E5"
-   },
-   "foil-gold": {
-    "role": "tertiary",
-    "displayName": "Foil Gold",
-    "canonical": "#F4EAC4"
-   },
-   "foil-mint": {
-    "role": "tertiary",
-    "displayName": "Foil Mint",
-    "canonical": "#D3F0E4"
-   },
-   "foil-blue": {
-    "role": "tertiary",
-    "displayName": "Foil Blue",
-    "canonical": "#D8E0F7"
-   },
-   "ground": {
-    "role": "neutral",
-    "displayName": "Warm Charcoal Ground",
-    "canonical": "#161514",
-    "tonalRamp": [
-     "#161514",
-     "#201E1C",
-     "#2A2725",
-     "#33302D",
-     "#4D4945",
-     "#6E6A64",
-     "#A29F98",
-     "#F6F5F2"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next step on a screen; one per block.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13V3.5M6 7.5l4-4 4 4M3.5 13.5v3h13v-3\"/></svg>Upload a demo</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:#B5121B;border:1.5px solid #B5121B;color:#FFFFFF;font:650 16px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:#C9161F;border-color:#C9161F}.ds-btn-primary:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-btn-primary:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){.ds-btn-primary:active{transform:none}}"
+    },
+    {
+      "name": "Tonal Button",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Every second choice: a faint ink fill and no line, so only the next step is red. The small one (40px, 14px) stands beside a heading or inside a row. Holding a state (Posted, or Share while its panel is open), it fills with Bone Ink; on hover it brightens to white and keeps its dark label.",
+      "html": "<div style=\"display:flex;align-items:center;gap:12px;padding:12px;background:#161514\"><button class=\"ds-btn-tonal\">Watch clips</button><button class=\"ds-btn-tonal\" aria-pressed=\"true\">Posted</button><button class=\"ds-btn-tonal sm\">Follow</button></div>",
+      "css": ".ds-btn-tonal{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 16px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-btn-tonal.sm{height:40px;padding:0 16px;font-size:14px}.ds-btn-tonal:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-btn-tonal:active{transform:scale(.97)}.ds-btn-tonal:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-btn-tonal[aria-pressed=true]{background:#F6F5F2;color:#161514}.ds-btn-tonal[aria-pressed=true]:hover{background:#FFFFFF;color:#161514}@media (prefers-reduced-motion:reduce){.ds-btn-tonal:active{transform:none}}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "One row of filters; the selected chip turns Bone Ink, never red.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All <span>48</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Aces <span>2</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Clutches <span>12</span></button></div>",
+      "css": ".ds-chips{display:flex;gap:8px;background:#161514;padding:12px}.ds-chip{height:40px;padding:0 16px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#D2CFC9;transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1);font:650 14px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-chip span{color:#A29F98;font-weight:500;margin-left:4px}.ds-chip[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-chip[aria-pressed=true] span{color:#4D4945}.ds-chip[aria-pressed=false]:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-chip:active{transform:scale(.97)}.ds-chip:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-chip:active{transform:none}}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled code field with a plain error line.",
+      "html": "<label class=\"ds-field\"><span>Newest match code</span><input placeholder=\"CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px;padding:16px;background:#201E1C;color:#F6F5F2;font:650 14px/1.35 \"Hubot Sans\", system-ui, sans-serif}.ds-field input{height:48px;padding:0 16px;border-radius:12px;background:#161514;border:1.5px solid #4D4945;color:#F6F5F2;font:500 16px \"Hubot Sans\", system-ui, sans-serif;caret-color:#B5121B;transition:border-color .16s cubic-bezier(.16,1,.3,1)}.ds-field input::placeholder{color:#A29F98}.ds-field input:hover{border-color:#6E6A64}.ds-field input:focus-visible{outline:none;border-color:#F6F5F2;box-shadow:0 0 0 1px #F6F5F2}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "description": "Signed-in header; the current item carries the logo's red J-hook.",
+      "html": "<nav class=\"ds-nav\"><a>Community</a><a>My plays <b>7</b></a><a aria-current=\"page\"><span>Stats</span></a><a>Team</a><a>Studio</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:28px;height:72px;padding:0 24px;background:#161514;font:500 16px \"Hubot Sans\", system-ui, sans-serif}.ds-nav a{color:#D2CFC9;display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.ds-nav a:hover{color:#FFFFFF}.ds-nav b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#B5121B;color:#FFFFFF;font-size:12px;font-weight:650}.ds-nav a[aria-current]{color:#F6F5F2;font-weight:650}.ds-nav a[aria-current] span{position:relative}.ds-nav a[aria-current] span::after{content:'';position:absolute;left:-2px;right:-8px;bottom:-8px;height:12px;border:0 solid #B5121B;border-width:0 2px 2px 0;border-bottom-right-radius:8px}"
+    },
+    {
+      "name": "Play Card",
+      "kind": "card",
+      "refersTo": "play-card-frame",
+      "description": "A play you own: real frame in the off-white keyline, the kind of play and the duration in dark pills.",
+      "html": "<button class=\"ds-card\"><span class=\"ds-card-frame\"><span class=\"ds-card-pic\"><span class=\"ds-tag\">Ace</span><span class=\"ds-dur\">0:21</span></span></span><span class=\"ds-card-title\">Ace through banana</span><span class=\"ds-card-facts\"><span>Round 17</span><span>AK-47</span></span></button>",
+      "css": ".ds-card{display:flex;flex-direction:column;width:180px;padding:0;background:transparent;border:0;border-radius:16px;color:#F6F5F2;text-align:left;cursor:pointer;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-card:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-card-frame{display:block;padding:4px;border-radius:16px;background:#F6F5F2;box-shadow:0 1px 2px rgba(0,0,0,.45),0 18px 36px -14px rgba(0,0,0,.75);transition:transform .48s cubic-bezier(.16,1,.3,1)}.ds-card:hover .ds-card-frame,.ds-card:focus-visible .ds-card-frame{transform:translateY(-4px)}.ds-card-pic{position:relative;display:block;aspect-ratio:9/16;border-radius:12px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-tag,.ds-dur{position:absolute;bottom:8px;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:rgba(22,21,20,.8);color:#F6F5F2;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}.ds-tag{left:8px}.ds-dur{right:8px}.ds-card-title{margin-top:12px;font-size:14px;font-weight:650;line-height:1.35}.ds-card:hover .ds-card-title{text-decoration:underline;text-decoration-color:#B5121B;text-decoration-thickness:2px;text-underline-offset:4px}.ds-card-facts{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:12px;line-height:1.35;color:#A29F98}.ds-card-facts span:first-child{color:#D2CFC9}@media (prefers-reduced-motion:reduce){.ds-card:hover .ds-card-frame,.ds-card:focus-visible .ds-card-frame{transform:none}}"
+    },
+    {
+      "name": "Lower Third",
+      "kind": "custom",
+      "refersTo": "lower-third-title",
+      "description": "The broadcast replay band: red name band, off-white title plate, a cell for each fact, red J-hook frame.",
+      "html": "<div class=\"ds-lt\"><div class=\"ds-lt-name\"><i aria-hidden=\"true\"></i>frostbyte</div><div class=\"ds-lt-title\">Ace through banana</div><div class=\"ds-lt-facts\"><span>Inferno, round 17</span><span>AK-47</span><span>5 kills</span></div><span class=\"ds-lt-hook\"></span></div>",
+      "css": ".ds-lt{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;padding:0 12px 12px 0;font-family:\"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-lt-name{display:inline-flex;align-items:center;gap:8px;padding:4px 16px 4px 4px;background:#B5121B;color:#FFFFFF;border-radius:8px 8px 0 0;font-size:16px;font-weight:780;line-height:1}.ds-lt-name i{width:28px;height:28px;border-radius:4px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-lt-title{align-self:stretch;background:#F6F5F2;color:#161514;padding:8px 24px 8px 16px;border-radius:0 8px 0 0;font-size:30px;font-weight:780;font-stretch:108%;letter-spacing:-.022em;line-height:1.05}.ds-lt-facts{display:flex;flex-wrap:wrap;gap:2px;align-self:stretch;overflow:hidden;border-radius:0 0 8px 8px;font-size:14px;line-height:1.35;color:#D2CFC9}.ds-lt-facts span{padding:8px 16px;background:#161514}.ds-lt-facts span:last-child{flex-grow:1}.ds-lt-hook{position:absolute;left:40px;right:0;top:16px;bottom:0;border-right:3px solid #B5121B;border-bottom:3px solid #B5121B;border-bottom-right-radius:20px;pointer-events:none}"
+    },
+    {
+      "name": "Status Row",
+      "kind": "custom",
+      "description": "A demo moving through the server, told in one line with a thin bar.",
+      "html": "<div class=\"ds-status\"><b>Nuke 13–6</b><span class=\"ds-status-line\"><span>Finding your plays</span><span>Round 14 of 19</span></span><i><em style=\"width:74%\"></em></i></div>",
+      "css": ".ds-status{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;align-items:center;padding:16px;border-radius:12px;background:#201E1C;color:#F6F5F2;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif}.ds-status b{font-weight:650;font-size:16px}.ds-status-line{display:flex;justify-content:space-between;gap:12px;color:#D2CFC9;font-variant-numeric:tabular-nums}.ds-status-line span:last-child{white-space:nowrap;color:#F6F5F2;font-weight:650}.ds-status i{grid-column:2;display:block;height:4px;border-radius:999px;background:#33302D;overflow:hidden}.ds-status em{display:block;height:100%;border-radius:999px;background:#B5121B}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "navigation",
+      "refersTo": "tab-bar",
+      "description": "The phone’s main navigation, fixed at the bottom; the current tab carries the J-hook.",
+      "html": "<nav class=\"ds-tabbar\" aria-label=\"Main\"><a href=\"#\"><i aria-hidden=\"true\"></i><span>Community</span></a><a href=\"#\" aria-current=\"page\"><i aria-hidden=\"true\"></i><span>My plays</span><b>7</b></a><a href=\"#\"><i aria-hidden=\"true\"></i><span>Stats</span></a><a href=\"#\"><i aria-hidden=\"true\"></i><span>Team</span></a><a href=\"#\"><i aria-hidden=\"true\"></i><span>Studio</span></a></nav>",
+      "css": ".ds-tabbar{display:flex;height:64px;background:#161514;border-top:1px solid #2A2725;font:650 12px/1.35 \"Hubot Sans\", system-ui, sans-serif}.ds-tabbar a{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;color:#A29F98;text-decoration:none}.ds-tabbar i{width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1.7px currentColor}.ds-tabbar a span{position:relative}.ds-tabbar a[aria-current]{color:#F6F5F2}.ds-tabbar a[aria-current] span::after{content:\"\";position:absolute;left:-2px;right:-6px;bottom:-4px;height:8px;border:0 solid #B5121B;border-width:0 2px 2px 0;border-bottom-right-radius:8px}.ds-tabbar b{position:absolute;top:4px;left:calc(50% + 4px);display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#B5121B;color:#FFFFFF;font-size:12px;font-weight:650}"
+    },
+    {
+      "name": "Bottom Sheet",
+      "kind": "dialog",
+      "refersTo": "bottom-sheet",
+      "description": "Phone menus and short choices (download formats, your montage) rise from the bottom over a dimmed page.",
+      "html": "<div class=\"ds-sheet\" role=\"dialog\" aria-label=\"Download\"><span class=\"ds-grab\"></span><button>9:16<small>TikTok, Shorts, Reels</small></button><button>16:9<small>YouTube</small></button></div>",
+      "css": ".ds-sheet{display:flex;flex-direction:column;padding:8px 20px 20px;border-radius:20px 20px 0 0;background:#201E1C;color:#F6F5F2;box-shadow:0 1px 2px rgba(0,0,0,.4),0 22px 44px -16px rgba(0,0,0,.8);font:650 16px/1.35 \"Hubot Sans\", system-ui, sans-serif}.ds-grab{display:block;width:40px;height:4px;margin:0 auto 16px;border-radius:999px;background:#4D4945}.ds-sheet button{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left}.ds-sheet small{color:#A29F98;font-size:14px;font-weight:500}.ds-sheet button:hover{background:#33302D}.ds-sheet button:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}"
+    },
+    {
+      "name": "Team Row",
+      "kind": "custom",
+      "refersTo": "team-row",
+      "description": "A teammate in your demo: their plays stay theirs; you can only send them the link.",
+      "html": "<div class=\"ds-team\"><span class=\"ds-team-avi\">M</span><span class=\"ds-team-who\"><b>mihu</b><small>3 plays</small></span><span class=\"ds-team-thumbs\"><i></i><i></i><i></i></span><button class=\"ds-team-copy\">Copy link</button></div>",
+      "css": ".ds-team{display:flex;align-items:center;gap:16px;min-height:80px;padding:0 16px;background:#161514;color:#F6F5F2;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif}.ds-team-avi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:999px;background:#33302D;color:#D2CFC9;font-size:16px;font-weight:650}.ds-team-who{display:flex;flex-direction:column;gap:2px;width:152px}.ds-team-who b{font-size:16px;font-weight:650}.ds-team-who small{font-size:14px;color:#A29F98}.ds-team-thumbs{display:flex;gap:6px;flex:1}.ds-team-thumbs i{display:block;width:36px;height:64px;border-radius:8px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-team-copy{height:40px;min-width:128px;padding:0 16px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 14px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-team-copy:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-team-copy:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}"
+    },
+    {
+      "name": "Rep Toggle",
+      "kind": "custom",
+      "refersTo": "rep-toggle",
+      "description": "The one reaction on a community clip: tonal until given, Bone Ink once given, never red. Pressing again takes it back; it ranks the week.",
+      "html": "<div class=\"ds-rep-wrap\"><button class=\"ds-rep\" aria-pressed=\"false\">+rep <span>61K</span></button><button class=\"ds-rep\" aria-pressed=\"true\">+rep <span>61K</span></button></div>",
+      "css": ".ds-rep-wrap{display:flex;gap:12px;padding:16px;background:#201E1C}.ds-rep{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 16px/1 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-rep:hover{background:rgba(246,245,242,.14)}.ds-rep[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-rep:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-rep[aria-pressed=true]:hover{background:#FFFFFF;border-color:#FFFFFF;color:#161514}"
+    },
+    {
+      "name": "Ranked Row",
+      "kind": "custom",
+      "refersTo": "ranked-row",
+      "description": "A place in the week's top: the place, a 16:9 thumbnail with its duration, the title over the creator and map, and the +rep count. Your own row keeps the keyline.",
+      "html": "<button class=\"ds-rank\"><span class=\"ds-rank-n\">2</span><span class=\"ds-rank-pic\"><small>0:31</small></span><span class=\"ds-rank-t\"><b>Deagle 4K through the Mirage smoke</b><small>sl1ce</small></span><span class=\"ds-rank-rep\">49K <small>+rep</small></span></button>",
+      "css": ".ds-rank{display:grid;grid-template-columns:24px 132px minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;padding:0;border:0;border-radius:12px;background:#161514;color:#F6F5F2;text-align:left;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-rank:hover b{text-decoration:underline;text-decoration-color:#B5121B;text-decoration-thickness:2px;text-underline-offset:4px}.ds-rank:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-rank-n{color:#A29F98;font-size:16px;font-weight:650;text-align:center}.ds-rank-pic{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-rank-pic small{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:rgba(22,21,20,.8);font-size:12px;font-weight:650}.ds-rank-t{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-rank-t b{font-size:16px;font-weight:650}.ds-rank-t small{font-size:14px;color:#A29F98}.ds-rank-rep{font-weight:650}.ds-rank-rep small{color:#A29F98;font-size:14px;font-weight:500}"
+    },
+    {
+      "name": "Friend Row",
+      "kind": "custom",
+      "refersTo": "friend-row",
+      "description": "A player in the friends ranking: place, portrait, name and matches, an 8px bar and the value on one stat. The player's own row has a Bone Ink bar and a You pill; the others are Loss Grey. The picked friend is outlined.",
+      "html": "<div class=\"ds-fr-wrap\"><button class=\"ds-fr\" aria-pressed=\"true\"><span class=\"ds-fr-n\">1</span><span class=\"ds-fr-av\">M</span><span class=\"ds-fr-t\"><b>m0rph</b><small>58 matches</small></span><span class=\"ds-fr-bar\"><i style=\"width:100%\"></i></span><span class=\"ds-fr-v\">1.18</span></button><button class=\"ds-fr ds-fr-me\" aria-pressed=\"false\"><span class=\"ds-fr-n\">3</span><span class=\"ds-fr-av\">F</span><span class=\"ds-fr-t\"><b>frostbyte <em>You</em></b><small>21 matches</small></span><span class=\"ds-fr-bar\"><i style=\"width:90.7%\"></i></span><span class=\"ds-fr-v\">1.07</span></button></div>",
+      "css": ".ds-fr-wrap{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:20px;background:#201E1C}.ds-fr{display:grid;grid-template-columns:28px 44px minmax(0,1.1fr) minmax(0,1fr) 76px;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;border:0;border-radius:12px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-fr:hover{background:#2A2725}.ds-fr[aria-pressed=true]{background:#2A2725;box-shadow:inset 0 0 0 1.5px #F6F5F2}.ds-fr:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-fr-n{color:#A29F98;text-align:center}.ds-fr-av{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:650}.ds-fr-t{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-fr-t b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650}.ds-fr-t em{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#F6F5F2;color:#161514;font-size:12px;font-style:normal;font-weight:650}.ds-fr-t small{font-size:14px;color:#A29F98}.ds-fr-bar{display:block;height:8px;border-radius:999px;background:#33302D;overflow:hidden}.ds-fr-bar i{display:block;height:100%;border-radius:999px;background:#7D7872}.ds-fr-me .ds-fr-bar i{background:#F6F5F2}.ds-fr-v{text-align:right;font-size:16px;font-weight:650}"
+    },
+    {
+      "name": "Chart Tooltip",
+      "kind": "custom",
+      "refersTo": "chart-tooltip",
+      "description": "What a chart mark says on hover or focus: two short lines in Hover Ash, hidden at rest and faded in. It repeats what the mark shows; nothing the screen needs lives only here.",
+      "html": "<div class=\"ds-tip-wrap\"><button class=\"ds-tip-mark\" aria-describedby=\"ds-tip-1\"></button><span class=\"ds-tip\" id=\"ds-tip-1\" role=\"tooltip\"><b>Inferno 13–7</b><span>5 Dec</span><span>Rating</span><b>1.52</b><span>Last 5 average</span><b>1.29</b></span></div>",
+      "css": ".ds-tip-wrap{position:relative;display:flex;justify-content:center;padding:104px 16px 16px;background:#201E1C}.ds-tip-mark{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#F6F5F2;box-shadow:0 0 0 2px #201E1C;cursor:pointer}.ds-tip-mark:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-tip{position:absolute;bottom:40px;left:50%;display:none;grid-template-columns:auto auto;align-items:baseline;gap:4px 20px;padding:8px 12px;border-radius:12px;background:#33302D;box-shadow:0 1px 2px rgba(0,0,0,.4),0 22px 44px -16px rgba(0,0,0,.8);color:#F6F5F2;font:650 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;transform:translate(-50%,0);pointer-events:none}.ds-tip span{font-size:12px;font-weight:500;color:#D2CFC9}.ds-tip>:nth-child(even){text-align:right}.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{display:grid;animation:ds-tip-in .24s cubic-bezier(.16,1,.3,1)}@keyframes ds-tip-in{from{opacity:0;transform:translate(-50%,4px)}}@media (prefers-reduced-motion:reduce){.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{animation:none}}"
+    },
+    {
+      "name": "Format Tiles",
+      "kind": "custom",
+      "refersTo": "format-tile",
+      "description": "Link or Story, side by side at the top of the Share panel. Each tile draws the shape it makes; the chosen one gets a Bone Ink ring, a Raised Ash fill and a ticked check. Never red.",
+      "html": "<div class=\"ds-fmt\" role=\"group\" aria-label=\"Format\"><button class=\"ds-fmt-t\" aria-pressed=\"true\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:20px;height:12px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Link</b><small>Chats and Discord</small></span></button><button class=\"ds-fmt-t\" aria-pressed=\"false\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:14px;height:24px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Story</b><small>9:16 for Instagram</small></span></button></div>",
+      "css": ".ds-fmt{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:340px;padding:20px;box-sizing:border-box;border-radius:20px;background:#201E1C}.ds-fmt-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:16px;border:1.5px solid #4D4945;border-radius:12px;background:transparent;color:#F6F5F2;text-align:left;font:500 16px/1.35 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-fmt-t:hover{border-color:#6E6A64}.ds-fmt-t[aria-pressed=true]{background:#2A2725;border-color:#F6F5F2}.ds-fmt-t:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-fmt-shape{display:grid;place-items:center;height:20px}.ds-fmt-shape i{display:block;box-sizing:border-box;border:1.7px solid #F6F5F2;border-radius:4px}.ds-fmt-dot{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:transparent}.ds-fmt-t[aria-pressed=true] .ds-fmt-dot{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-fmt-l{display:flex;flex-direction:column;gap:2px;min-width:0}.ds-fmt-l b{font-weight:650}.ds-fmt-l small{font-size:14px;line-height:1.35;color:#A29F98}"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch-on",
+      "description": "One setting on the Sharing page: the label over one plain line, and a track that is Bone Ink when on and Hairline when off. Never red.",
+      "html": "<div class=\"ds-sw-wrap\"><button class=\"ds-sw\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-sw-t\"><b>Stats</b><small>Rating, K/D, ADR, headshots and win rate</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button><button class=\"ds-sw\" role=\"switch\" aria-checked=\"false\"><span class=\"ds-sw-t\"><b>Trust</b><small>Our estimate</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button></div>",
+      "css": ".ds-sw-wrap{width:340px;padding:4px 20px;border-radius:20px;background:#201E1C}.ds-sw{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;padding:12px 0;box-sizing:border-box;border:0;border-top:1px solid #2A2725;background:transparent;color:#F6F5F2;text-align:left;font:500 16px/1.35 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-sw:first-child{border-top:0}.ds-sw:focus-visible{outline:none}.ds-sw:focus-visible .ds-sw-k{outline:2px solid #F6F5F2;outline-offset:2px}.ds-sw-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ds-sw-t b{font-weight:650}.ds-sw-t small{font-size:14px;line-height:1.5;color:#A29F98}.ds-sw-k{position:relative;flex:none;width:44px;height:24px;border-radius:999px;background:#4D4945;transition:background-color .16s cubic-bezier(.16,1,.3,1)}.ds-sw-k i{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:999px;background:#F6F5F2;transition:transform .16s cubic-bezier(.16,1,.3,1),background-color .16s cubic-bezier(.16,1,.3,1)}.ds-sw:hover .ds-sw-k{background:#6E6A64}.ds-sw[aria-checked=true] .ds-sw-k{background:#F6F5F2}.ds-sw[aria-checked=true]:hover .ds-sw-k{background:#D2CFC9}.ds-sw[aria-checked=true] .ds-sw-k i{background:#161514;transform:translateX(20px)}"
+    },
+    {
+      "name": "Story Card",
+      "kind": "custom",
+      "refersTo": "story-card",
+      "description": "A play as it leaves the platform: 9:16, the logo on top, a smaller lower third, and the address of the player's page at the bottom. A real frame fills it; a gradient stands in here. On the phone's share sheet it shows as a miniature: the full-size story scaled down inside one labelled picture, its burned-in text hidden from assistive tech.",
+      "html": "<div class=\"ds-story\" role=\"img\" aria-label=\"Story: Ace through banana, by frostbyte\"><span class=\"ds-story-logo\">LENQ<em>J</em></span><span class=\"ds-story-lt\"><span class=\"ds-story-name\">frostbyte</span><span class=\"ds-story-title\">Ace through banana</span><span class=\"ds-story-facts\"><span>Inferno, round 17</span><span>AK-47</span><span>5 kills</span></span></span><span class=\"ds-story-url\">clips.lenqj.ro/frostbyte</span></div>",
+      "css": ".ds-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:288px;aspect-ratio:9/16;padding:20px 12px 24px;box-sizing:border-box;border-radius:16px;overflow:hidden;background:linear-gradient(170deg,#6E6A64 0%,#2A2725 62%,#161514 100%);box-shadow:0 1px 2px rgba(0,0,0,.45),0 18px 36px -14px rgba(0,0,0,.75);color:#F6F5F2;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-story-logo{font-size:20px;font-weight:780;letter-spacing:-.022em;color:#F6F5F2}.ds-story-logo em{font-style:normal;color:#FF0000}.ds-story-lt{position:relative;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;margin-top:auto;padding:0 8px 8px 0}.ds-story-lt::after{content:\"\";position:absolute;left:40px;right:0;top:16px;bottom:0;border-right:3px solid #B5121B;border-bottom:3px solid #B5121B;border-bottom-right-radius:16px;pointer-events:none}.ds-story-name{display:inline-flex;align-items:center;height:32px;padding:0 16px 0 12px;border-radius:8px 8px 0 0;background:#B5121B;color:#FFFFFF;font-size:14px;font-weight:780}.ds-story-title{align-self:stretch;padding:8px 16px 8px 12px;border-radius:0 8px 0 0;background:#F6F5F2;color:#161514;font-size:20px;font-weight:780;font-stretch:108%;letter-spacing:-.022em;line-height:1.05}.ds-story-facts{display:flex;gap:2px;align-self:stretch;overflow:hidden;border-radius:0 0 8px 8px;color:#D2CFC9;font-size:12px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}.ds-story-facts span{padding:8px 12px;background:#161514}.ds-story-facts span:last-child{flex-grow:1}.ds-story-url{margin-top:16px;font-size:14px;font-weight:650;color:#F6F5F2}"
+    },
+    {
+      "name": "Round Button",
+      "kind": "custom",
+      "refersTo": "rounds-strip",
+      "description": "One round of a match in the Studio's rounds strip: its number, five kill pips (Bone Ink in the cut, Outline Grey for other kills), a won or lost bar, and a red square when the round holds one of the player's plays. The open round is ringed in Bone Ink.",
+      "html": "<button class=\"ds-round\" aria-pressed=\"true\" aria-label=\"Round 8, won, 4 kills, 3 in your cut, your play: 4K\"><span class=\"ds-round-n\">8</span><span class=\"ds-round-pips\" aria-hidden=\"true\"><i></i><i class=\"k\"></i><i class=\"c\"></i><i class=\"c\"></i><i class=\"c\"></i></span><span class=\"ds-round-bar\" aria-hidden=\"true\"></span><span class=\"ds-round-play\" aria-hidden=\"true\"></span></button>",
+      "css": ".ds-round{display:inline-flex;flex-direction:column;align-items:center;gap:6px;width:44px;padding:8px 0;border:1.5px solid #F6F5F2;border-radius:12px;background:#2A2725;color:#F6F5F2;font-family:\"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-round:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-round-n{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}.ds-round-pips{display:flex;flex-direction:column;gap:4px;height:36px}.ds-round-pips i{display:block;width:12px;height:4px;border-radius:2px;background:#33302D}.ds-round-pips i.k{background:#6E6A64}.ds-round-pips i.c{background:#F6F5F2}.ds-round-bar{display:block;width:24px;height:4px;border-radius:2px;background:#F6F5F2}.ds-round-play{display:block;width:8px;height:8px;border-radius:2px;background:#B5121B}"
+    },
+    {
+      "name": "Kill Marker",
+      "kind": "custom",
+      "refersTo": "kill-markers",
+      "description": "A kill on the plan of the map: a 28px numbered circle with a Bone Ink ring and a ground halo; it fills Bone Ink once the kill is in the cut. It sits inside its area, never over an area's name.",
+      "html": "<span class=\"ds-mk-row\"><button class=\"ds-mk\" aria-pressed=\"false\" aria-label=\"Kill 1, M4A1-S, sarm4, B site, not in your cut\">1</button><button class=\"ds-mk\" aria-pressed=\"true\" aria-label=\"Kill 2, M4A1-S, vortex, headshot, B site, in your cut\">2</button></span>",
+      "css": ".ds-mk-row{display:inline-flex;gap:16px;padding:12px;border-radius:8px;background:#2A2725}.ds-mk{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:999px;background:#161514;box-shadow:inset 0 0 0 2px #F6F5F2,0 0 0 2px #161514;color:#F6F5F2;font:650 12px/1 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s cubic-bezier(.16,1,.3,1)}.ds-mk:hover{background:#4D4945}.ds-mk:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-mk[aria-pressed=\"true\"]{background:#F6F5F2;color:#161514}"
+    },
+    {
+      "name": "Team Mark",
+      "kind": "custom",
+      "refersTo": "team-mark",
+      "description": "A team's tag, up to four letters, on a Bone Ink square; the other team's mark is Raised Ash. The tag is sized to the mark: a third of its width for three letters. While the name is empty the preview shows a dashed square.",
+      "html": "<span class=\"ds-mark-row\"><span class=\"ds-mark\" role=\"img\" aria-label=\"Late Round\">LTR</span><span class=\"ds-mark ds-mark-opp\" role=\"img\" aria-label=\"Ember Row\">EMB</span><span class=\"ds-mark ds-mark-empty\" role=\"img\" aria-label=\"No name yet\"></span></span>",
+      "css": ".ds-mark-row{display:inline-flex;align-items:center;gap:16px;padding:16px;background:#161514}.ds-mark{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border-radius:12px;background:#F6F5F2;color:#161514;font:780 18px/1 \"Hubot Sans\", system-ui, sans-serif;font-stretch:108%}.ds-mark-opp{background:#2A2725;color:#F6F5F2}.ds-mark-empty{background:transparent;border:2px dashed #6E6A64}"
+    },
+    {
+      "name": "Results Strip",
+      "kind": "custom",
+      "refersTo": "results-strip",
+      "description": "A team's last 30 days, oldest first: a Bone Ink square for each win and an Outline ring for each loss, the record on the right and the first and last dates under it. Read as one labelled picture.",
+      "html": "<div class=\"ds-form\" role=\"img\" aria-label=\"Results, oldest first: 11 wins, 5 losses\"><p aria-hidden=\"true\">Results<b>11–5</b></p><span aria-hidden=\"true\" class=\"ds-form-row\"><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i></span><span aria-hidden=\"true\" class=\"ds-form-dates\"><span>6 Nov</span><span>5 Dec</span></span></div>",
+      "css": ".ds-form{width:372px;box-sizing:border-box;padding:24px;background:#201E1C;border-radius:20px;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;color:#A29F98;font-variant-numeric:tabular-nums}.ds-form p{display:flex;justify-content:space-between;margin:0 0 8px}.ds-form b{color:#F6F5F2;font-size:16px;font-weight:650}.ds-form-row{display:flex;gap:4px}.ds-form-row i{flex:1;aspect-ratio:1;max-width:24px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #6E6A64}.ds-form-row i.w{background:#F6F5F2;box-shadow:none}.ds-form-dates{display:flex;justify-content:space-between;margin-top:8px}"
+    },
+    {
+      "name": "Check Row",
+      "kind": "custom",
+      "refersTo": "check-row",
+      "description": "A player to add when making a team: the whole row is the toggle, with a round check that fills Bone Ink when picked.",
+      "html": "<ul class=\"ds-check\" aria-label=\"Players\"><li><button aria-pressed=\"true\" aria-label=\"zyr0, 21 matches with you, in the team\"><span class=\"ds-check-avi\">Z</span><span class=\"ds-check-who\"><b>zyr0</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button></li><li><button aria-pressed=\"false\" aria-label=\"mihu, 21 matches with you, not in the team\"><span class=\"ds-check-avi\">M</span><span class=\"ds-check-who\"><b>mihu</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"></span></button></li></ul>",
+      "css": ".ds-check{list-style:none;margin:0;padding:8px;width:360px;background:#161514}.ds-check button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 12px;border:0;border-radius:12px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-check button:hover{background:#201E1C}.ds-check button:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}.ds-check-avi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:650}.ds-check-who{flex:1;display:flex;flex-direction:column;gap:4px}.ds-check-who b{font-size:16px;font-weight:650}.ds-check-who small{font-size:14px;color:#A29F98}.ds-check-box{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #6E6A64;color:#161514}.ds-check button[aria-pressed=\"true\"] .ds-check-box{background:#F6F5F2;box-shadow:none}"
+    },
+    {
+      "name": "Free Videos Counter",
+      "kind": "custom",
+      "refersTo": "quota-readout",
+      "description": "How many free Studio videos are left this month: three segments, Bone Ink for each left and Hairline for each used, the count as a status line and a Premium link with an arrow. Sits beside the Studio heading.",
+      "html": "<div class=\"ds-quota\"><span class=\"ds-quota-segs\" aria-hidden=\"true\"><i class=\"on\"></i><i class=\"on\"></i><i></i></span><span role=\"status\">2 of 3 free videos left this month</span><a href=\"#\">Premium<svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10h12M11 5l5 5-5 5\"/></svg></a></div>",
+      "css": ".ds-quota{display:inline-flex;align-items:center;gap:0 16px;padding:12px 16px;background:#161514;color:#D2CFC9;font:500 14px/1.35 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-quota-segs{display:flex;gap:4px}.ds-quota-segs i{display:block;width:20px;height:4px;border-radius:999px;background:#4D4945}.ds-quota-segs i.on{background:#F6F5F2}.ds-quota a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#D2CFC9;font-weight:650;text-decoration:none}.ds-quota a:hover{color:#FFFFFF}.ds-quota a:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Limit Panel",
+      "kind": "custom",
+      "refersTo": "limit-panel",
+      "description": "Takes the place of the button that would make a new video when no free videos are left: one line with the date, the red Get Premium and a tonal Make it on 1 January. Saving turns it into a Raised Ash note with Undo.",
+      "html": "<div class=\"ds-limit\"><p><b>No free videos left.</b> Your next one comes on 1&nbsp;January.</p><a class=\"ds-limit-go\" href=\"#\">Get Premium</a><button class=\"ds-limit-later\" type=\"button\">Make it on 1&nbsp;January</button></div>",
+      "css": ".ds-limit{display:flex;flex-direction:column;gap:12px;width:340px;box-sizing:border-box;padding:24px;background:#201E1C;border-radius:20px;font:500 16px/1.5 \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9}.ds-limit p{margin:0 0 4px;text-wrap:pretty}.ds-limit b{color:#F6F5F2;font-weight:650}.ds-limit-go{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:#B5121B;color:#FFFFFF;font:650 16px/1 \"Hubot Sans\", system-ui, sans-serif;text-decoration:none}.ds-limit-go:hover{background:#C9161F}.ds-limit-later{height:48px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 16px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-limit-later:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-limit a:focus-visible,.ds-limit button:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}"
+    },
+    {
+      "name": "Intro Card",
+      "kind": "custom",
+      "refersTo": "intro-card",
+      "description": "The player's own intro on a Premium video: portrait and name, the team and rating at the two ends under it, on the Picture Scrim with a 2px Bone Ink line, over the play dimmed. It is part of the video, so its sizes are shares of the picture's width.",
+      "html": "<div class=\"ds-intro\" role=\"img\" aria-label=\"Your intro: frostbyte, Late Round, 1.07 rating\"><span class=\"ds-intro-card\"><span class=\"ds-intro-avi\"></span><span><b>frostbyte</b><small><span>Late Round</span><span>1.07 rating</span></small></span></span></div>",
+      "css": ".ds-intro{container-type:inline-size;display:grid;place-items:center;width:480px;max-width:100%;aspect-ratio:16/9;border-radius:16px;background:linear-gradient(160deg,#4D4945,#161514);font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-intro-card{display:flex;align-items:center;gap:2.6cqw;padding:2.4cqw 4cqw 2.4cqw 2.4cqw;border-radius:3cqw;background:rgba(22,21,20,.8);box-shadow:inset 0 0 0 2px #F6F5F2;color:#F6F5F2;white-space:nowrap}.ds-intro-avi{width:12cqw;height:12cqw;border-radius:2cqw;background:#33302D}.ds-intro-card b{display:block;font-size:7cqw;line-height:1.05;font-weight:780;font-stretch:108%;letter-spacing:-.022em}.ds-intro-card small{display:flex;justify-content:space-between;gap:1.4em;margin-top:1.2cqw;font-size:max(12px,2.6cqw);color:#D2CFC9;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Plan Card",
+      "kind": "custom",
+      "refersTo": "plan-card",
+      "description": "The player's subscription: the plan with an Active or Ending pill, the next payment, Studio videos used this month, the card with Change, switch to yearly and Cancel Premium, which asks first.",
+      "html": "<section class=\"ds-plan\" aria-labelledby=\"ds-plan-h\"><div class=\"ds-plan-top\"><h2 id=\"ds-plan-h\">Your plan</h2><span class=\"ds-plan-pill\">Active</span></div><p class=\"ds-plan-price\"><span>Premium</span><span>€4.99 a month</span></p><p class=\"ds-plan-next\" role=\"status\">Next payment on 18&nbsp;January</p><div class=\"ds-plan-use\"><span>Studio videos</span><span>7 of 30 this month</span></div><span class=\"ds-plan-bar\" aria-hidden=\"true\"><span style=\"width:23%\"></span></span><div class=\"ds-plan-card\"><span>Card ending 4242</span><button type=\"button\">Change</button></div><button class=\"ds-plan-switch\" type=\"button\">Switch to yearly and save €9.89</button><button class=\"ds-plan-cancel\" type=\"button\">Cancel Premium</button></section>",
+      "css": ".ds-plan{display:flex;flex-direction:column;width:360px;padding:24px;box-sizing:border-box;border-radius:20px;background:#201E1C;color:#F6F5F2;font:500 14px/1.5 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.ds-plan h2{margin:0;font-size:20px;font-weight:650;line-height:1.2}.ds-plan-pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:#F6F5F2;color:#161514;font-size:12px;font-weight:650}.ds-plan-price{display:flex;justify-content:space-between;gap:16px;margin:16px 0 0;font-size:16px;font-weight:650}.ds-plan-next{margin:4px 0 0;color:#A29F98}.ds-plan-use{display:flex;justify-content:space-between;gap:12px;margin-top:20px}.ds-plan-use span+span{color:#D2CFC9}.ds-plan-bar{display:block;height:4px;margin-top:8px;border-radius:999px;background:#33302D;overflow:hidden}.ds-plan-bar span{display:block;height:100%;background:#F6F5F2}.ds-plan-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:6px;border-top:1px solid #2A2725}.ds-plan button{font:650 14px \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9;background:transparent;border:0;min-height:44px;cursor:pointer}.ds-plan button:hover{color:#FFFFFF}.ds-plan .ds-plan-switch{margin-top:8px;height:48px;background:rgba(246,245,242,.08);border:1.5px solid transparent;border-radius:999px;color:#F6F5F2;font-size:16px}.ds-plan .ds-plan-switch:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-plan button:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px;border-radius:999px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Replay You Own",
+    "overview": "Every play the system cuts from a demo is a card the player owns, and the interface shows it the way a big Counter-Strike broadcast shows a replay: the player's name in a red band, the play's title on an off-white plate, the round underneath, and the red hook of the LENQJ logo running under it all. The rest of the interface steps back so those cards and their real game frames carry the screen. It is the direction the owner chose as \"C\": the broadcast lower third of one candidate on the warm, rounded, keylined cards of another.\n\nThe ground is a warm near-black, never blue-black; surfaces rise from it in warm greys, and corners are rounded throughout. One typeface, Hubot Sans, does everything: wide and heavy for titles, plain and medium for reading. The system is deliberately simple to use: each screen has one title and one red button, which is always the next step, and choices come before settings.\n\nThe owner rejected two looks on the way here: the first brief's almost-black pages with oversized uppercase type, industrial grain and sharp rectangular cards (\"mega low… old style\"), and anything that reads as generated (\"lookul de AI slop\"). The owner also ruled out a corporate SaaS feel, a cold luxury feel and an empty, too-minimal page.",
+    "keyCharacteristics": [
+      "Warm near-black ground (#161514) with warm grey surfaces and rounded corners.",
+      "A 4px off-white keyline frame marks a play as yours; clips by others have none.",
+      "The broadcast lower third and the logo's J-hook are the signature.",
+      "Red appears only on the next action, the lower third and the J-hook, the count badge on My plays, and the fill of a progress bar.",
+      "Buttons, chips and tags are pills: red for the next step, a quiet tonal fill for every other choice, a dark pill for tags on pictures.",
+      "Real game frames for every thumbnail; sample content is labeled.",
+      "Short, plain, serious copy in sentence case, with no period on a line of its own.",
+      "One scale for every size, space, corner and motion, held in one file and guarded by a test."
+    ],
+    "rules": [
+      {
+        "name": "The Next Step Rule",
+        "body": "Red marks what to do next, never what is selected. A selected chip, tab label, style or colour turns Bone Ink; only one red button sits in any block.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Second Choice Rule",
+        "body": "Every choice that is not the next step is a tonal pill: a faint ink fill and no line. Lines stay for fields, the keyline of the player's own plays and the rings of unselected checks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Logo Keeps Its Red Rule",
+        "body": "The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Overlay Stays In The Video Rule",
+        "body": "The game-overlay colours in the video preview (T gold #EAD18A, CT blue #B9D5EC, crosshair green #5BFF7B, the kill-feed red #E0262F) belong to the picture of the video, never to the interface around it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Scale Rule",
+        "body": "Every size, weight, line height, space, corner and duration is a step in tokens.css; a value between two steps takes the nearer one. scale.test.ts names the line that does not. Text drawn on the picture of a video is a share of its width instead.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Titles, buttons and labels are sentence case. No all-caps labels and no letter-spaced eyebrows.",
+        "section": "typography"
+      },
+      {
+        "name": "The Open Ending Rule",
+        "body": "A headline, a label, a button and a sentence that stands alone end without a period. A text of two sentences or more keeps them.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every digit on the site is tabular, set once at the base: columns and timers never jitter, a score and a stat are written alike, and the 1 in a name never reads as an l. No component sets its own figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Balanced Lines Rule",
+        "body": "Titles balance their lines (text-wrap: balance) and paragraphs avoid a lone last word (text-wrap: pretty).",
+        "section": "typography"
+      },
+      {
+        "name": "The Own Place Rule",
+        "body": "Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own, and position, room and weight tell them apart: 16px apart in a line, at the two ends under a card or in a row, in a cell each on the lower third. The one that matters most comes first in Soft Ink, the rest in Muted Ink, and a number leads its unit. One or two, never what the picture, the heading or the page already says. The cards of one row say the same things. The browser tab is the one exception.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cards Float, Panels Don't Rule",
+        "body": "Panels and rows sit flat on tonal steps; only cards and menus cast a shadow. A ring in the colour of the ground around a mark separates it; it is not a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Picture Owns Its Black Rule",
+        "body": "A picture frame only rounds and clips: the black that shows while a picture loads sits on the picture itself, never on its frame. A preview of a finished video (the plan columns, Your intro and outro) is a picture, not a card: flat, with no shadow, so the intro card burned into it never reads as a card inside a card.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Inset Rule",
+        "body": "A filled or lined surface keeps its content off its edges: filled rows pad 8px above and below inside their minimum height, the lower third's name band pads its avatar instead of fixing a height, and a hairline divider sits at least 4px above the control under it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Whole Ring Rule",
+        "body": "The focus ring is always seen whole. A row that scrolls sideways keeps 4px above and below for it, tabs on a phone wear it inside their own box, and what is half out of a row comes in when the keyboard reaches it, never under the header, the docked button or the tab bar.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give each screen one title and one Ember Red (#B5121B) button: the next step.",
+      "Do make every button, chip and tag a pill, and give every second choice the same quiet tonal fill.",
+      "Do put the 4px Bone Ink (#F6F5F2) keyline on the player's own plays only, and the Foil frame on the single best play of a set.",
+      "Do use real game frames for every thumbnail and label sample content as such.",
+      "Do keep copy short, plain and serious: \"Upload a demo\", \"Finding your plays\", \"This isn’t a CS2 demo\", \"Make the video\"; no period on a line of its own.",
+      "Do take every size, space, corner and duration from the scale, and add a step to it only when a whole kind of thing needs one.",
+      "Do say what a stat is read from.",
+      "Do keep side panels at a fixed width so the page never shifts when a state changes.",
+      "Do say where a play came from: \"from zyr0\" on a demo a teammate uploaded, the uploader's name on the page a link opens.",
+      "Keep +rep the only reaction, and let it rank the week.",
+      "Tie every stat to the plays behind it: a reaction time leads to \"Your fastest\", an area of the map to its plays, a match dot to its match.",
+      "Say what is missing instead of drawing an empty chart: \"Play two more matches on Overpass to see where you kill\".",
+      "Keep the heading order on every screen: the screen's title, then each block (a demo's header is a heading around its toggle), then its parts.",
+      "Put the player's name and the address of their page on anything that leaves the platform: the story carries both."
+    ],
+    "donts": [
+      "Don't make a selected state red; selection is Bone Ink.",
+      "Don't outline a button or chip in grey, or colour a tag red: second choices are tonal, and tags sit in a dark pill.",
+      "Don't recolour the logo: its J stays #FF0000 and its letters turn light on dark.",
+      "Don't return to the rejected first look: all-caps oversized type, industrial grain, sharp rectangular cards.",
+      "Don't write corporate phrases or technical explanations (file formats, IDs, render details) into the interface.",
+      "Don't build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.",
+      "Don't string facts together with dots, bars or slashes (map, source, date, kills in one line): give each its own place, or leave it out.",
+      "Don't draw Steam or FACEIT logos; name them in text.",
+      "Don't use game-overlay colours on interface elements.",
+      "Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.",
+      "Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.",
+      "Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (leave it out).",
+      "Don't show a game picker, game filter or game label while CS2 is the only game; a clip names its map instead.",
+      "Don't put a placeholder black on a picture's frame or a shadow on a preview of a finished video: the black belongs to the picture, and previews are flat."
     ]
-   },
-   "surface": {
-    "role": "neutral",
-    "displayName": "Ember Ash Surface",
-    "canonical": "#201E1C"
-   },
-   "surface-raised": {
-    "role": "neutral",
-    "displayName": "Raised Ash",
-    "canonical": "#2A2725"
-   },
-   "surface-hover": {
-    "role": "neutral",
-    "displayName": "Hover Ash",
-    "canonical": "#33302D"
-   },
-   "hairline": {
-    "role": "neutral",
-    "displayName": "Hairline",
-    "canonical": "#4D4945"
-   },
-   "outline": {
-    "role": "neutral",
-    "displayName": "Outline",
-    "canonical": "#6E6A64"
-   },
-   "loss-grey": {
-    "role": "neutral",
-    "displayName": "Loss Grey",
-    "canonical": "#7D7872"
-   },
-   "death-grey": {
-    "role": "neutral",
-    "displayName": "Death Grey",
-    "canonical": "#8A857E"
-   },
-   "ink": {
-    "role": "neutral",
-    "displayName": "Bone Ink",
-    "canonical": "#F6F5F2"
-   },
-   "ink-soft": {
-    "role": "neutral",
-    "displayName": "Soft Ink",
-    "canonical": "#D2CFC9"
-   },
-   "ink-muted": {
-    "role": "neutral",
-    "displayName": "Muted Ink",
-    "canonical": "#A29F98"
-   },
-   "on-red": {
-    "role": "neutral",
-    "displayName": "On Red",
-    "canonical": "#FFFFFF"
-   },
-   "tonal": {
-    "role": "neutral",
-    "displayName": "Tonal Fill",
-    "canonical": "rgba(246,245,242,.08)"
-   },
-   "tonal-hover": {
-    "role": "neutral",
-    "displayName": "Tonal Hover",
-    "canonical": "rgba(246,245,242,.14)"
-   },
-   "tonal-dim": {
-    "role": "neutral",
-    "displayName": "Tonal Dim",
-    "canonical": "rgba(246,245,242,.05)"
-   },
-   "scrim": {
-    "role": "neutral",
-    "displayName": "Picture Scrim",
-    "canonical": "rgba(22,21,20,.8)"
-   }
-  },
-  "typographyMeta": {
-   "display": {
-    "displayName": "Display",
-    "purpose": "The homepage promise only; beside the plays it keeps to two lines."
-   },
-   "headline": {
-    "displayName": "Headline",
-    "purpose": "The one title of each signed-in screen and a match name."
-   },
-   "title": {
-    "displayName": "Title",
-    "purpose": "Section heads and the play title on the lower-third plate."
-   },
-   "title-sm": {
-    "displayName": "Title Small",
-    "purpose": "Panel heads."
-   },
-   "body": {
-    "displayName": "Body",
-    "purpose": "One or two plain sentences under titles and in panels."
-   },
-   "label": {
-    "displayName": "Label",
-    "purpose": "Buttons, card titles, list titles, chips."
-   },
-   "caption": {
-    "displayName": "Caption",
-    "purpose": "Meta lines, tile labels, the Sample content mark."
-   },
-   "numeric": {
-    "displayName": "Numeric",
-    "purpose": "Scores, ratings, durations and counts, in tabular figures."
-   }
-  },
-  "shadows": [
-   {
-    "name": "card-float",
-    "value": "0 1px 2px rgba(0,0,0,.45), 0 18px 36px -14px rgba(0,0,0,.75)",
-    "purpose": "Under every keyline or foil play card."
-   },
-   {
-    "name": "menu-float",
-    "value": "0 1px 2px rgba(0,0,0,.4), 0 22px 44px -16px rgba(0,0,0,.8)",
-    "purpose": "Under menus that open over content (Download)."
-   },
-   {
-    "name": "viewer-scrim",
-    "value": "background: rgba(14,13,12,.9); backdrop-filter: blur(14px)",
-    "purpose": "Behind the play viewer."
-   }
-  ],
-  "motion": [
-   {
-    "name": "ease-out-expo",
-    "value": "cubic-bezier(.16,1,.3,1)",
-    "purpose": "Card lift, lower-third wipe, viewer entrance, state changes."
-   },
-   {
-    "name": "lower-third-wipe",
-    "value": "clip-path inset 100% to 0, 0.6s / 0.8s / 0.8s, delays 0.25s / 0.37s / 0.49s",
-    "purpose": "The one authored motion; off under reduced motion."
-   },
-   {
-    "name": "card-lift",
-    "value": "translateY(-5px), 0.45s",
-    "purpose": "Hover and focus on play cards."
-   },
-   {
-    "name": "holo-sweep",
-    "value": "background-position 0% to 100%, 1.4s",
-    "purpose": "Sheen across the best play's foil on hover."
-   },
-   {
-    "name": "state-change",
-    "value": "background-color, border-color, color and box-shadow .18s, transform .16s, ease-out-expo",
-    "purpose": "Hover, press and selection on buttons, chips, rows, fields and nav items. Hover only where there is a pointer."
-   },
-   {
-    "name": "press",
-    "value": "scale(.97)",
-    "purpose": "Buttons and chips while pressed; off under reduced motion."
-   },
-   {
-    "name": "pick-lift",
-    "value": "translateY(-3px), 0.45s",
-    "purpose": "Hover on cards that pick a play; the ring to tick half fills."
-   },
-   {
-    "name": "loading-line",
-    "value": "2px along the header's bottom edge, after 0.4s",
-    "purpose": "Something the page asked for is still on its way."
-   }
-  ],
-  "breakpoints": [
-   {
-    "name": "phone",
-    "value": "390px"
-   },
-   {
-    "name": "desktop",
-    "value": "1440px"
-   }
-  ]
- },
- "components": [
-  {
-   "name": "Primary Button",
-   "kind": "button",
-   "refersTo": "button-primary",
-   "description": "The next step on a screen; one per block.",
-   "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13V3.5M6 7.5l4-4 4 4M3.5 13.5v3h13v-3\"/></svg>Upload a demo</button>",
-   "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 20px;border-radius:999px;background:#B5121B;border:1.5px solid #B5121B;color:#FFFFFF;font:650 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:background-color .18s cubic-bezier(.16,1,.3,1),border-color .18s cubic-bezier(.16,1,.3,1),color .18s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:#C9161F;border-color:#C9161F}.ds-btn-primary:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-btn-primary:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){.ds-btn-primary:active{transform:none}}"
-  },
-  {
-   "name": "Tonal Button",
-   "kind": "button",
-   "refersTo": "button-tonal",
-   "description": "Every second choice: a faint ink fill and no line, so only the next step is red. Holding a state (Posted, or Share while its panel is open), it fills with Bone Ink; on hover it brightens to white and keeps its dark label.",
-   "html": "<div style=\"display:flex;gap:12px;padding:12px;background:#161514\"><button class=\"ds-btn-tonal\">Watch clips</button><button class=\"ds-btn-tonal\" aria-pressed=\"true\">Posted</button></div>",
-   "css": ".ds-btn-tonal{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer;transition:background-color .18s cubic-bezier(.16,1,.3,1),border-color .18s cubic-bezier(.16,1,.3,1),color .18s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-btn-tonal:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-btn-tonal:active{transform:scale(.97)}.ds-btn-tonal:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-btn-tonal[aria-pressed=true]{background:#F6F5F2;color:#161514}.ds-btn-tonal[aria-pressed=true]:hover{background:#FFFFFF;color:#161514}@media (prefers-reduced-motion:reduce){.ds-btn-tonal:active{transform:none}}"
-  },
-  {
-   "name": "Filter Chips",
-   "kind": "chip",
-   "refersTo": "chip",
-   "description": "One row of filters; the selected chip turns Bone Ink, never red.",
-   "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All <span>48</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Aces <span>2</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Clutches <span>12</span></button></div>",
-   "css": ".ds-chips{display:flex;gap:8px;background:#161514;padding:12px}.ds-chip{height:36px;padding:0 14px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#D2CFC9;transition:background-color .18s cubic-bezier(.16,1,.3,1),border-color .18s cubic-bezier(.16,1,.3,1),color .18s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1);font:650 14px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-chip span{color:#A29F98;font-weight:500;margin-left:4px}.ds-chip[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-chip[aria-pressed=true] span{color:#4D4945}.ds-chip[aria-pressed=false]:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-chip:active{transform:scale(.97)}.ds-chip:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}@media (prefers-reduced-motion:reduce){.ds-chip:active{transform:none}}"
-  },
-  {
-   "name": "Text Field",
-   "kind": "input",
-   "refersTo": "input",
-   "description": "A labelled code field with a plain error line.",
-   "html": "<label class=\"ds-field\"><span>Newest match code</span><input placeholder=\"CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX\"></label>",
-   "css": ".ds-field{display:flex;flex-direction:column;gap:8px;padding:16px;background:#201E1C;color:#F6F5F2;font:650 14px/1.3 \"Hubot Sans\", system-ui, sans-serif}.ds-field input{height:48px;padding:0 14px;border-radius:12px;background:#161514;border:1.5px solid #4D4945;color:#F6F5F2;font:500 15px \"Hubot Sans\", system-ui, sans-serif;caret-color:#B5121B}.ds-field input::placeholder{color:#A29F98}.ds-field input:hover{border-color:#A29F98}.ds-field input:focus-visible{outline:2px solid #F6F5F2;outline-offset:2px}"
-  },
-  {
-   "name": "Header Navigation",
-   "kind": "nav",
-   "description": "Signed-in header; the current item carries the logo's red J-hook.",
-   "html": "<nav class=\"ds-nav\"><a>Community</a><a>My plays <b>7</b></a><a aria-current=\"page\"><span>Stats</span></a><a>Team</a><a>Studio</a></nav>",
-   "css": ".ds-nav{display:flex;align-items:center;gap:28px;height:72px;padding:0 24px;background:#161514;font:500 15px \"Hubot Sans\", system-ui, sans-serif}.ds-nav a{color:#D2CFC9;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.ds-nav a:hover{color:#FFFFFF}.ds-nav b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:#B5121B;color:#FFFFFF;font-size:12px}.ds-nav a[aria-current]{color:#F6F5F2;font-weight:650}.ds-nav a[aria-current] span{position:relative;padding:0 7px 5px 0}.ds-nav a[aria-current] span::after{content:'';position:absolute;left:0;right:0;top:-3px;bottom:0;border-bottom:2px solid #B5121B;border-right:2px solid #B5121B;border-bottom-right-radius:5px}"
-  },
-  {
-   "name": "Play Card",
-   "kind": "card",
-   "refersTo": "play-card-frame",
-   "description": "A play you own: real frame in the off-white keyline, the kind of play and the duration in dark pills.",
-   "html": "<button class=\"ds-card\"><span class=\"ds-card-frame\"><span class=\"ds-card-pic\"><span class=\"ds-tag\">Ace</span><span class=\"ds-dur\">0:21</span></span></span><span class=\"ds-card-title\">Ace through banana</span><span class=\"ds-card-facts\"><span>Round 17</span><span>AK-47</span></span></button>",
-   "css": ".ds-card{display:flex;flex-direction:column;gap:10px;width:180px;padding:0;background:transparent;border:0;color:#F6F5F2;text-align:left;cursor:pointer;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-card-frame{display:block;padding:5px;border-radius:16px;background:#F6F5F2;box-shadow:0 1px 2px rgba(0,0,0,.45),0 18px 36px -14px rgba(0,0,0,.75);transition:transform .45s cubic-bezier(.16,1,.3,1)}.ds-card:hover .ds-card-frame,.ds-card:focus-visible .ds-card-frame{transform:translateY(-5px)}.ds-card-pic{position:relative;display:block;aspect-ratio:9/16;border-radius:11px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-tag{position:absolute;left:8px;bottom:9px;height:24px;padding:0 8px;border-radius:999px;background:rgba(22,21,20,.8);color:#F6F5F2;font-size:12px;font-weight:700;display:inline-flex;align-items:center}.ds-dur{position:absolute;right:8px;bottom:9px;height:24px;padding:0 8px;border-radius:999px;background:rgba(22,21,20,.8);color:#F6F5F2;font-size:12px;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}.ds-card-title{font-size:14px;font-weight:600;line-height:1.35}.ds-card:hover .ds-card-title{text-decoration:underline;text-decoration-color:#B5121B;text-decoration-thickness:2px;text-underline-offset:5px}.ds-card-facts{display:flex;justify-content:space-between;gap:12px;margin-top:-6px;font-size:12px;color:#A29F98}.ds-card-facts span:first-child{color:#D2CFC9}"
-  },
-  {
-   "name": "Lower Third",
-   "kind": "custom",
-   "refersTo": "lower-third-title",
-   "description": "The broadcast replay band: red name band, off-white title plate, meta strip, red J-hook frame.",
-   "html": "<div class=\"ds-lt\"><div class=\"ds-lt-name\">frostbyte</div><div class=\"ds-lt-title\">Ace through banana</div><div class=\"ds-lt-facts\"><span>Inferno, round 17</span><span>AK-47</span><span>5 kills</span></div><span class=\"ds-lt-hook\"></span></div>",
-   "css": ".ds-lt{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;padding:0 12px 12px 0;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-lt-name{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;box-sizing:border-box;background:#B5121B;color:#FFFFFF;border-radius:8px 8px 0 0;font-size:17px;font-weight:750}.ds-lt-title{align-self:stretch;background:#F6F5F2;color:#161514;padding:7px 22px 9px 14px;border-radius:0 8px 0 0;font-size:30px;font-weight:780;font-stretch:108%;letter-spacing:-.022em;line-height:1.05}.ds-lt-facts{display:flex;flex-wrap:wrap;gap:2px;align-self:stretch;overflow:hidden;border-radius:0 0 8px 8px;font-size:13px;color:#D2CFC9}.ds-lt-facts span{padding:8px 14px;background:#161514}.ds-lt-facts span:last-child{flex-grow:1}.ds-lt-hook{position:absolute;left:40px;right:0;top:18px;bottom:0;border-right:3px solid #B5121B;border-bottom:3px solid #B5121B;border-bottom-right-radius:14px;pointer-events:none}"
-  },
-  {
-   "name": "Status Row",
-   "kind": "custom",
-   "description": "A demo moving through the server, told in one line with a thin bar.",
-   "html": "<div class=\"ds-status\"><b>Nuke 13–6</b><span class=\"ds-status-line\"><span>Finding your plays</span><span>Round 14 of 19</span></span><i><em style=\"width:74%\"></em></i></div>",
-   "css": ".ds-status{display:grid;grid-template-columns:140px 1fr;gap:6px 16px;align-items:center;padding:14px 16px;border-radius:12px;background:#201E1C;color:#F6F5F2;font:500 13px \"Hubot Sans\", system-ui, sans-serif}.ds-status b{font-weight:650;font-size:14px}.ds-status-line{display:flex;justify-content:space-between;gap:16px;color:#D2CFC9;font-variant-numeric:tabular-nums}.ds-status-line span:last-child{white-space:nowrap}.ds-status i{grid-column:2;display:block;height:4px;border-radius:999px;background:#4D4945;overflow:hidden}.ds-status em{display:block;height:100%;background:#B5121B}"
-  },
-  {
-   "name": "Tab Bar",
-   "kind": "navigation",
-   "refersTo": "tab-bar",
-   "description": "The phone’s main navigation, fixed at the bottom; the current tab carries the J-hook.",
-   "html": "<nav class=\"ds-tabbar\" aria-label=\"Main\"><a href=\"#\"><span>Community</span></a><a href=\"#\" aria-current=\"page\"><span>My plays</span><b>7</b></a><a href=\"#\"><span>Stats</span></a><a href=\"#\"><span>Team</span></a><a href=\"#\"><span>Studio</span></a></nav>",
-   "css": ".ds-tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px 22px;background:#161514;border-top:1px solid #2A2725;font:500 12px/1 \"Hubot Sans\", system-ui, sans-serif}.ds-tabbar a{display:flex;align-items:center;justify-content:center;gap:4px;min-height:56px;color:#A29F98;text-decoration:none}.ds-tabbar a span{position:relative;padding:0 6px 4px 0}.ds-tabbar a[aria-current]{color:#F6F5F2;font-weight:650}.ds-tabbar a[aria-current] span::after{content:\"\";position:absolute;left:0;right:0;bottom:0;top:-3px;border-bottom:2px solid #B5121B;border-right:2px solid #B5121B;border-bottom-right-radius:5px}.ds-tabbar b{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#B5121B;color:#FFFFFF;font-size:11px}"
-  },
-  {
-   "name": "Bottom Sheet",
-   "kind": "dialog",
-   "refersTo": "bottom-sheet",
-   "description": "Phone menus and short choices (download formats, your montage) rise from the bottom over a dimmed page.",
-   "html": "<div class=\"ds-sheet\" role=\"dialog\" aria-label=\"Download\"><span class=\"ds-grab\"></span><button>9:16<small>TikTok, Shorts, Reels</small></button><button>16:9<small>YouTube</small></button></div>",
-   "css": ".ds-sheet{display:flex;flex-direction:column;gap:6px;padding:10px 16px 30px;border-radius:22px 22px 0 0;background:#2A2725;color:#F6F5F2;font:600 15px/1.2 \"Hubot Sans\", system-ui, sans-serif}.ds-grab{display:block;width:40px;height:5px;margin:0 auto 12px;border-radius:999px;background:#6E6A64}.ds-sheet button{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left}.ds-sheet small{color:#A29F98;font-size:13px;font-weight:500}.ds-sheet button:hover{background:#33302D}"
-  },
-  {
-   "name": "Team Row",
-   "kind": "custom",
-   "refersTo": "team-row",
-   "description": "A teammate in your demo: their plays stay theirs; you can only send them the link.",
-   "html": "<div class=\"ds-team\"><span class=\"ds-team-avi\">M</span><span class=\"ds-team-who\"><b>mihu</b><small>3 plays</small></span><span class=\"ds-team-thumbs\"><i></i><i></i><i></i></span><button class=\"ds-team-copy\">Copy link</button></div>",
-   "css": ".ds-team{display:flex;align-items:center;gap:16px;min-height:76px;padding:0 16px;background:#161514;color:#F6F5F2;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif}.ds-team-avi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:999px;background:#33302D;color:#D2CFC9;font-size:16px;font-weight:700}.ds-team-who{display:flex;flex-direction:column;gap:3px;width:150px}.ds-team-who b{font-size:16px;font-weight:650}.ds-team-who small{font-size:12px;color:#A29F98}.ds-team-thumbs{display:flex;gap:6px;flex:1}.ds-team-thumbs i{display:block;width:34px;height:60px;border-radius:7px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-team-copy{height:42px;padding:0 15px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 14px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-team-copy:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-team-copy:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}"
-  },
-  {
-   "name": "Rep Toggle",
-   "kind": "custom",
-   "refersTo": "rep-toggle",
-   "description": "The one reaction on a community clip: tonal until given, Bone Ink once given, never red. Pressing again takes it back; it ranks the week.",
-   "html": "<div class=\"ds-rep-wrap\"><button class=\"ds-rep\" aria-pressed=\"false\">+rep <span>61K</span></button><button class=\"ds-rep\" aria-pressed=\"true\">+rep <span>61K</span></button></div>",
-   "css": ".ds-rep-wrap{display:flex;gap:12px;padding:16px;background:#201E1C}.ds-rep{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:700 15px/1 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-rep span{font-weight:600;font-variant-numeric:tabular-nums}.ds-rep:hover{background:rgba(246,245,242,.14)}.ds-rep[aria-pressed=true]{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-rep:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-rep[aria-pressed=true]:hover{background:#FFFFFF;border-color:#FFFFFF;color:#161514}"
-  },
-  {
-   "name": "Ranked Row",
-   "kind": "custom",
-   "refersTo": "ranked-row",
-   "description": "A place in the week's top: the place, a 16:9 thumbnail with its duration, the title over the creator and map, and the +rep count. Your own row keeps the keyline.",
-   "html": "<button class=\"ds-rank\"><span class=\"ds-rank-n\">2</span><span class=\"ds-rank-pic\"><small>0:31</small></span><span class=\"ds-rank-t\"><b>Deagle 4K through the Mirage smoke</b><small>sl1ce</small></span><span class=\"ds-rank-rep\">49K <small>+rep</small></span></button>",
-   "css": ".ds-rank{display:grid;grid-template-columns:26px 132px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:8px;border:0;border-radius:12px;background:#161514;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-rank:hover{background:#201E1C}.ds-rank:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-rank-n{color:#A29F98;font-weight:650;font-variant-numeric:tabular-nums;text-align:center}.ds-rank-pic{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(160deg,#6E6A64,#2A2725)}.ds-rank-pic small{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:999px;background:rgba(22,21,20,.8);font-size:11px;font-weight:650}.ds-rank-t{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-rank-t b{font-size:15px;font-weight:650}.ds-rank-t small{font-size:13px;color:#A29F98}.ds-rank-rep{font-weight:700;font-variant-numeric:tabular-nums}.ds-rank-rep small{color:#A29F98;font-weight:500}"
-  },
-  {
-   "name": "Friend Row",
-   "kind": "custom",
-   "refersTo": "friend-row",
-   "description": "A player in the friends ranking: place, portrait, name and matches, an 8px bar and the value on one stat. The player's own row has a Bone Ink bar and a You pill; the others are Loss Grey. The picked friend is outlined.",
-   "html": "<div class=\"ds-fr-wrap\"><button class=\"ds-fr\" aria-pressed=\"true\"><span class=\"ds-fr-n\">1</span><span class=\"ds-fr-av\">M</span><span class=\"ds-fr-t\"><b>m0rph</b><small>58 matches</small></span><span class=\"ds-fr-bar\"><i style=\"width:100%\"></i></span><span class=\"ds-fr-v\">1.18</span></button><button class=\"ds-fr ds-fr-me\" aria-pressed=\"false\"><span class=\"ds-fr-n\">3</span><span class=\"ds-fr-av\">F</span><span class=\"ds-fr-t\"><b>frostbyte <em>You</em></b><small>21 matches</small></span><span class=\"ds-fr-bar\"><i style=\"width:90.7%\"></i></span><span class=\"ds-fr-v\">1.07</span></button></div>",
-   "css": ".ds-fr-wrap{display:flex;flex-direction:column;gap:2px;padding:12px;background:#201E1C}.ds-fr{display:grid;grid-template-columns:28px 44px minmax(0,1.1fr) minmax(0,1fr) 76px;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-fr:hover{background:#2A2725}.ds-fr[aria-pressed=true]{background:#2A2725;box-shadow:inset 0 0 0 1.5px #F6F5F2}.ds-fr:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-fr-n{color:#A29F98;text-align:center;font-variant-numeric:tabular-nums}.ds-fr-av{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:700}.ds-fr-t{display:flex;flex-direction:column;gap:3px;min-width:0}.ds-fr-t b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650}.ds-fr-t em{font-style:normal;height:22px;line-height:22px;padding:0 8px;border-radius:999px;background:#F6F5F2;color:#161514;font-size:12px;font-weight:700}.ds-fr-t small{font-size:13px;color:#A29F98}.ds-fr-bar{display:block;height:8px;border-radius:999px;background:#33302D;overflow:hidden}.ds-fr-bar i{display:block;height:100%;border-radius:999px;background:#7D7872}.ds-fr-me .ds-fr-bar i{background:#F6F5F2}.ds-fr-v{text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}"
-  },
-  {
-   "name": "Chart Tooltip",
-   "kind": "custom",
-   "refersTo": "chart-tooltip",
-   "description": "What a chart mark says on hover or focus: two short lines in Hover Ash, hidden at rest and faded in. It repeats what the mark shows; nothing the screen needs lives only here.",
-   "html": "<div class=\"ds-tip-wrap\"><button class=\"ds-tip-mark\" aria-describedby=\"ds-tip-1\"></button><span class=\"ds-tip\" id=\"ds-tip-1\" role=\"tooltip\"><b>Inferno 13–7</b><span>5 Dec</span><span>Rating</span><b>1.52</b><span>Last 5 average</span><b>1.29</b></span></div>",
-   "css": ".ds-tip-wrap{position:relative;display:flex;justify-content:center;padding:104px 16px 16px;background:#201E1C}.ds-tip-mark{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#F6F5F2;box-shadow:0 0 0 2px #201E1C;cursor:pointer}.ds-tip-mark:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-tip{position:absolute;bottom:40px;left:50%;display:none;grid-template-columns:auto auto;align-items:baseline;gap:4px 20px;padding:10px 12px;border-radius:10px;background:#33302D;color:#F6F5F2;font:650 13px/1.3 \"Hubot Sans\", system-ui, sans-serif;white-space:nowrap;transform:translate(-50%,0);pointer-events:none}.ds-tip span{font-size:12px;font-weight:500;color:#D2CFC9}.ds-tip>:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{display:grid;animation:ds-tip-in .15s ease-out}@keyframes ds-tip-in{from{opacity:0;transform:translate(-50%,4px)}}@media (prefers-reduced-motion:reduce){.ds-tip-mark:hover+.ds-tip,.ds-tip-mark:focus-visible+.ds-tip{animation:none}}"
-  },
-  {
-   "name": "Format Tiles",
-   "kind": "custom",
-   "refersTo": "format-tile",
-   "description": "Link or Story, side by side at the top of the Share panel. Each tile draws the shape it makes; the chosen one gets a Bone Ink ring, a Raised Ash fill and a ticked check. Never red.",
-   "html": "<div class=\"ds-fmt\" role=\"group\" aria-label=\"Format\"><button class=\"ds-fmt-t\" aria-pressed=\"true\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:22px;height:14px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Link</b><small>Chats and Discord</small></span></button><button class=\"ds-fmt-t\" aria-pressed=\"false\"><span class=\"ds-fmt-shape\" aria-hidden=\"true\"><i style=\"width:14px;height:24px\"></i></span><span class=\"ds-fmt-dot\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-fmt-l\"><b>Story</b><small>9:16 for Instagram</small></span></button></div>",
-   "css": ".ds-fmt{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:316px;padding:16px;background:#201E1C}.ds-fmt-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:14px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1.5px #4D4945;color:#F6F5F2;text-align:left;font:500 15px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-fmt-t:hover{box-shadow:inset 0 0 0 1.5px #6E6A64}.ds-fmt-t[aria-pressed=true]{background:#2A2725;box-shadow:inset 0 0 0 1.5px #F6F5F2}.ds-fmt-t:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-fmt-shape{display:grid;place-items:center;width:26px;height:26px}.ds-fmt-shape i{display:block;box-sizing:border-box;border:2px solid #F6F5F2;border-radius:4px}.ds-fmt-dot{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:transparent}.ds-fmt-t[aria-pressed=true] .ds-fmt-dot{background:#F6F5F2;border-color:#F6F5F2;color:#161514}.ds-fmt-l{display:flex;flex-direction:column;gap:2px;min-width:0}.ds-fmt-l b{font-weight:650}.ds-fmt-l small{font-size:13px;line-height:1.35;color:#A29F98}"
-  },
-  {
-   "name": "Switch",
-   "kind": "custom",
-   "refersTo": "switch-on",
-   "description": "One setting on the Sharing page: the label over one plain line, and a track that is Bone Ink when on and Hairline when off. Never red.",
-   "html": "<div class=\"ds-sw-wrap\"><button class=\"ds-sw\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-sw-t\"><b>Stats</b><small>Rating, K/D, ADR, headshots and win rate.</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button><button class=\"ds-sw\" role=\"switch\" aria-checked=\"false\"><span class=\"ds-sw-t\"><b>Trust</b><small>Our estimate.</small></span><span class=\"ds-sw-k\" aria-hidden=\"true\"><i></i></span></button></div>",
-   "css": ".ds-sw-wrap{width:340px;padding:4px 20px;background:#201E1C}.ds-sw{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:64px;padding:12px 0;box-sizing:border-box;border:0;border-top:1px solid #2A2725;background:transparent;color:#F6F5F2;text-align:left;font:500 15px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-sw:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-sw-t{display:flex;flex-direction:column;gap:3px;min-width:0}.ds-sw-t b{font-weight:650}.ds-sw-t small{font-size:13px;line-height:1.4;color:#A29F98}.ds-sw-k{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:#4D4945}.ds-sw-k i{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:999px;background:#FFFFFF}.ds-sw[aria-checked=true] .ds-sw-k{background:#F6F5F2}.ds-sw[aria-checked=true] .ds-sw-k i{left:24px;background:#161514}"
-  },
-  {
-   "name": "Story Card",
-   "kind": "custom",
-   "refersTo": "story-card",
-   "description": "A play as it leaves the platform: 9:16, the logo on top, a smaller lower third, and the address of the player's page at the bottom. A real frame fills it; a gradient stands in here. On the phone's share sheet it shows as a miniature: the full-size story scaled down inside one labelled picture, its burned-in text hidden from assistive tech.",
-   "html": "<div class=\"ds-story\" role=\"img\" aria-label=\"Story: Ace through banana, by frostbyte\"><span class=\"ds-story-logo\">LENQ<em>J</em></span><span class=\"ds-story-lt\"><span class=\"ds-story-name\">frostbyte</span><span class=\"ds-story-title\">Ace through banana</span><span class=\"ds-story-facts\"><span>Inferno, round 17</span><span>AK-47</span><span>5 kills</span></span></span><span class=\"ds-story-url\">clips.lenqj.ro/frostbyte</span></div>",
-   "css": ".ds-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:180px;aspect-ratio:9/16;padding:14px 12px 12px;box-sizing:border-box;border-radius:16px;overflow:hidden;background:linear-gradient(170deg,#6E6A64 0%,#2A2725 62%,#161514 100%);color:#F6F5F2;font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-story-logo{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#F6F5F2}.ds-story-logo em{font-style:normal;color:#FF0000}.ds-story-lt{position:relative;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;margin-top:auto;padding:0 6px 6px 0}.ds-story-lt::after{content:\"\";position:absolute;left:24px;right:0;top:10px;bottom:0;border-right:2px solid #B5121B;border-bottom:2px solid #B5121B;border-bottom-right-radius:8px;pointer-events:none}.ds-story-name{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px 5px 0 0;background:#B5121B;color:#FFFFFF;font-size:9px;font-weight:750}.ds-story-title{align-self:stretch;padding:3px 8px 4px 7px;border-radius:0 5px 0 0;background:#F6F5F2;color:#161514;font-size:13px;font-weight:780;line-height:1.1}.ds-story-facts{display:flex;gap:1px;align-self:stretch;overflow:hidden;border-radius:0 0 5px 5px;color:#D2CFC9;font-size:8px;white-space:nowrap}.ds-story-facts span{padding:4px 6px;background:#161514}.ds-story-facts span:last-child{flex-grow:1}.ds-story-url{margin-top:10px;font-size:9px;font-weight:650;color:#F6F5F2;font-variant-numeric:tabular-nums}"
-  },
-  {
-   "name": "Round Button",
-   "kind": "custom",
-   "refersTo": "rounds-strip",
-   "description": "One round of a match in the Studio's rounds strip: its number, five kill pips (Bone Ink in the cut, Outline Grey for other kills), a won or lost bar, and a red square when the round holds one of the player's plays. The open round is ringed in Bone Ink.",
-   "html": "<button class=\"ds-round\" aria-pressed=\"true\" aria-label=\"Round 8, won, 4 kills, 3 in your cut, your play: 4K\"><span class=\"ds-round-n\">8</span><span class=\"ds-round-pips\" aria-hidden=\"true\"><i></i><i class=\"k\"></i><i class=\"c\"></i><i class=\"c\"></i><i class=\"c\"></i></span><span class=\"ds-round-bar\" aria-hidden=\"true\"></span><span class=\"ds-round-play\" aria-hidden=\"true\"></span></button>",
-   "css": ".ds-round{display:inline-flex;flex-direction:column;align-items:center;gap:7px;width:40px;padding:9px 2px 8px;border-radius:8px;background:#2A2725;border:0;box-shadow:inset 0 0 0 1.5px #F6F5F2;color:#F6F5F2;font-family:'Hubot Sans',system-ui,sans-serif;cursor:pointer}.ds-round-n{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}.ds-round-pips{display:flex;flex-direction:column;gap:3px}.ds-round-pips i{display:block;width:10px;height:6px;border-radius:2px;background:#33302D}.ds-round-pips i.k{background:#6E6A64}.ds-round-pips i.c{background:#F6F5F2}.ds-round-bar{display:block;width:76%;height:4px;border-radius:2px;background:#F6F5F2}.ds-round-play{display:block;width:10px;height:10px;border-radius:3px;background:#B5121B}"
-  },
-  {
-   "name": "Kill Marker",
-   "kind": "custom",
-   "refersTo": "kill-markers",
-   "description": "A kill on the plan of the map: a 26px numbered circle with a Bone Ink ring and a ground halo; it fills Bone Ink once the kill is in the cut. It sits inside its area, never over an area's name.",
-   "html": "<span class=\"ds-mk-row\"><button class=\"ds-mk\" aria-pressed=\"false\" aria-label=\"Kill 1, M4A1-S, sarm4, B site, not in your cut\">1</button><button class=\"ds-mk\" aria-pressed=\"true\" aria-label=\"Kill 2, M4A1-S, vortex, headshot, B site, in your cut\">2</button></span>",
-   "css": ".ds-mk-row{display:inline-flex;gap:14px;padding:12px;border-radius:10px;background:#2A2725}.ds-mk{display:grid;place-items:center;width:26px;height:26px;padding:0;box-sizing:border-box;border-radius:999px;background:#161514;border:2px solid #F6F5F2;color:#F6F5F2;font:750 12px/1 'Hubot Sans',system-ui,sans-serif;box-shadow:0 0 0 3px rgba(22,21,20,.55);cursor:pointer}.ds-mk[aria-pressed=\"true\"]{background:#F6F5F2;color:#161514}"
-  },
-  {
-   "name": "Team Mark",
-   "kind": "custom",
-   "refersTo": "team-mark",
-   "description": "A team's tag, up to four letters, on a Bone Ink square; the other team's mark is Hover Ash. While the name is empty the preview shows a dashed square.",
-   "html": "<span class=\"ds-mark-row\"><span class=\"ds-mark\" role=\"img\" aria-label=\"Late Round\">LTR</span><span class=\"ds-mark ds-mark-opp\" role=\"img\" aria-label=\"Ember Row\">EMB</span><span class=\"ds-mark ds-mark-empty\" role=\"img\" aria-label=\"No name yet\"></span></span>",
-   "css": ".ds-mark-row{display:inline-flex;align-items:center;gap:14px;padding:14px;background:#161514}.ds-mark{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border-radius:15px;background:#F6F5F2;color:#161514;font:780 20px/1 \"Hubot Sans\", system-ui, sans-serif;font-stretch:108%;letter-spacing:-.01em}.ds-mark-opp{background:#33302D;color:#F6F5F2}.ds-mark-empty{background:transparent;border:2px dashed #6E6A64}"
-  },
-  {
-   "name": "Results Strip",
-   "kind": "custom",
-   "refersTo": "results-strip",
-   "description": "A team's last 30 days, oldest first: a Bone Ink square for each win and an Outline ring for each loss, the record on the right and the first and last dates under it. Read as one labelled picture.",
-   "html": "<div class=\"ds-form\" role=\"img\" aria-label=\"Results, oldest first: 11 wins, 5 losses\"><p aria-hidden=\"true\">Results<b>11–5</b></p><span aria-hidden=\"true\" class=\"ds-form-row\"><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i><i class=\"w\"></i></span><span aria-hidden=\"true\" class=\"ds-form-dates\"><span>6 Nov</span><span>5 Dec</span></span></div>",
-   "css": ".ds-form{width:320px;padding:16px;background:#201E1C;border-radius:16px;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;color:#A29F98}.ds-form p{display:flex;justify-content:space-between;margin:0 0 8px;font-size:13px}.ds-form b{color:#F6F5F2;font-weight:650;font-variant-numeric:tabular-nums}.ds-form-row{display:flex;gap:3px}.ds-form-row i{flex:1;height:16px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #6E6A64}.ds-form-row i.w{background:#F6F5F2;box-shadow:none}.ds-form-dates{display:flex;justify-content:space-between;margin-top:7px;font-size:12px}"
-  },
-  {
-   "name": "Check Row",
-   "kind": "custom",
-   "refersTo": "check-row",
-   "description": "A player to add when making a team: the whole row is the toggle, with a round check that fills Bone Ink when picked.",
-   "html": "<ul class=\"ds-check\" aria-label=\"Players\"><li><button aria-pressed=\"true\" aria-label=\"zyr0, 21 matches with you, in the team\"><span class=\"ds-check-avi\">Z</span><span class=\"ds-check-who\"><b>zyr0</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button></li><li><button aria-pressed=\"false\" aria-label=\"mihu, 21 matches with you, not in the team\"><span class=\"ds-check-avi\">M</span><span class=\"ds-check-who\"><b>mihu</b><small>21 matches with you</small></span><span class=\"ds-check-box\" aria-hidden=\"true\"></span></button></li></ul>",
-   "css": ".ds-check{list-style:none;margin:0;padding:8px;width:360px;background:#161514}.ds-check button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 10px 6px 8px;border:0;border-radius:14px;background:transparent;color:#F6F5F2;text-align:left;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-check button:hover{background:#201E1C}.ds-check button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}.ds-check-avi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:999px;background:#33302D;color:#D2CFC9;font-weight:700}.ds-check-who{flex:1;display:flex;flex-direction:column;gap:2px}.ds-check-who b{font-size:16px;font-weight:650}.ds-check-who small{font-size:13px;color:#A29F98}.ds-check-box{display:grid;place-items:center;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:999px;border:1.5px solid #6E6A64;color:#161514;font-size:15px;font-weight:800}.ds-check button[aria-pressed=\"true\"] .ds-check-box{background:#F6F5F2;border-color:#F6F5F2}"
-  },
-  {
-   "name": "Free Videos Counter",
-   "kind": "custom",
-   "refersTo": "quota-readout",
-   "description": "How many free Studio videos are left this month: three segments, Bone Ink for each left and Hairline for each used, the count as a status line and a Premium link with an arrow. Sits beside the Studio heading.",
-   "html": "<div class=\"ds-quota\"><span class=\"ds-quota-segs\" aria-hidden=\"true\"><i class=\"on\"></i><i class=\"on\"></i><i></i></span><span role=\"status\">2 of 3 free videos left this month</span><a href=\"#\">Premium<svg width=\"15\" height=\"15\" viewBox=\"0 0 20 20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10h12M11 5l5 5-5 5\"/></svg></a></div>",
-   "css": ".ds-quota{display:inline-flex;align-items:center;gap:12px;padding:12px 16px;background:#161514;color:#D2CFC9;font:500 14px/1.3 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-quota-segs{display:flex;gap:4px}.ds-quota-segs i{display:block;width:20px;height:6px;border-radius:3px;background:#4D4945}.ds-quota-segs i.on{background:#F6F5F2}.ds-quota a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#D2CFC9;font-weight:600;text-decoration:none}.ds-quota a:hover{color:#F6F5F2}.ds-quota a:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px;border-radius:6px}"
-  },
-  {
-   "name": "Limit Panel",
-   "kind": "custom",
-   "refersTo": "limit-panel",
-   "description": "Takes the place of the button that would make a new video when no free videos are left: one line with the date, the red Get Premium and a tonal Make it on 1 January. Saving turns it into a Raised Ash note with Undo.",
-   "html": "<div class=\"ds-limit\"><p><b>No free videos left.</b> Your next one comes on 1&nbsp;January.</p><a class=\"ds-limit-go\" href=\"#\">Get Premium</a><button class=\"ds-limit-later\" type=\"button\">Make it on 1&nbsp;January</button></div>",
-   "css": ".ds-limit{display:flex;flex-direction:column;gap:10px;width:300px;padding:20px;background:#201E1C;border-radius:20px;font:500 14px/1.45 \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9}.ds-limit p{margin:0 0 4px;text-wrap:pretty}.ds-limit b{color:#F6F5F2;font-weight:700}.ds-limit-go{display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;background:#B5121B;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none}.ds-limit-go:hover{background:#C9161F}.ds-limit-later{height:48px;border-radius:999px;background:rgba(246,245,242,.08);border:1.5px solid transparent;color:#F6F5F2;font:650 15px \"Hubot Sans\", system-ui, sans-serif;cursor:pointer}.ds-limit-later:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-limit a:focus-visible,.ds-limit button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px}"
-  },
-  {
-   "name": "Intro Card",
-   "kind": "custom",
-   "refersTo": "intro-card",
-   "description": "The player's own intro on a Premium video: portrait and name in Display, the team and rating under it, on the ground colour at 90% with a 2.5px Bone Ink keyline, over the play dimmed to 50%.",
-   "html": "<div class=\"ds-intro\" role=\"img\" aria-label=\"Your intro: frostbyte, Late Round, 1.07 rating\"><span class=\"ds-intro-avi\"></span><span class=\"ds-intro-txt\"><b>frostbyte</b><small><span class=\"ds-intro-tag\">LTR</span>Late Round<i></i>1.07 rating</small></span></div>",
-   "css": ".ds-intro{display:inline-flex;align-items:center;gap:18px;padding:16px 28px 16px 16px;border-radius:22px;background:rgba(22,21,20,.9);box-shadow:inset 0 0 0 2.5px #F6F5F2,0 24px 48px -18px rgba(0,0,0,.8);font-family:\"Hubot Sans\", system-ui, sans-serif}.ds-intro-avi{width:72px;height:72px;border-radius:16px;background:#33302D}.ds-intro-txt{display:flex;flex-direction:column;gap:8px}.ds-intro-txt b{font-size:44px;line-height:.95;font-weight:800;letter-spacing:-.02em;color:#F6F5F2}.ds-intro-txt small{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;color:#D2CFC9;font-variant-numeric:tabular-nums}.ds-intro-tag{padding:2px 5px;border-radius:5px;background:#F6F5F2;color:#161514;font-size:10px;font-weight:800}.ds-intro-txt i{width:4px;height:4px;border-radius:999px;background:#6E6A64}"
-  },
-  {
-   "name": "Plan Card",
-   "kind": "custom",
-   "refersTo": "plan-card",
-   "description": "The player's subscription: the plan with an Active or Ending pill, the next payment, Studio videos used this month, the card with Change, switch to yearly and Cancel Premium, which asks first.",
-   "html": "<section class=\"ds-plan\" aria-labelledby=\"ds-plan-h\"><div class=\"ds-plan-top\"><h2 id=\"ds-plan-h\">Your plan</h2><span class=\"ds-plan-pill\">Active</span></div><p class=\"ds-plan-price\"><span>Premium</span><span>€4.99 a month</span></p><p class=\"ds-plan-next\" role=\"status\">Next payment on 18&nbsp;January.</p><div class=\"ds-plan-use\"><span>Studio videos</span><span>7 of 30 this month</span></div><span class=\"ds-plan-bar\" aria-hidden=\"true\"><span style=\"width:23%\"></span></span><div class=\"ds-plan-card\"><span>Card ending 4242</span><button type=\"button\">Change</button></div><button class=\"ds-plan-switch\" type=\"button\">Switch to yearly and save €9.89</button><button class=\"ds-plan-cancel\" type=\"button\">Cancel Premium</button></section>",
-   "css": ".ds-plan{display:flex;flex-direction:column;width:360px;padding:24px 26px 20px;box-sizing:border-box;border-radius:20px;background:#201E1C;color:#F6F5F2;font:500 14px/1.45 \"Hubot Sans\", system-ui, sans-serif;font-variant-numeric:tabular-nums}.ds-plan-top{display:flex;align-items:center;justify-content:space-between}.ds-plan h2{margin:0;font-size:20px;font-weight:700}.ds-plan-pill{padding:3px 10px;border-radius:999px;background:#F6F5F2;color:#161514;font-size:12px;font-weight:700}.ds-plan-price{display:flex;justify-content:space-between;gap:16px;margin:14px 0 0;font-size:16px;font-weight:650}.ds-plan-next{margin:4px 0 0;color:#A29F98}.ds-plan-use{display:flex;justify-content:space-between;margin-top:20px}.ds-plan-use span+span{color:#D2CFC9}.ds-plan-bar{display:block;height:4px;margin-top:8px;border-radius:999px;background:#33302D;overflow:hidden}.ds-plan-bar span{display:block;height:100%;background:#F6F5F2}.ds-plan-card{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:6px;border-top:1px solid #2A2725}.ds-plan button{font:600 14px \"Hubot Sans\", system-ui, sans-serif;color:#D2CFC9;background:transparent;border:0;min-height:44px;cursor:pointer}.ds-plan button:hover{color:#F6F5F2}.ds-plan .ds-plan-switch{margin-top:10px;height:48px;background:rgba(246,245,242,.08);border:1.5px solid transparent;border-radius:999px;color:#F6F5F2;font-weight:650}.ds-plan .ds-plan-switch:hover{background:rgba(246,245,242,.14);color:#FFFFFF}.ds-plan button:focus-visible{outline:2px solid #F6F5F2;outline-offset:3px;border-radius:8px}"
   }
- ],
- "narrative": {
-  "northStar": "The Replay You Own",
-  "overview": "Every play the system cuts from a demo is a card the player owns, and the interface shows it the way a big Counter-Strike broadcast shows a replay: the player's name in a red band, the play's title on an off-white plate, the round underneath, and the red hook of the LENQJ logo running under it all. The rest of the interface steps back so those cards and their real game frames carry the screen. It is the direction the owner chose as \"C\": the broadcast lower third of one candidate on the warm, rounded, keylined cards of another.\n\nThe ground is a warm near-black, never blue-black; surfaces rise from it in warm greys, and corners are rounded throughout. One typeface, Hubot Sans, does everything: wide and heavy for titles, plain and medium for reading. The system is deliberately simple to use: each screen has one title and one red button, which is always the next step, and choices come before settings.\n\nThe owner rejected two looks on the way here: the first brief's almost-black pages with oversized uppercase type, industrial grain and sharp rectangular cards (\"mega low… old style\"), and anything that reads as generated (\"lookul de AI slop\"). The owner also ruled out a corporate SaaS feel, a cold luxury feel and an empty, too-minimal page.",
-  "keyCharacteristics": [
-   "Warm near-black ground (#161514) with warm grey surfaces and rounded corners.",
-   "A 5px off-white keyline frame marks a play as yours; clips by others have none.",
-   "The broadcast lower third and the logo's J-hook are the signature.",
-   "Red appears only on the next action, the lower third and the J-hook, the count badge on My plays, and the fill of a progress bar.",
-   "Buttons, chips and tags are pills: red for the next step, a quiet tonal fill for every other choice, a dark pill for tags on pictures.",
-   "Real game frames for every thumbnail; sample content is labeled.",
-   "Short, plain, serious copy in sentence case."
-  ],
-  "rules": [
-   {
-    "name": "The Next Step Rule",
-    "body": "Red marks what to do next, never what is selected. A selected chip, tab label, style or colour turns Bone Ink; only one red button sits in any block.",
-    "section": "colors"
-   },
-   {
-    "name": "The Quiet Second Choice Rule",
-    "body": "Every choice that is not the next step is a tonal pill: a faint ink fill and no line. Lines stay for fields, the keyline of the player's own plays and the rings of unselected checks.",
-    "section": "colors"
-   },
-   {
-    "name": "The Logo Keeps Its Red Rule",
-    "body": "The wordmark's J stays Logo Red (#FF0000) and its letters turn light on dark; the interface's Ember Red never recolours the logo, and Logo Red never appears on an interface element. A video's intro, outro and watermark wear Logo Red alone.",
-    "section": "colors"
-   },
-   {
-    "name": "The Overlay Stays In The Video Rule",
-    "body": "The game-overlay colours in the video preview (T gold #EAD18A, CT blue #B9D5EC, crosshair green #5BFF7B, the kill-feed red #E0262F) belong to the picture of the video, never to the interface around it.",
-    "section": "colors"
-   },
-   {
-    "name": "The Sentence Case Rule",
-    "body": "Titles, buttons and labels are sentence case. No all-caps labels and no letter-spaced eyebrows.",
-    "section": "typography"
-   },
-   {
-    "name": "The Tabular Numbers Rule",
-    "body": "Scores, ratings, durations, counts and percentages use tabular figures so columns and timers never jitter.",
-    "section": "typography"
-   },
-   {
-    "name": "The Balanced Lines Rule",
-    "body": "Titles balance their lines (text-wrap: balance) and paragraphs avoid a lone last word (text-wrap: pretty).",
-    "section": "typography"
-   },
-   {
-    "name": "The Own Place Rule",
-    "body": "Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own, and position, room and weight tell them apart: 18px apart in a line, at the two ends under a card or in a row, in a cell each on the lower third. The one that matters most comes first in Soft Ink, the rest in Muted Ink, and a number leads its unit. One or two, never what the picture, the heading or the page already says. The browser tab is the one exception.",
-    "section": "typography"
-   },
-   {
-    "name": "The Cards Float, Panels Don't Rule",
-    "body": "Panels and rows sit flat on tonal steps; only cards and menus cast a shadow.",
-    "section": "elevation"
-   },
-   {
-    "name": "The Picture Owns Its Black Rule",
-    "body": "A picture frame only rounds and clips: the black that shows while a picture loads sits on the picture itself, never on its frame. A preview of a finished video (the plan columns, Your intro and outro) is a picture, not a card: flat, with no shadow, so the intro card burned into it never reads as a card inside a card.",
-    "section": "elevation"
-   },
-   {
-    "name": "The Inset Rule",
-    "body": "A filled or lined surface keeps its content off its edges: filled rows pad 6px above and below inside their minimum height, the lower third's name band pads its avatar instead of fixing a height, and a hairline divider sits at least 4px above the control under it.",
-    "section": "elevation"
-   },
-   {
-    "name": "The Whole Ring Rule",
-    "body": "The focus ring is always seen whole. A row that scrolls sideways keeps 6px above and below for it, tabs on a phone wear it inside their own box, and what is half out of a row comes in when the keyboard reaches it, never under the header, the docked button or the tab bar.",
-    "section": "elevation"
-   }
-  ],
-  "dos": [
-   "Do give each screen one title and one Ember Red (#B5121B) button: the next step.",
-   "Do make every button, chip and tag a pill, and give every second choice the same quiet tonal fill.",
-   "Do put the 5px Bone Ink (#F6F5F2) keyline on the player's own plays only, and the Foil frame on the single best play of a set.",
-   "Do use real game frames for every thumbnail and label sample content as such.",
-   "Do keep copy short, plain and serious: \"Upload a demo\", \"Finding your plays\", \"This isn’t a CS2 demo.\", \"Make the video\".",
-   "Do use tabular figures for every number and say what a stat is read from.",
-   "Do keep side panels at a fixed width so the page never shifts when a state changes.",
-   "Do say where a play came from: \"from zyr0\" on a demo a teammate uploaded, the uploader's name on the page a link opens.",
-   "Keep +rep the only reaction, and let it rank the week.",
-   "Tie every stat to the plays behind it: a reaction time leads to \"Your fastest\", an area of the map to its plays, a match dot to its match.",
-   "Say what is missing instead of drawing an empty chart: \"Play two more matches on Overpass to see where you kill.\"",
-   "Keep the heading order on every screen: the screen's title, then each block (a demo's header is a heading around its toggle), then its parts.",
-   "Put the player's name and the address of their page on anything that leaves the platform: the story carries both."
-  ],
-  "donts": [
-   "Don't make a selected state red; selection is Bone Ink.",
-   "Don't outline a button or chip in grey, or colour a tag red: second choices are tonal, and tags sit in a dark pill.",
-   "Don't recolour the logo: its J stays #FF0000 and its letters turn light on dark.",
-   "Don't return to the rejected first look: all-caps oversized type, industrial grain, sharp rectangular cards.",
-   "Don't write corporate phrases or technical explanations (file formats, IDs, render details) into the interface.",
-   "Don't build rows of equal thumbnails and settings panels full of toggles: choices come first (Clean, As played, Cinematic) and the rest sits behind Fine-tune.",
-   "Don't string facts together with dots, bars or slashes (map, source, date, kills in one line): give each its own place, or leave it out.",
-   "Don't draw Steam or FACEIT logos; name them in text.",
-   "Don't use game-overlay colours on interface elements.",
-   "Don't put Download, Share or Post on someone else's play: a teammate's play offers only their link.",
-   "Don't add likes, dislikes or emoji reactions next to +rep, or show +rep as a button on the player's own clip.",
-   "Don't put two scales on one chart, colour a chart by rank, or estimate a stat a demo does not carry (leave it out).",
-   "Don't show a game picker, game filter or game label while CS2 is the only game; a clip names its map instead.",
-   "Don't put a placeholder black on a picture's frame or a shadow on a preview of a finished video: the black belongs to the picture, and previews are flat."
-  ]
- }
 }

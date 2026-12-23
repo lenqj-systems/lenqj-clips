@@ -1,12 +1,4 @@
-/* The Stats pages: the player's head, the four views as tabs, and the greys only charts use. */
-.root {
-  /* Chart greys: other players' bars and lost rounds (Loss Grey), deaths on the plan (Death Grey),
-     lines inside a sheet. Mixed from the tokens until they become tokens of their own. */
-  --loss: color-mix(in srgb, var(--outline) 70%, var(--ink-muted));
-  --death: color-mix(in srgb, var(--outline) 50%, var(--ink-muted));
-  --sheet-line: color-mix(in srgb, var(--hover) 73%, var(--hairline));
-}
-
+/* The Stats pages: the player's head and the four views as tabs. */
 .portrait {
   box-shadow: 0 0 0 2px var(--hover);
 }

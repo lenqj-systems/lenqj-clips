@@ -7,7 +7,6 @@ import { useLibrary } from '../../data/hooks'
 import { count, shortDate } from '../../domain/format'
 import { DropZone } from '../../parts/DropZone'
 import { useFileDrop } from '../../parts/useFileDrop'
-import { cx } from '../../ui/cx'
 import { PageHead } from '../../ui/PageHead'
 import { PageTabs } from '../../ui/PageTabs'
 import { Avatar } from '../../ui/Picture'
@@ -48,7 +47,7 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
       : undefined
 
   return (
-    <div className={cx('page', styles.root)}>
+    <div className="page">
       <PageHead
         title={player.name}
         mark={<Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius="var(--r-lg)" className={styles.portrait} />}

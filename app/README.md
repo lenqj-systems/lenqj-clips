@@ -57,7 +57,8 @@ src/
              zone, and what stands in for a page that did not load or does not exist
   ui/        design-system components, which know only what they are handed
   viewer/    the video viewer that opens over any page; the open video is in the address (?view=)
-  design/    tokens.css (colours, type, spacing and radii from DESIGN.md), global.css and the fonts
+  design/    tokens.css (the one scale: colours, type, spacing, corners and motion from DESIGN.md), global.css,
+             the fonts, and scale.test.ts, which names any stylesheet line that steps off the scale
   test/      the test setup and renderApp(), which renders the whole site at an address
 scripts/     what the build adds to the styles (hover only where there is a pointer), and the maker of the zero
 ```
@@ -70,10 +71,11 @@ Every page is put together from the same pieces. Reach for these before drawing 
 | --- | --- |
 | The top of a page: title, way back, one line, what sits at the end | `PageHead` |
 | The pages of an area; views inside one page | `PageTabs`; `Tabs` |
+| Something to press | `Button`: `next` for the one next step, `tonal` for every other choice, `text` for a quiet link; `sm` beside a heading or inside a row. `IconButton` for an icon on its own. `Icon` in 16, 20 or 24px, with one line thickness |
 | Filters | `Chips` |
 | Cards in rows, their pictures, titles and facts lined up | `CardGrid`: `columns` for a page, `fit` beside a panel, `sideways` for one row that scrolls on a phone. `WaitingCard` holds a card's place |
 | A play, a clip, a play to pick | `PlayCard`, `ClipCard`, `PlayFace` |
-| Two or three facts about something | `Facts` |
+| Two or three facts about something | `Facts`. The cards of one row say the same things: `rowFacts` (`viewer/items.ts`) gives all of them the map, or none |
 | Headline numbers | `Tiles` |
 | A match | `RoundStrip`, `Scoreboards`, `MapPlan`; `domain/rounds.ts` puts its rounds into halves |
 | Nothing to show yet | `Empty`, with the way to put something there |
@@ -126,7 +128,9 @@ The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves;
 
 ## Rules the code keeps
 
-- Words in the interface are short and plain, with no technical explanations.
+- Words in the interface are short and plain, with no technical explanations. A headline, a label, a button and a sentence on its own end without a period.
+- Sizes, weights, line heights, spaces, corners, times and colours are read from `src/design/tokens.css`. When something falls between two steps, take the nearer one; add a step only for a whole kind of thing. `npm test` names the line that has a value of its own. What is drawn on the picture of a video is a share of its width instead (`cqw`).
+- Digits keep one width and bold text one weight across the site. Both are set once, in `src/design/global.css`, so there is no class to remember.
 - Facts are never joined with a dot or a bar. Hand them over as a list and show them with `<Facts>`, or give each its own place; the lint rule in `eslint.config.js` catches the rest.
 - Red (`variant="next"`) is only for the next step on a screen.
 - No page address or game name is typed into a screen; both come from the registries.
