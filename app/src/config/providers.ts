@@ -68,22 +68,22 @@ const PROVIDERS: readonly ProviderDefinition[] = [
     sources: ['premier'],
     connect: {
       method: 'codes',
-      brings: 'Premier and Competitive matches in CS2.',
+      brings: 'Premier and Competitive matches in CS2',
       codes: [
         {
           id: 'history',
           label: 'Match history code',
           placeholder: 'AAAA-AAAAA-AAAA',
           pattern: /^[A-Z0-9]{4}-[A-Z0-9]{5}-[A-Z0-9]{4}$/i,
-          missing: 'Paste your match history code.',
-          invalid: 'That doesn’t look like a match history code.',
+          missing: 'Paste your match history code',
+          invalid: 'That doesn’t look like a match history code',
         },
         {
           id: 'match',
           label: 'Newest match code',
           placeholder: 'CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
           pattern: /^CSGO(-[A-Z0-9]{5}){5}$/i,
-          missing: 'Paste the code of your newest match.',
+          missing: 'Paste the code of your newest match',
           invalid: 'Match codes start with CSGO-.',
           stale: 'This code stopped working. Paste the code of your newest match.',
         },
@@ -92,7 +92,7 @@ const PROVIDERS: readonly ProviderDefinition[] = [
       link: 'Link Steam',
       save: 'Save the new code',
       unlink: 'Unlink Steam',
-      messages: { label: 'Message me on Steam when plays are ready', on: 'Accept the friend request from Lenqj on Steam.' },
+      messages: { label: 'Message me on Steam when plays are ready', on: 'Accept the friend request from Lenqj on Steam' },
     },
   },
   {
@@ -103,10 +103,10 @@ const PROVIDERS: readonly ProviderDefinition[] = [
     sources: ['faceit'],
     connect: {
       method: 'extension',
-      brings: 'Our browser extension sends your FACEIT demos here when a match ends.',
+      brings: 'Our browser extension sends your FACEIT demos here when a match ends',
       add: 'Add the extension',
       remove: 'Remove the extension',
-      elsewhere: 'Add it on your computer.',
+      elsewhere: 'Add it on your computer',
     },
   },
 ]

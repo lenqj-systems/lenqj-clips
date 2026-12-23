@@ -1,11 +1,9 @@
 import { useId } from 'react'
 import { pathTo, signInPath } from '../../app/features'
 import { art } from '../../config/art'
-import { games } from '../../config/games'
-import { providers } from '../../config/providers'
-import { offered } from '../../config/site'
+import { demoNoun } from '../../config/games'
 import { useShowcase } from '../../data/hooks'
-import { count, duration, list } from '../../domain/format'
+import { count, duration } from '../../domain/format'
 import { mapName } from '../../domain/library'
 import type { Showcase } from '../../domain/types'
 import { Button, ButtonLink } from '../../ui/Button'
@@ -31,21 +29,15 @@ export default function HomePage() {
   )
 }
 
-/** The first step in one line, in what this build of the site can do. */
-const START = offered('connect')
-  ? 'Link Steam and new matches come in on their own.'
-  : `Sign in with ${list(providers.list().map((provider) => provider.name))} to start.`
-
 function Hero() {
   const headingId = useId()
   const { data, loading } = useShowcase()
-  const madeFor = list(games.list().map((game) => game.shortName))
 
   return (
     <section aria-labelledby={headingId} className={styles.hero}>
       <div className={styles.pitch}>
         <h1 id={headingId} className={cx('t-display', styles.title)}>
-          <span className={styles.line}>Upload a demo.</span> <span className={styles.line}>Get your best plays.</span>
+          <span className={styles.line}>Upload a {demoNoun()},</span> <span className={styles.line}>get your best plays</span>
         </h1>
         <p className={styles.lede}>We find your best rounds and cut them into clips and a montage. Your stats come with them.</p>
         <div className={styles.actions}>
@@ -56,9 +48,6 @@ function Hero() {
             Watch clips
           </ButtonLink>
         </div>
-        <p className={styles.note}>
-          Made for {madeFor}. {START}
-        </p>
       </div>
       {data ? <Proof showcase={data} /> : <Place waiting={loading} />}
     </section>

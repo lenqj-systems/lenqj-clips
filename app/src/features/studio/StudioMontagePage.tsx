@@ -106,7 +106,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
       {picked.length === 0 ? (
         <p className={parts.empty}>
           <strong>Pick 2 or more plays</strong>
-          They play in the order you pick them.
+          They play in the order you pick them
         </p>
       ) : (
         <ol className={styles.slots} aria-label="Your montage">

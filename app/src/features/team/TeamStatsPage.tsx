@@ -64,7 +64,7 @@ function Stats({ team }: { team: Team }) {
     <div className="page">
       <TeamHead team={team} record={record} />
       {team.matches.length === 0 ? (
-        <p className="soft">Stats show up here when three or more of you play together.</p>
+        <p className="soft">Stats show up here when three or more of you play together</p>
       ) : (
         <>
           <div className={styles.filters}>
@@ -133,7 +133,7 @@ function Stats({ team }: { team: Team }) {
                   </li>
                 ))}
               </ul>
-              <p className={styles.foot}>CT and T: rounds won on each side.</p>
+              <p className={styles.foot}>CT and T: rounds won on each side</p>
             </section>
 
             <section aria-labelledby="team-rounds" className={styles.panel}>

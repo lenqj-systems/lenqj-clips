@@ -20,7 +20,7 @@ import { Section } from '../../ui/Section'
 import row from '../../ui/Sideways.module.css'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useNow } from '../../ui/useNow'
-import { clipFacts } from '../../viewer/items'
+import { clipFacts, rowFacts } from '../../viewer/items'
 import { FeatureCard } from './parts/FeatureCard'
 import { PostOne } from './parts/PostOne'
 import { useOpenClips } from './parts/useOpenClips'
@@ -56,13 +56,14 @@ export function CommunitySections() {
   const { trending = [], fragmovies = [], fresh = [], creators = [] } = data ?? {}
   if (data && trending.length + fragmovies.length + fresh.length === 0) {
     return (
-      <Section id="clips" title="No clips yet.">
+      <Section id="clips" title="No clips yet">
         <PostOne />
       </Section>
     )
   }
 
   const isMine = (clip: Clip) => clip.creator.id === session?.player.id
+  const trendingFacts = rowFacts(trending, (clip) => views(clip.views))
 
   return (
     <div className={styles.sections}>
@@ -72,12 +73,12 @@ export function CommunitySections() {
         aside={<Chips label="Time range" options={PERIODS} value={period} onChange={setPeriod} scroll={phone} />}
       >
         {data && trending.length === 0 ? (
-          <p className="soft">Nothing trending {WHEN[period]} yet.</p>
+          <p className="soft">Nothing trending {WHEN[period]} yet</p>
         ) : (
           <CardGrid columns={5} sideways={152} busy={!data}>
             {data
               ? trending.map((clip, index) => (
-                  <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} facts={clipFacts(clip)} onOpen={() => open(trending, index)} />
+                  <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} facts={trendingFacts(clip)} onOpen={() => open(trending, index)} />
                 ))
               : // The first row keeps its place while it loads, so nothing on the page jumps.
                 Array.from({ length: TRENDING }, (_, index) => <WaitingCard key={index} ratio="9 / 16" />)}

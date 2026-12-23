@@ -4,6 +4,8 @@ import { ClipCard } from '../../../ui/ClipCard'
 import { Section } from '../../../ui/Section'
 import { usePhone } from '../../../ui/useMediaQuery'
 import { VideoRow } from '../../../ui/VideoRow'
+import { rowFacts } from '../../../viewer/items'
+import { clipRep, viewsAndRep } from '../words'
 import styles from './Shelves.module.css'
 
 interface ShelfProps {
@@ -11,8 +13,6 @@ interface ShelfProps {
   clips: readonly Clip[]
   /** The signed-in player's own: their keyline on every card. */
   own: boolean
-  /** Under each card: "61.2K +rep" and "Nuke". */
-  facts: (clip: Clip) => readonly string[]
   onOpen: (index: number) => void
 }
 
@@ -20,8 +20,9 @@ interface ShelfProps {
  * A public page's short clips: six tall cards across, three on a phone. The page is the person's, so the
  * cards leave their name off the picture.
  */
-export function TallShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
+export function TallShelf({ title, clips, own, onOpen }: ShelfProps) {
   const phone = usePhone()
+  const facts = rowFacts(clips, clipRep)
   if (!clips.length) return null
   return (
     <Section title={title} count={clips.length}>
@@ -43,7 +44,7 @@ export function TallShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
 }
 
 /** A public page's longer videos: wide cards on a computer, rows on a phone. */
-export function WideShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
+export function WideShelf({ title, clips, own, onOpen }: ShelfProps) {
   const phone = usePhone()
   if (!clips.length) return null
   return (
@@ -55,7 +56,7 @@ export function WideShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
               <VideoRow
                 title={clip.title}
                 by={clip.creator.name}
-                facts={facts(clip)}
+                facts={viewsAndRep(clip)}
                 picture={clip.picture}
                 durationSec={clip.durationSec}
                 own={own}
@@ -67,7 +68,7 @@ export function WideShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
       ) : (
         <CardGrid columns={3} narrow={2}>
           {clips.map((clip, index) => (
-            <ClipCard key={clip.id} clip={clip} shape="wide" own={own} facts={facts(clip)} onOpen={() => onOpen(index)} />
+            <ClipCard key={clip.id} clip={clip} shape="wide" own={own} facts={viewsAndRep(clip)} onOpen={() => onOpen(index)} />
           ))}
         </CardGrid>
       )}

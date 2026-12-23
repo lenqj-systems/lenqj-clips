@@ -43,7 +43,7 @@ export default function SignInPage() {
       <div className={styles.card}>
         <div className={styles.intro}>
           <h1 className="t-headline">Sign in</h1>
-          <p className="soft">Your demos, plays and stats in one place.</p>
+          <p className="soft">Your demos, plays and stats in one place</p>
         </div>
         <div className={styles.buttons}>
           {providers.list().map((provider, index) => (

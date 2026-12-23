@@ -90,7 +90,7 @@ describe('the live site', () => {
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Your page', 'Sharing', 'Sign out'])
 
     await router.navigate('/studio')
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
   })
 
   it('has tabs only where there is more than one page', async () => {
@@ -104,9 +104,8 @@ describe('the live site', () => {
 
   it('has a homepage that stands before anyone posted', async () => {
     await renderLive('/', serverFor(null))
-    await findHeading('Upload a demo. Get your best plays.')
-    expect(screen.getByText('Made for CS2. Sign in with Steam to start.')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'No clips yet.' }, T)).toBeInTheDocument()
+    await findHeading('Upload a CS2 demo, get your best plays')
+    expect(await screen.findByRole('heading', { name: 'No clips yet' }, T)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Go to My plays' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Montages' })[0]).toHaveAttribute('href', '/#videos')
   })
@@ -114,7 +113,7 @@ describe('the live site', () => {
   it('says it cannot connect when nobody tells who is here, and carries on once somebody does', async () => {
     const server = serverFor(PLAYER, { 'GET /api/session': GONE })
     const { user, location } = await renderLive('/plays', server)
-    await findHeading('Can’t connect.')
+    await findHeading('Can’t connect')
     expect(location().pathname).toBe('/plays')
     server.on('GET /api/session', PLAYER)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
@@ -131,10 +130,10 @@ describe('the live site', () => {
   it('stays on the page and says so when signing out does not go through', async () => {
     const server = serverFor(PLAYER, { 'DELETE /api/session': GONE })
     const { user, location } = await renderLive('/sign-out', server)
-    await findHeading('You’re still signed in.')
+    await findHeading('You’re still signed in')
     server.on('DELETE /api/session', () => void server.on('GET /api/session', null))
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    await findHeading('Upload a demo. Get your best plays.')
+    await findHeading('Upload a CS2 demo, get your best plays')
     expect(location().pathname).toBe('/')
   })
 
@@ -159,7 +158,7 @@ describe('the live site', () => {
     const asked = server.times('GET /api/library')
     server.tell('demos', 'library')
     server.tell('library')
-    expect(await screen.findByText('Your play, ready to share.')).toBeInTheDocument()
+    expect(await screen.findByText('Your play, ready to share')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /In progress/ })).not.toBeInTheDocument()
     expect(screen.getByText('Round 12')).toBeInTheDocument()
     // Told twice, and shown in two places, but asked for once.
@@ -180,7 +179,7 @@ describe('the live site', () => {
     expect(screen.queryByText('You can close this page. Your plays will be here.')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'All plays' }))
-    expect(await screen.findByText('Your plays show up here.')).toBeInTheDocument()
+    expect(await screen.findByText('Your plays show up here')).toBeInTheDocument()
   })
 
   it('posts a play from the viewer, and knows it when the play is opened again', async () => {
@@ -214,7 +213,7 @@ describe('the live site', () => {
     if (!input) throw new Error('The upload input is missing.')
     await user.upload(input, ['one.dem', 'huge.dem', 'two.dem'].map((name) => new File(['demo'], name)))
     await findHeading('My plays')
-    expect(await screen.findByText('Demos can be up to 1.5 GB.')).toBeInTheDocument()
+    expect(await screen.findByText('Demos can be up to 1.5 GB')).toBeInTheDocument()
     const started = server.asked.filter((one) => one.route === 'POST /api/demos').map((one) => (one.body as { fileName: string }).fileName)
     expect(started).toEqual(['one.dem', 'huge.dem', 'two.dem'])
   })
@@ -222,7 +221,7 @@ describe('the live site', () => {
   it('shows what did not load, and loads it again when asked', async () => {
     const server = serverFor(PLAYER, { 'GET /api/library': new No(500, 'broken') })
     const { user } = await renderLive('/plays', server)
-    expect(await screen.findByText('Your plays didn’t load.', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('Your plays didn’t load', undefined, T)).toBeInTheDocument()
     server.on('GET /api/library', LIBRARY)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Round 12')).toBeInTheDocument()
@@ -231,15 +230,15 @@ describe('the live site', () => {
   it('tells a page that did not load from one that is not there', async () => {
     const server = serverFor(PLAYER, { 'GET /api/library': new No(500, 'broken') })
     const { user, router } = await renderLive('/stats/matches/match-9', server)
-    await findHeading('This page didn’t load.')
+    await findHeading('This page didn’t load')
     server.on('GET /api/library', LIBRARY)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
     expect(screen.getByRole('link', { name: 'Go to Stats' })).toBeInTheDocument()
 
     server.on('GET /api/social/week', new No(500, 'broken'))
     await router.navigate('/community/top')
-    expect(await screen.findByText('This week’s clips didn’t load.', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('This week’s clips didn’t load', undefined, T)).toBeInTheDocument()
   })
 
   it('shows that something is on its way, on any page, until it is there', async () => {
@@ -269,7 +268,7 @@ describe('the live site', () => {
     expect(screen.getByText('Drop a CS2 demo here')).toBeInTheDocument()
 
     await router.navigate('/stats')
-    expect(await screen.findByText('Your stats come with it.', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('Your stats come with it', undefined, T)).toBeInTheDocument()
   })
 
   it('goes to sign in when the session ended somewhere else', async () => {
@@ -303,11 +302,11 @@ describe('the live site', () => {
     expect(within(panel).queryByRole('radiogroup')).not.toBeInTheDocument()
     expect(within(panel).queryByText('Post to')).not.toBeInTheDocument()
     expect(within(panel).getByRole('button', { name: 'Copy link' })).toHaveFocus()
-    expect(await within(panel).findByText('Copying the link posts it to the community.')).toBeInTheDocument()
+    expect(await within(panel).findByText('Copying the link posts it to the community')).toBeInTheDocument()
 
     await user.click(within(panel).getByRole('button', { name: 'Copy link' }))
     await user.click(await within(panel).findByRole('button', { name: 'Make private' }, T))
-    expect(await within(panel).findByText('Copying the link posts it to the community.')).toBeInTheDocument()
+    expect(await within(panel).findByText('Copying the link posts it to the community')).toBeInTheDocument()
     expect(posted).toBe(false)
     expect(within(viewer).getByRole('dialog', { name: 'Share' })).toBeInTheDocument()
   })

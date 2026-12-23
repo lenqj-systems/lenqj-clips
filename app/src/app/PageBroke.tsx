@@ -9,7 +9,7 @@ import { usePageTitle } from './usePageTitle'
 export function PageBroke() {
   usePageTitle('Didn’t load')
   return (
-    <PageMessage title="This page didn’t load." line="Reload it to try again.">
+    <PageMessage title="This page didn’t load" line="Reload it to try again">
       <Button variant="next" onClick={() => window.location.reload()}>
         Reload
       </Button>

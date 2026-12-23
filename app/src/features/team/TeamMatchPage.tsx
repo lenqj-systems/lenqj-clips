@@ -65,7 +65,7 @@ export default function TeamMatchPage() {
   if (team === undefined) return <Missing waiting={loading} error={error} retry={retry} />
   if (team === null) return <NoTeam />
   if (!match || !session) {
-    return <PageMessage title="Nothing here." line="This match isn’t one of the team’s." next={{ to: pathTo('team'), label: 'Go to your team' }} />
+    return <PageMessage title="Nothing here" line="This match isn’t one of the team’s" next={{ to: pathTo('team'), label: 'Go to your team' }} />
   }
   return <MatchView team={team} match={match} player={session.player} />
 }
@@ -229,7 +229,7 @@ function Plays({ plays, you, onOpen }: { plays: readonly TeamPlay[]; you: string
   return (
     <Section title="Plays" count={plays.length}>
       {plays.length === 0 ? (
-        <p className="soft">No plays in this match.</p>
+        <p className="soft">No plays in this match</p>
       ) : (
         <CardGrid columns={7} narrow={4}>
           {plays.map((play) => (
@@ -282,7 +282,7 @@ function MontagePanel({ team, match, plays, you }: { team: Team; match: TeamMatc
           Montage
         </h2>
         <p className="soft">
-          {count(plays.length, 'play')} from {count(players.length, 'player')}.
+          {count(plays.length, 'play')} from {count(players.length, 'player')}
         </p>
         <Button variant="next" onClick={make} disabled={asking} className={styles.make}>
           Make the montage
@@ -322,7 +322,7 @@ function MadeMontage({ team, montage, onOpen, you }: { team: Team; montage: Team
         ) : (
           <>
             <p className="soft">
-              {count(montage.playIds.length, 'play')} from {count(montage.players.length, 'player')}.
+              {count(montage.playIds.length, 'play')} from {count(montage.players.length, 'player')}
             </p>
             <div className={styles.buttons}>
               <DownloadButton target={{ kind: 'montage', id: montage.id }} />

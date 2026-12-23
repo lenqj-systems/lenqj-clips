@@ -46,7 +46,7 @@ describe('the site', () => {
 
   it('says so when a page does not exist', async () => {
     renderApp('/nope/deeper')
-    expect(await findHeading('Nothing here.')).toBeInTheDocument()
+    expect(await findHeading('Nothing here')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
   })
 
@@ -55,7 +55,7 @@ describe('the site', () => {
     await findHeading('My plays')
     await user.click(screen.getByRole('button', { name: 'frostbyte, account' }))
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
-    await findHeading('Upload a demo. Get your best plays.')
+    await findHeading('Upload a CS2 demo, get your best plays')
     expect(location().pathname).toBe('/')
   })
 
@@ -109,7 +109,7 @@ describe('the site', () => {
     const choices = within(viewer).getAllByRole('menuitem')
     expect(choices[0]).toHaveTextContent('16:9')
     await user.click(choices[0] as HTMLElement)
-    expect(await screen.findByText('Sample content: no file to download.')).toBeInTheDocument()
+    expect(await screen.findByText('Sample content: no file to download')).toBeInTheDocument()
   })
 
   it('keeps the All plays tab in the address and filters by kind', async () => {

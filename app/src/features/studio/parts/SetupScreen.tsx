@@ -56,9 +56,9 @@ export type SetupLevel = 'setup' | 'advanced'
 const LABELS: Record<VideoRef['kind'], { make: string; making: string; ready: string }> = {
   play: { make: 'Make the video', making: 'Making your video', ready: 'Updated. Your new version is ready to download.' },
   montage: { make: 'Make the video', making: 'Making your video', ready: 'Updated. Your new version is ready to download.' },
-  edit: { make: 'Make this edit', making: 'Making your edit', ready: 'Your edit is ready.' },
-  mix: { make: 'Make the montage', making: 'Making your montage', ready: 'Your montage is ready.' },
-  cut: { make: 'Make the video', making: 'Making your video', ready: 'Your video is ready.' },
+  edit: { make: 'Make this edit', making: 'Making your edit', ready: 'Your edit is ready' },
+  mix: { make: 'Make the montage', making: 'Making your montage', ready: 'Your montage is ready' },
+  cut: { make: 'Make the video', making: 'Making your video', ready: 'Your video is ready' },
 }
 
 /** Set up the video: style first, Fine-tune, then camera, sound and skins. */
@@ -72,7 +72,7 @@ export function SetupScreen({ level }: { level: SetupLevel }) {
   if (!session) return null
   if (!video.data) {
     if (ref && (video.loading || video.error !== undefined)) return <Missing waiting={video.loading} error={video.error} retry={video.retry} />
-    return <PageMessage title="Nothing to set up." line="Pick a play, an edit or a montage first." next={{ to: pathTo('studio'), label: 'Go to Studio' }} />
+    return <PageMessage title="Nothing to set up" line="Pick a play, an edit or a montage first" next={{ to: pathTo('studio'), label: 'Go to Studio' }} />
   }
   return <Setup key={params.toString()} video={video.data} level={level} tune={params.has('tune')} player={session.player} />
 }
@@ -311,7 +311,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
             {panel}
             <SwitchRow
               label="Use for every video"
-              note={every ? 'New plays and montages get these too.' : 'Only this video.'}
+              note={every ? 'New plays and montages get these too' : 'Only this video'}
               on={every}
               onChange={(on) => save(settings, on)}
             />

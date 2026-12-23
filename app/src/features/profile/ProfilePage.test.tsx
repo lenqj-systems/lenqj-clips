@@ -45,10 +45,10 @@ describe('A player’s public page', () => {
 
   it('says nothing is there for an unknown handle or a page’s own path', async () => {
     const first = renderApp('/nobody')
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
     first.unmount()
     renderApp('/settings')
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
   })
 
   it('is “Your page” in the account menu', async () => {

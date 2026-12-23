@@ -27,7 +27,7 @@ import { Gains } from './Gains'
 import { usePlan } from './hooks'
 import styles from './Premium.module.css'
 
-const SAMPLE_NOTE = 'Sample prices.'
+const SAMPLE_NOTE = 'Sample prices'
 
 /** The plans: what Free gives, what Premium adds, and getting it. */
 export default function PremiumPage() {
@@ -99,7 +99,7 @@ export default function PremiumPage() {
           Get Premium
         </ButtonLink>
       )}
-      <p className={styles.cancelAnytime}>Cancel anytime.</p>
+      <p className={styles.cancelAnytime}>Cancel anytime</p>
     </>
   )
 
@@ -127,7 +127,7 @@ export default function PremiumPage() {
       <div className="page">
         <div className={styles.phonePlans}>
           <h1 className="t-display">Premium</h1>
-          <p className={styles.sub}>More videos. Your own intro. No mark.</p>
+          <p className={styles.sub}>More videos, your own intro, no mark</p>
           <div className={styles.phoneFrame}>
             <PremiumFrame {...frames} />
           </div>
@@ -171,7 +171,7 @@ export default function PremiumPage() {
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.labelHead}>
             <h1 className="t-display">Premium</h1>
-            <p className={styles.sub}>More videos. Your own intro. No mark.</p>
+            <p className={styles.sub}>More videos, your own intro, no mark</p>
             <div className={styles.switchRow}>{billingSwitch}</div>
             {always}
           </div>
@@ -227,7 +227,7 @@ function Done({ frames, gains, phone }: { frames: FrameData; gains: readonly str
       <div className={styles.done}>
         <PremiumFrame {...frames} />
         <div>
-          <h1 className="t-display">You’re Premium.</h1>
+          <h1 className="t-display">You’re Premium</h1>
           <Gains gains={gains} />
           <div className={styles.actions}>
             <ButtonLink to={pathTo('studio') ?? '/'} variant="next" block={phone}>

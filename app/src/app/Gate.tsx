@@ -48,7 +48,7 @@ function NotAnswering() {
     void retry().finally(() => setTrying(false))
   }
   return (
-    <PageMessage title="Can’t connect." line="Check your internet, or try again in a moment.">
+    <PageMessage title="Can’t connect" line="Check your internet, or try again in a moment">
       <Button variant="next" disabled={trying} aria-busy={trying || undefined} onClick={again}>
         Try again
       </Button>

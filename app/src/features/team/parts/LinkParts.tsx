@@ -54,5 +54,5 @@ export function LinkPlays({
 
 /** A link whose code matches nothing. */
 export function BrokenLink({ ask }: { ask: string }) {
-  return <PageMessage title="This link doesn’t work." line={ask} />
+  return <PageMessage title="This link doesn’t work" line={ask} />
 }

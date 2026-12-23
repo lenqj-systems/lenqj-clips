@@ -60,7 +60,7 @@ export default function StatsFriendsPage() {
           <p className={styles.who}>Players who follow you back</p>
         </div>
         {others.length === 0 ? (
-          <StatsQuiet>Friends who follow you back show up here.</StatsQuiet>
+          <StatsQuiet>Friends who follow you back show up here</StatsQuiet>
         ) : (
           <div className={styles.layout}>
             <section aria-labelledby="stats-friends" className={cx(panel.panel, styles.ranking)}>
@@ -79,7 +79,7 @@ export default function StatsFriendsPage() {
               />
             </section>
             {phone ? (
-              <p className={styles.note}>Tap a friend to compare.</p>
+              <p className={styles.note}>Tap a friend to compare</p>
             ) : (
               friend && (
                 <section aria-labelledby="stats-versus" className={panel.panel}>

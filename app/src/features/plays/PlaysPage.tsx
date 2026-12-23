@@ -57,7 +57,7 @@ export default function PlaysPage() {
 
   const demosView = (
     <>
-      {(first || !phone) && <DropZone dragging={dragging} first={first ? 'We cut your best rounds into clips and a montage.' : undefined} />}
+      {(first || !phone) && <DropZone dragging={dragging} first={first ? 'We cut your best rounds into clips and a montage' : undefined} />}
       {active.length > 0 && <InProgress demos={active} />}
       {library.data && !nothing && <DemoList matches={matches} plays={library.data.plays} player={session.player} />}
     </>

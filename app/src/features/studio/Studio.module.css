@@ -189,7 +189,7 @@
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 8px 12px 8px 8px;
+  padding: 8px;
   border: 1.5px solid transparent;
   border-radius: var(--r-md);
   background: transparent;
@@ -314,11 +314,6 @@
 .rowButtons {
   display: flex;
   gap: 4px;
-}
-
-.smallIcon {
-  width: 36px;
-  height: 36px;
 }
 
 /* Match: the rounds, then the map and the round's kills under them, the cut beside both. */
@@ -677,8 +672,8 @@
 
 .feed {
   position: absolute;
-  top: 1.6cqw;
-  right: 1.6cqw;
+  top: max(8px, 1.6cqw);
+  right: max(8px, 1.6cqw);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -725,7 +720,7 @@
 
 .hud {
   position: absolute;
-  inset: auto 2cqw 1.6cqw;
+  inset: auto max(12px, 2.2cqw) max(8px, 1.6cqw);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -745,12 +740,12 @@
 
 .hudSmall {
   color: rgb(246 245 242 / 0.75);
-  font-size: max(11px, 0.65em);
+  font-size: max(11px, 1.4cqw);
 }
 
 .plate {
   position: absolute;
-  left: 2cqw;
+  left: max(12px, 2.2cqw);
   bottom: 6cqw;
 }
 

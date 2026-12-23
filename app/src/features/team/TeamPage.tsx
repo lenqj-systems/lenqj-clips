@@ -120,8 +120,8 @@ function Montages({ team }: { team: Team }) {
                   />
                 )
               }
-              caption={phone ? { title: first.title, facts: montageFacts(first) } : undefined}
             />
+            {phone && <MontageWords montage={first} lead />}
             <LeadActions team={team} montage={first} />
           </div>
           {rest.length > 0 && (
@@ -139,10 +139,7 @@ function Montages({ team }: { team: Team }) {
                     cutting={montage.status === 'cutting'}
                     size="sm"
                   />
-                  <span className={styles.smallText}>
-                    <span className={styles.smallTitle}>{montage.title}</span>
-                    <Facts facts={montageFacts(montage)} layout="ends" className={styles.smallMeta} />
-                  </span>
+                  <MontageWords montage={montage} />
                 </li>
               ))}
             </ul>
@@ -150,6 +147,16 @@ function Montages({ team }: { team: Team }) {
         </div>
       )}
     </Section>
+  )
+}
+
+/** A montage's name and facts under its picture. */
+function MontageWords({ montage, lead = false }: { montage: TeamMontage; lead?: boolean }) {
+  return (
+    <span className={styles.words}>
+      <span className={lead ? 't-title-sm' : styles.wordsTitle}>{montage.title}</span>
+      <Facts facts={montageFacts(montage)} layout="ends" className={styles.wordsFacts} />
+    </span>
   )
 }
 
@@ -275,7 +282,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
         </Link>
       </div>
       {summary.matches === 0 ? (
-        <p className="soft">No matches with three or more of you yet.</p>
+        <p className="soft">No matches with three or more of you yet</p>
       ) : (
         <>
           <div className={styles.results}>
@@ -339,9 +346,9 @@ function Matches({ team }: { team: Team }) {
       }
     >
       <div className={styles.matchesBody}>
-        <p className={cx(styles.matchesSub, 'soft')}>Matches with three or more of you.</p>
+        <p className={cx(styles.matchesSub, 'soft')}>Matches with three or more of you</p>
         {team.matches.length === 0 ? (
-          <p className="soft">They show up here when three or more of you play together.</p>
+          <p className="soft">They show up here when three or more of you play together</p>
         ) : (
           <>
             <div className={styles.table}>

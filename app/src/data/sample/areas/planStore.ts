@@ -33,7 +33,7 @@ const GAINS = [
   'Plays kept for good',
 ]
 
-const ALWAYS_FREE = 'Your plays, stats, community, teams and automatic montages stay free.'
+const ALWAYS_FREE = 'Your plays, stats, community, teams and automatic montages stay free'
 
 interface PlanState {
   tier: Plan['tier']

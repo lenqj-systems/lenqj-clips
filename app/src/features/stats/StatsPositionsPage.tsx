@@ -217,7 +217,7 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
               />
             </div>
           ) : (
-            <p className={styles.none}>No plays from {picked.name} yet.</p>
+            <p className={styles.none}>No plays from {picked.name} yet</p>
           )}
         </section>
       )}
@@ -235,7 +235,7 @@ function Locked({ map, name }: { map: PositionsMap; name: string }) {
         <h2 id="stats-locked" className={styles.lockedMap}>
           {name}
         </h2>
-        <p className={styles.more}>Where you kill on {name} shows up here soon.</p>
+        <p className={styles.more}>Where you kill on {name} shows up here soon</p>
       </section>
     )
   }
@@ -253,7 +253,7 @@ function Locked({ map, name }: { map: PositionsMap; name: string }) {
         </p>
       </div>
       <p className={styles.more}>
-        Play {MORE[missing] ?? `${missing} more matches`} on {name} to see where you kill.
+        Play {MORE[missing] ?? `${missing} more matches`} on {name} to see where you kill
       </p>
       <Button variant="next" icon="upload" className={styles.lockedButton} onClick={upload.pick}>
         Upload a demo

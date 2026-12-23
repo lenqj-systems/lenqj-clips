@@ -167,6 +167,9 @@ ul.playsBelow {
   }
 
   .montage {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
     margin-top: 20px;
   }
 

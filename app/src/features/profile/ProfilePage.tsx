@@ -14,8 +14,8 @@ import { PersonHeader } from '../community/parts/PersonHeader'
 import { PostOne } from '../community/parts/PostOne'
 import { TallShelf, WideShelf } from '../community/parts/Shelves'
 import { useOpenClips } from '../community/parts/useOpenClips'
+import { viewsAndRep } from '../community/words'
 import { usePublicProfile } from '../community/useSocial'
-import { repFacts, viewsAndRep } from '../community/words'
 import NotFoundPage from '../not-found/NotFoundPage'
 import { isReservedHandle } from './reservedHandles'
 import { usePageShows } from './usePageShows'
@@ -94,17 +94,15 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           title="Plays"
           clips={plays}
           own={self}
-          facts={repFacts}
           onOpen={(index) => open(plays, index)}
         />
         <WideShelf
           title="Montages"
           clips={montages}
           own={self}
-          facts={viewsAndRep}
           onOpen={(index) => open(montages, index)}
         />
-        {!plays.length && !montages.length && (self ? <PostOne /> : <Empty line="Nothing posted yet." />)}
+        {!plays.length && !montages.length && (self ? <PostOne /> : <Empty line="Nothing posted yet" />)}
       </div>
     </div>
   )

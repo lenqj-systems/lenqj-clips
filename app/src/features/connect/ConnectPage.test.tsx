@@ -32,8 +32,8 @@ describe('connect', () => {
 
     // An empty try names both codes and puts the focus on the first.
     await user.click(within(steam).getByRole('button', { name: 'Link Steam' }))
-    expect(within(steam).getByText('Paste your match history code.')).toBeInTheDocument()
-    expect(within(steam).getByText('Paste the code of your newest match.')).toBeInTheDocument()
+    expect(within(steam).getByText('Paste your match history code')).toBeInTheDocument()
+    expect(within(steam).getByText('Paste the code of your newest match')).toBeInTheDocument()
     expect(within(steam).getByRole('textbox', { name: 'Match history code' })).toHaveFocus()
 
     await user.type(within(steam).getByRole('textbox', { name: 'Match history code' }), HISTORY)

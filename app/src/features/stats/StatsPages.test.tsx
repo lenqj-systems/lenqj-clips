@@ -79,7 +79,7 @@ describe('stats', () => {
     expect(screen.getByText(/deaths on Inferno, T side$/)).toBeInTheDocument()
 
     await user.click(within(maps).getByRole('button', { name: /^Anubis/ }))
-    expect(screen.getByText('Play one more match on Anubis to see where you kill.')).toBeInTheDocument()
+    expect(screen.getByText('Play one more match on Anubis to see where you kill')).toBeInTheDocument()
     expect(screen.getByText('4 of 5 matches')).toBeInTheDocument()
   })
 

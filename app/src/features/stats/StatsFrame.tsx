@@ -69,5 +69,5 @@ export function StatsQuiet({ children }: { children: ReactNode }) {
 /** Before the first demo: the one thing to do. */
 export function StatsEmpty() {
   const { upload } = useUpload()
-  return <DropZone dragging={useFileDrop(upload)} first="Your stats come with it." />
+  return <DropZone dragging={useFileDrop(upload)} first="Your stats come with it" />
 }

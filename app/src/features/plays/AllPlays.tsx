@@ -52,7 +52,7 @@ export function AllPlays({ library, player }: { library: Library; player: Player
     setShown(PAGE)
   }
 
-  if (all.length === 0) return <Empty line="Your plays show up here." />
+  if (all.length === 0) return <Empty line="Your plays show up here" />
 
   return (
     <div className={styles.allPlays}>
@@ -61,7 +61,7 @@ export function AllPlays({ library, player }: { library: Library; player: Player
         {mapOptions.length > 2 && <Chips label="Map" options={mapOptions} value={map} onChange={choose(setMap)} scroll={phone} />}
       </div>
       {filtered.length === 0 ? (
-        <Empty line="No plays like that yet.">
+        <Empty line="No plays like that yet">
           <Button
             size="sm"
             onClick={() => {

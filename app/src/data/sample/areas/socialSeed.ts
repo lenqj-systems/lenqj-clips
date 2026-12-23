@@ -80,7 +80,7 @@ export const LAST_WEEK: readonly { playKind: PlayKindId; clipId: string }[] = [
 export const CHALLENGE = {
   id: 'awp-only',
   title: 'AWP only',
-  rule: 'Your best play where every kill is with the AWP.',
+  rule: 'Your best play where every kill is with the AWP',
   playKind: 'awp',
   /** "3 days left". */
   endsInMinutes: 3 * 1440 + 9 * 60,

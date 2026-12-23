@@ -17,6 +17,8 @@ export default defineConfig({
     // Not the clock of the server: a time shown as if the player lived in UTC then fails a test.
     env: { TZ: 'Europe/Bucharest' },
     setupFiles: ['./src/test/setup.ts'],
+    // The tests leave styles out, but for the ones read as text (design/scale.test.ts).
+    css: { include: [/\.css\?raw$/] },
     // The tests wait up to five seconds for something to show; one has to outlast that to say what is missing.
     testTimeout: 15_000,
     restoreMocks: true,

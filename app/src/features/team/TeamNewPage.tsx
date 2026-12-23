@@ -29,7 +29,7 @@ import { Crest } from './parts/Crest'
 import { Faces } from './parts/Faces'
 import styles from './TeamNewPage.module.css'
 
-const LEAD = 'Montages and stats from the matches you play together.'
+const LEAD = 'Montages and stats from the matches you play together'
 
 /** Make a team: a name, a tag and the players it is made of. Then the invites. */
 export default function TeamNewPage() {
@@ -60,7 +60,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   const trimmed = name.trim()
   const tag = ownTag ?? autoTag(trimmed)
   const players = candidates.candidates.filter((candidate) => picked.has(candidate.name))
-  const hint = !trimmed ? 'Add a name.' : players.length < TEAM_MIN_OTHERS ? 'Pick at least two players.' : ''
+  const hint = !trimmed ? 'Add a name' : players.length < TEAM_MIN_OTHERS ? 'Pick at least two players' : ''
 
   const you = { name: candidates.you, avatar: session?.player.avatar }
   const people = [you, ...players]
@@ -245,12 +245,12 @@ function Made({ made }: { made: MadeTeam }) {
 
   const line =
     links.length === 0 || !first
-      ? 'Your invites are sent.'
+      ? 'Your invites are sent'
       : links.length === 1
-        ? `Send the link to ${first.name}.`
+        ? `Send the link to ${first.name}`
         : sent.length > 0
-          ? 'Send the link to the others.'
-          : 'Send each one their link.'
+          ? 'Send the link to the others'
+          : 'Send each one their link'
 
   return (
     <div className={cx('page', styles.page)}>
@@ -258,7 +258,7 @@ function Made({ made }: { made: MadeTeam }) {
         <div className={styles.madeHead}>
           <Crest tag={made.team.tag} size={phone ? 60 : 72} />
           <div>
-            <h1 className={cx('t-headline', styles.madeTitle)}>{made.team.name} is ready.</h1>
+            <h1 className={cx('t-headline', styles.madeTitle)}>{made.team.name} is ready</h1>
             <p className={styles.lead}>{line}</p>
           </div>
         </div>

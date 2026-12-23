@@ -26,7 +26,7 @@ export function SearchResults({ query, onClear }: { query: string; onClear: () =
   return (
     <section aria-labelledby={headingId} className={styles.results}>
       <h2 id={headingId} className="t-title-sm" aria-live="polite">
-        {total > 0 ? count(total, 'result') : `Nothing matches “${query}”.`}
+        {total > 0 ? count(total, 'result') : `Nothing matches “${query}”`}
       </h2>
       {people.length > 0 && (
         <ul className={styles.people}>

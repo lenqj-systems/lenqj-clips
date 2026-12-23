@@ -127,11 +127,11 @@ function cutPoints(list: readonly Play[]): number[] {
 function MontageActions({ montage, playCount }: { montage: Montage; playCount: number }) {
   const [isPosted, toggle] = usePosted({ kind: 'montage', id: montage.id }, montage.posted)
   const plays = playCount === 1 ? 'Your play' : `All ${playCount} plays`
-  const together = playCount === 1 ? 'Your play, ready to share.' : `${plays} in one video.`
+  const together = playCount === 1 ? 'Your play, ready to share' : `${plays} in one video`
   return (
     <div className={styles.montageText}>
       <h3 className="t-title">Your montage</h3>
-      <p className="soft">{montage.music ? `${plays}, cut to music.` : together}</p>
+      <p className="soft">{montage.music ? `${plays}, cut to music` : together}</p>
       <div className={styles.buttons}>
         <DownloadButton target={{ kind: 'montage', id: montage.id }} video={montage.video} />
         <PostButton posted={isPosted} onToggle={toggle} />

@@ -12,7 +12,7 @@ it('says so when a page breaks, and leaves the way to the others', async () => {
   // React and the router both tell the console about it, which is right, but not here.
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const { user } = renderApp('/community', { signedIn: true })
-  expect(await screen.findByRole('heading', { name: 'This page didn’t load.' }, { timeout: 5000 })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'This page didn’t load' }, { timeout: 5000 })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
   expect(document.title).toBe('Didn’t load – LENQJ')
 

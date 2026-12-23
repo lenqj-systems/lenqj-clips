@@ -54,6 +54,12 @@ export function clipFacts(clip: Clip): string[] {
   return known(views(clip.views), place(clip))
 }
 
+/** What stands under the cards of one row: its figure and the map, which every card shows or none does. */
+export function rowFacts(clips: readonly Clip[], figure: (clip: Clip) => string): (clip: Clip) => string[] {
+  const places = clips.every((clip) => place(clip))
+  return (clip) => known(figure(clip), places ? place(clip) : undefined)
+}
+
 export function clipItem(clip: Clip, now = Date.now()): ViewerItem {
   return {
     key: `clip:${clip.id}`,

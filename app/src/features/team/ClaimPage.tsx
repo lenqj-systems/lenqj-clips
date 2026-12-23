@@ -24,8 +24,8 @@ export default function ClaimPage() {
   const { data: claim, error } = useClaim(code)
   usePageTitle(claim ? `${claim.name}’s plays` : undefined)
 
-  if (claim === undefined) return error ? <BrokenLink ask="Ask your teammate for a new one." /> : null
-  if (claim === null) return <BrokenLink ask="Ask your teammate for a new one." />
+  if (claim === undefined) return error ? <BrokenLink ask="Ask your teammate for a new one" /> : null
+  if (claim === null) return <BrokenLink ask="Ask your teammate for a new one" />
   return claim.claimed ? <Claimed claim={claim} /> : <Unclaimed claim={claim} />
 }
 
@@ -62,13 +62,13 @@ function Unclaimed({ claim }: { claim: Claim }) {
     <div className={cx('page', styles.page, styles.split)}>
       <div className={styles.text}>
         <h1 className={cx('t-display', styles.title)}>
-          {claim.name}, you have {count(claim.plays.length, 'play')}.
+          {claim.name}, you have {count(claim.plays.length, 'play')}
         </h1>
         <p className={styles.line}>
-          From {claim.from}’s demo of {matchTitle(claim.match)}, {shortDate(claim.match.playedOn)}.
+          From {claim.from}’s demo of {matchTitle(claim.match)}, {shortDate(claim.match.playedOn)}
         </p>
         {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsBelow} />}
-        <SignInButtons busy={busy} onSignIn={signIn} note="They stay private until you post them." />
+        <SignInButtons busy={busy} onSignIn={signIn} note="They stay private until you post them" />
       </div>
       {!phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsWide} />}
     </div>
@@ -85,9 +85,9 @@ function Claimed({ claim }: { claim: Claim }) {
   return (
     <div className={cx('page', styles.page, styles.split)}>
       <div className={styles.text}>
-        <h1 className={cx('t-display', styles.title)}>They’re yours, {claim.name}.</h1>
+        <h1 className={cx('t-display', styles.title)}>They’re yours, {claim.name}</h1>
         <p className={styles.line}>
-          {count(claim.plays.length, 'play')} and a <span className="num">{length}</span> montage, now in My plays.
+          {count(claim.plays.length, 'play')} and a <span className="num">{length}</span> montage, now in My plays
         </p>
 
         <div className={styles.montage}>
@@ -98,15 +98,12 @@ function Claimed({ claim }: { claim: Claim }) {
             onOpen={watch.montage}
             size={phone ? 'lg' : 'sm'}
             own
-            caption={phone ? { title: 'Your montage', facts: ['Cut to music'] } : undefined}
             className={styles.montageCard}
           />
-          {!phone && (
-            <div className={styles.montageText}>
-              <p className={styles.montageTitle}>Your montage</p>
-              <p className={styles.montageMeta}>Cut to music</p>
-            </div>
-          )}
+          <div className={styles.montageText}>
+            <p className={styles.montageTitle}>Your montage</p>
+            <p className={styles.montageMeta}>Cut to music</p>
+          </div>
         </div>
 
         <div className={styles.buttons}>

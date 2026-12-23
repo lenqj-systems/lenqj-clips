@@ -45,7 +45,7 @@ describe('studio', () => {
     expect(within(plays).getByRole('button', { name: /^Spot 1: / })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(await screen.findByRole('button', { name: 'Make this edit' }, T))
-    expect(await screen.findByText('Your edit is ready.', undefined, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByText('Your edit is ready', undefined, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument()
     expect((await adapter.plan.getPlan()).videosUsed).toBe(2)
   })

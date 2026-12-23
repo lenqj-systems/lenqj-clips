@@ -258,13 +258,13 @@ export function names(list: readonly string[]): string {
 /** "Post it once mihu and kapa have theirs.": teammates who still have to take their plays. */
 export function waitForPlays(waiting: readonly string[]): string {
   if (waiting.length === 0) return ''
-  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'has' : 'have'} theirs.`
+  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'has' : 'have'} theirs`
 }
 
 /** "Post it once d4n joins.": players invited and not in yet. */
 export function waitForJoin(waiting: readonly string[]): string {
   if (waiting.length === 0) return ''
-  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'joins' : 'join'}.`
+  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'joins' : 'join'}`
 }
 
 /** The team's mark from its name: "Late Round" → "LTR", "Copper" → "CPR". */

@@ -9,13 +9,14 @@ import { Chips, type ChipOption } from '../../ui/Chips'
 import { ClipCard } from '../../ui/ClipCard'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
+import { rowFacts } from '../../viewer/items'
 import { CommunityFrame } from './parts/CommunityFrame'
 import { FeatureCard } from './parts/FeatureCard'
 import { PostOne } from './parts/PostOne'
 import { RankedRow } from './parts/RankedRow'
 import { useOpenClips } from './parts/useOpenClips'
 import { useWeek } from './useSocial'
-import { kindLabel, repFacts } from './words'
+import { clipRep, kindLabel, repFacts } from './words'
 import styles from './CommunityTopPage.module.css'
 
 const ALL = 'all'
@@ -57,6 +58,10 @@ export default function CommunityTopPage() {
   // The player's own line takes the last place's room, so the list always ends with the picture.
   const listed = rest.slice(0, pinned ? LISTED - 2 : LISTED - 1)
   const lastWeek = data?.lastWeek ?? []
+  const lastWeekFacts = rowFacts(
+    lastWeek.map((winner) => winner.clip),
+    clipRep,
+  )
 
   return (
     <CommunityFrame>
@@ -95,7 +100,7 @@ export default function CommunityTopPage() {
               </div>
             </div>
           ) : (
-            <Section title="Nothing this week yet.">
+            <Section title="Nothing this week yet">
               <PostOne />
             </Section>
           )}
@@ -109,7 +114,7 @@ export default function CommunityTopPage() {
                     clip={clip}
                     award={`${kindLabel(clip.gameId, playKind)} of the week`}
                     own={isMine(clip.creator.id)}
-                    facts={repFacts(clip)}
+                    facts={lastWeekFacts(clip)}
                     onOpen={() =>
                       open(
                         lastWeek.map((winner) => winner.clip),

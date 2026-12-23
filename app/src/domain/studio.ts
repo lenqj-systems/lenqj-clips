@@ -53,19 +53,19 @@ export const STYLES: readonly StyleDefinition[] = [
   {
     id: 'clean',
     name: 'Clean',
-    line: 'Your kills, your crosshair, a slim HUD.',
+    line: 'Your kills, your crosshair, a slim HUD',
     settings: { feed: 'mine', hud: 'min', cross: 'mine', plate: 'on', music: 'kills', look: 'natural' },
   },
   {
     id: 'played',
     name: 'As played',
-    line: 'Exactly what you saw.',
+    line: 'Exactly what you saw',
     settings: { feed: 'all', hud: 'all', cross: 'mine', plate: 'off', music: 'off', look: 'natural' },
   },
   {
     id: 'cinematic',
     name: 'Cinematic',
-    line: 'No HUD, warm colour, music on every kill.',
+    line: 'No HUD, warm colour, music on every kill',
     settings: { feed: 'off', hud: 'off', cross: 'none', plate: 'on', music: 'kills', look: 'warm' },
   },
 ]
@@ -180,7 +180,7 @@ export function advancedNote(s: VideoSettings): string {
   ].filter(Boolean)
   if (shows.length === 0) return ''
   const text = shows.length === 1 ? (shows[0] as string) : `${shows.slice(0, -1).join(', ')} and ${shows[shows.length - 1] as string}`
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)} ${shows.length === 1 ? 'shows' : 'show'} in the finished video.`
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)} ${shows.length === 1 ? 'shows' : 'show'} in the finished video`
 }
 
 /** How long the video runs with these settings: the intro and slow motion add time. */

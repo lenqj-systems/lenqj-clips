@@ -51,7 +51,7 @@ export default function ClipActions({ item }: SlotProps['clipActions']) {
       <Button icon="comment" aria-label={n ? `${said}, open them` : 'Comment'} onClick={() => setOpen(true)}>
         <span className="num">{n || ''}</span>
       </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={n ? said : 'No comments yet.'}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={n ? said : 'No comments yet'}>
         <div className={styles.sheet} onKeyDown={keepKeys}>
           <CommentList comments={data.comments} />
           <CommentField videoId={clipId} className={styles.field} />

@@ -13,7 +13,7 @@ import { PostOne } from './parts/PostOne'
 import { TallShelf, WideShelf } from './parts/Shelves'
 import { useOpenClips } from './parts/useOpenClips'
 import { useCreatorPage } from './useSocial'
-import { repFacts, viewsAndRep, winLabel } from './words'
+import { repFacts, winLabel } from './words'
 import styles from './CreatorPage.module.css'
 
 /** A creator's public page: who they are, what they won, their clips and their videos. */
@@ -61,19 +61,17 @@ function CreatorView({ page }: { page: CreatorPageData }) {
             title="Clips"
             clips={clips}
             own={self}
-            facts={repFacts}
             onOpen={(index) => open(clips, index)}
           />
           <WideShelf
             title="Videos"
             clips={videos}
             own={self}
-            facts={viewsAndRep}
             onOpen={(index) => open(videos, index)}
           />
         </div>
       ) : (
-        self ? <PostOne /> : <Empty line="Nothing posted yet." />
+        self ? <PostOne /> : <Empty line="Nothing posted yet" />
       )}
     </div>
   )

@@ -53,7 +53,7 @@ export default function StudioMatchPage() {
         waiting={asked.loading}
         error={asked.error}
         retry={asked.retry}
-        line="This match may have been removed with its demo."
+        line="This match may have been removed with its demo"
         next={{ to: back, label: 'Pick a match' }}
       />
     )
@@ -125,7 +125,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
       {cutRounds.length === 0 ? (
         <p className={parts.empty}>
           <strong>Pick 2 or more kills</strong>
-          They play in match order.
+          They play in match order
         </p>
       ) : (
         <ul className={styles.slots} aria-label="Your cut">

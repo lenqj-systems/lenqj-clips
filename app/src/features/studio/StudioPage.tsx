@@ -95,7 +95,7 @@ function result(match: Match): string {
 function MatchCards({ library, picked }: { library: Library; picked: Readonly<Record<string, { killIds: readonly string[] }>> }) {
   const [shown, setShown] = useState(MATCHES_SHOWN)
   const matches = library.matches
-  if (matches.length === 0) return <p className="soft">Your matches show up here once a demo is in.</p>
+  if (matches.length === 0) return <p className="soft">Your matches show up here once a demo is in</p>
   return (
     <div className={styles.list}>
       <ul className={styles.grid + ' ' + styles.grid4} aria-label="Matches">

@@ -86,7 +86,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
       {/* The comments run on as long as they are; more from the creator stays beside the video. */}
       <section id="comments" aria-labelledby={commentsTitle} className={styles.comments}>
         <h2 id={commentsTitle} className="t-title-sm">
-          {comments.length ? count(comments.length, 'comment') : 'No comments yet.'}
+          {comments.length ? count(comments.length, 'comment') : 'No comments yet'}
         </h2>
         {/* The newest comment is on top, so the player's own lands right under the field. */}
         <CommentField videoId={video.id} className={styles.field} />
@@ -150,7 +150,7 @@ function Invite() {
   return (
     <section aria-labelledby={titleId} className={styles.invite}>
       <h2 id={titleId} className={styles.inviteTitle}>
-        Your demos have plays like this.
+        Your demos have plays like this
       </h2>
       <ButtonLink to={signInPath(pathTo('plays'))} variant="next" icon="upload" block>
         Upload a demo

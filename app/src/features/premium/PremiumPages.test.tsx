@@ -20,7 +20,7 @@ describe('premium', () => {
     ])
     expect(within(table).getByRole('link', { name: 'Get Premium' })).toHaveAttribute('href', '/sign-in?next=%2Fpremium')
     expect(screen.queryByText('Your plan')).not.toBeInTheDocument()
-    expect(screen.getByText('Sample prices.')).toBeInTheDocument()
+    expect(screen.getByText('Sample prices')).toBeInTheDocument()
   })
 
   it('switches to yearly and gets Premium', async () => {
@@ -33,7 +33,7 @@ describe('premium', () => {
     expect(screen.getByText('€4.17 a month')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Get Premium' }))
-    expect(await screen.findByRole('heading', { name: 'You’re Premium.' }, T)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'You’re Premium' }, T)).toBeInTheDocument()
     expect(screen.getByText('30 Studio videos a month')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open Studio' })).toHaveAttribute('href', '/studio')
     expect(screen.getByRole('link', { name: 'Set your intro' })).toHaveAttribute('href', '/settings/plan')
@@ -50,7 +50,7 @@ describe('premium', () => {
     expect(within(card).getByText('1 of 30 this month')).toBeInTheDocument()
 
     await user.click(within(card).getByRole('button', { name: 'Switch to yearly and save €9.89' }))
-    expect(await within(card).findByText(/^Yearly from .*: €49\.99 a year\.$/, undefined, T)).toBeInTheDocument()
+    expect(await within(card).findByText(/^Yearly from .*: €49\.99 a year$/, undefined, T)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Stay on monthly' }))
     expect(await within(card).findByText(/^Next payment on /, undefined, T)).toBeInTheDocument()
 
@@ -93,7 +93,7 @@ describe('premium', () => {
     renderApp('/settings/plan', { signedIn: true })
     expect(await screen.findByRole('heading', { name: 'Your plan', level: 1 }, T)).toBeInTheDocument()
     expect(screen.getByText('1 of 3 this month')).toBeInTheDocument()
-    expect(screen.getByText(/^New videos on 1.January\.$/)).toBeInTheDocument()
+    expect(screen.getByText(/^New videos on 1.January$/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Get Premium' })).toHaveAttribute('href', '/premium')
     const adds = screen.getByRole('region', { name: 'With Premium' })
     expect(within(adds).getByRole('img', { name: /^A Premium video with your intro, frostbyte, / })).toBeInTheDocument()

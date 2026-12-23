@@ -38,11 +38,6 @@ h1.title {
   margin-top: 8px;
 }
 
-.note {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
 .showcase {
   display: flex;
   flex-direction: column;

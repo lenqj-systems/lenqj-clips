@@ -30,7 +30,7 @@ export function LimitPanel({ videoRef, nextFree, later }: LimitPanelProps) {
         <Icon name="check" />
         <span className={styles.savedText}>
           <span>Saved for {day}</span>
-          <span>We’ll make it then.</span>
+          <span>We’ll make it then</span>
         </span>
         <Button variant="tonal" size="sm" onClick={() => void setLater(false)}>
           Undo

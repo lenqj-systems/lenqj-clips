@@ -61,7 +61,7 @@ export interface GameDefinition {
   maps: Registry<MapDefinition>
   playKinds: Registry<PlayKindDefinition>
   sources: Registry<SourceDefinition>
-  /** What makes a play, for a match that has none. */
+  /** What makes a play, for a match that has none. It follows another sentence, so it ends with a period. */
   playRule: string
   /** The numbers shown under a match's montage, in order. */
   matchStats: readonly StatDefinition[]

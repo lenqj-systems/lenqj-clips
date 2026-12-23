@@ -8,7 +8,7 @@ const WORDS: { readonly [reason in Reason]?: (refused: Refused) => string } = {
   unreachable: () => 'Can’t connect right now. Try again in a moment.',
   'sign-in': () => 'You’re signed out. Sign in again.',
   'too-fast': () => 'That’s too many at once. Try again in a minute.',
-  'demo-too-big': ({ details }) => `Demos can be up to ${fileSize(Number(details.maxBytes))}.`,
+  'demo-too-big': ({ details }) => `Demos can be up to ${fileSize(Number(details.maxBytes))}`,
   'too-many-demos': ({ details }) => `${String(details.limit)} demos at a time. Add more when one is done.`,
   full: () => 'There’s no room for new demos right now. Try again later.',
 }

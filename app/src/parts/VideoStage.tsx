@@ -295,7 +295,7 @@ function Stage({
       {children}
       {broken ? (
         <div role="alert" className={styles.broken}>
-          <p>This video didn’t load.</p>
+          <p>This video didn’t load</p>
           <Button size="sm" onClick={onToggle}>
             Try again
           </Button>

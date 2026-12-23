@@ -35,9 +35,9 @@ function isMoving(demo: Demo): boolean {
 /** What the player can do meanwhile. */
 function whatNext(demos: readonly Demo[]): string | undefined {
   if (!demos.some(isMoving)) return undefined
-  if (offered('connect')) return 'We’ll message you when they’re ready.'
+  if (offered('connect')) return 'We’ll message you when they’re ready'
   const uploading = demos.some((demo) => demo.status.kind === 'uploading' || demo.status.kind === 'queued')
-  return uploading ? 'Keep this page open while it uploads.' : 'You can close this page. Your plays will be here.'
+  return uploading ? 'Keep this page open while it uploads' : 'You can close this page. Your plays will be here.'
 }
 
 const ACTIONS: Readonly<Record<DemoAction, { label: string; accessible: (fileName: string) => string }>> = {

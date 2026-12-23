@@ -163,7 +163,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           <span key={day}>{day}</span>
         ))}
       </div>
-      {phone && <p className={styles.note}>Tap a match to open it.</p>}
+      {phone && <p className={styles.note}>Tap a match to open it</p>}
     </section>
   )
 }

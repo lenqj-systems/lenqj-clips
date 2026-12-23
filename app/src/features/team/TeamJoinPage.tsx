@@ -22,8 +22,8 @@ export default function TeamJoinPage() {
   const { data: invite, error } = useInvite(code)
   usePageTitle(invite ? `Join ${invite.team.name}` : undefined)
 
-  if (invite === undefined) return error ? <BrokenLink ask="Ask your team for a new one." /> : null
-  if (invite === null) return <BrokenLink ask="Ask your team for a new one." />
+  if (invite === undefined) return error ? <BrokenLink ask="Ask your team for a new one" /> : null
+  if (invite === null) return <BrokenLink ask="Ask your team for a new one" />
   return invite.accepted ? <Joined invite={invite} /> : <Invited invite={invite} />
 }
 
@@ -57,20 +57,20 @@ function Invited({ invite }: { invite: Invite }) {
       <div className={styles.text}>
         <Crest tag={invite.team.tag} size={phone ? 60 : 72} className={styles.crest} />
         <h1 className={cx('t-display', styles.title)}>
-          {invite.name ? `${invite.name}, join ${invite.team.name}.` : `Join ${invite.team.name}.`}
+          {invite.name ? `${invite.name}, join ${invite.team.name}` : `Join ${invite.team.name}`}
         </h1>
         <div className={styles.who}>
           <Faces people={invite.members} size={phone ? 32 : 36} />
           <p className={styles.whoText}>
-            {names(members)} {members.length === 1 ? 'is' : 'are'} in.
+            {names(members)} {members.length === 1 ? 'is' : 'are'} in
             <br />
             <span className="num">
-              {score(invite.record.won, invite.record.lost)} in the last 30 days.
+              {score(invite.record.won, invite.record.lost)} in the last 30 days
             </span>
           </p>
         </div>
         {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}
-        <SignInButtons busy={busy} onSignIn={signIn} note="Your plays go into the team’s montages." />
+        <SignInButtons busy={busy} onSignIn={signIn} note="Your plays go into the team’s montages" />
       </div>
       {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsWide} />}
     </div>
@@ -86,11 +86,11 @@ function Joined({ invite }: { invite: Invite }) {
     <div className={cx('page', styles.page, styles.split)}>
       <div className={styles.text}>
         <Crest tag={invite.team.tag} size={phone ? 60 : 72} className={styles.crest} />
-        <h1 className={cx('t-display', styles.title)}>{invite.name ? `You’re in, ${invite.name}.` : 'You’re in.'}</h1>
+        <h1 className={cx('t-display', styles.title)}>{invite.name ? `You’re in, ${invite.name}` : 'You’re in'}</h1>
         <p className={styles.line}>
           {invite.playCount > 0
-            ? `${count(invite.playCount, 'play')} from team matches, now in My plays.`
-            : 'Team matches show up in My plays.'}
+            ? `${count(invite.playCount, 'play')} from team matches, now in My plays`
+            : 'Team matches show up in My plays'}
         </p>
         {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}
         <div className={styles.buttons}>

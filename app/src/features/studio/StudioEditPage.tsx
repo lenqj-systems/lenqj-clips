@@ -43,7 +43,7 @@ export default function StudioEditPage() {
         waiting={asked.loading}
         error={asked.error}
         retry={asked.retry}
-        line="This edit may have been taken down."
+        line="This edit may have been taken down"
         next={{ to: pathTo('studio'), label: 'Go to Studio' }}
       />
     )
@@ -101,7 +101,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
       makeLabel="Make this edit"
       againLabel="Make it again"
       makingLabel="Making your edit"
-      readyNote="Your edit is ready."
+      readyNote="Your edit is ready"
       blocked={missing > 0 ? `${count(missing, 'play', 'plays')} short` : undefined}
       extra={
         <Link to={setupPath(ref)} className={`${parts.textButton} ${parts.alignCenter}`}>
@@ -206,7 +206,6 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                       <Button
                         variant="tonal"
                         size="sm"
-                        icon={phone ? undefined : 'swap'}
                         aria-label={`Swap ${play.title} for another ${noun}`}
                         onClick={() => swap(i)}
                       >

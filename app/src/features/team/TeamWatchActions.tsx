@@ -66,9 +66,9 @@ function DemoActions({ matchId, watching }: { matchId: string; watching: WatchRe
   const mate = team.mates.find((m) => m.plays.some((play) => play.id === watching.playId))
   if (!mate) return null
   const claim = mate.claimCode
-  if (mate.onPlatform || !claim) return <Row note={`${mate.name} has it.`} />
+  if (mate.onPlatform || !claim) return <Row note={`${mate.name} has it`} />
   return (
-    <Row note={`Private until ${mate.name} posts it.`}>
+    <Row note={`Private until ${mate.name} posts it`}>
       <CopyLinkButton
         copied={isCopied(claim)}
         url={pathTo('claim', { code: claim }) ?? '/'} onCopied={() => markCopied(claim)}
@@ -107,9 +107,9 @@ function TeamActions({ watching }: { watching: WatchRef }) {
   const member = play ? team.members.find((m) => m.name === play.by) : undefined
   if (!member || member.you) return null
   const code = member.inviteCode
-  if (member.status === 'joined' || !code) return <Row note={`${member.name} has it.`} />
+  if (member.status === 'joined' || !code) return <Row note={`${member.name} has it`} />
   return (
-    <Row note={`Private until ${member.name} joins.`}>
+    <Row note={`Private until ${member.name} joins`}>
       <CopyLinkButton
         copied={isCopied(code)}
         url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
@@ -164,7 +164,7 @@ function SignInToKeep({ busy, onSignIn }: { busy: boolean; onSignIn: (provider: 
   const first = providers.list()[0]
   if (!first) return null
   return (
-    <Row note="Sign in to keep it.">
+    <Row note="Sign in to keep it">
       <Button variant="next" disabled={busy} onClick={() => onSignIn(first.id)}>
         {busy ? 'Signing in…' : first.signIn}
       </Button>

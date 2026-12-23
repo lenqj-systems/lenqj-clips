@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Clip, Creator, Match, Play, Player } from '../domain/types'
-import { clipFacts, clipItem, killLine, montageItem, playItem } from './items'
+import { clipFacts, clipItem, killLine, montageItem, playItem, rowFacts } from './items'
 
 const picture = { src: '' }
 const creator: Creator = { id: 'nyx', name: 'nyx', followers: 1200, following: false }
@@ -77,6 +77,17 @@ describe('viewer items', () => {
 
   it('does not say the map again when the title does', () => {
     expect(clipFacts(clip({ title: '1v5 on Nuke' }))).toEqual(['2.4M views'])
+  })
+
+  it('says the map under every card of a row, or under none', () => {
+    const figure = () => '2.4M views'
+    const row = [clip({ title: 'Ace' }), clip({ title: 'Clutch' })]
+    expect(row.map(rowFacts(row, figure))).toEqual([
+      ['2.4M views', 'Nuke'],
+      ['2.4M views', 'Nuke'],
+    ])
+    const mixed = [clip({ title: 'Ace' }), clip({ title: '1v5 on Nuke' })]
+    expect(mixed.map(rowFacts(mixed, figure))).toEqual([['2.4M views'], ['2.4M views']])
   })
 
   it('offers a community clip its creator to follow', () => {

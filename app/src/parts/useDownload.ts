@@ -12,7 +12,7 @@ export function useDownload() {
       asked.then(
         (result) => {
           if (result.kind === 'ready') save(result.url)
-          else notice('Sample content: no file to download.')
+          else notice('Sample content: no file to download')
           return true
         },
         (error: unknown) => {

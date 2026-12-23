@@ -42,7 +42,7 @@ function TeamBlock({ match, team, player }: { match: Match; team: MatchTeam; pla
           <h3 id={`team-${match.id}`} className="t-title">
             Your team
           </h3>
-          <p className="soft">Their plays stay private until they post them.</p>
+          <p className="soft">Their plays stay private until they post them</p>
         </div>
         <ul className={styles.rows}>
           {team.mates.map((mate) => {

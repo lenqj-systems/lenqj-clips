@@ -20,15 +20,16 @@ import { Section } from '../../ui/Section'
 import { Sheet } from '../../ui/Sheet'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useNow } from '../../ui/useNow'
+import { rowFacts } from '../../viewer/items'
 import { CommunityFrame } from './parts/CommunityFrame'
 import { FeatureCard } from './parts/FeatureCard'
 import { PickCard } from './parts/PickCard'
 import { useOpenClips } from './parts/useOpenClips'
 import { useChallenge } from './useSocial'
-import { kindLabel, repFacts, timeLeft } from './words'
+import { clipRep, kindLabel, repFacts, timeLeft } from './words'
 import styles from './CommunityChallengePage.module.css'
 
-const POSTS = 'Entering posts it to the community.'
+const POSTS = 'Entering posts it to the community'
 
 /** The week's challenge: what counts, entering one of your plays, the best entries so far, last week's winner. */
 export default function CommunityChallengePage() {
@@ -62,6 +63,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
   const kind = kindLabel(challenge.gameId, challenge.playKind)
   const noFit = Boolean(session) && challenge.fits.length === 0
   const entries = enteredId && entry ? [entry, ...rivals] : rivals
+  const entryFacts = rowFacts(entries, clipRep)
 
   const start = () => {
     if (!session) {
@@ -122,7 +124,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
             <Icon name="check" size="sm" />
           </span>
           <span>
-            You’re in with <span className={styles.play}>{enteredPlay.title}</span>.
+            You’re in with <span className={styles.play}>{enteredPlay.title}</span>
           </span>
         </p>
         <Button size="sm" onClick={start} aria-label={`Change the play you entered, ${enteredPlay.title}`}>
@@ -136,7 +138,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
         <Button variant="next" icon="plus" block={phone} disabled={noFit} onClick={start}>
           Enter a play
         </Button>
-        <p className={styles.small}>{noFit ? 'None of your plays fit this one yet.' : POSTS}</p>
+        <p className={styles.small}>{noFit ? 'None of your plays fit this one yet' : POSTS}</p>
       </>
     )
   }
@@ -202,7 +204,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
                   clip={clip}
                   own={yours}
                   {...(yours ? { badge: 'You' } : { rank })}
-                  facts={repFacts(clip)}
+                  facts={entryFacts(clip)}
                   onOpen={() => open(entries, index)}
                 />
               )

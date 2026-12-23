@@ -75,7 +75,7 @@ describe('Community', () => {
     expect(within(picks).getByRole('radio', { name: /AWP 3K from window/ })).toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Enter this play' }))
 
-    await waitFor(() => expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('You’re in with AWP 3K from window.'))
+    await waitFor(() => expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('You’re in with AWP 3K from window'))
     expect((await adapter.social.getChallenge()).entered).toEqual({ playId: 'm2' })
     await user.click(screen.getByRole('button', { name: 'Change the play you entered, AWP 3K from window' }))
     expect(screen.getByRole('button', { name: 'Use this play' })).toBeDisabled()
@@ -113,7 +113,7 @@ describe('A clip’s page', () => {
     await findHeading(T1)
     expect(screen.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute('href', '/sign-in?next=%2Fclips%2Ft1')
     expect(screen.getByRole('link', { name: /^\+rep .*, sign in to give yours$/ })).toHaveAttribute('href', '/sign-in?next=%2Fclips%2Ft1')
-    expect(screen.getByText('Your demos have plays like this.')).toBeInTheDocument()
+    expect(screen.getByText('Your demos have plays like this')).toBeInTheDocument()
   })
 
   it('shows the player’s own clip without a +rep button', async () => {
@@ -125,7 +125,7 @@ describe('A clip’s page', () => {
 
   it('says nothing is there for a clip that does not exist', async () => {
     renderApp('/clips/nope')
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
   })
 })
 
@@ -140,14 +140,14 @@ describe('A creator’s page', () => {
 
   it('says nothing is there for a creator that does not exist', async () => {
     renderApp('/creators/nope')
-    await findHeading('Nothing here.')
+    await findHeading('Nothing here')
   })
 })
 
 describe('Home', () => {
   it('still opens on the pitch, with each creator linking to their page', async () => {
     renderApp('/')
-    await findHeading('Upload a demo. Get your best plays.')
+    await findHeading('Upload a CS2 demo, get your best plays')
     const creators = await screen.findByRole('region', { name: 'Creators' }, { timeout: 5000 })
     expect(within(creators).getByRole('link', { name: 'kr4ken' })).toHaveAttribute('href', '/creators/kr4ken')
   })

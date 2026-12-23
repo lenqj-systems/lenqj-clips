@@ -11,7 +11,7 @@ interface DidNotLoadProps {
 export function DidNotLoad({ what, retry }: DidNotLoadProps) {
   return (
     <div role="alert" className={styles.wrap}>
-      <p className="soft">{what} didn’t load.</p>
+      <p className="soft">{what} didn’t load</p>
       <Button size="sm" onClick={retry}>
         Try again
       </Button>

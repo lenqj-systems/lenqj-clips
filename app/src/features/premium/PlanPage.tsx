@@ -178,8 +178,8 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
     : plan.ending
       ? `Ends on ${next}. Then you’re on Free.`
       : plan.yearlyNext
-        ? `Yearly from ${next}: ${money(plan.prices.year)} a year.`
-        : `Next payment on ${next}.`
+        ? `Yearly from ${next}: ${money(plan.prices.year)} a year`
+        : `Next payment on ${next}`
 
   const notDone = failed('That didn’t go through. Try again.')
   const changeCard = () => {
@@ -283,13 +283,13 @@ function FreePlanCard({ plan }: { plan: Plan }) {
         </h2>
         <Pill tone="bone">Active</Pill>
       </div>
-      <p className={cx(styles.planNext, 'num')}>New videos on {dayMonth(plan.nextVideos)}.</p>
+      <p className={cx(styles.planNext, 'num')}>New videos on {dayMonth(plan.nextVideos)}</p>
       <Usage plan={plan} />
       <div className={styles.freeAction}>
         <ButtonLink to={pathTo('premium') ?? '/'} variant="next" block>
           Get Premium
         </ButtonLink>
-        <p className={styles.cancelAnytime}>Cancel anytime.</p>
+        <p className={styles.cancelAnytime}>Cancel anytime</p>
       </div>
     </section>
   )

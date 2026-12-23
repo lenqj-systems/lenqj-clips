@@ -137,7 +137,7 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
             </>
           )}
           <div className={styles.public}>
-            {share.data && <p className={styles.small}>{share.data.posted ? postedLine(true) : 'Copying the link posts it to the community.'}</p>}
+            {share.data && <p className={styles.small}>{share.data.posted ? postedLine(true) : 'Copying the link posts it to the community'}</p>}
             {share.data?.posted && (
               <Button size="sm" onClick={makePrivate}>
                 Make private
@@ -157,7 +157,7 @@ export function SharePanel({ item, target, player, storyWidth, heading, headingI
               address={page?.label ?? player.name}
               width={storyWidth}
             />
-            <p className={styles.storyLine}>With your name and link on it.</p>
+            <p className={styles.storyLine}>With your name and link on it</p>
           </div>
           <Button variant="next" block icon="download" disabled={downloading} aria-busy={downloading || undefined} onClick={downloadStory}>
             {downloading ? 'Downloading story' : 'Download story'}

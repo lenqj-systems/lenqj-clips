@@ -31,8 +31,8 @@ describe('codes', () => {
     const [history, match] = steamCodes()
     if (!history || !match) throw new Error('Steam asks for two codes.')
     const expired = SAMPLE_EXPIRED_CODES.steam
-    expect(codeProblem(history, '  ')).toBe('Paste your match history code.')
-    expect(codeProblem(history, 'nope')).toBe('That doesn’t look like a match history code.')
+    expect(codeProblem(history, '  ')).toBe('Paste your match history code')
+    expect(codeProblem(history, 'nope')).toBe('That doesn’t look like a match history code')
     expect(codeProblem(history, 'aj7k-qm4zt-9wxb')).toBeUndefined()
     expect(codeProblem(match, 'XXXX-Rt4Wq-8nZp2-K7mXc-Lb3Vd-9hJsF')).toBe('Match codes start with CSGO-.')
     expect(codeProblem(match, expired?.value ?? '', expired?.value)).toBe('This code stopped working. Paste the code of your newest match.')

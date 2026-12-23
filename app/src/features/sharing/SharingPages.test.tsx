@@ -59,7 +59,7 @@ describe('sharing', () => {
     expect(within(panel).getByRole('radio', { name: /^Story/ })).toHaveFocus()
     expect(within(panel).getByRole('img', { name: /^Story: Ace through banana, with frostbyte and / })).toBeInTheDocument()
     await user.click(within(panel).getByRole('button', { name: 'Download story' }))
-    expect(await screen.findByText('Sample content: no file to download.')).toBeInTheDocument()
+    expect(await screen.findByText('Sample content: no file to download')).toBeInTheDocument()
 
     expect(within(panel).getByRole('link', { name: 'Link TikTok' })).toHaveAttribute('href', '/settings/sharing')
     await user.click(within(panel).getByRole('button', { name: 'Post to YouTube' }))
@@ -86,7 +86,7 @@ describe('sharing', () => {
     expect(screen.getByRole('link', { name: /^\+rep .*, sign in to give yours$/ })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute('href', '/sign-in?next=%2Fp%2Fp6')
     expect(screen.getByRole('heading', { name: '2 comments' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Your demos have plays like this.' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your demos have plays like this' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Play' }))
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
@@ -109,7 +109,7 @@ describe('sharing', () => {
 
   it('says nothing is here for a play that isn’t public', async () => {
     renderApp('/p/p1')
-    expect(await screen.findByRole('heading', { name: 'Nothing here.', level: 1 }, T)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Nothing here', level: 1 }, T)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
     await waitFor(() => expect(document.title).toBe('Not found – LENQJ'))
   })

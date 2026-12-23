@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { duration } from '../../../domain/format'
 import type { Picture as PictureData } from '../../../domain/types'
 import { cx } from '../../../ui/cx'
-import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { Frame, Picture } from '../../../ui/Picture'
@@ -26,8 +25,6 @@ interface TeamMontageCardProps {
   onOpen?: () => void
   /** The broadcast band over the frame: the big card of a page. */
   band?: ReactNode
-  /** The title over the frame, and what else there is to say, where a band does not fit. */
-  caption?: { title: string; facts: readonly string[] }
   size?: 'lg' | 'sm'
   /** Being cut: the frame waits under a veil. */
   cutting?: boolean
@@ -47,7 +44,6 @@ export function TeamMontageCard({
   label,
   onOpen,
   band,
-  caption,
   size = 'lg',
   cutting = false,
   own = false,
@@ -61,12 +57,6 @@ export function TeamMontageCard({
       <Picture picture={picture} alt="" eager={eager} />
       <span aria-hidden="true" className={styles.shade} />
       {people && people.length > 0 && <Faces people={people} you={you} size={size === 'lg' ? 32 : phone ? 24 : 28} className={styles.montageFaces} />}
-      {caption && (
-        <span aria-hidden="true" className={styles.caption}>
-          <span className={styles.captionTitle}>{caption.title}</span>
-          <Facts facts={caption.facts} className={styles.captionFacts} />
-        </span>
-      )}
       {open && (
         <span aria-hidden="true" className={cx(styles.play, band !== undefined && styles.bandPlay)}>
           <Icon name="play" size={band !== undefined ? 'lg' : size === 'sm' && phone ? 'sm' : 'md'} />

@@ -13,6 +13,11 @@ export function repFacts(clip: Clip): string[] {
   return known(rep(clip.rep), place(clip))
 }
 
+/** "61.2K +rep" on its own, for a row of cards. */
+export function clipRep(clip: Clip): string {
+  return rep(clip.rep)
+}
+
 /** "880K views" and "24.8K +rep": a video on a public page. */
 export function viewsAndRep(clip: Clip): string[] {
   return [views(clip.views), rep(clip.rep)]

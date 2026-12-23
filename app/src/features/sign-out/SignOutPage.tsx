@@ -23,7 +23,7 @@ export default function SignOutPage() {
   if (!session) return <Navigate to="/" replace />
   if (!failed) return null
   return (
-    <PageMessage title="You’re still signed in." line="Check your internet, or try again in a moment.">
+    <PageMessage title="You’re still signed in" line="Check your internet, or try again in a moment">
       <Button variant="next" onClick={leave}>
         Try again
       </Button>

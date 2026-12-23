@@ -91,10 +91,10 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
         )}
       </div>
       <div className={styles.switches}>
-        <ShowSwitch what="stats" label="Stats" note="Rating, K/D, ADR, headshots and win rate." on={page.showStats} />
-        {offered('trust') && <ShowSwitch what="trust" label="Trust" note="Our estimate." on={page.showTrust} />}
+        <ShowSwitch what="stats" label="Stats" note="Rating, K/D, ADR, headshots and win rate" on={page.showStats} />
+        {offered('trust') && <ShowSwitch what="trust" label="Trust" note="Our estimate" on={page.showTrust} />}
       </div>
-      <p className={styles.note}>Plays show there once you post them.</p>
+      <p className={styles.note}>Plays show there once you post them</p>
     </section>
   )
 }

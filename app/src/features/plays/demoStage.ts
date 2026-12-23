@@ -18,9 +18,9 @@ export interface DemoStage {
 }
 
 const REFUSALS: Readonly<Record<DemoRefusal, () => string>> = {
-  'not-a-demo': () => `This isn’t a ${demoNoun()}.`,
-  'not-in-demo': () => 'You’re not in this demo.',
-  'already-here': () => 'You already have this match.',
+  'not-a-demo': () => `This isn’t a ${demoNoun()}`,
+  'not-in-demo': () => 'You’re not in this demo',
+  'already-here': () => 'You already have this match',
 }
 
 export function demoStage(status: DemoStatus): DemoStage {
@@ -55,7 +55,7 @@ export function demoStage(status: DemoStatus): DemoStage {
     case 'rejected':
       return { line: REFUSALS[status.reason](), trouble: true, actions: ['remove'] }
     case 'failed':
-      return { line: 'Something broke on our side.', trouble: true, actions: ['retry', 'remove'] }
+      return { line: 'Something broke on our side', trouble: true, actions: ['retry', 'remove'] }
     case 'ready':
       return { line: 'Your plays are ready', actions: [] }
   }

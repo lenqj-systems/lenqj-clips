@@ -76,7 +76,7 @@ describe('a video', () => {
     const { user, film } = show({ autoPlay: true })
     const load = vi.spyOn(film as HTMLVideoElement, 'load')
     fireEvent.error(film as HTMLVideoElement)
-    expect(screen.getByRole('alert')).toHaveTextContent('This video didn’t load.')
+    expect(screen.getByRole('alert')).toHaveTextContent('This video didn’t load')
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(load).toHaveBeenCalledTimes(1)

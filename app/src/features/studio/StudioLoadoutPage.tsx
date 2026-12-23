@@ -34,7 +34,7 @@ export default function StudioLoadoutPage() {
     adapter.studio.setLoadoutSkin(slot.id, skin === slot.options[0] ? undefined : skin).catch(failed('That didn’t save. Try again.'))
 
   return (
-    <StudioFrame intro="Your videos show these when Skins is set to My loadout.">
+    <StudioFrame intro="Your videos show these when Skins is set to My loadout">
       {loadout.error !== undefined && !loadout.data && <DidNotLoad what="Your loadout" retry={loadout.retry} />}
       {loadout.data && (
         <>

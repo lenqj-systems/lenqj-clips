@@ -18,7 +18,7 @@ export function Missing({ waiting, error, retry, line, next }: MissingProps) {
   if (waiting) return null
   if (error === undefined) return <NothingHere line={line} next={next} />
   return (
-    <PageMessage title="This page didn’t load." line="Check your internet, or try again in a moment.">
+    <PageMessage title="This page didn’t load" line="Check your internet, or try again in a moment">
       <Button variant="next" onClick={retry}>
         Try again
       </Button>
@@ -26,7 +26,7 @@ export function Missing({ waiting, error, retry, line, next }: MissingProps) {
   )
 }
 
-export function NothingHere({ line = 'This page doesn’t exist.', next }: { line?: string | undefined; next?: NextPage | undefined }) {
+export function NothingHere({ line = 'This page doesn’t exist', next }: { line?: string | undefined; next?: NextPage | undefined }) {
   usePageTitle('Not found')
-  return <PageMessage title="Nothing here." line={line} next={next} />
+  return <PageMessage title="Nothing here" line={line} next={next} />
 }

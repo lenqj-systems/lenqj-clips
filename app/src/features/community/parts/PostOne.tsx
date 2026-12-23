@@ -8,7 +8,7 @@ export function PostOne() {
   const { session } = useSessionState()
   const plays = pathTo('plays')
   return (
-    <Empty line="Post a play and it shows up here.">
+    <Empty line="Post a play and it shows up here">
       {session && plays && (
         <ButtonLink to={plays} variant="next">
           Go to My plays

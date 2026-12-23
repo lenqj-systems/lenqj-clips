@@ -142,9 +142,13 @@
 
 /* In a row or a field; under a finger it still answers over 44px. */
 .roundSm {
-  position: relative;
   width: 36px;
   height: 36px;
+}
+
+/* A page may place one itself. */
+:where(.roundSm) {
+  position: relative;
 }
 
 .roundSm::before {

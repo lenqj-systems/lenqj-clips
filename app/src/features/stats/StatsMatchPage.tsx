@@ -49,7 +49,7 @@ export default function StatsMatchPage() {
         waiting={library.loading}
         error={library.error}
         retry={library.retry}
-        line="This match isn’t in your stats."
+        line="This match isn’t in your stats"
         next={{ to: stats, label: 'Go to Stats' }}
       />
     )

@@ -23,7 +23,7 @@ describe('team', () => {
 
     expect(within(block).getByText('Has them')).toBeInTheDocument()
     expect(within(block).getByText('No plays')).toBeInTheDocument()
-    expect(within(block).getByText('Post it once mihu and kapa have theirs.')).toBeInTheDocument()
+    expect(within(block).getByText('Post it once mihu and kapa have theirs')).toBeInTheDocument()
     expect(within(block).getByRole('button', { name: 'Post to community' })).toBeDisabled()
 
     await user.click(within(block).getByRole('button', { name: 'Copy mihu’s link' }))
@@ -32,7 +32,7 @@ describe('team', () => {
     // A teammate's play opens in the viewer, where it can only be shared with them.
     await user.click(within(block).getByRole('button', { name: /^Watch mihu’s \d plays$/ }))
     const viewer = await screen.findByRole('dialog', undefined, T)
-    expect(await within(viewer).findByText('Private until mihu posts it.', undefined, T)).toBeInTheDocument()
+    expect(await within(viewer).findByText('Private until mihu posts it', undefined, T)).toBeInTheDocument()
     expect(within(viewer).getByRole('button', { name: 'Copy mihu’s link' })).toBeInTheDocument()
     expect(within(viewer).queryByRole('button', { name: 'Post to community' })).not.toBeInTheDocument()
   })
@@ -41,37 +41,37 @@ describe('team', () => {
     const { claim } = await codes()
     const { user } = renderApp(`/claim/${claim}`)
 
-    expect(await screen.findByRole('heading', { name: 'mihu, you have 3 plays.' }, T)).toBeInTheDocument()
-    expect(screen.getByText('From frostbyte’s demo of Inferno 13–7, 5 Dec.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'mihu, you have 3 plays' }, T)).toBeInTheDocument()
+    expect(screen.getByText('From frostbyte’s demo of Inferno 13–7, 5 Dec')).toBeInTheDocument()
     await waitFor(() => expect(document.title).toBe('mihu’s plays – LENQJ'))
     expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(3)
 
     await user.click(screen.getByRole('button', { name: 'Sign in with Steam' }))
-    expect(await screen.findByRole('heading', { name: 'They’re yours, mihu.' }, T)).toBeInTheDocument()
-    expect(screen.getByText((_, node) => node?.tagName === 'P' && /^3 plays and a \d+:\d\d montage, now in My plays\.$/.test(node.textContent ?? ''))).toBeInTheDocument()
-    expect(screen.getByText('Private until you post.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'They’re yours, mihu' }, T)).toBeInTheDocument()
+    expect(screen.getByText((_, node) => node?.tagName === 'P' && /^3 plays and a \d+:\d\d montage, now in My plays$/.test(node.textContent ?? ''))).toBeInTheDocument()
+    expect(screen.getByText('Private until you post')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Post to community' }))
-    expect(await screen.findByText('Anyone can watch it.', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('Anyone can watch it', undefined, T)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open My plays' })).toHaveAttribute('href', '/plays')
   })
 
   it('says when a link does not work', async () => {
     renderApp('/claim/nothing')
-    expect(await screen.findByRole('heading', { name: 'This link doesn’t work.' }, T)).toBeInTheDocument()
-    expect(screen.getByText('Ask your teammate for a new one.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'This link doesn’t work' }, T)).toBeInTheDocument()
+    expect(screen.getByText('Ask your teammate for a new one')).toBeInTheDocument()
   })
 
   it('lets an invited player join the team', async () => {
     const { invite } = await codes()
     const { user } = renderApp(`/team/join/${invite}`)
 
-    expect(await screen.findByRole('heading', { name: 'd4n, join Late Round.' }, T)).toBeInTheDocument()
-    expect(screen.getByText(/are in\./)).toBeInTheDocument()
-    expect(screen.getByText('Your plays go into the team’s montages.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'd4n, join Late Round' }, T)).toBeInTheDocument()
+    expect(screen.getByText(/are in/)).toBeInTheDocument()
+    expect(screen.getByText('Your plays go into the team’s montages')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Sign in with FACEIT' }))
-    expect(await screen.findByRole('heading', { name: 'You’re in, d4n.' }, T)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'You’re in, d4n' }, T)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open the team page' })).toHaveAttribute('href', '/team')
   })
 
@@ -81,20 +81,20 @@ describe('team', () => {
 
     const make = screen.getByRole('button', { name: 'Make the team' })
     expect(make).toBeDisabled()
-    expect(screen.getByText('Add a name.')).toBeInTheDocument()
+    expect(screen.getByText('Add a name')).toBeInTheDocument()
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Night Shift')
     expect(screen.getByRole('textbox', { name: 'Tag' })).toHaveValue('NGS')
     expect(make).toBeEnabled()
 
     for (const name of ['zyr0', 'mihu', 'kapa']) await user.click(screen.getByRole('checkbox', { name: new RegExp(`^${name}`) }))
-    expect(screen.getByText('Pick at least two players.')).toBeInTheDocument()
+    expect(screen.getByText('Pick at least two players')).toBeInTheDocument()
     expect(make).toBeDisabled()
     for (const name of ['zyr0', 'mihu']) await user.click(screen.getByRole('checkbox', { name: new RegExp(`^${name}`) }))
 
     await user.click(make)
-    expect(await screen.findByRole('heading', { name: 'Night Shift is ready.' }, T)).toBeInTheDocument()
-    expect(screen.getByText('Send the link to the others.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Night Shift is ready' }, T)).toBeInTheDocument()
+    expect(screen.getByText('Send the link to the others')).toBeInTheDocument()
     expect(screen.getByText('Invite sent')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Copy d4n’s link' }))
     expect(await screen.findByRole('button', { name: 'd4n’s link copied' }, T)).toBeInTheDocument()
