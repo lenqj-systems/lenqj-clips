@@ -90,8 +90,14 @@
   color: var(--ground);
   box-shadow: var(--shadow-card);
   translate: -50% -50%;
-  transition: opacity var(--fast) var(--ease);
+  transition:
+    opacity var(--fast) var(--ease),
+    scale var(--fast) var(--ease);
   pointer-events: none;
+}
+
+.surface:hover + .play {
+  scale: 1.08;
 }
 
 .stage[data-running='true'] .play {

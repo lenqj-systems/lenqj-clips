@@ -97,7 +97,15 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  transition: transform 160ms var(--ease);
+  transition:
+    transform 160ms var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.account:hover {
+  box-shadow:
+    0 0 0 2px var(--ground),
+    0 0 0 4px var(--hairline);
 }
 
 .account:active {

@@ -52,9 +52,15 @@
   border-radius: 50%;
   background: var(--scrim);
   color: var(--ground);
+  transition: background-color var(--fast) var(--ease);
 }
 
-.checked .tick {
+/* About to be chosen: the ring half fills. */
+.pick:hover .tick {
+  background: color-mix(in srgb, var(--ink) 45%, var(--ground));
+}
+
+.pick.checked .tick {
   background: var(--ink);
 }
 

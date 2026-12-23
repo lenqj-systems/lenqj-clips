@@ -49,16 +49,42 @@ src/
   config/    what the platform knows, each a registry: games (CS2 only), formats, destinations, sign-in providers;
              site.ts says what each build offers
   domain/    the data's types, and how numbers, times and names read
-  data/      the DataAdapter every screen talks to; http/ asks the server, sample/ answers from memory
+  data/      the DataAdapter every screen talks to; http/ asks the server, sample/ answers from memory;
+             waiting.ts knows when something is still on its way
   app/       the shell: the page list (features.ts), routes, header, footer, phone tab bar, session, upload, slots.ts
   features/  one folder per area: its pages, its parts, its hooks
-  parts/     pieces pages share: Download, Post, Follow, comments, a video's page
-  ui/        design-system components: Button, Pill, Menu, Sheet, Tabs, Chips, LowerThird, PlayCard, ClipCard,
-             Facts, Picture, MapPlan, Tiles, SwitchRow, ResultPill, CopyLinkButton, copyText, usePublicAddress
+  parts/     pieces pages share that know the data: Download, Post, Follow, comments, a video's page, the drop
+             zone, and what stands in for a page that did not load or does not exist
+  ui/        design-system components, which know only what they are handed
   viewer/    the video viewer that opens over any page; the open video is in the address (?view=)
-  design/    tokens.css (colours, type, spacing and radii from DESIGN.md) and global.css
+  design/    tokens.css (colours, type, spacing and radii from DESIGN.md), global.css and the fonts
   test/      the test setup and renderApp(), which renders the whole site at an address
+scripts/     what the build adds to the styles (hover only where there is a pointer), and the maker of the zero
 ```
+
+### What a page is made of
+
+Every page is put together from the same pieces. Reach for these before drawing something new:
+
+| For | Use |
+| --- | --- |
+| The top of a page: title, way back, one line, what sits at the end | `PageHead` |
+| The pages of an area; views inside one page | `PageTabs`; `Tabs` |
+| Filters | `Chips` |
+| Cards in rows, their pictures, titles and facts lined up | `CardGrid`: `columns` for a page, `fit` beside a panel, `sideways` for one row that scrolls on a phone. `WaitingCard` holds a card's place |
+| A play, a clip, a play to pick | `PlayCard`, `ClipCard`, `PlayFace` |
+| Two or three facts about something | `Facts` |
+| Headline numbers | `Tiles` |
+| A match | `RoundStrip`, `Scoreboards`, `MapPlan`; `domain/rounds.ts` puts its rounds into halves |
+| Nothing to show yet | `Empty`, with the way to put something there |
+| It did not load; it is not there | `DidNotLoad`; `Missing` |
+| The next step at the thumb, on a phone | `Dock` |
+
+Some things then happen on their own:
+
+- **Loading.** A page asks through a hook in `data/hooks.ts`; while an answer is on its way the header shows a thin line. A page that asks several things reads them as one with `together(...)`.
+- **Hover.** Write `:hover` plainly. The build keeps it to devices with a pointer, so nothing stays lit after a tap.
+- **Focus.** What the Tab key reaches comes into view whole, clear of the header and of the phone's bars (`app/useFocusInView.ts`). A row that scrolls sideways leaves `--ring-room` above and below for the ring.
 
 ## Extending it
 
@@ -107,6 +133,10 @@ The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves;
 - Sample content is labelled as sample content.
 - After signing in, the site returns only to addresses on this site (`safeReturn`).
 - A teammate's plays stay private until they take them and post them; only their own account can take them.
+
+## Type
+
+The typeface is Hubot Sans, from its package. Its zero has a bar through it, so the site draws its own: `src/design/fonts/lenqj-zero.woff2`, made by `scripts/make_zero_font.py` and used for that one character. Fonts are always files of their own in the build, because the server lets a page load fonts only from the site.
 
 ## Pictures
 

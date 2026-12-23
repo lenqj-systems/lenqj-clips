@@ -177,7 +177,7 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                   aria-label={on ? `${play.title}, number ${at + 1} in your montage` : `Add ${play.title} to your montage`}
                   onClick={() => toggle(play.id)}
                 >
-                  <PlayFace play={play}>
+                  <PlayFace play={play} className={styles.pickFace}>
                     <span className={styles.pickCheck} aria-hidden="true">
                       {on ? at + 1 : ''}
                     </span>

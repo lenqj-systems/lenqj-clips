@@ -265,10 +265,10 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 **Display Font:** Hubot Sans (with system-ui, sans-serif), width 108, weight 780
 **Body Font:** Hubot Sans (with system-ui, sans-serif), width 100, weights 500 to 700
 
-**Character:** One variable family stretched wide and heavy for titles and the lower-third plate, plain and medium for reading; the width axis does the work that a second typeface would otherwise do.
+**Character:** One variable family stretched wide and heavy for titles and the lower-third plate, plain and medium for reading; the width axis does the work that a second typeface would otherwise do. Two things are ours: the zero is plain (the typeface draws a bar through it, so "80" read as "8θ"), and words stand 0.06em further apart than the typeface sets them.
 
 ### Hierarchy
-- **Display** (780, 58px, 1.02, -0.022em): the homepage promise only ("Upload a demo. Get your best plays.").
+- **Display** (780, 58px, 1.02, -0.022em): the homepage promise only ("Upload a demo. Get your best plays."). Beside the plays it keeps to two lines, so it shrinks with the page (4.2vw, 58px at most); at 1100px and below the plays go under it.
 - **Headline** (780, 48px, 1): the one title of each signed-in screen (My plays, Stats, Studio, Link your matches) and a match name (Inferno 13–7).
 - **Title** (780, 30px, 1.05): section heads (Trending this week, Your plays, with a count after them in Muted Ink) and the play title on the lower-third plate; 34 to 40px for big stat values.
 - **Title Small** (700, 18px, 1.2): panel heads (Your plays, Your montage, Music, Trust).
@@ -283,11 +283,15 @@ One accent on warm neutrals: a deep ember red over a ground of warm charcoal, wi
 
 **The Balanced Lines Rule.** Titles balance their lines (`text-wrap: balance`) and paragraphs avoid a lone last word (`text-wrap: pretty`).
 
-**The Own Place Rule.** Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own, and position, room and weight tell them apart. The one that matters most comes first, in Soft Ink, and the rest follow in Muted Ink: side by side with 18px between them in a line, at the two ends under a card or in a row, in a cell each on the lower third. A number leads its unit ("**268K** followers", the figure in Bone Ink at 700). Say one or two, never what the picture, the heading or the page already says (under "3K with the AK-47" stands the round, not the weapon again); on a phone a play card keeps only the first. A comma belongs only inside a natural phrase ("FACEIT, 5 Dec"), and a screen reader hears one between facts. The browser tab is the one exception ("My plays – LENQJ").
+**The Own Place Rule.** Facts are never joined by a mark: no dot, bar or slash between them. Each has a place of its own, and position, room and weight tell them apart. The one that matters most comes first, in Soft Ink, and the rest follow in Muted Ink: side by side with 18px between them in a line, at the two ends under a card or in a row, in a cell each on the lower third. A number leads its unit ("**268K** followers", the figure in Bone Ink at 700). Say one or two, never what the picture, the heading or the page already says (under "3K with the AK-47" stands the round, not the weapon again; under "Ace on Nuke" no map); a narrow card has room for one. A comma belongs only inside a natural phrase ("FACEIT, 5 Dec"), and a screen reader hears one between facts. The browser tab is the one exception ("My plays – LENQJ").
 
 ## Layout
 
 Screens are designed at 1440px wide with 48px side gutters and a 72px header. Each signed-in screen opens on its title and its one primary action; sections follow in a single column with roughly 56 to 64px between them. Work screens pair a fluid main column with a fixed side panel (380 to 420px, never growing with its content) separated by a 28px gap, so nothing jumps when a state changes. Play cards are 9:16 and run five to seven to a row; wide pictures (the player, fragmovies, demos) are 16:9. Long lists show a first page and a "Show more" button rather than scrolling inside boxes.
+
+The top of a page is one block with one height, whatever is in it: the way back, the title, one line under it, and at the far end a search, an invite or what is left this month. The tabs under it stay where they are when the player moves around.
+
+Along a row of cards the pictures end together, the titles start together and so do the facts, however many lines a title takes. A list's text keeps to the page's edge; the tint of a row under the pointer runs 12px past it (8px on a phone). Lines go between rows, never after the last.
 
 ### Tablet and small laptop (721 to 1240px)
 
@@ -299,7 +303,9 @@ The desktop layout with less room, never the phone's. Up to 1240px the side pane
 - A match's rounds show one half above the other, 12 columns each, so a round's tag always fits its column.
 - Follow goes under a creator's name, and the footer's note under its links.
 
-A name, a score or a price never breaks inside: the column gets wider or its neighbour gives way.
+The two scoreboards of a match stand side by side only above 1240px. Cards beside a panel keep their size (144px at least): fewer fit in a row, never one alone.
+
+A name, a score or a price never breaks inside: the column gets wider or its neighbour gives way. An address may break after its slash, never inside the name, and is never cut short.
 
 ### Phone (390px)
 
@@ -308,7 +314,8 @@ The phone has the same screens, in the same order, with the same words; only the
 - **Frame:** one column with 20px gutters (14px for full-width panels), a 64px sticky header (logo, Sample content mark, red Upload) and the bottom tab bar. Every screen keeps 112px clear above the tab bar.
 - **Sheets for menus:** download formats and the montage list open as bottom sheets over a dimmed page: a grab handle, 22px top corners, options at least 56px tall.
 - **The red action docks:** on work screens (the video look, an edit) the one red button sits full width at the bottom, above everything; in the montage picker a bar above the tab bar shows the count and the red Next.
-- **Cards:** play cards run three to a row with a 4px keyline; chips and carousels stay on one row and scroll sideways.
+- **Cards:** play cards run three to a row with a 4px keyline; chips and carousels stay on one row, run from edge to edge and scroll sideways, stopping at a card.
+- **The bars stay clear:** nothing that is scrolled to, or reached with the keyboard, ends up under the header, the docked button or the tab bar.
 - **Touch:** targets are at least 44px, input text is 16px so the page never zooms, long codes end in an ellipsis, and nothing needs hover.
 - **Formats:** Download lists 9:16 first on the phone and 16:9 first on desktop.
 - **Computer-only steps say so:** the FACEIT extension shows "Add it on your computer." instead of a button.
@@ -331,6 +338,8 @@ Depth comes from warm tonal steps (ground, surface, raised ash) rather than shad
 
 **The Inset Rule.** A filled or lined surface keeps its content off its edges: filled rows pad 6px above and below inside their minimum height, the lower third's name band pads its avatar instead of fixing a height, and a hairline divider sits at least 4px above the control under it.
 
+**The Whole Ring Rule.** The focus ring is always seen whole. A row that scrolls sideways keeps 6px above and below for it, tabs on a phone wear it inside their own box, and what is half out of a row comes in when the keyboard reaches it.
+
 ## Shapes
 
 Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags, badges and pills are fully round. Inputs and rows use 12px, and the rows and select fields that act as buttons (Fine-tune; Camera, sound and skins; the phone's pickers) keep 14px. The play card's keyline frame uses 16px with an 11px picture inside; side panels use 20px; thumbnails 6px. The one recurring geometric signature is the logo's J-hook: a thin red line that runs under a word and turns up at its right end, used under the active nav item (2px, 5px corner) and as the 3px frame that wraps the lower third.
@@ -340,7 +349,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags,
 ### Buttons
 - **Shape:** fully round, 48px tall in the page and 52px as the full-width action of a side panel. Rows and select fields that act as buttons (Fine-tune; Camera, sound and skins; the phone's format and player pickers) keep their 14px corners.
 - **Primary:** Ember Red fill, white label (650, 15px), 20px side padding. One per block, and only for the next step.
-- **Hover / Focus / Press:** red deepens to #C9161F; every control shows a 2px Bone Ink focus ring 3px out. Fills and colours ease over 180ms (`cubic-bezier(.16,1,.3,1)`), and a button or chip shrinks to 97% while pressed; with reduced motion it does not shrink.
+- **Hover / Focus / Press:** red deepens to #C9161F; everything that can be pressed answers the pointer (a fill rises, a line lightens, a title underlines in red, a ring to pick half fills), and only where there is a pointer, so nothing stays lit after a tap. Every control shows a 2px Bone Ink focus ring 3px out. Fills and colours ease over 180ms (`cubic-bezier(.16,1,.3,1)`), and a button or chip shrinks to 97% while pressed; with reduced motion it does not shrink.
 - **Tonal:** a Tonal Fill with no visible line (the 1.5px border stays, transparent, so nothing moves) and a Bone Ink label; under the pointer the fill rises to Tonal Hover and the label turns white. Over video on the phone the fill stays dark (rgba(22,21,20,.6)). Used for every second choice (Watch clips, Cancel, Post to community, Show more, Add all, Copy link).
 - **Pressed:** a tonal button that holds a state (Posted, or Share while its panel is open) fills with Bone Ink and takes the ground colour as text; on hover it brightens to white and keeps its dark label.
 - **Text:** Soft Ink label that turns white and underlines on hover (Change the look, Clear, See them).
@@ -358,7 +367,7 @@ Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags,
 - **Team montage:** a 16:9 frame without keyline, the faces of the players in it overlapping at top left, a play button, the duration and a tick per play.
 - **Panel:** Ember Ash Surface, 20px corners, 20px padding, flat.
 - **Ranked row:** a place in Muted Ink figures (26px column), a 132px 16:9 thumbnail with its duration, the title (15px, 650) over the creator and map, and the +rep count on the right. The player's own row carries the keyline on its thumbnail.
-- **Winner card:** a play card without keyline whose kind sits in a pill at top left ("Ace of the week"); on the phone it drops the duration to keep the pill clear.
+- **Winner card:** a play card without keyline; what it won has the top of the picture to itself ("Ace of the week"), and the creator's name and the duration share the bottom.
 
 ### Inputs / Fields
 - **Style:** 48px tall, ground fill, 1.5px Hairline border, 12px corners, red caret.
@@ -367,9 +376,9 @@ Everything is gently rounded and nothing is cut or angled. Buttons, chips, tags,
 - **Switch:** a row at least 64px tall under a hairline: the label (15px, 650) over one Muted Ink line on the left, a 46×26 track with an 18px knob on the right. On, the track is Bone Ink and the knob takes the ground colour, on the right; off, the track is Hairline and the knob white, on the left. Never red.
 
 ### Navigation
-- **Header:** 72px; the logo on the left, then Community, My plays, Stats, Team, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in. On a tablet held upright (721 to 1000px) it tightens: 18px between the items, the button says Upload, and the Sample content mark stays in the footer.
+- **Header:** 72px; the logo on the left, then Community, My plays, Stats, Team, Studio (15px). The current item is Bone Ink at 650 with the red J-hook under it; the others are Soft Ink at 500. My plays carries a red count badge when new plays arrive. On the right: the Sample content mark, the red Upload a demo button and the avatar. Signed out, the header reads Clips, Fragmovies, Creators and Sign in. While something the page asked for is on its way, a 2px Ember Red line runs along the header's bottom edge; it waits 0.4s first, so a quick answer never flashes. On a tablet held upright (721 to 1000px) it tightens: 18px between the items, the button says Upload, and the Sample content mark stays in the footer.
 - **Tabs:** label plus Muted Ink count; the active tab is Bone Ink with a 2px red bar under it.
-- **Footer:** the logo, then Community, My plays, Stats, Team, Studio, Link Steam or FACEIT, Sharing and Premium in Soft Ink, with the sample-content note on the right. Signed out it reads Clips, Fragmovies, Creators and Sign in, or Home on the sign-in and link pages. The stats and team pages have no footer.
+- **Footer:** the logo, then the header's pages and Sign out in Soft Ink, with the note on the right (sample content, whose pictures they are). On a phone the tab bar already holds the pages, so the footer lists the account's: Your page, Linked accounts, Sharing, Your plan, Sign out. Signed out it reads Clips, Fragmovies, Creators and Sign in.
 - **Tab bar (phone):** fixed at the bottom on the ground colour with a Hairline top border: Community, My plays, Stats, Team, Studio in five equal columns, each a 24px icon over a 12px label. The current one is Bone Ink at 650 with the J-hook under its label; My plays carries the red count badge. Tapping the current tab goes back to its first view.
 
 ### Lower third (signature)
@@ -377,6 +386,12 @@ The broadcast replay band on a picture: a red name band (the 26px avatar with 5p
 
 ### Progress and status
 Status is a short line over a 4px Ember Red bar on a Hover Ash track: what is happening at the left, how far it is at the right end ("Uploading" and "64%", "Finding your plays" and "Round 14 of 19"). A file that is not a CS2 demo stays in the list with a warning mark, one plain line in Bone Ink ("This isn’t a CS2 demo.") and a tonal Remove; it is never red. Nothing else on the page waits or spins.
+
+### Empty, loading, failed
+- **The first demo:** an account with nothing in it opens My plays and Stats on one thing to do: the drop zone across the page, with "Drop your first CS2 demo here" ("Upload your first CS2 demo" on a phone), one line on what comes of it and the red Choose a file. No tabs, filters or zeros around it.
+- **Nothing yet:** one Soft Ink line that says what will stand there ("Post a play and it shows up here.") and, when the player can do something about it, the red step that does it (Go to My plays).
+- **On its way:** the title, the tabs and the filters are there at once; cards hold their places in Raised Ash, so nothing jumps when they come.
+- **Did not load:** one line that names it ("Your plays didn’t load.") with a tonal Try again, in the place where it would stand; the rest of the page keeps working. A whole page that did not load, or does not exist, says so as its title with the way on in red.
 
 ### Your team
 Under the player's own plays of a demo, after a hairline: "Your team" (Title Small) and one line ("Their plays stay private until they post them."). One row per teammate, at least 76px: a 44px avatar, the name over the play count ("3 plays", "No plays") in a fixed 150px column, up to three 34×60 thumbnails, and on the right one of: "Has them" with a tick in Soft Ink when they are on the platform, a tonal "Copy link" that turns to "Link copied" with a tick, or nothing when they have no plays. The team montage sits in a fixed 520px column beside the rows: "Team montage", two facts ("9 plays" and "4 players"), a tonal Download (the red stays with the player's own montage above) and Post to community, disabled with its reason until every player in it has their plays.
@@ -387,7 +402,7 @@ What a teammate sees when they open their link, signed out: a header with only t
 ### Community
 Three tabs under the title and search (Discover, Top this week, Challenge), in the Tabs style.
 
-- **Clip facts:** under a clip, its views or +rep at the left and its map at the right end ("2.4M views" and "Nuke", "44.1K +rep" and "Ancient"); in a row of fragmovies, who made it and its views; a picture with no known map shows no place. The site is CS2 only and built to extend: a game picker, game filters and game labels appear only once the site supports two games, and until then the map stands where a game label would.
+- **Clip facts:** under a clip, its views or +rep at the left and its map at the right end ("2.4M views" and "Nuke", "44.1K +rep" and "Ancient"); in a row of fragmovies, who made it and its views; a title that names the map, or a picture with no known map, shows no place. The site is CS2 only and built to extend: a game picker, game filters and game labels appear only once the site supports two games, and until then the map stands where a game label would.
 
 - **+rep:** the one reaction, a fully round 44px toggle reading "+rep 61K". Not given, it is a tonal pill; given, it fills with Bone Ink and takes the ground colour as text, never red; pressing it again takes it back. On your own clip it is only the count, and signed out it leads to sign in.
 - **Top this week:** the kind chips with their counts and one line ("Ranked by +rep. New week on Monday."); number one as a 16:9 picture with its lower third and a "No. 1 this week" pill, places 2 to 6 as ranked rows beside it, and the player's own best play of the week pinned under them ("Your best this week") with its place. Last week follows as six winner cards.
@@ -403,7 +418,7 @@ On the phone the viewer fills the screen: the picture covers it, a tap pauses, c
 ### Sharing
 - **Share panel:** Share sits with the actions under one of the player's own plays, never a teammate's. It widens the viewer to 1360px and opens a fixed 340px Surface panel beside the picture: "Share", then two format tiles side by side, Link ("Chats and Discord") and Story ("9:16 for Instagram"), each with the outline of the shape it makes. The chosen tile gets a Bone Ink ring, a Raised Ash fill and a ticked round check. Link shows the address in a ground-coloured field, the red Copy link (it turns to "Link copied" with a tick) and "Copying the link posts it to the community."; once posted, "Posted to the community." with a tonal Make private. Story turns the picture into the story it will download and offers the red Download story. Under both, after a hairline: Post to, a row per platform (YouTube: Post, then Posting, then Posted; TikTok, not linked: Link) and the text link Post automatically. The panel opens on the format used last.
 - **Story card:** the play as a 9:16 picture with 16px corners: the logo at the top, a smaller lower third without its entrance, and the address of the player's page at the bottom. While it covers the picture, the picture's own lower third, play button and duration are left out, so nothing is read twice. On the phone's share sheet it shows as a miniature: the full-size story scaled down inside one labelled picture, its burned-in text hidden from assistive tech.
-- **Public play page:** what a link opens, signed out: a header with the logo, the Sample content mark, Sign in and the red Upload a demo; the play large with its lower third and controls; the title and two facts ("48K views" and "Posted 2 days ago"); who made it with Follow, then +rep, Copy link and the comments with "Sign in to comment". Beside it, More from frostbyte as rows (thumbnail, title, views and when) and a closing panel: "Your demos have plays like this." with the red Upload a demo. Everything that needs an account leads to sign in.
+- **Public play page:** what a link opens, signed out: a header with the logo, the Sample content mark, Sign in and the red Upload a demo; the play large with its controls, Play in the middle and the lower third only while it runs, since the title stands right under it; the title and two facts ("48K views" and "Posted 2 days ago"); who made it with Follow, then +rep, Copy link and the comments with "Sign in to comment". Beside it, More from frostbyte as rows (thumbnail, title, views and when) and a closing panel: "Your demos have plays like this." with the red Upload a demo. Everything that needs an account leads to sign in.
 - **Public profile:** the player page of Community, with the stats the player chose to show in a Surface card under the best play, headed Stats with "21 matches" at the right end. On a player's own page the cards carry no name band and the rows say when, not who.
 - **Sharing page:** three Surface cards with 20px corners. Your page: the avatar, the address, one line, tonal Copy link and View page, the Stats and Trust switches, then "Plays show there once you post them." Post automatically: a block per platform with its name, one line ("Linked as frostbyte", "Not linked", "Signing in") and either a "Linked" pill with a tick or a tonal Link; a linked platform adds two switches (Best play from each demo, Montage from each demo) and a text Unlink. Posted: a row per post with a 96×54 thumbnail, the title, where and when, and its state: Live with a tick, Posting with a 4px bar and its percent, or "Couldn’t post" with a warning icon and a tonal Try again.
 - **Phone:** Share is a round icon beside Download and Post. The panel becomes a bottom sheet in the same order, with the story as a small card beside its line; the public pages and Sharing are one column.

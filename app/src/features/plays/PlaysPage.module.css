@@ -194,6 +194,14 @@ a.linked:hover {
   margin-right: -7px; /* the arrow, not its room, ends at the inset */
   border-radius: 50%;
   color: var(--ink-soft);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.demoButton:hover .chevron {
+  background: var(--tonal-hover);
+  color: var(--ink);
 }
 
 .demoBody {

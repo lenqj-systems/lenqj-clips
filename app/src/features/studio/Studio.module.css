@@ -198,6 +198,10 @@
   text-align: left;
 }
 
+.slotRow:has(.slotPick:hover) {
+  border-color: var(--hairline);
+}
+
 .slotRow[data-on='true'] {
   border-color: var(--ink);
   background: var(--raised);
@@ -251,6 +255,19 @@
   font-weight: 760;
   font-variant-numeric: tabular-nums;
   transition: background-color var(--fast) var(--ease);
+}
+
+.pickFace {
+  transition: transform 0.45s var(--ease);
+}
+
+/* About to be picked: the card lifts and its ring half fills. */
+.pickButton:hover .pickFace {
+  transform: translateY(-3px);
+}
+
+.pickButton:hover .pickCheck {
+  background: color-mix(in srgb, var(--ink) 45%, var(--ground));
 }
 
 .pickButton[aria-pressed='true'] .pickCheck {
@@ -377,6 +394,11 @@
   font-size: 12px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.round:hover {
+  background: var(--hover);
 }
 
 .round:disabled {
@@ -483,6 +505,11 @@
   color: var(--ink);
   font-size: 12px;
   font-weight: 760;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.marker:hover {
+  background: var(--hairline);
 }
 
 .marker[aria-pressed='true'] {
@@ -534,6 +561,13 @@
   color: var(--ink);
   font-size: 14px;
   font-weight: 650;
+}
+
+.playLink:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 .killRow {
@@ -774,6 +808,15 @@
   border-radius: var(--r-lg);
   box-shadow: inset 0 0 0 0 var(--ink);
   transition: box-shadow var(--fast) var(--ease);
+}
+
+.lookButton:hover {
+  color: var(--ink);
+}
+
+.lookButton:hover .lookFrame {
+  outline: 2px solid var(--hairline);
+  outline-offset: 2px;
 }
 
 .lookButton[aria-pressed='true'] {

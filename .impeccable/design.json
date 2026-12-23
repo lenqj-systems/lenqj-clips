@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-12-20T00:20:00Z",
+ "generatedAt": "2026-12-23T03:00:00Z",
  "title": "Design System: LENQJ",
  "extensions": {
   "colorMeta": {
@@ -143,7 +143,7 @@
   "typographyMeta": {
    "display": {
     "displayName": "Display",
-    "purpose": "The homepage promise only."
+    "purpose": "The homepage promise only; beside the plays it keeps to two lines."
    },
    "headline": {
     "displayName": "Headline",
@@ -215,12 +215,22 @@
    {
     "name": "state-change",
     "value": "background-color, border-color, color and box-shadow .18s, transform .16s, ease-out-expo",
-    "purpose": "Hover, press and selection on buttons, chips, rows, fields and nav items."
+    "purpose": "Hover, press and selection on buttons, chips, rows, fields and nav items. Hover only where there is a pointer."
    },
    {
     "name": "press",
     "value": "scale(.97)",
     "purpose": "Buttons and chips while pressed; off under reduced motion."
+   },
+   {
+    "name": "pick-lift",
+    "value": "translateY(-3px), 0.45s",
+    "purpose": "Hover on cards that pick a play; the ring to tick half fills."
+   },
+   {
+    "name": "loading-line",
+    "value": "2px along the header's bottom edge, after 0.4s",
+    "purpose": "Something the page asked for is still on its way."
    }
   ],
   "breakpoints": [
@@ -516,6 +526,11 @@
    {
     "name": "The Inset Rule",
     "body": "A filled or lined surface keeps its content off its edges: filled rows pad 6px above and below inside their minimum height, the lower third's name band pads its avatar instead of fixing a height, and a hairline divider sits at least 4px above the control under it.",
+    "section": "elevation"
+   },
+   {
+    "name": "The Whole Ring Rule",
+    "body": "The focus ring is always seen whole. A row that scrolls sideways keeps 6px above and below for it, tabs on a phone wear it inside their own box, and what is half out of a row comes in when the keyboard reaches it, never under the header, the docked button or the tab bar.",
     "section": "elevation"
    }
   ],
