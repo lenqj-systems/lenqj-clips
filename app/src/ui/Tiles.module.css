@@ -129,6 +129,8 @@
     gap: 4px;
   }
 
+  /* The smaller step, so three labels side by side keep to one line. */
+  .label,
   .change,
   .sub,
   .caption {
