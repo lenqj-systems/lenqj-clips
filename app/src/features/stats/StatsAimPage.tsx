@@ -56,7 +56,7 @@ export default function StatsAimPage() {
             <h2 id="stats-reaction" className={panel.title}>
               Reaction time
             </h2>
-            <p className={cx(panel.sub, 'num')}>From first sight to first damage, over {data.duels} duels</p>
+            <p className={panel.sub}>From first sight to first damage, over {data.duels} duels</p>
             <ReactionHistogram bins={data.reactionBins} medianMs={data.medianMs} />
           </section>
           <section aria-labelledby="stats-placement" className={cx(panel.panel, aimStyles.placement)}>

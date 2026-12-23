@@ -53,7 +53,7 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
         title={player.name}
         mark={<Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius="var(--r-lg)" className={styles.portrait} />}
       >
-        {span && <p className="num">{span}</p>}
+        {span && <p>{span}</p>}
       </PageHead>
       <PageTabs label="Stats" pages={VIEWS.map(({ id, label }) => ({ to: pathTo(id), label }))} />
       <div className={styles.body}>{children}</div>

@@ -132,9 +132,9 @@ export default function PremiumPage() {
             <PremiumFrame {...frames} />
           </div>
           <p className={cx(styles.price, styles.phonePrice)}>
-            <span className="num">{price.big}</span> <span className={styles.unit}>{price.unit}</span>
+            {price.big} <span className={styles.unit}>{price.unit}</span>
           </p>
-          <p className={cx(styles.priceNote, 'num')}>{price.sub}</p>
+          <p className={styles.priceNote}>{price.sub}</p>
           <div className={styles.phoneSwitch}>{billingSwitch}</div>
           <div role="table" aria-label="Free and Premium" className={styles.phoneTable}>
             <div role="row" className={styles.phoneTableHead}>
@@ -178,7 +178,7 @@ export default function PremiumPage() {
           <div role="columnheader" className={styles.colHead}>
             <FreeFrame {...frames} />
             <h2 className={styles.planName}>Free</h2>
-            <p className={cx(styles.price, 'num')}>{money({ cents: 0, currency: 'EUR' })}</p>
+            <p className={styles.price}>{money({ cents: 0, currency: 'EUR' })}</p>
             <p className={styles.priceNote}>Always</p>
             {!premium && session ? (
               <>
@@ -191,9 +191,9 @@ export default function PremiumPage() {
             <PremiumFrame {...frames} />
             <h2 className={styles.planName}>Premium</h2>
             <p className={styles.price}>
-              <span className="num">{price.big}</span> <span className={styles.unit}>{price.unit}</span>
+              {price.big} <span className={styles.unit}>{price.unit}</span>
             </p>
-            <p className={cx(styles.priceNote, 'num')}>{price.sub}</p>
+            <p className={styles.priceNote}>{price.sub}</p>
             {action}
           </div>
         </div>

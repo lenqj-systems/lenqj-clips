@@ -4,12 +4,10 @@ import styles from './Pill.module.css'
 
 interface PillProps {
   tone?: 'scrim' | 'bone'
-  /** Numbers in it (durations, counts) keep their width. */
-  numeric?: boolean
   className?: string
   children: ReactNode
 }
 
-export function Pill({ tone = 'scrim', numeric = false, className, children }: PillProps) {
-  return <span className={cx(styles.pill, styles[tone], numeric && 'num', className)}>{children}</span>
+export function Pill({ tone = 'scrim', className, children }: PillProps) {
+  return <span className={cx(styles.pill, styles[tone], className)}>{children}</span>
 }

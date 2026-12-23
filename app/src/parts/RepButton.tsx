@@ -29,7 +29,7 @@ export function RepButton({ clip, given, size = 'md', block, className }: RepBut
 
   const shown = clip.rep + (on === given ? 0 : on ? 1 : -1)
   const amount = compact(shown)
-  const number = <span className="num">{amount}</span>
+  const number = <span>{amount}</span>
 
   if (session?.player.id === clip.creator.id) {
     return (

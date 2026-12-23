@@ -202,14 +202,14 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
         </h2>
         {plan.ending ? <span className={styles.lineOutline}>Ending</span> : <Pill tone="bone">Active</Pill>}
       </div>
-      <p className={cx(styles.planLine, 'num')}>{price}</p>
-      <p role="status" className={cx(styles.planNext, 'num')}>
+      <p className={styles.planLine}>{price}</p>
+      <p role="status" className={styles.planNext}>
         {nextLine}
       </p>
       <Usage plan={plan} />
       {plan.card && (
         <div className={styles.cardRow}>
-          <span className="num">Card ending {plan.card}</span>
+          <span>Card ending {plan.card}</span>
           <button type="button" className={parts.textButton} aria-disabled={opening || undefined} onClick={changeCard}>
             {opening ? 'Opening the payment page' : 'Change'}
           </button>
@@ -262,7 +262,7 @@ function Usage({ plan }: { plan: Plan }) {
     <div className={styles.usage}>
       <div className={styles.usageRow}>
         <span>Studio videos</span>
-        <span className="num soft">
+        <span className="soft">
           {plan.videosUsed} of {plan.videosPerMonth} this month
         </span>
       </div>
@@ -283,7 +283,7 @@ function FreePlanCard({ plan }: { plan: Plan }) {
         </h2>
         <Pill tone="bone">Active</Pill>
       </div>
-      <p className={cx(styles.planNext, 'num')}>New videos on {dayMonth(plan.nextVideos)}</p>
+      <p className={styles.planNext}>New videos on {dayMonth(plan.nextVideos)}</p>
       <Usage plan={plan} />
       <div className={styles.freeAction}>
         <ButtonLink to={pathTo('premium') ?? '/'} variant="next" block>
@@ -319,8 +319,8 @@ function Receipts({ plan }: { plan: Plan }) {
           const done = got.has(receipt.id)
           return (
             <li key={receipt.id} className={styles.receipt}>
-              <span className="num">{date}</span>
-              <span className="num soft">{sum}</span>
+              <span>{date}</span>
+              <span className="soft">{sum}</span>
               <Button variant="tonal" size="sm" icon={done ? 'check' : 'download'} aria-label={`${done ? 'Downloaded' : 'PDF'}, receipt for ${date}, ${sum}`} onClick={() => get(receipt.id)}>
                 {done ? 'Downloaded' : 'PDF'}
               </Button>

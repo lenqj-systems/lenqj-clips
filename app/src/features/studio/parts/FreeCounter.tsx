@@ -17,7 +17,7 @@ export function FreeCounter() {
     return (
       <div className={styles.counter}>
         <p className={styles.counterText}>
-          <span className="num">{left}</span> of <span className="num">{plan.videosPerMonth}</span> videos left this month
+          {left} of {plan.videosPerMonth} videos left this month
         </p>
       </div>
     )
@@ -30,7 +30,7 @@ export function FreeCounter() {
           <span key={i} className={styles.segment} data-left={i < left} />
         ))}
       </span>
-      <p role="status" className={`${styles.counterText} num`}>
+      <p role="status" className={styles.counterText}>
         {left > 0
           ? `${left} of ${count(plan.videosPerMonth, 'free video', 'free videos')} left this month`
           : `No free videos left until ${dayMonth(plan.nextVideos)}`}

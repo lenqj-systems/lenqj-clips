@@ -136,12 +136,12 @@ function LongVideos({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index:
                 onClick={() => onOpen(index + 1)}
                 aria-label={`Watch ${clip.title} by ${clip.creator.name}, ${views(clip.views)}, ${duration(clip.durationSec)}`}
               >
-                <span aria-hidden="true" className={`${styles.rank} num`}>
+                <span aria-hidden="true" className={styles.rank}>
                   {index + 2}
                 </span>
                 <Frame ratio="16 / 9" radius="var(--r-md)">
                   <Picture picture={clip.picture} alt="" />
-                  <Pill numeric className={styles.rowDuration}>
+                  <Pill className={styles.rowDuration}>
                     {duration(clip.durationSec)}
                   </Pill>
                 </Frame>
@@ -183,7 +183,7 @@ function CreatorCard({ creator, self }: { creator: Creator; self: boolean }) {
               creator.name
             )}
           </p>
-          <p className={`${styles.creatorMeta} num`}>{followers(creator.followers)}</p>
+          <p className={styles.creatorMeta}>{followers(creator.followers)}</p>
         </div>
         {!self && (
           <span className={styles.follow}>

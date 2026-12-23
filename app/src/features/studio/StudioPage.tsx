@@ -79,7 +79,7 @@ function EditCard({ edit }: { edit: Edit }) {
             {edit.name}
             <span className="visually-hidden">, {missing === 0 ? 'ready' : `${count(missing, 'play', 'plays')} short`}</span>
           </span>
-          <span className="num muted">{duration(edit.lengthSec)}</span>
+          <span className="muted">{duration(edit.lengthSec)}</span>
         </span>
         <Facts facts={[edit.genre, count(edit.slots.length, 'play')]} layout="ends" className={styles.cardFacts} />
       </span>
@@ -110,7 +110,7 @@ function MatchCards({ library, picked }: { library: Library; picked: Readonly<Re
                     <Picture picture={best?.picture ?? match.picture} alt="" />
                     <span className={styles.cardPills} aria-hidden="true">
                       <Pill>{result(match)}</Pill>
-                      {kills > 0 && <Pill tone="bone" numeric>{kills} picked</Pill>}
+                      {kills > 0 && <Pill tone="bone">{kills} picked</Pill>}
                     </span>
                   </Frame>
                 </span>

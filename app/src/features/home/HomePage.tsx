@@ -104,7 +104,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
               <Pill tone="bone" className={`${styles.corner} ${styles.left}`}>
                 Best play
               </Pill>
-              <Pill numeric className={`${styles.corner} ${styles.right}`}>
+              <Pill className={`${styles.corner} ${styles.right}`}>
                 {duration(best.durationSec)}
               </Pill>
               {bestItem && (
@@ -146,7 +146,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
               </Frame>
               <span className={styles.stripLabel} aria-hidden="true">
                 <b>{play.tag}</b>
-                <span className="num">R{play.round}</span>
+                <span>R{play.round}</span>
               </span>
             </button>
           </li>

@@ -71,13 +71,13 @@ export function ClipCard({
           {tall && award ? (
             <span className={styles.pillRow}>
               {name && <Pill className={styles.kind}>{name}</Pill>}
-              <Pill numeric className={styles.length}>
+              <Pill className={styles.length}>
                 {length}
               </Pill>
             </span>
           ) : (
             <>
-              <Pill numeric className={tall ? styles.topRight : styles.bottomRight}>
+              <Pill className={tall ? styles.topRight : styles.bottomRight}>
                 {length}
               </Pill>
               {name && (
@@ -89,7 +89,7 @@ export function ClipCard({
       </span>
       <span className={styles.titleLine}>
         {rank !== undefined && (
-          <span aria-hidden="true" className={cx(styles.rank, 'num')}>
+          <span aria-hidden="true" className={styles.rank}>
             {rank}
           </span>
         )}

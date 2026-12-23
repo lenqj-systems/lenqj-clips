@@ -9,7 +9,7 @@ export function NewPlaysBadge({ className }: { className?: string }) {
   const count = data ? newPlayCount(data.matches) : 0
   if (!count) return null
   return (
-    <span className={cx(styles.badge, 'num', className)}>
+    <span className={cx(styles.badge, className)}>
       <span aria-hidden="true">{count}</span>
       <span className="visually-hidden">, {count} new</span>
     </span>

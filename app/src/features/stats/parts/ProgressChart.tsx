@@ -63,7 +63,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
             Progress
           </h2>
           {n > WINDOW && (
-            <p className={cx(panel.sub, 'num')}>
+            <p className={panel.sub}>
               Last {WINDOW} matches <b>{measure.format(lastFive)}</b>,{' '}
               {change === 0
                 ? `the same as the first ${WINDOW}`
@@ -109,7 +109,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           return (
             <span key={value} aria-hidden="true">
               <span className={cx(styles.grid, measure.reference?.value === value && styles.reference)} style={{ top: y }} />
-              <span className={cx(styles.gridLabel, 'num')} style={{ top: y - 8 }}>
+              <span className={styles.gridLabel} style={{ top: y - 8 }}>
                 {measure.format(value)}
               </span>
             </span>
@@ -145,12 +145,12 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
                   <span aria-hidden="true" className={styles.crosshair} />
                   <span aria-hidden="true" className={cx(styles.dot, !win && styles.dotLost)} style={{ top: y }} />
                   <span aria-hidden="true" className={cx(styles.tip, edge)} style={{ top: y > 100 ? y - 92 : y + 16 }}>
-                    <b className="num">{title}</b>
-                    <span className="num">{date}</span>
+                    <b>{title}</b>
+                    <span>{date}</span>
                     <span>{measure.label}</span>
-                    <b className="num">{value}</b>
+                    <b>{value}</b>
                     <span>Last {WINDOW} average</span>
-                    <b className="num">{measure.format(averages[i] ?? 0)}</b>
+                    <b>{measure.format(averages[i] ?? 0)}</b>
                   </span>
                 </Link>
               </li>
@@ -158,7 +158,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
           })}
         </ol>
       </div>
-      <div aria-hidden="true" className={cx(styles.ends, 'num')}>
+      <div aria-hidden="true" className={styles.ends}>
         {days.map((day) => (
           <span key={day}>{day}</span>
         ))}

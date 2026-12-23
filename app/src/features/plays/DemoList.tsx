@@ -93,9 +93,9 @@ function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProp
           {!phone && (
             <>
               <span className="visually-hidden">, </span>
-              <span className={cx(styles.demoCell, 'num')}>{shortDate(match.playedOn)}</span>
+              <span className={styles.demoCell}>{shortDate(match.playedOn)}</span>
               <span className="visually-hidden">, </span>
-              <span className={cx(styles.demoCell, 'num')}>{plays}</span>
+              <span className={styles.demoCell}>{plays}</span>
             </>
           )}
           <span aria-hidden="true" className={styles.chevron}>

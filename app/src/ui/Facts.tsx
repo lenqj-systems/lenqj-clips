@@ -20,7 +20,7 @@ interface FactsProps {
  */
 export function Facts({ facts, layout = 'apart', className }: FactsProps) {
   return (
-    <span className={cx(styles.facts, styles[layout], 'num', className)}>
+    <span className={cx(styles.facts, styles[layout], className)}>
       {facts.map((fact, index) => (
         <Fragment key={index}>
           {index > 0 && <span className="visually-hidden">, </span>}

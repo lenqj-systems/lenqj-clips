@@ -37,14 +37,14 @@ export function HeadToHead({ you, friend, measures }: HeadToHeadProps) {
             return (
               <tr key={id}>
                 <th scope="row">{measure.label}</th>
-                <td className={cx(aBetter && styles.better, 'num')}>{a === undefined ? '—' : measure.format(a)}</td>
-                <td className={cx(bBetter && styles.better, 'num')}>{b === undefined ? '—' : measure.format(b)}</td>
+                <td className={cx(aBetter && styles.better)}>{a === undefined ? '—' : measure.format(a)}</td>
+                <td className={cx(bBetter && styles.better)}>{b === undefined ? '—' : measure.format(b)}</td>
               </tr>
             )
           })}
         </tbody>
       </table>
-      <p className={cx(styles.together, 'num')}>
+      <p className={styles.together}>
         <Icon name="people" />
         {friend.together > 0
           ? `Won ${friend.togetherWon} of ${count(friend.together, 'match', 'matches')} together`

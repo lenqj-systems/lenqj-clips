@@ -307,7 +307,7 @@ function Stage({
             <Icon name={running ? 'pause' : 'play'} size="lg" />
           </span>
           <LowerThird {...band} size={phone ? 'md' : 'lg'} className={cx(styles.band, bandAway && styles.away)} />
-          <Pill numeric className={styles.time}>
+          <Pill className={styles.time}>
             {time}
           </Pill>
         </>

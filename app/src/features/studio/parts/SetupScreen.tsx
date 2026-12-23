@@ -238,7 +238,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
         </button>
         <div>
           <p className={styles.sectionLabel}>
-            Formats <span className="num">{duration(length)} each</span>
+            Formats <span>{duration(length)} each</span>
           </p>
           <div className={styles.formats}>
             {formats.list().map((format) => (
@@ -278,7 +278,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
                 <span key={i} className={styles.railTick} style={{ left: `${((i + 1) / (Math.min(video.kills, 12) + 1)) * 100}%` }} />
               ))}
             </span>
-            <span className="num muted">0:00 / {duration(length)}</span>
+            <span className="muted">0:00 / {duration(length)}</span>
           </div>
           {note && <p className={parts.note}>{note}</p>}
           <section aria-labelledby="colour-title">

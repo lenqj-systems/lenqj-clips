@@ -42,8 +42,8 @@ export function BarList({ id, title, rows, ofWhole = false, nameWidth, phoneName
               <span className={styles.fill} style={{ width: `${(row.share * 100).toFixed(1)}%` }} />
               {ofWhole && <span className={styles.half} />}
             </span>
-            <span className={cx(styles.figure, styles.lead, 'num')}>{row.figures[0]}</span>
-            <span className={cx(styles.figure, 'num')}>{row.figures[1]}</span>
+            <span className={cx(styles.figure, styles.lead)}>{row.figures[0]}</span>
+            <span className={styles.figure}>{row.figures[1]}</span>
           </div>
         ))}
       </div>

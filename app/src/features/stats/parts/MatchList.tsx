@@ -58,16 +58,16 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
                     <span>{phone ? whereAndWhen(match) : sourceName(match.gameId, match.sourceId)}</span>
                   </span>
                   {phone ? (
-                    <span className={cx(styles.phoneFigures, 'num')}>
+                    <span className={styles.phoneFigures}>
                       <strong>{rating}</strong>
                       <span>{kd}</span>
                     </span>
                   ) : (
                     <>
-                      <span className={cx(styles.cell, styles.date, 'num')}>{shortDate(match.playedOn)}</span>
-                      <span className={cx(styles.cell, 'num')}>{kd}</span>
-                      <span className={cx(styles.cell, 'num')}>{match.stats.adr ?? '—'}</span>
-                      <span className={cx(styles.cell, styles.strong, 'num')}>{rating}</span>
+                      <span className={cx(styles.cell, styles.date)}>{shortDate(match.playedOn)}</span>
+                      <span className={styles.cell}>{kd}</span>
+                      <span className={styles.cell}>{match.stats.adr ?? '—'}</span>
+                      <span className={cx(styles.cell, styles.strong)}>{rating}</span>
                     </>
                   )}
                   <span className={styles.result}>

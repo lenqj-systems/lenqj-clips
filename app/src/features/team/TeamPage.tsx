@@ -288,7 +288,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
           <div className={styles.results}>
             <div className={styles.resultsHead}>
               <span className={styles.label}>Results</span>
-              <span className={cx(styles.record, 'num')}>
+              <span className={styles.record}>
                 {summary.won}–{summary.lost}
               </span>
             </div>
@@ -298,7 +298,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
               ))}
             </span>
             {first && last && (
-              <div className={cx(styles.dates, 'num')}>
+              <div className={styles.dates}>
                 <span>{shortDate(first.playedOn)}</span>
                 <span>{shortDate(last.playedOn)}</span>
               </div>
@@ -311,7 +311,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
                 <li key={map.mapId} className={styles.mapRow}>
                   <span className={styles.mapName}>{mapName(map.gameId, map.mapId)}</span>
                   <Bar pct={map.pct} />
-                  <span className={cx(styles.mapRecord, 'num')}>
+                  <span className={styles.mapRecord}>
                     {map.won}–{map.lost}
                   </span>
                 </li>
@@ -423,11 +423,11 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
           <Picture picture={match.picture} alt="" />
         </Frame>
         <span className={styles.matchText}>
-          <span className={cx(styles.matchTitle, 'num')}>{title}</span>
+          <span className={styles.matchTitle}>{title}</span>
           <Facts facts={dated ? [where] : phone ? [`${where}, ${date}`, plays] : [`${where}, ${date}`]} layout="ends" className={styles.matchMeta} />
         </span>
       </span>
-      {dated && <span className={cx(styles.date, 'num')}>{date}</span>}
+      {dated && <span className={styles.date}>{date}</span>}
       {!phone && (
         <>
           <span className={styles.best}>
@@ -435,13 +435,13 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
               <>
                 <Avatar name={bestMember.name} picture={bestMember.avatar} size={32} className={cx(bestMember.you && styles.ring)} />
                 <span className={styles.bestName}>{bestName}</span>
-                <span className={cx(styles.bestRating, 'num')}>{decimal(best.rating)}</span>
+                <span className={styles.bestRating}>{decimal(best.rating)}</span>
               </>
             )}
           </span>
           <span className={styles.plays}>
             <Faces people={withPlays} you={team.members.find((m) => m.you)?.name} size={26} />
-            <span className="num">{plays}</span>
+            <span>{plays}</span>
           </span>
         </>
       )}

@@ -75,7 +75,7 @@ function Stats({ team }: { team: Team }) {
               onChange={choose}
               scroll={phone}
             />
-            <p className={cx(styles.span, 'num')}>{days.join(' to ')}</p>
+            <p className={styles.span}>{days.join(' to ')}</p>
           </div>
 
           <Tiles tiles={summary.tiles} framed className={styles.tiles} />
@@ -102,29 +102,29 @@ function Stats({ team }: { team: Team }) {
                       {phone ? (
                         <Facts facts={[[`${map.ct}%`, 'CT'], [`${map.t}%`, 'T']]} className={styles.rowSides} />
                       ) : (
-                        <span className={cx(styles.rowSub, 'num')}>
+                        <span className={styles.rowSub}>
                           <span className="visually-hidden">Won and lost: </span>
                           {map.won}–{map.lost}
                         </span>
                       )}
                     </span>
                     <Bar pct={map.pct} />
-                    <span className={cx(styles.strong, 'num')}>
+                    <span className={styles.strong}>
                       <span className="visually-hidden">Matches won: </span>
                       {map.pct}%
                     </span>
                     {phone ? (
-                      <span className={cx(styles.right, styles.soft, 'num')}>
+                      <span className={cx(styles.right, styles.soft)}>
                         <span className="visually-hidden">Won and lost: </span>
                         {map.won}–{map.lost}
                       </span>
                     ) : (
                       <>
-                        <span className={cx(styles.right, styles.soft, 'num')}>
+                        <span className={cx(styles.right, styles.soft)}>
                           <span className="visually-hidden">Rounds won on CT: </span>
                           {map.ct}%
                         </span>
-                        <span className={cx(styles.right, styles.soft, 'num')}>
+                        <span className={cx(styles.right, styles.soft)}>
                           <span className="visually-hidden">Rounds won on T: </span>
                           {map.t}%
                         </span>
@@ -148,8 +148,8 @@ function Stats({ team }: { team: Team }) {
                       <li key={row.label} className={styles.rateRow}>
                         <span className={styles.rowLabel}>{row.label}</span>
                         <Bar pct={row.pct} />
-                        <span className={cx(styles.rate, styles.strong, 'num')}>{row.pct}%</span>
-                        <span className={cx(styles.rate, styles.soft, 'num')}>
+                        <span className={cx(styles.rate, styles.strong)}>{row.pct}%</span>
+                        <span className={cx(styles.rate, styles.soft)}>
                           {row.won} of {row.of}
                         </span>
                       </li>
@@ -194,19 +194,19 @@ function Stats({ team }: { team: Team }) {
                           {you && !phone && <YouTag />}
                         </span>
                       </th>
-                      <td className={cx('num', styles.strong)}>{decimal(player.rating)}</td>
-                      <td className="num">{decimal(player.kd)}</td>
-                      <td className="num">{player.adr}</td>
+                      <td className={styles.strong}>{decimal(player.rating)}</td>
+                      <td>{decimal(player.kd)}</td>
+                      <td>{player.adr}</td>
                       {!phone && (
                         <>
-                          <td className="num">{player.kast}%</td>
-                          <td className="num">
+                          <td>{player.kast}%</td>
+                          <td>
                             {player.openingWon}–{player.openingLost}
                           </td>
-                          <td className="num">
+                          <td>
                             {player.clutchesWon} of {player.clutches}
                           </td>
-                          <td className="num">{player.flashAssists}</td>
+                          <td>{player.flashAssists}</td>
                         </>
                       )}
                     </tr>

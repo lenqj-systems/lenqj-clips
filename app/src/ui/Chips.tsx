@@ -37,7 +37,7 @@ export function Chips<T extends string>({ label, options, value, onChange, scrol
         >
           {option.label}
           {option.count !== undefined && (
-            <span className={cx(styles.count, 'num')}>
+            <span className={styles.count}>
               <span className="visually-hidden">, </span>
               {option.count}
             </span>

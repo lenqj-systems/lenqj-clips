@@ -25,6 +25,8 @@ body {
   font-family: var(--font);
   font-size: var(--text-md);
   font-weight: var(--weight-text);
+  /* One shape for every digit: figures line up, and the 1 in a name does not read as an l. */
+  font-variant-numeric: tabular-nums;
   line-height: var(--lead-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -162,10 +164,6 @@ textarea {
   font-size: var(--text-lg);
   font-weight: var(--weight-strong);
   line-height: var(--lead-title);
-}
-
-.num {
-  font-variant-numeric: tabular-nums;
 }
 
 .soft {

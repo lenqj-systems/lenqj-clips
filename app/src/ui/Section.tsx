@@ -27,7 +27,7 @@ export function Section({ id, title, count, aside, size = 'title', className, ch
           {count !== undefined && (
             <>
               {' '}
-              <span className={cx(styles.count, 'num')}>{count}</span>
+              <span className={styles.count}>{count}</span>
             </>
           )}
         </h2>

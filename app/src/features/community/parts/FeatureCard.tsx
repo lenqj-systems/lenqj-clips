@@ -36,7 +36,7 @@ export function FeatureCard({ clip, facts, badge, ratio = '16 / 9', own = false,
           {badge}
         </Pill>
       )}
-      <Pill numeric className={styles.length}>
+      <Pill className={styles.length}>
         {length}
       </Pill>
       <LowerThird

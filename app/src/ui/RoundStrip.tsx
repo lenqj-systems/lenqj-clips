@@ -62,7 +62,7 @@ export function RoundStrip({ halves, marks, playLabel }: RoundStripProps) {
       <div className={styles.halves}>
         {halves.map((half) => (
           <div key={half.label} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
-            <p className={cx(styles.halfHead, 'num')}>
+            <p className={styles.halfHead}>
               {half.label} <strong>{score(half.won, half.lost)}</strong>
               {half.side && <span className={styles.halfSide}> {half.side}</span>}
             </p>
@@ -84,7 +84,7 @@ function Cell({ round }: { round: StripRound }) {
   const { play } = round
   const inside = (
     <>
-      <span aria-hidden="true" className={cx(styles.number, 'num')}>
+      <span aria-hidden="true" className={styles.number}>
         {round.number}
       </span>
       <span aria-hidden="true">{round.mark}</span>

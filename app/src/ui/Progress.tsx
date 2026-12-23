@@ -14,7 +14,7 @@ interface ProgressProps {
 export function Progress({ label, figure, value }: ProgressProps) {
   return (
     <div className={styles.progress}>
-      <span className={cx(styles.line, 'num')}>
+      <span className={styles.line}>
         <span>{label}</span>
         {figure && (
           <>

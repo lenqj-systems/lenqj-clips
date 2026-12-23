@@ -48,9 +48,9 @@ export function Tiles({ tiles, caption, framed = false, className }: TilesProps)
           >
             <dt className={styles.label}>{tile.label}</dt>
             <dd className={styles.data}>
-              <span className={cx(styles.value, 'num')}>{tile.value}</span>
+              <span className={styles.value}>{tile.value}</span>
               {withChange && (
-                <span className={cx(styles.change, 'num')}>
+                <span className={styles.change}>
                   {tile.change && (
                     <>
                       <Icon name={tile.change.up ? 'up' : 'down'} size="sm" />
@@ -59,7 +59,7 @@ export function Tiles({ tiles, caption, framed = false, className }: TilesProps)
                   )}
                 </span>
               )}
-              {tile.sub && <span className={cx(styles.sub, 'num')}>{tile.sub}</span>}
+              {tile.sub && <span className={styles.sub}>{tile.sub}</span>}
             </dd>
           </div>
         ))}

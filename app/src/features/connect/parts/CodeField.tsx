@@ -22,7 +22,7 @@ export function CodeField({ step, label, placeholder, value, onChange, problem, 
   return (
     <div className={styles.field}>
       <label htmlFor={inputId} className={styles.label}>
-        <span aria-hidden="true" className={`${styles.step} num`}>
+        <span aria-hidden="true" className={styles.step}>
           {step}
         </span>
         {label}

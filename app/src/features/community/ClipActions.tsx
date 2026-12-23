@@ -49,7 +49,7 @@ export default function ClipActions({ item }: SlotProps['clipActions']) {
     <>
       {rep}
       <Button icon="comment" aria-label={n ? `${said}, open them` : 'Comment'} onClick={() => setOpen(true)}>
-        <span className="num">{n || ''}</span>
+        {n || ''}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title={n ? said : 'No comments yet'}>
         <div className={styles.sheet} onKeyDown={keepKeys}>

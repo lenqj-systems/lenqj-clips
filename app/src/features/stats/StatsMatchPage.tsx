@@ -106,7 +106,7 @@ export default function StatsMatchPage() {
                 aria-label={`Watch your montage, ${count(match.montage.playIds.length, 'play', 'plays')}, ${duration(match.montage.durationSec)}`}
               >
                 Montage
-                <span className={cx(styles.length, 'num')}>{duration(match.montage.durationSec)}</span>
+                <span className={styles.length}>{duration(match.montage.durationSec)}</span>
               </Button>
             )}
             {myPlays && <MoreLink to={myPlays}>My plays</MoreLink>}

@@ -121,7 +121,7 @@ function Head({ team, match, phone }: { team: Team; match: TeamMatch; phone: boo
   const them = match.opponent
   const facts = [mapName(match.gameId, match.mapId), whereAndWhen(match)]
   const score = (
-    <span className={cx(styles.score, 'num')}>
+    <span className={styles.score}>
       {match.score.us}
       <span aria-hidden="true" className={styles.dash} />
       <span className="visually-hidden"> to </span>

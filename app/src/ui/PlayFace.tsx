@@ -31,7 +31,7 @@ export function PlayFace({ play, own = true, best = false, children, className }
           <Pill className={styles.kind}>
             <span className={styles.clip}>{play.tag}</span>
           </Pill>
-          <Pill numeric className={styles.length}>
+          <Pill className={styles.length}>
             {duration(play.durationSec)}
           </Pill>
         </span>

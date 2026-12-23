@@ -175,7 +175,7 @@ function MapView({ game, map, name, side, kind, zone, onZone, library, player }:
               markers={markers}
             />
           </div>
-          <p className={cx(styles.legend, 'num')}>
+          <p className={styles.legend}>
             <span aria-hidden="true" className={cx(styles.key, kind === 'death' && styles.keyDeath)} />
             {total} {noun} on {name}
             {sideText}
@@ -248,7 +248,7 @@ function Locked({ map, name }: { map: PositionsMap; name: string }) {
         <span aria-hidden="true" className={styles.progressTrack}>
           <span className={styles.progressFill} style={{ width: `${Math.round((map.matches / map.needed) * 100)}%` }} />
         </span>
-        <p className="num">
+        <p>
           {map.matches} of {map.needed} matches
         </p>
       </div>

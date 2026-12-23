@@ -30,7 +30,7 @@ export function LowerThird({ name, avatar, title, facts = [], size = 'lg', anima
         <Title className={styles.title}>{title}</Title>
       </span>
       {facts.length > 0 && (
-        <span className={cx(styles.facts, 'num')}>
+        <span className={styles.facts}>
           {facts.map((fact, index) => (
             <Fragment key={index}>
               {index > 0 && <span className="visually-hidden">, </span>}

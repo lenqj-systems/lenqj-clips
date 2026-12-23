@@ -30,7 +30,7 @@ export function VideoRow({ title, by, facts, picture, durationSec, own = false, 
   const thumb = (
     <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
       <Picture picture={picture} alt="" />
-      <Pill numeric className={styles.length}>
+      <Pill className={styles.length}>
         {length}
       </Pill>
     </Frame>

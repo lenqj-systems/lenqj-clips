@@ -41,7 +41,7 @@ export function TrustCard({ trust }: { trust: TrustEstimate }) {
         {signals.map(([label, value]) => (
           <div key={label} className={styles.signal}>
             <dt>{label}</dt>
-            <dd className="num">{value}</dd>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>

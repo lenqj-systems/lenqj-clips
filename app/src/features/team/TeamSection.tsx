@@ -153,7 +153,7 @@ function DemoMontage({ match, team, player, facts }: { match: Match; team: Match
       />
       <div className={styles.montageText}>
         <h4 className="t-title-sm">Team montage</h4>
-        <p className="soft num">
+        <p className="soft">
           {count(playCount, 'play')} from {count(montage.players.length, 'player')}
         </p>
       </div>

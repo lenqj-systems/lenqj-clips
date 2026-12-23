@@ -21,7 +21,7 @@ export function PageTabs({ label, pages, className }: { label: string; pages: re
       {tabs.map((tab) => (
         <Link key={tab.label} to={tab.to} aria-current={(tab.current ?? tab.to === pathname) ? 'page' : undefined} className={styles.tab}>
           {tab.label}
-          {tab.count !== undefined && <span className={cx(styles.count, 'num')}>{tab.count}</span>}
+          {tab.count !== undefined && <span className={styles.count}>{tab.count}</span>}
         </Link>
       ))}
     </nav>

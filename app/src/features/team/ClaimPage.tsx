@@ -87,7 +87,7 @@ function Claimed({ claim }: { claim: Claim }) {
       <div className={styles.text}>
         <h1 className={cx('t-display', styles.title)}>They’re yours, {claim.name}</h1>
         <p className={styles.line}>
-          {count(claim.plays.length, 'play')} and a <span className="num">{length}</span> montage, now in My plays
+          {count(claim.plays.length, 'play')} and a {length} montage, now in My plays
         </p>
 
         <div className={styles.montage}>

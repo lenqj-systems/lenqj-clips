@@ -67,7 +67,7 @@ export default function PlaysPage() {
     <div className="page">
       <PageHead title="My plays" aside={session.linked.length > 0 && <Linked linked={session.linked} />} asideUnder>
         {matches.length > 0 && (
-          <p className="num">
+          <p>
             {count(playTotal, 'play', 'plays')} from {count(matches.length, 'demo', 'demos')}
           </p>
         )}

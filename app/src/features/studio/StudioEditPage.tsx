@@ -125,7 +125,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                 {currentPlay ? (
                   <>
                     <Picture picture={currentPlay.picture} alt="" eager />
-                    <Pill numeric className={styles.previewTime}>
+                    <Pill className={styles.previewTime}>
                       {duration(currentPlay.durationSec)}
                     </Pill>
                     <LowerThird
@@ -157,7 +157,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
               selected={selected}
               onSelect={setSelected}
             />
-            <span className="num muted">{duration(edit.lengthSec)}</span>
+            <span className="muted">{duration(edit.lengthSec)}</span>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
           <section className={parts.panel}>
             <div className={parts.panelHead}>
               <h2 className={parts.panelTitle}>Your plays</h2>
-              <span className="num muted">
+              <span className="muted">
                 {filled} of {edit.slots.length}
               </span>
             </div>

@@ -77,7 +77,7 @@ export default function StatsPage() {
                 name: (
                   <>
                     {mapName(game, map.mapId)}
-                    <small className="num">{count(map.matches, 'match', 'matches')}</small>
+                    <small>{count(map.matches, 'match', 'matches')}</small>
                   </>
                 ),
                 share,

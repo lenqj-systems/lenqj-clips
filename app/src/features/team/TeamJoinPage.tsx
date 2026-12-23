@@ -64,9 +64,7 @@ function Invited({ invite }: { invite: Invite }) {
           <p className={styles.whoText}>
             {names(members)} {members.length === 1 ? 'is' : 'are'} in
             <br />
-            <span className="num">
-              {score(invite.record.won, invite.record.lost)} in the last 30 days
-            </span>
+            {score(invite.record.won, invite.record.lost)} in the last 30 days
           </p>
         </div>
         {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}

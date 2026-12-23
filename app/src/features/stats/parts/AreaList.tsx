@@ -39,7 +39,7 @@ export function AreaList({ rows, kind, picked, onPick, sideText }: AreaListProps
             <span className={styles.areaName}>
               <span>
                 {row.name}
-                {row.plays > 0 && <small className="num">{plural(row.plays)}</small>}
+                {row.plays > 0 && <small>{plural(row.plays)}</small>}
               </span>
               <span aria-hidden="true" className={styles.track}>
                 <span
@@ -48,8 +48,8 @@ export function AreaList({ rows, kind, picked, onPick, sideText }: AreaListProps
                 />
               </span>
             </span>
-            <span className={cx(styles.figure, kind === 'kill' && styles.figureOn, 'num')}>{row.kills}</span>
-            <span className={cx(styles.figure, kind === 'death' && styles.figureOn, 'num')}>{row.deaths}</span>
+            <span className={cx(styles.figure, kind === 'kill' && styles.figureOn)}>{row.kills}</span>
+            <span className={cx(styles.figure, kind === 'death' && styles.figureOn)}>{row.deaths}</span>
           </button>
         </li>
       ))}

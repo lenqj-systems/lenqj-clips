@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { count } from '../../../domain/format'
 import type { ReactionBin } from '../../../domain/stats'
-import { cx } from '../../../ui/cx'
 import styles from './Aim.module.css'
 
 /** "12 duels at 300–400 ms"; the open ends read "under 300 ms" and "over 800 ms". */
@@ -32,7 +31,7 @@ export function ReactionHistogram({ bins, medianMs }: { bins: readonly ReactionB
             return (
               <li key={bin.from ?? 'under'} className={styles.bin} aria-label={text}>
                 <span aria-hidden="true" className={styles.bar} style={{ height }} />
-                <span aria-hidden="true" className={cx(styles.tip, 'num')} style={{ bottom: `calc(${height} + 8px)` }}>
+                <span aria-hidden="true" className={styles.tip} style={{ bottom: `calc(${height} + 8px)` }}>
                   {text}
                 </span>
               </li>
@@ -41,11 +40,11 @@ export function ReactionHistogram({ bins, medianMs }: { bins: readonly ReactionB
         </ol>
         <span aria-hidden="true" className={styles.baseline} />
         <span aria-hidden="true" className={styles.median} style={{ left: at(medianMs) }} />
-        <span className={cx(styles.medianLabel, 'num')} style={{ left: at(medianMs) }}>
+        <span className={styles.medianLabel} style={{ left: at(medianMs) }}>
           Median {medianMs} ms
         </span>
       </div>
-      <div aria-hidden="true" className={cx(styles.ticks, 'num')}>
+      <div aria-hidden="true" className={styles.ticks}>
         {ticks.map((ms) => (
           <span key={ms} className={styles.tick} style={{ left: at(ms) }}>
             {ms}

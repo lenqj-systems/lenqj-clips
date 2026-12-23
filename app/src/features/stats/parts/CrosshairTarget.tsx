@@ -1,4 +1,3 @@
-import { cx } from '../../../ui/cx'
 import styles from './Aim.module.css'
 
 /** Degrees from the centre to the target's edge. */
@@ -13,7 +12,7 @@ export function CrosshairTarget({ marks, medianDegrees }: { marks: readonly { x:
   const median = `${medianDegrees.toFixed(1)}°`
   return (
     <>
-      <p aria-hidden="true" className={cx(styles.medianKey, 'num')}>
+      <p aria-hidden="true" className={styles.medianKey}>
         <span className={styles.medianLine} />
         Median {median}
       </p>
@@ -30,7 +29,7 @@ export function CrosshairTarget({ marks, medianDegrees }: { marks: readonly { x:
           <span key={i} className={styles.mark} style={{ left: `${50 + across(mark.x)}%`, top: `${50 - across(mark.y)}%` }} />
         ))}
         {RINGS.slice(1).map((degrees) => (
-          <span key={degrees} className={cx(styles.ringLabel, 'num')} style={{ top: `${50 + across(degrees)}%` }}>
+          <span key={degrees} className={styles.ringLabel} style={{ top: `${50 + across(degrees)}%` }}>
             {degrees}°
           </span>
         ))}

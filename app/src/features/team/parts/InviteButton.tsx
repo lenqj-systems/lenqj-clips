@@ -73,7 +73,7 @@ function InviteLink({ path }: { path: string }) {
   const address = usePublicAddress(path)
   return (
     <div className={styles.inviteBody}>
-      <p className={`${styles.url} num`}>{address?.label}</p>
+      <p className={styles.url}>{address?.label}</p>
       <CopyLinkButton size="md" block copied={isCopied('team')} url={path} onCopied={() => markCopied('team')} what="the team’s link" />
     </div>
   )

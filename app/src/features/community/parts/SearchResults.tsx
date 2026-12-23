@@ -67,7 +67,7 @@ function PersonRow({ person }: { person: Person }) {
         <Avatar name={person.name} picture={person.avatar} size={44} />
         <span className={styles.personText}>
           <span className={styles.personName}>{person.name}</span>
-          <span className={`${styles.personMeta} num`}>{followers(person.followers)}</span>
+          <span className={styles.personMeta}>{followers(person.followers)}</span>
         </span>
       </Link>
     </li>

@@ -62,7 +62,7 @@ export function TeamMontageCard({
           <Icon name="play" size={band !== undefined ? 'lg' : size === 'sm' && phone ? 'sm' : 'md'} />
         </span>
       )}
-      <Pill numeric className={cx(styles.length, band !== undefined && styles.bandLength)}>
+      <Pill className={cx(styles.length, band !== undefined && styles.bandLength)}>
         {duration(durationSec)}
       </Pill>
       {ticks.length > 0 && (

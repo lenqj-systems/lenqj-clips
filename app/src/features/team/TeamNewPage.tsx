@@ -161,7 +161,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
               <Avatar name={candidate.name} picture={candidate.avatar} size={44} />
               <span className={styles.who}>
                 <span className={styles.playerName}>{candidate.name}</span>
-                <span className={cx(styles.sub, 'num')}>{count(candidate.together, 'match', 'matches')} with you</span>
+                <span className={styles.sub}>{count(candidate.together, 'match', 'matches')} with you</span>
               </span>
               <span aria-hidden="true" className={styles.check}>
                 <Icon name="check" size="sm" />
@@ -217,15 +217,15 @@ function Preview({ name, tag, people, you, record, compact = false }: PreviewPro
             <dl className={styles.windowStats}>
               <div className={styles.stat}>
                 <dt>Matches</dt>
-                <dd className="num">{record.matches}</dd>
+                <dd>{record.matches}</dd>
               </div>
               <div className={styles.stat}>
                 <dt>Won</dt>
-                <dd className="num">{record.won}</dd>
+                <dd>{record.won}</dd>
               </div>
               <div className={styles.stat}>
                 <dt>Plays</dt>
-                <dd className="num">{record.plays}</dd>
+                <dd>{record.plays}</dd>
               </div>
             </dl>
           </div>

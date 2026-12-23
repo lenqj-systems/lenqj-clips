@@ -86,7 +86,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
       />
       <div className={styles.sections}>
         {(stats || trust) && (
-          <Section title="Stats" aside={stats && <span className={cx(styles.matches, 'num')}>{count(stats.matches, 'match', 'matches')}</span>}>
+          <Section title="Stats" aside={stats && <span className={styles.matches}>{count(stats.matches, 'match', 'matches')}</span>}>
             <Tiles tiles={numbers(stats, trust)} framed />
           </Section>
         )}

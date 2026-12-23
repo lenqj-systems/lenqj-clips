@@ -61,7 +61,7 @@ export function Viewer({ items, index, onMove, onClose }: ViewerProps) {
     >
       <div className={cx(styles.layout, many && styles.many)}>
         <div className={styles.top}>
-          <span className={cx(styles.counter, 'num')}>{many ? `${index + 1} of ${items.length}` : ''}</span>
+          <span className={styles.counter}>{many ? `${index + 1} of ${items.length}` : ''}</span>
           <IconButton icon="x" label="Close" onClick={onClose} />
         </div>
         <div className={styles.middle}>

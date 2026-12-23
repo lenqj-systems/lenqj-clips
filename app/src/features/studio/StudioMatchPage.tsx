@@ -173,7 +173,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
           <div className={styles.strip} role="group" aria-label="Rounds">
             {halves.map((half) => (
               <div key={half.label} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
-                <p className={`${styles.halfHead} num`}>
+                <p className={styles.halfHead}>
                   {half.label} <strong>{score(half.won, half.lost)}</strong>
                 </p>
                 <div className={styles.rounds}>

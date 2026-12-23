@@ -62,7 +62,7 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
               {stats.map((stat) => (
                 <div key={stat.id} className={styles.stat}>
                   <dt>{stat.label}</dt>
-                  <dd className="num">{stat.value}</dd>
+                  <dd>{stat.value}</dd>
                 </div>
               ))}
             </dl>
@@ -102,7 +102,7 @@ function MontageCard({ match, list, onWatch }: { match: Match; list: readonly Pl
           <span aria-hidden="true" className={styles.montagePlay}>
             <Icon name="play" />
           </span>
-          <Pill numeric className={styles.montageLength}>
+          <Pill className={styles.montageLength}>
             {duration(montage.durationSec)}
           </Pill>
           <span aria-hidden="true" className={styles.ticks}>

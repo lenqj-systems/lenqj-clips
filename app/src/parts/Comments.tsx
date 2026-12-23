@@ -25,7 +25,7 @@ export function CommentList({ comments, className }: { comments: readonly Commen
           <div className={styles.body}>
             <p className={styles.who}>
               <span className={styles.name}>{comment.author.name}</span>{' '}
-              <time className={cx(styles.age, 'num')} dateTime={comment.postedAt}>
+              <time className={styles.age} dateTime={comment.postedAt}>
                 {shortAgo(comment.postedAt, now)}
               </time>
             </p>

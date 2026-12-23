@@ -33,10 +33,10 @@ export function FriendRanking({ friends, measureId, measure, picked, onPick }: F
             <span className={cx(styles.fill, friend.you && styles.fillYou)} style={{ width: `${(share * 100).toFixed(1)}%` }} />
           </span>
         )
-        const matches = <span className={cx(styles.matches, 'num')}>{count(friend.matches, 'match', 'matches')}</span>
+        const matches = <span className={styles.matches}>{count(friend.matches, 'match', 'matches')}</span>
         const cells = (
           <>
-            <span className={cx(styles.place, 'num')}>{i + 1}</span>
+            <span className={styles.place}>{i + 1}</span>
             <Avatar name={friend.player.name} picture={friend.player.avatar} size={phone ? 36 : 44} className={styles.avatar} />
             <span className={styles.who2}>
               <span className={styles.name}>
@@ -47,13 +47,13 @@ export function FriendRanking({ friends, measureId, measure, picked, onPick }: F
             </span>
             {phone ? (
               <span className={styles.figures}>
-                <span className={cx(styles.value, 'num')}>{text}</span>
+                <span className={styles.value}>{text}</span>
                 {matches}
               </span>
             ) : (
               <>
                 {bar}
-                <span className={cx(styles.value, 'num')}>{text}</span>
+                <span className={styles.value}>{text}</span>
               </>
             )}
           </>

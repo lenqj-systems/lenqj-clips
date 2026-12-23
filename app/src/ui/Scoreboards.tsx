@@ -57,7 +57,7 @@ function Board({ title, score, rows }: Side) {
         <h2 id={titleId} className="t-title-sm">
           {title}
         </h2>
-        <span className={cx(styles.score, 'num')}>{score}</span>
+        <span className={styles.score}>{score}</span>
       </div>
       <table className={styles.table}>
         <colgroup>
@@ -86,7 +86,7 @@ function Board({ title, score, rows }: Side) {
                 </span>
               </th>
               {columns.map((column) => (
-                <td key={column.label} className="num">
+                <td key={column.label}>
                   {column.read(row)}
                 </td>
               ))}

@@ -75,7 +75,7 @@ function DemoProgress({ demo }: { demo: Demo }) {
       </span>
       <span className={styles.rowText}>
         <span className={styles.rowName}>{name}</span>
-        <span className={cx(styles.rowMeta, 'num')}>{what}</span>
+        <span className={styles.rowMeta}>{what}</span>
       </span>
       <span className={styles.rowStatus}>
         {stage.progress === undefined ? (
