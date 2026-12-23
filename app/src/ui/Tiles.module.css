@@ -1,7 +1,8 @@
-/* A row of headline numbers, with how each changed. Hairlines between them, never boxes.
-   The labels share one row and the numbers another, so a label on two lines moves no number. */
+/* A row of headline numbers, with how each changed. Hairlines between them, never boxes, and the first
+   starts where the page does. The labels share one row and the numbers another, so a label on two
+   lines moves no number. */
 .block {
-  padding: 24px 0 22px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--raised);
 }
 
@@ -28,7 +29,8 @@
 }
 
 .tile:first-child {
-  border-left-color: transparent;
+  padding-left: 0;
+  border-left: 0;
 }
 
 .label {
@@ -72,7 +74,7 @@
 }
 
 .caption {
-  margin: 14px 0 0 var(--s6);
+  margin-top: 14px;
   color: var(--ink-muted);
   font-size: 13px;
 }
@@ -80,72 +82,57 @@
 /* Less room, the same row: numbers that stay on one line. */
 @media (max-width: 1240px) {
   .tile {
-    padding: 0 14px;
+    padding-inline: 14px;
   }
 
   .value,
   .framed .value {
     font-size: 36px;
   }
-
-  .caption {
-    margin-left: 14px;
-  }
 }
 
 @media (max-width: 900px) {
   .tile {
-    padding: 0 12px;
+    padding-inline: 12px;
   }
 
   .value,
   .framed .value {
     font-size: 26px;
   }
-
-  .caption {
-    margin-left: 12px;
-  }
 }
 
+/* On a phone: rows of three or two that fill the width, with a hairline between them. */
 @media (max-width: 720px) {
   .block,
   .framed {
     padding: 0;
-    border-bottom: 0;
-  }
-
-  .block {
-    margin-top: var(--s5);
   }
 
   .framed {
-    margin-top: 18px;
+    border-top: 0;
   }
 
   .tiles {
-    grid-template-columns: repeat(var(--tiles-phone), minmax(0, 1fr));
-    border-top: 1px solid var(--raised);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .tile {
+    grid-column: span var(--span);
     row-gap: 5px;
     padding: 14px 0 14px 12px;
-    border-bottom: 1px solid var(--raised);
+    border-top: 1px solid var(--raised);
   }
 
-  .framed .tile {
-    padding-block: 12px;
+  .tile[data-row-start] {
+    padding-left: 0;
+    border-left: 0;
   }
 
-  .tiles[data-phone='3'] .tile:nth-child(3n + 1),
-  .tiles[data-phone='2'] .tile:nth-child(2n + 1) {
-    border-left-color: transparent;
-  }
-
-  .tiles[data-phone='3'] .tile:nth-child(3n + 2),
-  .tiles[data-phone='2'] .tile:nth-child(2n + 2) {
-    border-left-color: var(--raised);
+  /* Right under the page's tabs, which draw the line above them. */
+  .block .tile[data-row='0'] {
+    padding-top: 0;
+    border-top: 0;
   }
 
   .label {
@@ -175,7 +162,8 @@
   }
 
   .caption {
-    margin: 10px 0 0;
+    margin: 0;
+    padding: 0 0 14px;
     font-size: 12px;
     line-height: 1.45;
   }

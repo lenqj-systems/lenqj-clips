@@ -12,12 +12,6 @@
   text-align: left;
 }
 
-.keyline {
-  padding: 3px;
-  border-radius: 10px;
-  box-shadow: none;
-}
-
 .length {
   position: absolute;
   right: 6px;

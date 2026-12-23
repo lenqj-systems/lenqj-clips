@@ -1,13 +1,15 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import type { CreatorPage as CreatorPageData } from '../../domain/social'
 import { Missing } from '../../parts/Missing'
+import { BackLink } from '../../ui/BackLink'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
-import { Icon } from '../../ui/Icon'
+import { Empty } from '../../ui/Empty'
 import { PersonHeader } from './parts/PersonHeader'
+import { PostOne } from './parts/PostOne'
 import { TallShelf, WideShelf } from './parts/Shelves'
 import { useOpenClips } from './parts/useOpenClips'
 import { useCreatorPage } from './useSocial'
@@ -30,17 +32,12 @@ function CreatorView({ page }: { page: CreatorPageData }) {
   const { session } = useSessionState()
   const open = useOpenClips()
   const self = session?.player.id === creator.id
-  const best = [...clips].sort((a, b) => b.rep - a.rep)[0]
-  const community = pathTo('community')
+  // Beside the name when there are more to choose from: a single clip is already under Clips.
+  const best = clips.length > 1 ? [...clips].sort((a, b) => b.rep - a.rep)[0] : undefined
 
   return (
     <div className={cx('page', styles.page)}>
-      {community && (
-        <Link to={community} className={styles.back}>
-          <Icon name="back" size={16} />
-          Community
-        </Link>
-      )}
+      <BackLink to={pathTo('community')} label="Community" className={styles.back} />
       <PersonHeader
         person={creator}
         wins={wins.map(winLabel)}
@@ -76,7 +73,7 @@ function CreatorView({ page }: { page: CreatorPageData }) {
           />
         </div>
       ) : (
-        <p className={styles.empty}>Nothing posted yet.</p>
+        self ? <PostOne /> : <Empty line="Nothing posted yet." />
       )}
     </div>
   )

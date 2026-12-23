@@ -132,7 +132,7 @@ describe('the live site', () => {
     const server = serverFor(PLAYER, { 'DELETE /api/session': GONE })
     const { user, location } = await renderLive('/sign-out', server)
     await findHeading('You’re still signed in.')
-    server.on('DELETE /api/session', undefined)
+    server.on('DELETE /api/session', () => void server.on('GET /api/session', null))
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     await findHeading('Upload a demo. Get your best plays.')
     expect(location().pathname).toBe('/')
@@ -226,6 +226,50 @@ describe('the live site', () => {
     server.on('GET /api/library', LIBRARY)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Round 12')).toBeInTheDocument()
+  })
+
+  it('tells a page that did not load from one that is not there', async () => {
+    const server = serverFor(PLAYER, { 'GET /api/library': new No(500, 'broken') })
+    const { user, router } = await renderLive('/stats/matches/match-9', server)
+    await findHeading('This page didn’t load.')
+    server.on('GET /api/library', LIBRARY)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await findHeading('Nothing here.')
+    expect(screen.getByRole('link', { name: 'Go to Stats' })).toBeInTheDocument()
+
+    server.on('GET /api/social/week', new No(500, 'broken'))
+    await router.navigate('/community/top')
+    expect(await screen.findByText('This week’s clips didn’t load.', undefined, T)).toBeInTheDocument()
+  })
+
+  it('shows that something is on its way, on any page, until it is there', async () => {
+    const asking: ((library: WireLibrary) => void)[] = []
+    const server = serverFor(PLAYER, { 'GET /api/library': () => new Promise<WireLibrary>((resolve) => asking.push(resolve)) })
+    await renderLive('/plays', server)
+    await findHeading('My plays')
+    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument()
+    server.on('GET /api/library', LIBRARY)
+    asking.forEach((answer) => answer(LIBRARY))
+    expect(await screen.findByText('Round 12')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('progressbar', { name: 'Loading' })).not.toBeInTheDocument())
+  })
+
+  it('has one thing to do before the first demo, in My plays and in Stats', async () => {
+    const server = serverFor(PLAYER)
+    const { router } = await renderLive('/plays', server)
+    await findHeading('Drop your first CS2 demo here', 2)
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Choose a file' })).toBeInTheDocument()
+
+    // The first one is on its way: the zone steps back for it.
+    server.on('GET /api/demos', [demo('d1', 'mirage.dem', { kind: 'finding' })])
+    server.tell('demos')
+    expect(await screen.findByText('Finding your plays')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Drop your first CS2 demo here' })).not.toBeInTheDocument()
+    expect(screen.getByText('Drop a CS2 demo here')).toBeInTheDocument()
+
+    await router.navigate('/stats')
+    expect(await screen.findByText('Your stats come with it.', undefined, T)).toBeInTheDocument()
   })
 
   it('goes to sign in when the session ended somewhere else', async () => {

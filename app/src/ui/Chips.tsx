@@ -4,6 +4,8 @@ import styles from './Choice.module.css'
 export interface ChipOption<T extends string> {
   value: T
   label: string
+  /** Its full name for screen readers, where the label is cut short: "Both sides" for "Both". */
+  said?: string
   count?: number
 }
 
@@ -29,6 +31,7 @@ export function Chips<T extends string>({ label, options, value, onChange, scrol
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
+          aria-label={option.said}
           className={styles.chip}
           onClick={() => onChange(option.value)}
         >

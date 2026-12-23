@@ -4,7 +4,6 @@
   grid-template-columns: minmax(0, 1fr) 420px;
   gap: 40px;
   align-items: start;
-  padding-top: 36px;
 }
 
 .main {
@@ -290,13 +289,18 @@
   list-style: none;
 }
 
+/* The pictures start under the title; the tint under the pointer runs a little past both ends. */
+.table {
+  margin-inline: calc(var(--row-bleed) * -1);
+}
+
 .matchRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 72px 210px 240px 64px;
   gap: 24px;
   align-items: center;
   min-height: 74px;
-  padding: 10px 12px;
+  padding: 10px var(--row-bleed);
   border-radius: var(--r-row);
   color: var(--ink);
 }
@@ -454,7 +458,6 @@ a.matchRow:focus-visible .matchTitle {
 
   .grid {
     gap: 32px;
-    padding-top: 24px;
   }
 
   .aside {
@@ -530,8 +533,7 @@ a.matchRow:focus-visible .matchTitle {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
     min-height: 64px;
-    margin-inline: -8px;
-    padding: 6px 8px;
+    padding-block: 6px;
   }
 
   .colMatch {

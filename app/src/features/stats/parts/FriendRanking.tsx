@@ -3,6 +3,7 @@ import { count } from '../../../domain/format'
 import { cx } from '../../../ui/cx'
 import { Avatar } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
+import { YouTag } from '../../../ui/YouTag'
 import type { Measure } from '../measures'
 import styles from './Friends.module.css'
 
@@ -40,7 +41,7 @@ export function FriendRanking({ friends, measureId, measure, picked, onPick }: F
             <span className={styles.who2}>
               <span className={styles.name}>
                 <span className={styles.nameText}>{friend.player.name}</span>
-                {friend.you && <span className={styles.you}>You</span>}
+                {friend.you && <YouTag />}
               </span>
               {phone ? bar : matches}
             </span>

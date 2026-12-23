@@ -1,0 +1,81 @@
+.drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1.5px dashed var(--hairline);
+  border-radius: var(--r-frame);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.dragging {
+  border-color: var(--ink);
+  border-style: solid;
+  background: var(--tonal-dim);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tonal);
+  color: var(--ink);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* Before the first demo: as much of the page as there is, everything in the middle of it. */
+.first {
+  grid-template-columns: auto;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s6);
+  min-height: min(440px, 54dvh);
+  padding: var(--s12) var(--s6);
+  text-align: center;
+}
+
+.first .icon {
+  width: 56px;
+  height: 56px;
+}
+
+.first .text {
+  gap: var(--s3);
+}
+
+/* Nothing is dropped on a phone, so there is no zone to draw: only what to do. */
+@media (max-width: 720px) {
+  .first {
+    place-content: start;
+    justify-items: start;
+    gap: var(--s5);
+    min-height: 0;
+    padding: var(--s4) 0 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .first .icon {
+    display: none;
+  }
+}

@@ -218,27 +218,15 @@
 }
 
 /* Montage: plays to pick, 9:16. */
-.pickGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start; /* a card is as tall as its own title, so its button stays beside it */
-  gap: 28px 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .pickCard {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
+/* The whole card picks; it lies on the lines of its row, as every card does. */
 .pickButton {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
   padding: 0;
   border: 0;
   background: transparent;
@@ -246,16 +234,11 @@
   text-align: left;
 }
 
-.pickFrame {
-  position: relative;
-  display: block;
-}
-
 /* The pick's check: an empty ring, then its place in the montage on Bone Ink. */
 .pickCheck {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 8px;
+  right: 8px;
   display: grid;
   place-items: center;
   width: 28px;
@@ -274,22 +257,6 @@
   background: var(--ink);
 }
 
-.pickText {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  padding-right: 40px;
-}
-
-.pickPills {
-  position: absolute;
-  inset: auto 10px 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-}
-
 .dockNext {
   flex: none;
   width: 140px;
@@ -302,6 +269,8 @@
 }
 
 .pickTitle {
+  margin-top: 10px;
+  padding: 0 42px 0 2px;
   overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 650;
@@ -309,14 +278,9 @@
   text-wrap: pretty;
 }
 
-.filters {
-  margin-bottom: 24px;
-}
-
-.chipsRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.pickMeta {
+  margin-top: 3px;
+  padding: 0 42px 0 2px;
 }
 
 /* What is picked so far: how many, and at the far end how long it runs. */
@@ -341,18 +305,34 @@
   height: 36px;
 }
 
-/* Match: rounds strip, map, kills. */
+/* Match: the rounds, then the map and the round's kills under them, the cut beside both. */
+.splitMatch {
+  grid-template-areas: 'rounds cut' 'round cut';
+  grid-template-rows: auto 1fr;
+  row-gap: 24px;
+}
+
+.splitMatch > .aside {
+  grid-area: cut;
+}
+
+.matchRounds {
+  grid-area: rounds;
+  min-width: 0;
+}
+
 /*
  * The match's rounds on one line. Rounds narrow to 30px before anything moves; past that the line
- * scrolls sideways, so the halves never run into each other. The block padding keeps the focus
- * ring and the open round's keyline clear of the scroller's edge.
+ * scrolls sideways, so the halves never run into each other. The padding keeps the focus ring and
+ * the open round's keyline clear of the scroller's edge.
  */
 .strip {
   display: flex;
   gap: 24px;
-  margin: -4px 0 10px;
-  padding-block: 4px;
+  margin: calc(var(--ring-room) * -1) calc(var(--ring-room) * -1) calc(16px - var(--ring-room));
+  padding: var(--ring-room);
   overflow-x: auto;
+  scroll-padding-inline: var(--ring-room);
   scrollbar-width: thin;
 }
 
@@ -366,10 +346,14 @@
 }
 
 .halfHead {
-  display: flex;
-  justify-content: space-between;
-  color: var(--ink-muted);
-  font-size: 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.halfHead strong {
+  margin-left: 6px;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .rounds {
@@ -454,11 +438,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin: 0 0 22px;
+  margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ink-muted);
-  font-size: 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .legend li {
@@ -469,6 +453,7 @@
 
 .matchBody {
   display: grid;
+  grid-area: round;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
   gap: 24px;
   align-items: start;
@@ -1018,7 +1003,7 @@
 }
 
 .loadoutSkins {
-  padding: 2px 10px 16px;
+  padding: 8px 10px 16px;
 }
 
 /* Smaller choices where a row holds a name and its choices. */
@@ -1028,15 +1013,8 @@
   font-size: 13px;
 }
 
-.loadoutFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 24px;
-  color: var(--ink-soft);
-  font-size: 14px;
+.loadoutReset {
+  margin-top: 16px;
 }
 
 /* Camera, sound and skins on a wide screen: a setting a line, its name left and its choices right. */
@@ -1052,7 +1030,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--raised);
+}
+
+.row + .row {
+  border-top: 1px solid var(--raised);
 }
 
 .rowName {
@@ -1064,18 +1045,20 @@
   gap: 6px;
 }
 
-.rows + a,
-.groups + a {
-  margin-top: 8px;
+/* Under the choices it goes with, at the row's end; closer to them than its own height would put it. */
+.groupLink {
+  margin: 2px 0 -10px;
+}
+
+.row > .groupLink {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+  margin: -8px 0 -12px;
 }
 
 @media (max-width: 1180px) {
   .grid4 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pickGrid {
-    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
   }
 
   .matchBody {
@@ -1097,6 +1080,11 @@
   .splitPick {
     grid-template-columns: minmax(0, 1fr) var(--aside);
     gap: 24px;
+  }
+
+  /* The rounds take the whole width: beside the cut they would run past its edge. */
+  .splitMatch {
+    grid-template-areas: 'rounds rounds' 'round cut';
   }
 }
 
@@ -1125,18 +1113,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .aside {
-    position: static;
+  /* The cut waits in the bottom bar. */
+  .splitMatch {
+    grid-template-areas: 'rounds' 'round';
   }
 
-  .pickGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 12px;
+  .aside {
+    position: static;
   }
 
   .strip {
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
   }
 
@@ -1157,8 +1146,28 @@
   }
 
   .looks {
-    grid-template-columns: repeat(5, 64px);
-    overflow-x: auto;
+    gap: 10px;
+  }
+
+  /* In a frame this small: the last two kills, a smaller crosshair. */
+  .feed {
+    top: 8px;
+    right: 8px;
+    gap: 3px;
+  }
+
+  .feedLine {
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+
+  .feedLine:nth-child(n + 3) {
+    display: none;
+  }
+
+  .cross {
+    width: 14px;
+    height: 14px;
   }
 
   .loadout {

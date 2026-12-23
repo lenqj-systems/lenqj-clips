@@ -4,31 +4,11 @@
   gap: var(--s18);
 }
 
-/* Trending: five tall cards across; a sideways row on a phone. */
-.trending {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--column-gap);
-}
-
-/* A card that is still on its way. */
-.waiting {
-  background: var(--raised);
-}
-
-.nothing {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s4);
-}
-
-/* Longer videos: the top one big, the next ones beside it. */
+/* Longer videos: the top one big, the next ones beside it, spread to its height. */
 .long {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: 36px;
-  align-items: start;
 }
 
 .ranked {
@@ -38,6 +18,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Only a full list spreads: two rows at the ends of that height would look lost. */
+.ranked:has(> :nth-child(4)) {
+  justify-content: space-between;
 }
 
 .row {
@@ -91,13 +76,6 @@
   text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
-}
-
-/* Fresh from demos: four wide cards. */
-.fresh {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--column-gap);
 }
 
 /* Creators: portraits with their name and a Follow button. */
@@ -189,10 +167,6 @@
 }
 
 @media (max-width: 1100px) {
-  .fresh {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .long {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -200,7 +174,6 @@
 
 /* Five across still fit a tablet: closer together, with Follow under the name. */
 @media (max-width: 1000px) {
-  .trending,
   .creators {
     column-gap: 16px;
   }
@@ -221,38 +194,13 @@
     gap: var(--s12);
   }
 
-  .trending,
-  .fresh,
   .creators {
     display: flex;
     gap: 12px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
   }
 
-  .trending::-webkit-scrollbar,
-  .fresh::-webkit-scrollbar,
-  .creators::-webkit-scrollbar {
-    display: none;
-  }
-
-  .trending > * {
-    flex: 0 0 152px;
-    scroll-snap-align: start;
-  }
-
-  .fresh > * {
-    flex: 0 0 272px;
-    scroll-snap-align: start;
-  }
-
-  .creators > * {
+  .creators > li {
     flex: 0 0 136px;
-    scroll-snap-align: start;
   }
 
   .creatorRow {

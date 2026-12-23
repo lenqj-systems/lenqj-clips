@@ -1,3 +1,8 @@
+/* While it is there, the whole page knows: what stays at the bottom sits above it, and nothing scrolls into view under it. */
+:root:has(.bar) {
+  --tabbar-h: 64px;
+}
+
 /* The phone's way around: the same pages as the header, at the thumb. */
 .bar {
   position: fixed;

@@ -5,8 +5,10 @@ import { useUpload } from '../../app/upload'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useLibrary } from '../../data/hooks'
 import { count, shortDate } from '../../domain/format'
-import { Button } from '../../ui/Button'
+import { DropZone } from '../../parts/DropZone'
+import { useFileDrop } from '../../parts/useFileDrop'
 import { cx } from '../../ui/cx'
+import { PageHead } from '../../ui/PageHead'
 import { PageTabs } from '../../ui/PageTabs'
 import { Avatar } from '../../ui/Picture'
 import { usePhone } from '../../ui/useMediaQuery'
@@ -47,14 +49,13 @@ export function StatsFrame({ title, children }: StatsFrameProps) {
 
   return (
     <div className={cx('page', styles.root)}>
-      <header className={styles.head}>
-        <Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius={phone ? 15 : 18} className={styles.portrait} />
-        <div>
-          <h1 className={styles.name}>{player.name}</h1>
-          {span && <p className={cx(styles.span, 'num')}>{span}</p>}
-        </div>
-      </header>
-      <PageTabs label="Stats" pages={VIEWS.map(({ id, label }) => ({ to: pathTo(id), label }))} className={styles.tabs} />
+      <PageHead
+        title={player.name}
+        mark={<Avatar name={player.name} picture={player.avatar} size={phone ? 56 : 72} radius={phone ? 15 : 18} className={styles.portrait} />}
+      >
+        {span && <p className="num">{span}</p>}
+      </PageHead>
+      <PageTabs label="Stats" pages={VIEWS.map(({ id, label }) => ({ to: pathTo(id), label }))} />
       <div className={styles.body}>{children}</div>
     </div>
   )
@@ -65,15 +66,8 @@ export function StatsQuiet({ children }: { children: ReactNode }) {
   return <p className={styles.quiet}>{children}</p>
 }
 
-/** Before the first demo: the one thing to do, and its button. */
-export function StatsEmpty({ children = 'Your stats show up after your first demo.' }: { children?: ReactNode }) {
-  const upload = useUpload()
-  return (
-    <div className={styles.empty}>
-      <p className="soft">{children}</p>
-      <Button variant="next" icon="upload" onClick={upload.pick}>
-        Upload a demo
-      </Button>
-    </div>
-  )
+/** Before the first demo: the one thing to do. */
+export function StatsEmpty() {
+  const { upload } = useUpload()
+  return <DropZone dragging={useFileDrop(upload)} first="Your stats come with it." />
 }

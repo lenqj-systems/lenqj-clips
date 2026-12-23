@@ -28,7 +28,7 @@ type Press = { to: string } | { onOpen: () => void }
 export function VideoRow({ title, by, facts, picture, durationSec, own = false, className, ...press }: VideoRowProps & Press) {
   const length = duration(durationSec)
   const thumb = (
-    <Frame ratio="16 / 9" radius={own ? 7 : 'var(--r-md)'}>
+    <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
       <Picture picture={picture} alt="" />
       <Pill numeric className={styles.length}>
         {length}
@@ -40,7 +40,7 @@ export function VideoRow({ title, by, facts, picture, durationSec, own = false, 
     'aria-label': `Watch ${title}${own ? ', yours' : by ? ` by ${by}` : ''}, ${said([...facts, length])}`,
     children: (
       <>
-        {own ? <Keyline className={styles.keyline}>{thumb}</Keyline> : thumb}
+        {own ? <Keyline thin>{thumb}</Keyline> : thumb}
         <span className={styles.text}>
           <span className={styles.title}>{title}</span>
           <Facts facts={facts} className={styles.meta} />

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { useUpload } from '../../app/upload'
 import { games } from '../../config/games'
-import { useLibrary } from '../../data/hooks'
+import { together, useLibrary } from '../../data/hooks'
 import type { PositionsMap, Side } from '../../domain/stats'
 import { amount, known, type Fact } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
@@ -10,7 +10,7 @@ import type { GameId, Library } from '../../domain/types'
 import type { Player } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Button } from '../../ui/Button'
-import { Chips } from '../../ui/Chips'
+import { Chips, type ChipOption } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
 import { Facts } from '../../ui/Facts'
 import { MapPlan, type MapMarker } from '../../ui/MapPlan'
@@ -26,15 +26,15 @@ type SideFilter = 'all' | Side
 type Kind = 'kill' | 'death'
 
 const SIDES = [
-  { value: 'all', label: 'Both sides' },
+  { value: 'all', label: 'Both', said: 'Both sides' },
   { value: 'T', label: 'T' },
   { value: 'CT', label: 'CT' },
-] as const satisfies readonly { value: SideFilter; label: string }[]
+] as const satisfies readonly ChipOption<SideFilter>[]
 
 const KINDS = [
   { value: 'kill', label: 'Kills' },
   { value: 'death', label: 'Deaths' },
-] as const satisfies readonly { value: Kind; label: string }[]
+] as const satisfies readonly ChipOption<Kind>[]
 
 const MORE = ['', 'one more match', 'two more matches', 'three more matches', 'four more matches']
 
@@ -51,8 +51,9 @@ export default function StatsPositionsPage() {
   const [zone, setZone] = useState<string>()
 
   const body = () => {
-    if (positions.error !== undefined && !positions.data) return <DidNotLoad what="Your positions" retry={positions.retry} />
-    if (positions.loading || library.loading || !library.data || !session) return null
+    const asked = together(positions, library)
+    if (asked.error !== undefined) return <DidNotLoad what="Your positions" retry={asked.retry} />
+    if (asked.loading || !library.data || !session) return null
     const maps = positions.data?.maps ?? []
     if (maps.length === 0) return <StatsEmpty />
 

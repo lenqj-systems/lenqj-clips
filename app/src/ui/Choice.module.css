@@ -9,8 +9,9 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
+  margin: calc(var(--ring-room) * -1) calc(var(--gutter) * -1);
+  padding: var(--ring-room) var(--gutter);
+  scroll-padding-inline: var(--gutter);
 }
 
 .scroll::-webkit-scrollbar {
@@ -77,10 +78,11 @@
   color: var(--hover);
 }
 
-/* Tabs: label and count; the current one is Bone Ink with a red bar under it. */
+/* Tabs: label and count; the current one is Bone Ink with a red bar under it. What they open starts at one distance on every page. */
 .tabs {
   display: flex;
   gap: 28px;
+  margin-bottom: var(--s8);
   border-bottom: 1px solid var(--raised);
 }
 
@@ -119,25 +121,35 @@
   background: var(--red);
 }
 
-/* An area's pages stay on one row on a phone, and scroll if they don't fit. */
+/* On a phone they stay on one row, edge to edge, and scroll if they don't fit. The scroller cuts what leaves it,
+   so each tab carries its own room and the focus ring sits inside. */
 @media (max-width: 720px) {
-  .pages {
-    gap: 24px;
+  .tabs {
+    gap: 8px;
+    margin: 0 calc(var(--gutter) * -1) var(--s5);
+    padding-inline: calc(var(--gutter) - 8px);
     overflow: auto hidden;
     scrollbar-width: none;
+    scroll-padding-inline: var(--gutter);
   }
 
-  .pages::-webkit-scrollbar {
+  .tabs::-webkit-scrollbar {
     display: none;
   }
 
-  .pages .tab {
+  .tab {
     flex: none;
+    padding-inline: 8px;
+    border-radius: var(--r-sm);
     font-size: 15px;
   }
 
-  .pages .tab::after {
-    bottom: 0;
+  .tab:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .tab:is([aria-selected='true'], [aria-current='page'])::after {
+    inset: auto 8px 0;
   }
 }
 

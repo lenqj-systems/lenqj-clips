@@ -12,6 +12,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
+  container-type: inline-size;
 }
 
 .viewer::backdrop {
@@ -20,13 +21,20 @@
   backdrop-filter: blur(14px);
 }
 
+/* The video and what is under it share one width: what the arrows leave, or what the height allows. */
 .layout {
-  --stage-w: min(100%, calc((100dvh - 212px) * 16 / 9));
+  --arrows: 0px;
+  --stage-w: min(100cqw - 2 * var(--gutter) - var(--arrows), (100dvh - 212px) * 16 / 9);
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: 16px;
   height: 100%;
   padding: 20px var(--gutter) 28px;
+}
+
+/* 44px and a 24px gap on each side. */
+.many {
+  --arrows: 136px;
 }
 
 .top {
@@ -93,7 +101,7 @@
 
 @media (max-width: 720px) {
   .layout {
-    --stage-w: min(100%, calc((100dvh - 236px) * 9 / 16));
+    --stage-w: min(100cqw - 24px, (100dvh - 236px) * 9 / 16);
     gap: 12px;
     padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
   }
@@ -114,7 +122,7 @@
   .side {
     position: absolute;
     top: 50%;
-    right: 10px;
+    right: calc((100% - var(--stage-w)) / 2 + 10px);
     z-index: 3;
     display: flex;
     flex-direction: column;
@@ -135,6 +143,7 @@
   }
 
   .actions {
+    --round: 48px;
     flex-wrap: wrap;
     gap: 8px;
   }

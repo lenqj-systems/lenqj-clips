@@ -108,9 +108,16 @@
   font-weight: 650;
 }
 
-/* Bars: maps, weapons */
+/* Bars: maps, weapons. Side by side, the shorter list spreads its rows to the height of the longer one. */
 .bars {
+  display: flex;
   flex: 1 1 520px;
+  flex-direction: column;
+}
+
+.barRows {
+  display: grid;
+  flex: 1;
 }
 
 .bars h2 {
@@ -123,7 +130,10 @@
   align-items: center;
   gap: var(--s4);
   padding: 11px 0;
-  border-bottom: 1px solid var(--raised);
+}
+
+.bar + .bar {
+  border-top: 1px solid var(--raised);
 }
 
 .barName {
@@ -146,6 +156,9 @@
   display: block;
   height: 8px;
   border-radius: var(--r-pill);
+}
+
+.whole {
   background: var(--hover);
 }
 
@@ -192,8 +205,13 @@
   gap: var(--s5);
 }
 
+/* The pictures start under the title; the tint under the pointer runs a little past both ends. */
+.table {
+  margin-inline: calc(var(--row-bleed) * -1);
+}
+
 .columns {
-  padding: 0 14px 10px 10px;
+  padding: 0 var(--row-bleed) 10px;
   color: var(--ink-muted);
   font-size: 13px;
 }
@@ -213,7 +231,7 @@
 
 .match {
   width: 100%;
-  padding: 8px 14px 8px 8px;
+  padding: 8px var(--row-bleed);
   border-radius: var(--r-row);
   color: var(--ink);
   transition: background-color var(--fast) var(--ease);
@@ -269,12 +287,6 @@
 .more {
   align-self: center;
   margin-top: 2px;
-}
-
-.sections {
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
 }
 
 @media (max-width: 1000px) {
@@ -347,19 +359,13 @@
     font-size: 13px;
   }
 
-  .sections {
-    gap: 34px;
-  }
-
   .list {
     gap: 2px;
-    margin-inline: -6px;
   }
 
   .match {
     display: flex;
     gap: var(--s3);
-    padding: 8px 6px;
   }
 
   .cover {

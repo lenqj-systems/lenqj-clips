@@ -24,50 +24,9 @@
   line-height: 1.2;
 }
 
-/* "‹ Studio" above a page title. */
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-left: -4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
-  transition: color var(--fast) var(--ease);
-}
-
-.back:hover {
-  color: #fff;
-}
-
-/* Page head: back link, title and the line under it. */
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 28px 0 28px;
-}
-
-/* Under the title: what the page is about. */
-.headFacts {
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.headRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-}
-
-.nav {
-  margin-bottom: 20px;
+/* "‹ Styles" above a panel's title: the panel already has room above it. */
+.panelBack {
+  margin-top: -10px;
 }
 
 .intro {
@@ -79,15 +38,10 @@
 /* Free videos left: three segments, Bone Ink left, Hairline used. */
 .counter {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.counterRow {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 0 14px;
+  min-height: 44px;
 }
 
 .segments {
@@ -116,6 +70,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
+  margin-left: 10px;
   color: var(--ink);
   font-size: 14px;
   font-weight: 650;
@@ -187,28 +142,10 @@
 }
 
 .note {
-  min-height: 20px;
   margin: 0;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.45;
-}
-
-/* Phone: the next step stays at the bottom, above the tab bar. */
-.dock {
-  position: fixed;
-  z-index: 20;
-  inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px var(--gutter) 14px;
-  border-top: 1px solid var(--raised);
-  background: var(--ground);
-}
-
-.dockSpace {
-  height: 96px;
 }
 
 /* A two-way choice in one track: Monthly / Yearly, Intro / Outro. */
@@ -356,6 +293,19 @@
   min-width: 0;
 }
 
+/* A choice's name and what it does, as on a switch's row. */
+.optionTitle {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.optionNote {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 /* The title takes a second line before it loses a word. */
 .rowTitle {
   overflow-wrap: anywhere;
@@ -437,20 +387,24 @@
     gap: 1px;
   }
 
-  .head {
-    padding: 16px 0 20px;
-  }
-
+  /* One line: the words say it, so the segments give their room. */
   .counter {
-    align-items: flex-start;
+    justify-content: space-between;
   }
 
-  .segment {
-    width: 18px;
+  .segments {
+    display: none;
+  }
+
+  .premiumLink {
+    margin-left: 0;
+  }
+
+  .intro {
+    margin-bottom: 20px;
   }
 
   .panel {
     padding: 18px 16px 20px;
   }
 }
-

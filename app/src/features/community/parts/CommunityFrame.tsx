@@ -4,6 +4,7 @@ import { pathTo } from '../../../app/features'
 import { IconButton } from '../../../ui/Button'
 import { cx } from '../../../ui/cx'
 import { Icon } from '../../../ui/Icon'
+import { PageHead } from '../../../ui/PageHead'
 import { PageTabs } from '../../../ui/PageTabs'
 import { SearchResults } from './SearchResults'
 import styles from './CommunityFrame.module.css'
@@ -40,15 +41,12 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="page">
-      <header className={styles.head}>
-        <h1 className="t-headline">Community</h1>
-        <Search value={query} onChange={setQuery} />
-      </header>
+      <PageHead title="Community" aside={<Search value={query} onChange={setQuery} />} asideUnder />
       {searching ? (
         <SearchResults query={query.trim()} onClear={() => setQuery('')} />
       ) : (
         <>
-          <PageTabs label="Community" pages={TABS.map(({ id, label }) => ({ to: pathTo(id), label }))} className={styles.tabs} />
+          <PageTabs label="Community" pages={TABS.map(({ id, label }) => ({ to: pathTo(id), label }))} />
           {children}
         </>
       )}

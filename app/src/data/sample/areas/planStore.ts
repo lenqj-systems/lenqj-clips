@@ -1,5 +1,6 @@
 import type { Billing, Brand, BrandText, Plan, Receipt } from '../../../domain/plan'
 import { matchTitle } from '../../../domain/library'
+import { summarize } from '../../../domain/stats'
 import type { SampleContext } from '../context'
 
 export const FREE_VIDEOS = 3
@@ -90,11 +91,10 @@ export function planStoreFor(ctx: SampleContext): PlanStore {
   // The server fills these from the player's team, stats and page.
   const brandText = (): BrandText => {
     const { matches } = ctx.library()
-    const rated = matches.map((m) => m.stats.rating).filter((r): r is number => r !== undefined)
     const won = matches.find((m) => m.score.us > m.score.them)
     return {
       team: 'Late Round',
-      rating: rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(2) : undefined,
+      rating: summarize(matches)?.rating?.toFixed(2),
       page: `${window.location.host}/${ctx.player.name}`,
       score: won ? `Won ${matchTitle(won)}` : undefined,
     }

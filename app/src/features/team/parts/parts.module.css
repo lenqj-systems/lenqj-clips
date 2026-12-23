@@ -180,8 +180,6 @@
   background: var(--veil);
 }
 
-/* Win / Loss */
-
 /* A share as a bar, with a mark at half. */
 .bar {
   position: relative;
@@ -208,8 +206,8 @@
   background: var(--outline);
 }
 
-/* Little labels next to a name: You, Invited. */
-.tag {
+/* Next to a name: they have not joined yet. */
+.invited {
   display: inline-flex;
   align-items: center;
   height: 20px;
@@ -218,14 +216,6 @@
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.tagYou {
-  background: var(--ink);
-  color: var(--ground);
-}
-
-.tagInvited {
   box-shadow: inset 0 0 0 1.5px var(--outline);
   color: var(--ink-soft);
 }
@@ -244,6 +234,26 @@
 /* An own montage already casts the keyline's shadow. */
 .liftPlain {
   box-shadow: none;
+}
+
+/* Two small cards across a phone: the faces and Play each keep a corner. */
+@media (max-width: 720px) {
+  .small .montageFaces {
+    top: 8px;
+    left: 8px;
+  }
+
+  .small .play {
+    bottom: 14px;
+    left: 8px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .small .length {
+    right: 8px;
+    bottom: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

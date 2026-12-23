@@ -10,8 +10,10 @@ import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { useSwitch } from '../../parts/useSwitch'
 import { Button, ButtonLink } from '../../ui/Button'
+import { cx } from '../../ui/cx'
 import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
+import { PageHead } from '../../ui/PageHead'
 import { Avatar, Picture } from '../../ui/Picture'
 import { Progress } from '../../ui/Progress'
 import { Section } from '../../ui/Section'
@@ -33,9 +35,7 @@ export default function SharingPage() {
 
   return (
     <div className="page">
-      <header className={styles.head}>
-        <h1 className="t-headline">Sharing</h1>
-      </header>
+      <PageHead title="Sharing" />
       {data ? (
         <>
           <div className={styles.cards}>
@@ -51,6 +51,18 @@ export default function SharingPage() {
   )
 }
 
+/** Too long for one line, it goes on after the slash and keeps the name whole. */
+function Address({ label }: { label: string }) {
+  const name = label.lastIndexOf('/') + 1
+  return (
+    <>
+      {label.slice(0, name)}
+      <wbr />
+      {label.slice(name)}
+    </>
+  )
+}
+
 function YourPage({ player, page }: { player: Player; page: PageSettings }) {
   const profilePath = pathTo('profile', { handle: player.id })
   const address = usePublicAddress(profilePath)
@@ -63,7 +75,7 @@ function YourPage({ player, page }: { player: Player; page: PageSettings }) {
       <div className={styles.who}>
         <Avatar name={player.name} picture={player.avatar} size={64} radius={16} />
         <div className={styles.whoText}>
-          <p className={styles.address}>{address?.label ?? player.name}</p>
+          <p className={styles.address}>{address ? <Address label={address.label} /> : player.name}</p>
           <Facts
             facts={[amount(page.followers, 'follower'), amount(page.plays, 'play'), amount(page.montages, 'montage')]}
             className={styles.counts}
@@ -196,7 +208,7 @@ function PostRow({ post }: { post: Post }) {
         <p className={styles.postTitle}>{post.title}</p>
         <Facts facts={[where, ago(post.sentAt)]} className={styles.counts} />
       </div>
-      <div className={styles.postState}>
+      <div className={cx(styles.postState, post.status.kind === 'live' && styles.postLive)}>
         {post.status.kind === 'live' && (
           <span className={styles.live}>
             <Icon name="check" size={16} stroke={2.2} />

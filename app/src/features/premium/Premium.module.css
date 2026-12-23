@@ -155,7 +155,7 @@
 }
 
 .cellValue {
-  padding: 0 20px;
+  padding-inline: 20px;
   color: var(--ink-soft);
 }
 
@@ -437,6 +437,22 @@
   font-weight: 650;
 }
 
+.gains svg {
+  flex: none;
+}
+
+.gainsWide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin-top: 0;
+}
+
+/* The picture ends where the list starts: no line between them. */
+.gainsWide li:nth-child(-n + 2) {
+  border-top: 0;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -453,12 +469,12 @@
   padding-bottom: 24px;
 }
 
-.manageHead {
-  padding: 34px 0 30px;
-}
-
-.freeOnly {
-  max-width: 440px;
+/* A Premium video on the player's own play, and what else comes with it. */
+.adds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .freeAction {
@@ -541,11 +557,6 @@
 }
 
 .planLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 16px;
   margin-top: 14px;
   font-size: 16px;
   font-weight: 650;
@@ -659,7 +670,6 @@
 }
 
 .note {
-  min-height: 20px;
   margin-top: 12px;
   color: var(--ink-soft);
   font-size: 13px;
@@ -745,20 +755,28 @@
   }
 
   /* Beside a column of text the video's picture would be too small for its card. */
-  .done,
-  .manage {
+  .done {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .side {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-    align-items: start;
+  .manage {
+    grid-template-columns: minmax(0, 1fr) 360px;
   }
 }
 
 @media (max-width: 1000px) {
+  /* The plan and its receipts side by side, the videos under both. */
+  .sidePair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 32px;
+    align-items: start;
+  }
+
+  .sidePair > .brand {
+    grid-column: 1 / -1;
+  }
+
   .plans {
     grid-template-columns: minmax(236px, 27%) minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -774,31 +792,23 @@
   }
 
   .cellValue {
-    padding: 0 14px;
+    padding-inline: 14px;
   }
 }
 
 @media (max-width: 720px) {
-  .done,
-  .manage {
-    gap: 28px;
-  }
-
-  .side {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
-  }
-
   .done {
+    gap: 28px;
     padding-top: 24px;
   }
 
-  .manageHead {
-    padding: 20px 0 20px;
+  .switches,
+  .gainsWide {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .switches {
-    grid-template-columns: minmax(0, 1fr);
+  .gainsWide li:nth-child(2) {
+    border-top: 1px solid var(--raised);
   }
 
   .frameTag {

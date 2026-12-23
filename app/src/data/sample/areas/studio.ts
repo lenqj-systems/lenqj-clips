@@ -68,7 +68,7 @@ function fillEdit(seed: SeedEdit, plays: readonly Play[], pins: readonly (string
   const byId = new Map(strong.map((play) => [play.id, play]))
   const fitting = (kind: SeedEdit['slots'][number]) => strong.filter((play) => EDIT_KINDS[kind].fits(play))
   const used = new Set<string>()
-  const slots: EditSlot[] = seed.slots.map((kind) => ({ label: EDIT_KINDS[kind].label, noun: EDIT_KINDS[kind].noun, swappable: false }))
+  const slots: EditSlot[] = seed.slots.map((kind) => ({ noun: EDIT_KINDS[kind].noun, swappable: false }))
   seed.slots.forEach((kind, i) => {
     const pinned = byId.get(pins[i] ?? '')
     if (!pinned || used.has(pinned.id) || !EDIT_KINDS[kind].fits(pinned)) return

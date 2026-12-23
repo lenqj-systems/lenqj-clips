@@ -12,7 +12,7 @@ import { usePhone } from '../../ui/useMediaQuery'
 import { useTeam } from './hooks'
 import { Bar } from './parts/Bar'
 import { NoTeam } from './parts/NoTeam'
-import { YouTag } from './parts/Tags'
+import { YouTag } from '../../ui/YouTag'
 import { TeamHead } from './parts/TeamHead'
 import { Tiles } from '../../ui/Tiles'
 import styles from './TeamStatsPage.module.css'
@@ -62,9 +62,9 @@ function Stats({ team }: { team: Team }) {
 
   return (
     <div className="page">
-      <TeamHead team={team} record={record} view="stats" />
+      <TeamHead team={team} record={record} />
       {team.matches.length === 0 ? (
-        <p className={cx(styles.empty, 'soft')}>Stats show up here when three or more of you play together.</p>
+        <p className="soft">Stats show up here when three or more of you play together.</p>
       ) : (
         <>
           <div className={styles.filters}>
@@ -94,7 +94,7 @@ function Stats({ team }: { team: Team }) {
                   <span className={styles.right}>T</span>
                 </div>
               )}
-              <ul className={styles.rows}>
+              <ul className={cx(styles.rows, styles.maps)}>
                 {summary.maps.map((map) => (
                   <li key={map.mapId} className={styles.mapRow}>
                     <span className={styles.mapText}>

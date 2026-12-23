@@ -2,7 +2,6 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -15,7 +14,6 @@
 }
 
 .lift {
-  display: block;
   transition: transform 0.45s var(--ease);
 }
 
@@ -32,13 +30,32 @@
   text-underline-offset: 5px;
 }
 
-/* The off-white keyline: this play is yours. */
+/* The off-white keyline: this play is yours. What it frames takes the line's inner corner. */
 .keyline {
+  --frame-radius: 11px;
   display: block;
   padding: 5px;
   border-radius: var(--r-frame);
   background: var(--ink);
   box-shadow: var(--shadow-card);
+}
+
+/* Around a thumbnail in a row. */
+.keyline.thin {
+  --frame-radius: 7px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  box-shadow: none;
+}
+
+/* The box a card's picture fills, keyline and all: every picture in a row is as tall, framed or not. */
+.shape {
+  display: grid;
+}
+
+/* The picture itself, which the marks on it measure themselves against. */
+.face {
+  container-type: inline-size;
 }
 
 /* The best play of a set: a foil frame and a sheen that moves under the pointer. */
@@ -97,41 +114,60 @@
   bottom: 9px;
 }
 
-/*
- * Kind bottom-left, length bottom-right. On a card too narrow for both (three across on a phone),
- * the length steps up a line on the right and the kind keeps the whole width: "Deagle", not "Dea…".
- */
+/* A long name gives way at the picture's edge. */
+.bottomLeft {
+  max-width: calc(100% - 16px);
+}
+
+/* A word bottom-left that gives way at the length bottom-right: a play's kind, a creator's name. */
 .pillRow {
   position: absolute;
   right: 8px;
   bottom: 9px;
   left: 8px;
   display: flex;
-  flex-wrap: wrap-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
 }
 
-.shrink {
+.kind {
   min-width: 0;
 }
 
 .length {
+  flex: none;
   margin-left: auto;
 }
 
+/* Tall enough for the tails of a "g" or a "y". */
 .clip {
   overflow: hidden;
+  line-height: 1.4;
   text-overflow: ellipsis;
 }
 
-.text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 2px;
+/* Too narrow for two pills, three across on a phone: the words sit on the picture, over a deeper shade. */
+@container (max-width: 150px) {
+  .pillRow > .kind,
+  .pillRow > .length {
+    height: auto;
+    padding: 0;
+    background: none;
+    font-size: 12px;
+  }
+
+  .shade {
+    height: 46%;
+    background: linear-gradient(180deg, rgb(22 21 20 / 0), rgb(22 21 20 / 0.66) 55%, rgb(22 21 20 / 0.88));
+  }
+}
+
+.titleLine {
+  container-type: inline-size;
   min-width: 0;
+  margin-top: 10px;
+  padding: 0 2px;
 }
 
 .title {
@@ -142,18 +178,35 @@
 }
 
 .meta {
+  container-type: inline-size;
+  margin-top: 3px;
+  padding: 0 2px;
   color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.4;
 }
 
+/* A narrow card has room for one fact: with two, some would share a line and some would not. */
+@container (max-width: 150px) {
+  .meta > :nth-child(n + 2) {
+    display: none;
+  }
+}
+
 /* Bigger cards: community clips and wide cards. */
-.large {
-  gap: 12px;
+.large .titleLine {
+  margin-top: 12px;
 }
 
 .large .title {
   font-size: 16px;
+}
+
+/* On a narrow one a title at that size runs to five lines. */
+@container (max-width: 150px) {
+  .large .title {
+    font-size: 14px;
+  }
 }
 
 .large .meta {
@@ -180,11 +233,22 @@
   bottom: 10px;
 }
 
-.ranked {
+.large .pillRow {
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+}
+
+/* Its place before the title, and the facts lined up with the title. */
+.ranked .titleLine {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
-  gap: 4px 6px;
+  gap: 6px;
   align-items: baseline;
+}
+
+.ranked .meta {
+  padding-left: 28px;
 }
 
 .rank {
@@ -193,8 +257,26 @@
   font-weight: 700;
 }
 
+/* A narrow card has no column to spare for the place: it starts the title's first line instead. */
+@media (max-width: 1000px) {
+  .ranked .titleLine {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .ranked .rank {
+    margin-right: 6px;
+    font-size: 14px;
+  }
+
+  .ranked .meta {
+    padding-left: 2px;
+  }
+}
+
 @media (max-width: 720px) {
   .keyline {
+    --frame-radius: 8px;
     padding: 4px;
     border-radius: var(--r-lg);
   }

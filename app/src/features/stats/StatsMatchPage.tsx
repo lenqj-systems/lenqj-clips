@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
@@ -9,9 +9,11 @@ import { count, duration, score } from '../../domain/format'
 import { matchTitle, playsOf, roundFacts, whereAndWhen } from '../../domain/library'
 import type { Play } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
+import { Missing } from '../../parts/Missing'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
-import { Icon } from '../../ui/Icon'
+import { PageHead } from '../../ui/PageHead'
+import { Scoreboards } from '../../ui/Scoreboards'
 import { Section } from '../../ui/Section'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
@@ -22,9 +24,7 @@ import styles from './parts/Match.module.css'
 import { MoreLink, PlayGrid } from './parts/PlayGrid'
 import { ResultPill } from '../../ui/ResultPill'
 import { RoundsStrip } from './parts/RoundsStrip'
-import { Scoreboard } from './parts/Scoreboard'
 import { Tiles, type Tile } from '../../ui/Tiles'
-import { StatsQuiet } from './StatsFrame'
 import { useMatchStats, useStatsOverview } from './useStats'
 
 const measure = (id: string) => SUMMARY_MEASURES.find(([key]) => key === id)?.[1]
@@ -40,22 +40,18 @@ export default function StatsMatchPage() {
   const match = library.data?.matches.find((m) => m.id === matchId)
   const overview = useStatsOverview(match?.gameId ?? games.list()[0]?.id ?? 'cs2')
   usePageTitle(match ? `${matchTitle(match)} stats` : 'Stats')
-  const stats = pathTo('stats') ?? '/'
+  const stats = pathTo('stats')
 
-  const back = (
-    <Link to={stats} className={styles.back}>
-      <Icon name="back" size={16} />
-      Stats
-    </Link>
-  )
-
-  if (!session || library.loading) return null
+  if (!session) return null
   if (!match || !library.data) {
     return (
-      <div className={cx('page', frame.root)}>
-        {back}
-        <StatsQuiet>This match isn’t in your stats.</StatsQuiet>
-      </div>
+      <Missing
+        waiting={library.loading}
+        error={library.error}
+        retry={library.retry}
+        line="This match isn’t in your stats."
+        next={{ to: stats, label: 'Go to Stats' }}
+      />
     )
   }
 
@@ -84,7 +80,16 @@ export default function StatsMatchPage() {
   const montage = montageItem(match, player)
   const myPlays = pathTo('plays')
 
-  const boardBlock = detail.data && <Scoreboard team={detail.data.team} opponents={detail.data.opponents} score={match.score} />
+  const boardBlock = detail.data && (
+    <div className={styles.boards}>
+      <Scoreboards
+        sides={[
+          { title: 'Your team', score: match.score.us, rows: detail.data.team },
+          { title: 'Their team', score: match.score.them, rows: detail.data.opponents },
+        ]}
+      />
+    </div>
+  )
   const playsBlock =
     plays.length > 0 ? (
       <Section
@@ -116,16 +121,15 @@ export default function StatsMatchPage() {
 
   return (
     <div className={cx('page', frame.root)}>
-      {back}
-      <div className={styles.titleRow}>
-        <h1 className={styles.title}>{matchTitle(match)}</h1>
-        <ResultPill win={win} large />
-      </div>
-      <p className={styles.meta}>{whereAndWhen(match)}</p>
-      <Tiles tiles={tiles} framed caption={average ? 'Change: this match against your average' : undefined} className={styles.tiles} />
+      <PageHead title={matchTitle(match)} back={{ to: stats, label: 'Stats' }} tag={<ResultPill win={win} large />}>
+        {whereAndWhen(match)}
+      </PageHead>
+      <Tiles tiles={tiles} framed caption={average ? 'Change: this match against your average' : undefined} />
 
       {detail.data && (
-        <RoundsStrip rounds={detail.data.rounds} roundsPerHalf={games.get(match.gameId).roundsPerHalf} plays={plays} onWatch={watch} />
+        <div className={styles.rounds}>
+          <RoundsStrip rounds={detail.data.rounds} roundsPerHalf={games.get(match.gameId).roundsPerHalf} plays={plays} onWatch={watch} />
+        </div>
       )}
       {detail.error !== undefined && !detail.data && <DidNotLoad what="The rounds" retry={detail.retry} />}
 

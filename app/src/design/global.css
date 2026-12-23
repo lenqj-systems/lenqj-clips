@@ -1,16 +1,20 @@
 @import './tokens.css';
 
+/* The word gap sits on every element: handed down, it would stay at the size of the first one. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  word-spacing: var(--word-gap);
 }
 
 html {
   color-scheme: dark;
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + var(--s4));
+  /* What the page scrolls to stops clear of the bars at its top and bottom. */
+  scroll-padding-block: calc(var(--header-h) + var(--s4))
+    calc(var(--tabbar-h) + var(--dock-h) + env(safe-area-inset-bottom) + var(--s4));
 }
 
 body {
@@ -77,6 +81,11 @@ button {
 img,
 svg {
   display: block;
+}
+
+/* A status line takes no room until it has something to say. */
+[role='status']:empty {
+  position: absolute;
 }
 
 input,

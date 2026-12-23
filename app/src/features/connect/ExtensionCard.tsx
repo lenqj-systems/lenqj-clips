@@ -4,6 +4,7 @@ import { useAdapter } from '../../data/hooks'
 import type { ExtensionConnection } from '../../domain/connections'
 import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
+import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ConnectPage.module.css'
@@ -49,16 +50,13 @@ export function ExtensionCard({ provider, connect, connection }: ExtensionCardPr
       </div>
       <p className={styles.brings}>{connect.brings}</p>
       {added ? (
-        <>
-          <p className={styles.added}>{connect.added}</p>
-          {!phone && (
-            <div className={styles.extensionEnd}>
-              <Button variant="text" disabled={busy} onClick={() => set(false)}>
-                {connect.remove}
-              </Button>
-            </div>
-          )}
-        </>
+        !phone && (
+          <div className={cx(styles.quiet, styles.quietEnd)}>
+            <Button variant="text" disabled={busy} onClick={() => set(false)}>
+              {connect.remove}
+            </Button>
+          </div>
+        )
       ) : phone ? (
         <p className={styles.elsewhere}>
           <Icon name="screen" size={18} />

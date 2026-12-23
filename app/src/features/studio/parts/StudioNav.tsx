@@ -2,7 +2,6 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
 import { usePhone } from '../../../ui/useMediaQuery'
 import { PageTabs } from '../../../ui/PageTabs'
-import styles from './parts.module.css'
 
 interface StudioNavProps {
   counts?: { edits?: number | undefined; montage?: number | undefined }
@@ -18,7 +17,6 @@ export function StudioNav({ counts }: StudioNavProps) {
   return (
     <PageTabs
       label="Studio"
-      className={styles.nav}
       pages={[
         { to: studio, label: 'Edits', count: counts?.edits, current: pathname === studio && !picking },
         { to: pathTo('studio-montage'), label: phone ? 'Montage' : 'Your montage', count: counts?.montage },

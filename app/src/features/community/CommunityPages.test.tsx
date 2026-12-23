@@ -49,7 +49,8 @@ describe('Community', () => {
     expect(within(kinds).getByRole('button', { name: /^All/ })).toHaveTextContent('14')
     expect(screen.getByRole('button', { name: new RegExp(`^Watch ${T1} by kr4ken, No. 1 this week`) })).toBeInTheDocument()
     const ranked = () => document.querySelector('ol[start="2"]')
-    expect(ranked()?.querySelectorAll('li')).toHaveLength(5)
+    // The player's own line takes the last of the five places beside No. 1.
+    expect(ranked()?.querySelectorAll('li')).toHaveLength(4)
     expect(screen.getByText('Your best this week')).toBeInTheDocument()
 
     await user.click(within(kinds).getByRole('button', { name: /^Aces/ }))
@@ -119,7 +120,7 @@ describe('A clip’s page', () => {
     renderApp('/clips/p6', { signedIn: true })
     await findHeading('Ace through banana')
     expect(screen.queryByRole('button', { name: /^\+rep/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/^\+rep/)).toBeInTheDocument()
+    expect(screen.getByText(/ \+rep$/)).toBeInTheDocument()
   })
 
   it('says nothing is there for a clip that does not exist', async () => {

@@ -1,0 +1,104 @@
+.head {
+  padding: 32px 0 20px;
+}
+
+/* As tall as a title with a line under it, or a portrait: what comes next starts at one height on every page. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+}
+
+.start {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  min-height: 80px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.aside {
+  flex: none;
+  max-width: 100%;
+}
+
+/* A page inside another: the way back takes the room above the title. */
+.within {
+  padding: 12px 0 28px;
+}
+
+.within .start {
+  min-height: 0;
+  padding-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .head {
+    padding: 14px 0 12px;
+  }
+
+  .row {
+    gap: 0 16px;
+  }
+
+  .start {
+    gap: 14px;
+    min-height: 64px;
+  }
+
+  .text {
+    gap: 6px;
+  }
+
+  .titleRow {
+    gap: 6px 12px;
+  }
+
+  .line {
+    font-size: 14px;
+  }
+
+  .under {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Beside a portrait or a crest the name gives a little, so it stays on one line. */
+  .marked .title {
+    font-size: 32px;
+  }
+
+  .within {
+    padding: 4px 0 20px;
+  }
+
+  .within .start {
+    padding-top: 0;
+  }
+}

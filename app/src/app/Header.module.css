@@ -109,6 +109,23 @@
   outline-offset: 2px;
 }
 
+/* Most answers are here before it shows. */
+.header .loading {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  border-radius: 0;
+  background: none;
+  opacity: 0;
+  animation: show 0s 0.4s forwards;
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 1000px) {
   .bar {
     gap: 24px;

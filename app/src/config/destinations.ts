@@ -40,7 +40,7 @@ export const destinations = createRegistry<DestinationDefinition>('destination',
     postShort: 'Post',
     posted: 'Posted',
     before: 'Private until you post.',
-    after: 'Posted to the community.',
+    after: 'Anyone can watch it.',
   },
   {
     id: 'youtube',

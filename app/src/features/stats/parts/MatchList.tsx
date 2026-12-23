@@ -25,7 +25,7 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
       <h2 id="stats-matches" className="t-title">
         Matches
       </h2>
-      <div>
+      <div className={styles.table}>
         {!phone && (
           <div aria-hidden="true" className={styles.columns}>
             <span />

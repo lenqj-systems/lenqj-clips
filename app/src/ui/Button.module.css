@@ -122,12 +122,13 @@
   cursor: not-allowed;
 }
 
+/* 44px across, or as tall as the buttons beside it where a row sets --round. */
 .round {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--round, 44px);
+  height: var(--round, 44px);
   padding: 0;
   border: 1.5px solid transparent;
   border-radius: var(--r-pill);

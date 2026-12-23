@@ -1,8 +1,9 @@
 import { providers } from '../../../config/providers'
 import type { ProviderId } from '../../../domain/types'
 import type { TeamPlay } from '../../../domain/team'
+import { PageMessage } from '../../../parts/PageMessage'
 import { Button } from '../../../ui/Button'
-import { cx } from '../../../ui/cx'
+import { CardGrid } from '../../../ui/CardGrid'
 import { PlayCard } from '../../../ui/PlayCard'
 import styles from '../LinkPage.module.css'
 
@@ -44,22 +45,15 @@ export function LinkPlays({
 }) {
   if (plays.length === 0) return null
   return (
-    <ul className={cx(styles.plays, className)} aria-label={label}>
+    <CardGrid columns={3} label={label} className={className}>
       {plays.map((play, index) => (
-        <li key={play.id}>
-          <PlayCard play={play} facts={facts(play)} onOpen={() => onOpen(index)} />
-        </li>
+        <PlayCard key={play.id} play={play} facts={facts(play)} onOpen={() => onOpen(index)} />
       ))}
-    </ul>
+    </CardGrid>
   )
 }
 
 /** A link whose code matches nothing. */
 export function BrokenLink({ ask }: { ask: string }) {
-  return (
-    <div className={cx('page', styles.page, styles.broken)}>
-      <h1 className={cx('t-headline', styles.title)}>This link doesn’t work.</h1>
-      <p className={styles.line}>{ask}</p>
-    </div>
-  )
+  return <PageMessage title="This link doesn’t work." line={ask} />
 }

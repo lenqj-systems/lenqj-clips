@@ -1,16 +1,8 @@
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 40px;
-  padding: 48px 0 24px;
-}
-
 /* The search: ground fill, a hairline, 12px corners, the icon inside on the left. */
 .search {
   position: relative;
-  flex: 0 1 420px;
+  width: 420px;
+  max-width: 100%;
 }
 
 .searchIcon {
@@ -61,24 +53,8 @@
   translate: 0 -50%;
 }
 
-.tabs {
-  margin-bottom: 40px;
-}
-
 @media (max-width: 720px) {
-  .head {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 16px;
-    padding: 28px 0 16px;
-  }
-
   .search {
-    flex: none;
-  }
-
-  .tabs {
-    margin-bottom: 24px;
+    width: 100%;
   }
 }

@@ -11,13 +11,15 @@ import { useDownload } from '../../parts/useDownload'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
-import { Frame, Picture } from '../../ui/Picture'
+import { PageHead } from '../../ui/PageHead'
 import { Pill } from '../../ui/Pill'
-import { usePhone } from '../../ui/useMediaQuery'
+import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import parts from '../studio/parts/parts.module.css'
 import { Segmented } from '../studio/parts/Segmented'
 import { SwitchRow } from '../../ui/SwitchRow'
 import { BrandCard, OutroCard } from './BrandCard'
+import { BrandVideo } from './BrandVideo'
+import { Gains } from './Gains'
 import { introLines, outroLines } from './brandLines'
 import { usePlan } from './hooks'
 import styles from './Premium.module.css'
@@ -30,48 +32,36 @@ export default function PlanPage() {
   const plan = usePlan()
   const library = useLibrary()
   const phone = usePhone()
+  const narrow = useNarrow()
   usePageTitle('Your plan')
 
   if (!plan.data || !session) return <Missing waiting={plan.loading || !session} error={plan.error} retry={plan.retry} />
 
   const data = plan.data
-  if (data.tier === 'free') {
-    return (
-      <div className="page">
-        <div className={styles.manageHead}>
-          <h1 className="t-display">Your plan</h1>
-        </div>
-        <div className={styles.freeOnly}>
-          <FreePlanCard plan={data} />
-        </div>
-      </div>
-    )
-  }
-
+  const free = data.tier === 'free'
   const picture = backdrop(library.data)
-  const brand = <BrandSection plan={data} player={session.player} picture={picture} phone={phone} />
-  const side = (
-    <>
-      <PlanCard plan={data} phone={phone} />
-      {data.receipts.length > 0 && <Receipts plan={data} />}
-    </>
-  )
+  const card = free ? <FreePlanCard plan={data} /> : <PlanCard plan={data} phone={phone} />
+  const Videos = free ? PremiumAdds : BrandSection
+  const videos = <Videos plan={data} player={session.player} picture={picture} phone={phone} />
+  const receipts = data.receipts.length > 0 && <Receipts plan={data} />
 
   return (
     <div className="page">
-      <div className={styles.manageHead}>
-        <h1 className="t-display">Premium</h1>
-      </div>
-      {phone ? (
-        <div className={styles.side}>
-          <PlanCard plan={data} phone />
-          {brand}
-          {data.receipts.length > 0 && <Receipts plan={data} />}
+      <PageHead title="Your plan" />
+      {narrow ? (
+        <div className={cx(styles.side, !phone && receipts && styles.sidePair)}>
+          {card}
+          {phone && videos}
+          {receipts}
+          {!phone && videos}
         </div>
       ) : (
         <div className={styles.manage}>
-          {brand}
-          <div className={styles.side}>{side}</div>
+          {videos}
+          <div className={styles.side}>
+            {card}
+            {receipts}
+          </div>
         </div>
       )}
     </div>
@@ -87,8 +77,33 @@ function backdrop(library: Library | undefined): PictureData | undefined {
   return undefined
 }
 
+interface VideosProps {
+  plan: Plan
+  player: Player
+  picture: PictureData | undefined
+  phone: boolean
+}
+
+/** On Free: a video as Premium would make it, on the player's own best play, and what else it adds. */
+function PremiumAdds({ plan, player, picture, phone }: VideosProps) {
+  const lines = introLines(plan.brandText, plan.brand)
+  return (
+    <section aria-labelledby="adds-head" className={styles.brand}>
+      <h2 id="adds-head" className={styles.brandTitle}>
+        With Premium
+      </h2>
+      <div className={styles.adds}>
+        <BrandVideo label={['A Premium video with your intro', player.name, ...lines].join(', ')} picture={picture} radius={phone ? 'var(--r-row)' : 'var(--r-frame)'}>
+          <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
+        </BrandVideo>
+        <Gains gains={plan.gains} wide />
+      </div>
+    </section>
+  )
+}
+
 /** The intro or the outro, as the next videos will have it, with what each one shows. */
-function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Player; picture: PictureData | undefined; phone: boolean }) {
+function BrandSection({ plan, player, picture, phone }: VideosProps) {
   const adapter = useAdapter()
   const failed = useFailed()
   const [card, setCard] = useState<Card>('intro')
@@ -122,21 +137,14 @@ function BrandSection({ plan, player, picture, phone }: { plan: Plan; player: Pl
           ]}
         />
       </div>
-      <div role="img" aria-label={label} className={styles.frame}>
-        <Frame ratio="16 / 9" radius={phone ? 'var(--r-row)' : 'var(--r-frame)'}>
-          {picture && <Picture picture={picture} alt="" />}
-          <span className={styles.frameShade} />
-          <span className={styles.center}>
-            {card === 'intro' ? (
-              <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
-            ) : (
-              // The taller of the two: on a phone only its small size stays inside the picture.
-              <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'sm' : 'xl'} />
-            )}
-          </span>
-          <Pill className={styles.frameTag}>1440p60</Pill>
-        </Frame>
-      </div>
+      <BrandVideo label={label} picture={picture} radius={phone ? 'var(--r-row)' : 'var(--r-frame)'}>
+        {card === 'intro' ? (
+          <BrandCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'lg' : 'xl'} />
+        ) : (
+          // The taller of the two: on a phone only its small size stays inside the picture.
+          <OutroCard name={player.name} avatar={player.avatar} lines={lines} size={phone ? 'sm' : 'xl'} />
+        )}
+      </BrandVideo>
       <div className={styles.switches}>
         {card === 'intro' ? (
           <>
@@ -192,15 +200,11 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
     <section aria-labelledby="plan-head" className={styles.card}>
       <div className={styles.cardHead}>
         <h2 id="plan-head" className={styles.cardTitle}>
-          Your plan
+          Premium
         </h2>
         {plan.ending ? <span className={styles.lineOutline}>Ending</span> : <Pill tone="bone">Active</Pill>}
       </div>
-      <p className={cx(styles.planLine, 'num')}>
-        <span>Premium</span>
-        <span className="visually-hidden">, </span>
-        <span>{price}</span>
-      </p>
+      <p className={cx(styles.planLine, 'num')}>{price}</p>
       <p role="status" className={cx(styles.planNext, 'num')}>
         {nextLine}
       </p>
@@ -240,7 +244,7 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
       ) : (
         <div className={styles.cardActions}>
           {!yearly && (
-            <Button variant="tonal" block onClick={() => void adapter.plan.setYearlyNext(!plan.yearlyNext).catch(failed)}>
+            <Button variant="tonal" block onClick={() => void adapter.plan.setYearlyNext(!plan.yearlyNext).catch(notDone)}>
               {plan.yearlyNext ? 'Stay on monthly' : `Switch to yearly and save ${money(plan.prices.yearSaves)}`}
             </Button>
           )}
@@ -287,7 +291,7 @@ function FreePlanCard({ plan }: { plan: Plan }) {
         <ButtonLink to={pathTo('premium') ?? '/'} variant="next" size="lg" block>
           Get Premium
         </ButtonLink>
-        <p className={styles.cancelAnytime}>More videos. Your own intro. No mark.</p>
+        <p className={styles.cancelAnytime}>Cancel anytime.</p>
       </div>
     </section>
   )

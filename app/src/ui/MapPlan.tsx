@@ -26,7 +26,7 @@ interface MapPlanProps {
   onPick?: (zoneId: string) => void
   /** How a picked-able area is read out, e.g. "Banana, 30 kills". Defaults to its name. */
   zoneLabel?: (zone: MapZone) => string
-  /** 'all' names every area; 'picked' names only the picked one (phones, where names would crowd). */
+  /** 'all' names every area its name fits in, and the picked one; 'picked' only that one (phones, where names would crowd). */
   names?: 'all' | 'picked'
   markers?: readonly MapMarker[]
   /** Anything else to draw over the plan, positioned by the caller. */
@@ -80,11 +80,17 @@ export function MapPlan({ label, zones, picked, onPick, zoneLabel, names = 'all'
       <div className={styles.names} aria-hidden="true">
         {zones
           .filter((zone) => names === 'all' || zone.id === picked)
-          .map((zone) => (
-            <span key={zone.id} className={cx(styles.name, zone.id === picked && styles.nameOn)} style={at(zone.x, zone.y)}>
-              {zone.name}
-            </span>
-          ))}
+          .map((zone) =>
+            zone.id === picked ? (
+              <span key={zone.id} className={styles.nameOn} style={at(zone.x, zone.y)}>
+                {zone.name}
+              </span>
+            ) : (
+              <span key={zone.id} className={styles.name} style={{ ...at(zone.x, zone.y), width: `${zone.w}%` }}>
+                <span>{zone.name}</span>
+              </span>
+            ),
+          )}
       </div>
       {children}
     </div>

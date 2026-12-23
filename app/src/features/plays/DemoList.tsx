@@ -74,7 +74,7 @@ function DemoRow({ match, plays: allPlays, player, open, onToggle }: DemoRowProp
     <li className={cx(styles.demo, open && styles.demoOpen)}>
       <h2 className={styles.demoHeading}>
         <button type="button" className={styles.demoButton} aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
-          <Frame ratio="16 / 9" radius="var(--r-sm)" className={styles.demoThumb}>
+          <Frame ratio="16 / 9" radius="var(--r-sm)">
             <Picture picture={match.picture} alt="" />
           </Frame>
           <span className={styles.demoText}>

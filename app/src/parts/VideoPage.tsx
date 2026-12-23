@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { pathTo, signInPath } from '../app/features'
 import { useSessionState } from '../app/session'
 import { useHashScroll } from '../app/useHashScroll'
-import { ago, count, followers, postedAgo, views } from '../domain/format'
+import { ago, count, followers, known, postedAgo, rep, views } from '../domain/format'
 import type { Comment } from '../domain/social'
 import type { Clip, Creator } from '../domain/types'
 import { ButtonLink } from '../ui/Button'
@@ -55,7 +55,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
       picture={video.picture}
       durationSec={video.durationSec}
       band={{ name: creator.name, avatar: creator.avatar, title: video.title, facts: video.facts }}
-      playAt="corner"
+      bandAtRest={false}
       viewOf={mine ? undefined : video.id}
       className={cx(styles.stage, framed && styles.framed)}
     />
@@ -68,7 +68,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
 
         <header className={styles.head}>
           <h1 className={cx(styles.title, 't-headline')}>{video.title}</h1>
-          <Facts facts={[views(video.views), postedAgo(video.postedAt, now)]} className={styles.facts} />
+          <Facts facts={known(views(video.views), mine && rep(video.rep), postedAgo(video.postedAt, now))} className={styles.facts} />
         </header>
 
         <div className={styles.by}>
@@ -77,7 +77,7 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
             {!mine && <FollowButton creator={creator} />}
           </div>
           <div className={styles.actions}>
-            <RepButton clip={video} given={repGiven} size={phone ? 'md' : 'sm'} block={phone} />
+            {!mine && <RepButton clip={video} given={repGiven} size={phone ? 'md' : 'sm'} block={phone} />}
             <CopyLinkButton size={phone ? 'md' : 'sm'} block={phone} />
           </div>
         </div>

@@ -4,16 +4,17 @@ import { cx } from './cx'
 import styles from './Picture.module.css'
 
 interface FrameProps {
-  /** CSS aspect ratio: "16 / 9", "9 / 16". */
-  ratio: string
-  radius?: number | string
-  className?: string
+  /** CSS aspect ratio: "16 / 9", "9 / 16". Left out, the frame fills the box it is in. */
+  ratio?: string
+  /** Inside a keyline it follows the line's own corner when left out. */
+  radius?: number | string | undefined
+  className?: string | undefined
   style?: CSSProperties
   children: ReactNode
 }
 
 /** A rounded box of a fixed shape that clips what is in it: a picture and the marks on it. */
-export function Frame({ ratio, radius = 'var(--r-lg)', className, style, children }: FrameProps) {
+export function Frame({ ratio, radius = 'var(--frame-radius, var(--r-lg))', className, style, children }: FrameProps) {
   return (
     <span className={cx(styles.frame, className)} style={{ aspectRatio: ratio, borderRadius: radius, ...style }}>
       {children}

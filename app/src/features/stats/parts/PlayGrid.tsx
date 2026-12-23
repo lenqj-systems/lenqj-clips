@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Library, Play, Player } from '../../../domain/types'
-import { cx } from '../../../ui/cx'
+import { CardGrid } from '../../../ui/CardGrid'
 import { Icon } from '../../../ui/Icon'
 import { PlayCard } from '../../../ui/PlayCard'
 import { useViewer } from '../../../viewer/context'
@@ -25,13 +25,11 @@ export function PlayGrid({ plays, library, player, facts, label, columns = 6 }: 
   const matchOf = (play: Play) => library.matches.find((match) => match.id === play.matchId)
   const items = plays.map((play) => playItem(play, matchOf(play), player))
   return (
-    <ul aria-label={label} className={cx(styles.grid, columns > 6 && styles.tight)} style={{ '--columns': columns } as CSSProperties}>
+    <CardGrid label={label} columns={columns} narrow={4}>
       {plays.map((play, index) => (
-        <li key={play.id}>
-          <PlayCard play={play} facts={facts(play)} onOpen={() => viewer.open(items, index)} />
-        </li>
+        <PlayCard key={play.id} play={play} facts={facts(play)} onOpen={() => viewer.open(items, index)} />
       ))}
-    </ul>
+    </CardGrid>
   )
 }
 

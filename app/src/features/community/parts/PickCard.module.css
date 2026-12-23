@@ -1,7 +1,7 @@
 .pick {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-width: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -17,38 +17,26 @@
   white-space: nowrap;
 }
 
-.keyline {
-  display: block;
-  padding: 4px;
-  border-radius: var(--r-frame);
-  background: var(--ink);
+.face {
   transition: transform 0.45s var(--ease);
 }
 
-.pick:hover .keyline {
+.pick:hover .face {
   transform: translateY(-3px);
 }
 
-.input:focus-visible + .keyline {
+.input:focus-visible + .face {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-.picture {
-  transition: opacity var(--fast) var(--ease);
+.face img {
+  transition: filter var(--fast) var(--ease);
 }
 
-/* Once one is chosen, the others step back. */
-.pick:not(.checked) .picture {
-  opacity: 0.72;
-}
-
-.shade {
-  position: absolute;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(180deg, rgb(22 21 20 / 0), rgb(22 21 20 / 0.6));
-  pointer-events: none;
+/* The others step back behind the chosen one. */
+.pick:not(.checked) .face img {
+  filter: brightness(0.68);
 }
 
 /* The round tick: an empty ring, Bone Ink and ticked when chosen. */
@@ -70,60 +58,34 @@
   background: var(--ink);
 }
 
-.pills {
-  position: absolute;
-  right: 8px;
-  bottom: 9px;
-  left: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-.tag {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 2px;
-  min-width: 0;
-}
-
 .title {
+  margin-top: 10px;
+  padding: 0 2px;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.3;
 }
 
 .meta {
+  margin-top: 3px;
+  padding: 0 2px;
   color: var(--ink-muted);
   font-size: 12px;
 }
 
 @media (max-width: 720px) {
-  .keyline {
-    padding: 3px;
-    border-radius: var(--r-lg);
-  }
-
   .meta {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .keyline,
-  .picture {
+  .face,
+  .face img {
     transition: none;
   }
 
-  .pick:hover .keyline {
+  .pick:hover .face {
     transform: none;
   }
 }

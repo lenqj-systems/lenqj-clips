@@ -6,6 +6,7 @@ import type { Match, Montage, Play, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
 import { postedLine, usePosted } from '../../parts/usePosted'
+import { CardGrid } from '../../ui/CardGrid'
 import { Icon } from '../../ui/Icon'
 import { Keyline } from '../../ui/Keyline'
 import { Frame, Picture } from '../../ui/Picture'
@@ -69,13 +70,11 @@ export function MatchDetails({ match, plays, player }: MatchDetailsProps) {
         </div>
       </div>
       {list.length > 0 ? (
-        <ul className={styles.playGrid} aria-label="Plays">
+        <CardGrid label="Plays" columns={7} narrow={4}>
           {list.map((play, index) => (
-            <li key={play.id}>
-              <PlayCard play={play} facts={roundFacts(play)} onOpen={() => watch(index)} />
-            </li>
+            <PlayCard key={play.id} play={play} facts={roundFacts(play)} onOpen={() => watch(index)} />
           ))}
-        </ul>
+        </CardGrid>
       ) : (
         <p className="soft">No plays in this one. {game?.playRule}</p>
       )}
@@ -97,7 +96,7 @@ function MontageCard({ match, list, onWatch }: { match: Match; list: readonly Pl
       aria-label={`Watch your montage, ${count(list.length, 'play', 'plays')}, ${duration(montage.durationSec)}`}
     >
       <Keyline>
-        <Frame ratio="16 / 9" radius={11}>
+        <Frame ratio="16 / 9">
           <Picture picture={montage.picture} alt="" />
           <span aria-hidden="true" className={styles.montageShade} />
           <span aria-hidden="true" className={styles.montagePlay}>

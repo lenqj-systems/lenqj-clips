@@ -125,13 +125,6 @@
   gap: 16px;
 }
 
-/* The best entries: six tall cards across; a sideways row on a phone. */
-.entries {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 20px;
-}
-
 /* Last week's winner, one row on a Surface. */
 .last {
   display: grid;
@@ -209,10 +202,6 @@
   .panelPicking {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .entries {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 720px) {
@@ -237,26 +226,6 @@
   .action {
     align-items: stretch;
     margin-top: 12px;
-  }
-
-  .entries {
-    display: flex;
-    gap: 12px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .entries::-webkit-scrollbar {
-    display: none;
-  }
-
-  .entries > * {
-    flex: 0 0 148px;
-    scroll-snap-align: start;
   }
 
   .last {

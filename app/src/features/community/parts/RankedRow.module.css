@@ -19,12 +19,6 @@
   text-align: center;
 }
 
-.keyline {
-  padding: 3px;
-  border-radius: 10px;
-  box-shadow: none;
-}
-
 .duration {
   position: absolute;
   right: 6px;

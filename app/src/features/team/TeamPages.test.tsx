@@ -52,7 +52,7 @@ describe('team', () => {
     expect(screen.getByText('Private until you post.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Post to community' }))
-    expect(await screen.findByText('Posted to the community.', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByText('Anyone can watch it.', undefined, T)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open My plays' })).toHaveAttribute('href', '/plays')
   })
 

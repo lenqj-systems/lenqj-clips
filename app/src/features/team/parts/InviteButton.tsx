@@ -41,7 +41,8 @@ export function InviteButton({ code }: { code: string }) {
     <div ref={wrap} className={styles.invite}>
       <Button
         ref={button}
-        icon="plus"
+        icon={phone ? undefined : 'plus'}
+        size={phone ? 'sm' : 'md'}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open && !phone ? panelId : undefined}

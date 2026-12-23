@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { live } from '../config/site'
 import { cx } from '../ui/cx'
 import { Logo } from '../ui/logo/Logo'
-import { navFor, pathTo, signedInHome, signInPath, visitorLinks } from './features'
+import { usePhone } from '../ui/useMediaQuery'
+import { accountLinks, navFor, pathTo, signedInHome, signInPath, visitorLinks } from './features'
 import styles from './Footer.module.css'
 import { useSessionState } from './session'
 
@@ -13,9 +14,10 @@ const NOTE = live
 
 export function Footer() {
   const { session } = useSessionState()
-  const links = session
-    ? [...navFor(true).map((feature) => ({ to: feature.path, label: feature.title })), { to: pathTo('sign-out') ?? '/', label: 'Sign out' }]
-    : [...visitorLinks(), { to: signInPath(), label: 'Sign in' }]
+  const phone = usePhone()
+  // A phone has the site's pages in its tab bar, right under this: here it finds the account's.
+  const pages = session && (phone ? accountLinks(session.player) : navFor(true).map((feature) => ({ to: feature.path, label: feature.title })))
+  const links = pages ? [...pages, { to: pathTo('sign-out') ?? '/', label: 'Sign out' }] : [...visitorLinks(), { to: signInPath(), label: 'Sign in' }]
 
   return (
     <footer className={styles.footer}>

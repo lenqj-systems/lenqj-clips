@@ -1,28 +1,28 @@
 import { useState } from 'react'
 import { useSessionState } from '../../app/session'
 import { games } from '../../config/games'
-import { useAdapter, useLibrary } from '../../data/hooks'
+import { together, useAdapter, useLibrary } from '../../data/hooks'
 import { count, duration, known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import type { Drafts } from '../../domain/studio'
 import type { Library, Play, Player } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
+import { CardGrid } from '../../ui/CardGrid'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
 import { Frame, Picture } from '../../ui/Picture'
-import { Keyline } from '../../ui/Keyline'
-import { Pill } from '../../ui/Pill'
+import { PlayFace } from '../../ui/PlayFace'
 import { Sheet } from '../../ui/Sheet'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { playItem } from '../../viewer/items'
 import { useDrafts } from './hooks'
-import { Dock } from './parts/Dock'
-import { FreeCounter } from './parts/FreeCounter'
 import parts from './parts/parts.module.css'
-import { StudioNav } from './parts/StudioNav'
+import { StudioFrame } from './parts/StudioFrame'
 import styles from './Studio.module.css'
 import { setupPath } from './videoRef'
 
@@ -35,18 +35,12 @@ export default function StudioMontagePage() {
   const library = useLibrary()
   const drafts = useDrafts()
   if (!session) return null
+  const asked = together(library, drafts)
   return (
-    <div className="page">
-      <header className={parts.head}>
-        <div className={parts.headRow}>
-          <h1 className="t-headline">Studio</h1>
-          <FreeCounter />
-        </div>
-      </header>
-      <StudioNav counts={{ montage: drafts.data?.mix.playIds.length || undefined }} />
-      <p className={parts.intro}>Pick plays in the order you want them. We cut them to music.</p>
+    <StudioFrame intro="Pick plays in the order you want them. We cut them to music.">
+      {asked.error !== undefined && <DidNotLoad what="Your plays" retry={asked.retry} />}
       {library.data && drafts.data && <Montage library={library.data} drafts={drafts.data} player={session.player} />}
-    </div>
+    </StudioFrame>
   )
 }
 
@@ -160,24 +154,22 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
   return (
     <div className={cx(styles.split, styles.splitPick)}>
       <div className={styles.main}>
-        <div className={styles.filters}>
-          <Chips
-            label="Kind of play"
-            options={kinds}
-            value={kind}
-            onChange={(value) => {
-              setKind(value)
-              setShown(PAGE)
-            }}
-            scroll={phone}
-          />
-        </div>
-        <ul className={styles.pickGrid} aria-label="Plays">
+        <Chips
+          label="Kind of play"
+          options={kinds}
+          value={kind}
+          onChange={(value) => {
+            setKind(value)
+            setShown(PAGE)
+          }}
+          scroll={phone}
+        />
+        <CardGrid label="Plays" fit={144} phone={2}>
           {filtered.slice(0, shown).map((play, index) => {
             const at = picks.indexOf(play.id)
             const on = at >= 0
             return (
-              <li key={play.id} className={styles.pickCard}>
+              <div key={play.id} className={styles.pickCard}>
                 <button
                   type="button"
                   className={styles.pickButton}
@@ -185,31 +177,19 @@ function Montage({ library, drafts, player }: { library: Library; drafts: Drafts
                   aria-label={on ? `${play.title}, number ${at + 1} in your montage` : `Add ${play.title} to your montage`}
                   onClick={() => toggle(play.id)}
                 >
-                  <span className={styles.pickFrame}>
-                    <Keyline>
-                      <Frame ratio="9 / 16" radius="var(--r-lg)">
-                        <Picture picture={play.picture} alt="" />
-                        <span className={styles.cardShade} aria-hidden="true" />
-                        <span className={styles.pickPills}>
-                          <Pill>{play.tag}</Pill>
-                          <Pill numeric>{duration(play.durationSec)}</Pill>
-                        </span>
-                      </Frame>
-                    </Keyline>
+                  <PlayFace play={play}>
                     <span className={styles.pickCheck} aria-hidden="true">
                       {on ? at + 1 : ''}
                     </span>
-                  </span>
-                  <span className={styles.pickText}>
-                    <span className={styles.pickTitle}>{play.title}</span>
-                    <span className={parts.rowMeta}>{from(play)}</span>
-                  </span>
+                  </PlayFace>
+                  <span className={styles.pickTitle}>{play.title}</span>
+                  <span className={cx(parts.rowMeta, styles.pickMeta)}>{from(play)}</span>
                 </button>
                 <IconButton icon="play" label={`Watch ${play.title}`} className={`${styles.pickWatch} ${styles.smallIcon}`} iconSize={14} onClick={() => watch(index)} />
-              </li>
+              </div>
             )
           })}
-        </ul>
+        </CardGrid>
         {shown < filtered.length && (
           <Button variant="tonal" className={styles.more} onClick={() => setShown((n) => n + PAGE)}>
             Show more

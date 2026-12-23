@@ -29,7 +29,7 @@ export function FeatureCard({ clip, facts, badge, ratio = '16 / 9', own = false,
   const phone = usePhone()
   const length = duration(clip.durationSec)
   const frame = (
-    <Frame ratio={ratio} radius={own ? 11 : 'var(--r-row)'}>
+    <Frame ratio={ratio} radius={own ? undefined : 'var(--r-row)'} className={styles.frame}>
       <Picture picture={clip.picture} alt="" />
       {badge && (
         <Pill tone="bone" className={styles.badge}>
@@ -57,7 +57,7 @@ export function FeatureCard({ clip, facts, badge, ratio = '16 / 9', own = false,
       onClick={onOpen}
       aria-label={`Watch ${clip.title}${own ? ', yours' : ` by ${clip.creator.name}`}${badge ? `, ${badge}` : ''}, ${said([...facts, length])}`}
     >
-      {own ? <Keyline className={styles.keyline}>{frame}</Keyline> : frame}
+      {own ? <Keyline className={styles.line}>{frame}</Keyline> : frame}
     </button>
   )
 }

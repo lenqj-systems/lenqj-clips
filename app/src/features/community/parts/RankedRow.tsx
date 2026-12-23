@@ -20,7 +20,7 @@ export function RankedRow({ clip, rank, own = false, onOpen }: RankedRowProps) {
   const phone = usePhone()
   const rep = repOf(clip.rep)
   const thumb = (
-    <Frame ratio="16 / 9" radius={own ? 7 : 'var(--r-md)'}>
+    <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
       <Picture picture={clip.picture} alt="" />
       <Pill numeric className={styles.duration}>
         {duration(clip.durationSec)}
@@ -37,7 +37,7 @@ export function RankedRow({ clip, rank, own = false, onOpen }: RankedRowProps) {
       <span aria-hidden="true" className={`${styles.rank} num`}>
         {rank}
       </span>
-      {own ? <Keyline className={styles.keyline}>{thumb}</Keyline> : thumb}
+      {own ? <Keyline thin>{thumb}</Keyline> : thumb}
       <span className={styles.text}>
         <span className={styles.title}>{clip.title}</span>
         <Facts facts={phone ? [clip.creator.name, rep] : [clip.creator.name]} layout="ends" className={styles.meta} />

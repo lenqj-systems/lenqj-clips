@@ -9,17 +9,17 @@ import { count, list } from '../../domain/format'
 import { inProgress } from '../../domain/library'
 import type { ProviderId } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
-import { Button } from '../../ui/Button'
+import { DropZone } from '../../parts/DropZone'
+import { useFileDrop } from '../../parts/useFileDrop'
 import { Icon } from '../../ui/Icon'
+import { PageHead } from '../../ui/PageHead'
 import { tabPanelProps } from '../../ui/tabPanel'
 import { Tabs } from '../../ui/Tabs'
 import { usePhone } from '../../ui/useMediaQuery'
 import { AllPlays } from './AllPlays'
 import { DemoList } from './DemoList'
-import { DropZone } from './DropZone'
 import { InProgress } from './InProgress'
 import styles from './PlaysPage.module.css'
-import { useFileDrop } from './useFileDrop'
 
 type Tab = 'demos' | 'all'
 
@@ -33,13 +33,16 @@ export default function PlaysPage() {
   const panelId = useId()
   const [params, setParams] = useSearchParams()
   const dragging = useFileDrop(upload.upload)
-  const tab: Tab = params.get('tab') === 'all' ? 'all' : 'demos'
 
   if (!session) return null
 
   const matches = library.data?.matches ?? []
   const playTotal = matches.reduce((total, match) => total + match.playIds.length, 0)
   const active = inProgress(demos.data ?? [])
+  // Before the first demo is in there is nothing to choose between, only something to do.
+  const nothing = library.data !== undefined && matches.length === 0
+  const first = nothing && !demos.loading && active.length === 0
+  const tab: Tab = !nothing && params.get('tab') === 'all' ? 'all' : 'demos'
 
   const setTab = (next: Tab) =>
     setParams(
@@ -52,66 +55,55 @@ export default function PlaysPage() {
       { replace: true, preventScrollReset: true },
     )
 
+  const demosView = (
+    <>
+      {(first || !phone) && <DropZone dragging={dragging} first={first ? 'We cut your best rounds into clips and a montage.' : undefined} />}
+      {active.length > 0 && <InProgress demos={active} />}
+      {library.data && !nothing && <DemoList matches={matches} plays={library.data.plays} player={session.player} />}
+    </>
+  )
+
   return (
     <div className="page">
-      <header className={styles.head}>
-        <div className={styles.titles}>
-          <h1 className="t-headline">My plays</h1>
-          {matches.length > 0 && (
-            <p className="soft num">
-              {count(playTotal, 'play', 'plays')} from {count(matches.length, 'demo', 'demos')}
-            </p>
-          )}
-        </div>
-        <Linked linked={session.linked} />
-      </header>
-
-      <Tabs
-        label="My plays"
-        panelId={panelId}
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'demos', label: 'Demos' },
-          { value: 'all', label: 'All plays', count: playTotal || undefined },
-        ]}
-        className={styles.tabs}
-      />
-
-      <div {...tabPanelProps(panelId, tab)} className={styles.panel}>
-        {library.error !== undefined && !library.data ? (
-          <DidNotLoad what="Your plays" retry={library.retry} />
-        ) : tab === 'demos' ? (
-          <>
-            {!phone && <DropZone dragging={dragging} />}
-            {active.length > 0 && <InProgress demos={active} />}
-            {library.data &&
-              (matches.length > 0 ? (
-                <DemoList matches={matches} plays={library.data.plays} player={session.player} />
-              ) : (
-                active.length === 0 && (
-                  <div className={styles.empty}>
-                    <p className="soft">Your plays show up here.</p>
-                    {phone && (
-                      <Button variant="next" icon="upload" onClick={upload.pick}>
-                        Upload a demo
-                      </Button>
-                    )}
-                  </div>
-                )
-              ))}
-          </>
-        ) : (
-          library.data && <AllPlays library={library.data} player={session.player} />
+      <PageHead title="My plays" aside={session.linked.length > 0 && <Linked linked={session.linked} />} asideUnder>
+        {matches.length > 0 && (
+          <p className="num">
+            {count(playTotal, 'play', 'plays')} from {count(matches.length, 'demo', 'demos')}
+          </p>
         )}
-      </div>
+      </PageHead>
+
+      {nothing ? (
+        <div className={styles.panel}>{demosView}</div>
+      ) : (
+        <>
+          <Tabs
+            label="My plays"
+            panelId={panelId}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'demos', label: 'Demos' },
+              { value: 'all', label: 'All plays', count: playTotal || undefined },
+            ]}
+          />
+          <div {...tabPanelProps(panelId, tab)} className={styles.panel}>
+            {library.error !== undefined && !library.data ? (
+              <DidNotLoad what="Your plays" retry={library.retry} />
+            ) : tab === 'demos' ? (
+              demosView
+            ) : (
+              library.data && <AllPlays library={library.data} player={session.player} />
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }
 
 /** "Steam and FACEIT linked": the accounts new matches come in from. */
 function Linked({ linked }: { linked: readonly ProviderId[] }) {
-  if (linked.length === 0) return null
   const text = `${list(linked.map((id) => providers.find(id)?.name ?? id))} linked`
   const connect = pathTo('connect')
   if (connect) {

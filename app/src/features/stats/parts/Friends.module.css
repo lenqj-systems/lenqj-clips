@@ -5,7 +5,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  padding-top: var(--s6);
 }
 
 .who {
@@ -17,7 +16,6 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
-  align-items: start;
   gap: var(--s6);
   padding-top: var(--s5);
 }
@@ -100,19 +98,6 @@ button.row[aria-pressed='true'] {
   white-space: nowrap;
 }
 
-.you {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--ground);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .matches {
   color: var(--ink-muted);
   font-size: 13px;
@@ -161,15 +146,14 @@ button.row[aria-pressed='true'] {
 }
 
 .table {
-  width: calc(100% + 20px);
-  margin: 18px -10px 0;
-  border-collapse: separate;
-  border-spacing: 10px 0;
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
   table-layout: fixed;
 }
 
 .table col.figureCol {
-  width: 84px;
+  width: 94px;
 }
 
 .table th,
@@ -177,14 +161,26 @@ button.row[aria-pressed='true'] {
   padding: 12px 0;
   border-top: 1px solid var(--raised);
   font-weight: 500;
+  vertical-align: baseline;
+}
+
+.table tr > * + * {
+  padding-left: 10px;
+}
+
+.table thead tr > * {
+  padding-top: 0;
+  padding-bottom: 10px;
+  border-top: 0;
 }
 
 .table thead th {
-  padding: 0 0 10px;
-  border-top: 0;
+  overflow: hidden;
   color: var(--ink-soft);
   font-size: 13px;
   text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .table tbody th {
@@ -231,7 +227,7 @@ button.row[aria-pressed='true'] {
 }
 
 .inSheet .table col.figureCol {
-  width: 78px;
+  width: 88px;
 }
 
 .inSheet .table th,
@@ -267,7 +263,6 @@ button.row[aria-pressed='true'] {
 @media (max-width: 720px) {
   .filters {
     display: block;
-    padding-top: var(--s4);
   }
 
   .who {
@@ -306,12 +301,6 @@ button.row[aria-pressed='true'] {
 
   .name {
     font-size: 15px;
-  }
-
-  .you {
-    height: 20px;
-    padding: 0 7px;
-    font-size: 11px;
   }
 
   .track {

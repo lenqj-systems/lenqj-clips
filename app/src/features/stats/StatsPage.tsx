@@ -1,6 +1,6 @@
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
-import { useLibrary } from '../../data/hooks'
+import { together, useLibrary } from '../../data/hooks'
 import { measureOf } from '../../domain/stats'
 import { count, score, shortDate } from '../../domain/format'
 import { mapName, matchTitle } from '../../domain/library'
@@ -31,8 +31,9 @@ export default function StatsPage() {
   const phone = usePhone()
 
   const body = () => {
-    if (overview.error !== undefined && !overview.data) return <DidNotLoad what="Your stats" retry={overview.retry} />
-    if (overview.loading || library.loading || !library.data || !session) return null
+    const asked = together(overview, library)
+    if (asked.error !== undefined) return <DidNotLoad what="Your stats" retry={asked.retry} />
+    if (asked.loading || !library.data || !session) return null
     const data = overview.data
     if (!data) return <StatsEmpty />
 
@@ -66,7 +67,7 @@ export default function StatsPage() {
           <BarList
             id="stats-maps"
             title="Wins by map"
-            half
+            ofWhole
             nameWidth="110px"
             phoneNameWidth="84px"
             rows={data.maps.map((map) => {

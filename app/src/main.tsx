@@ -1,4 +1,4 @@
-import '@fontsource-variable/hubot-sans/wdth.css'
+import './design/fonts.css'
 import './design/global.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

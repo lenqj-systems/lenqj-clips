@@ -64,17 +64,13 @@
   line-height: 1.45;
 }
 
-.plays {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .playsWide {
   width: 100%;
+}
+
+/* Under the words, on a phone. */
+ul.playsBelow {
+  margin-top: 22px;
 }
 
 /* Claimed: the montage, then what to do with it. */
@@ -123,13 +119,6 @@
   padding-inline: 4px;
 }
 
-.broken {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  max-width: 640px;
-}
-
 @media (max-width: 1100px) {
   .split {
     grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
@@ -174,11 +163,6 @@
 
   .whoText {
     font-size: 15px;
-  }
-
-  .plays {
-    gap: 12px;
-    margin-top: 22px;
   }
 
   .signIn {

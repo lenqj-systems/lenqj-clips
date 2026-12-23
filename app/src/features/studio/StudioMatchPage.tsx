@@ -4,27 +4,29 @@ import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
-import { useAdapter, useLibrary } from '../../data/hooks'
+import { together, useAdapter, useLibrary } from '../../data/hooks'
 import { amount, count, duration, score } from '../../domain/format'
 import { matchTitle, whereAndWhen } from '../../domain/library'
+import { byHalf } from '../../domain/rounds'
 import { type Drafts, type MatchKills, type RoundKill, type StudioRound, cutLength } from '../../domain/studio'
 import type { Library, Match, Player } from '../../domain/types'
+import { Missing } from '../../parts/Missing'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink, IconButton } from '../../ui/Button'
 import { Chips } from '../../ui/Chips'
 import { cx } from '../../ui/cx'
+import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { MapPlan } from '../../ui/MapPlan'
+import { PageHead } from '../../ui/PageHead'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Sheet } from '../../ui/Sheet'
-import { usePhone } from '../../ui/useMediaQuery'
+import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { playItem } from '../../viewer/items'
 import { useDrafts, useMatchKills } from './hooks'
-import { BackLink } from './parts/BackLink'
-import { Dock } from './parts/Dock'
 import parts from './parts/parts.module.css'
 import styles from './Studio.module.css'
 import { setupPath } from './videoRef'
@@ -40,21 +42,22 @@ export default function StudioMatchPage() {
   const drafts = useDrafts()
   const match = library.data?.matches.find((m) => m.id === matchId)
   usePageTitle(match ? matchTitle(match) : undefined)
-  const back = `${pathTo('studio') ?? '/'}?tab=match`
+  const studio = pathTo('studio')
+  const back = studio && `${studio}?tab=match`
 
   if (!session) return null
-  if ((library.data && !match) || (kills.data === undefined && !kills.loading)) {
+  if (!match || !kills.data || !drafts.data || !library.data) {
+    const asked = together(library, kills, drafts)
     return (
-      <div className="page">
-        <header className={parts.head}>
-          <BackLink to={back} label="Studio" />
-          <h1 className="t-headline">No match here</h1>
-          <p className="soft">It may have been removed with its demo.</p>
-        </header>
-      </div>
+      <Missing
+        waiting={asked.loading}
+        error={asked.error}
+        retry={asked.retry}
+        line="This match may have been removed with its demo."
+        next={{ to: back, label: 'Pick a match' }}
+      />
     )
   }
-  if (!match || !kills.data || !drafts.data || !library.data) return null
   return <Picker match={match} kills={kills.data} drafts={drafts.data} library={library.data} player={session.player} back={back} />
 }
 
@@ -64,7 +67,7 @@ interface PickerProps {
   drafts: Drafts
   library: Library
   player: Player
-  back: string
+  back: string | undefined
 }
 
 function firstRoundWithKills(kills: MatchKills, picked: ReadonlySet<string>): number {
@@ -77,6 +80,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
   const failed = useFailed()
   const viewer = useViewer()
   const phone = usePhone()
+  const narrow = useNarrow()
   const cut = drafts.cuts[match.id] ?? { killIds: [], music: drafts.music[0]?.id ?? '' }
   const picked = new Set(cut.killIds)
   const [open, setOpen] = useState(() => firstRoundWithKills(kills, picked))
@@ -84,7 +88,6 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
 
   const game = games.find(match.gameId)
   const map = game?.maps.find(match.mapId)
-  const perHalf = game?.roundsPerHalf ?? 12
   const round = kills.rounds.find((r) => r.n === open)
   const save = (ids: Iterable<string>, music = cut.music) =>
     adapter.studio.setCut(match.id, [...ids], music).catch(failed('That didn’t save. Try again.'))
@@ -104,11 +107,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
   const cutKills = cutRounds.flatMap((r) => r.kills.filter((kill) => picked.has(kill.id)))
   const length = cutLength(cutRounds.length, cutKills.length)
   const summary = cutKills.length > 0 ? [count(cutKills.length, 'kill'), duration(length)] : ['No kills yet']
-  const halves = [
-    { name: 'First half', rounds: kills.rounds.filter((r) => r.n <= perHalf) },
-    { name: 'Second half', rounds: kills.rounds.filter((r) => r.n > perHalf && r.n <= perHalf * 2) },
-    { name: 'Overtime', rounds: kills.rounds.filter((r) => r.n > perHalf * 2) },
-  ].filter((half) => half.rounds.length > 0)
+  const halves = byHalf(kills.rounds, game?.roundsPerHalf ?? 12)
 
   const next =
     cutKills.length >= 2 ? (
@@ -165,23 +164,18 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
 
   return (
     <div className="page">
-      <header className={parts.head}>
-        <BackLink to={back} label="Studio" />
-        <h1 className="t-headline">{matchTitle(match)}</h1>
-        <Facts facts={[whereAndWhen(match), amount(match.stats.kills, 'kill')]} className={parts.headFacts} />
-      </header>
+      <PageHead title={matchTitle(match)} back={{ to: back, label: 'Studio' }}>
+        <Facts facts={[whereAndWhen(match), amount(match.stats.kills, 'kill')]} />
+      </PageHead>
 
-      <div className={cx(styles.split, styles.splitPick)}>
-        <div className={styles.main}>
+      <div className={cx(styles.split, styles.splitPick, styles.splitMatch)}>
+        <div className={styles.matchRounds}>
           <div className={styles.strip} role="group" aria-label="Rounds">
             {halves.map((half) => (
-              <div key={half.name} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
-                <div className={`${styles.halfHead} num`}>
-                  <span>{half.name}</span>
-                  <span>
-                    {score(half.rounds.filter((r) => r.won).length, half.rounds.filter((r) => !r.won).length)}
-                  </span>
-                </div>
+              <div key={half.label} className={styles.half} style={{ '--rounds': half.rounds.length } as CSSProperties}>
+                <p className={`${styles.halfHead} num`}>
+                  {half.label} <strong>{score(half.won, half.lost)}</strong>
+                </p>
                 <div className={styles.rounds}>
                   {half.rounds.map((r) => (
                     <RoundButton key={r.n} round={r} picked={picked} open={r.n === open} onOpen={() => setOpen(r.n)} />
@@ -207,89 +201,88 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
               <span className={styles.playMark} /> Your play
             </li>
           </ul>
-
-          {round && (
-            <div className={styles.matchBody}>
-              <div className={styles.mapBox}>
-                {map?.plan ? (
-                  <MapPlan
-                    label={`${map.name}, round ${round.n}`}
-                    zones={map.plan}
-                    picked={busiestZone(round)}
-                    names={phone ? 'picked' : 'all'}
-                    markers={kills.rounds
-                      .filter((r) => r.n !== round.n)
-                      .flatMap((r) => r.kills)
-                      .filter((kill) => kill.x !== undefined && kill.y !== undefined)
-                      .map((kill) => ({ id: kill.id, x: kill.x ?? 0, y: kill.y ?? 0, className: styles.dot }))}
-                  >
-                    {round.kills.map((kill) =>
-                      kill.x === undefined || kill.y === undefined ? null : (
-                        <button
-                          key={kill.id}
-                          type="button"
-                          className={styles.marker}
-                          style={{ left: `${kill.x}%`, top: `${kill.y}%` }}
-                          aria-pressed={picked.has(kill.id)}
-                          aria-label={`Kill ${kill.n}: ${kill.victim}, ${kill.area}`}
-                          onClick={() => toggle(kill.id)}
-                        >
-                          {kill.n}
-                        </button>
-                      ),
-                    )}
-                  </MapPlan>
-                ) : (
-                  <ul className={styles.areaList} aria-label="Where this round's kills were">
-                    {[...new Set(round.kills.map((kill) => kill.area))].map((area) => (
-                      <li key={area}>
-                        <Pill>{area}</Pill>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <section aria-labelledby="round-title">
-                <div className={styles.roundHead}>
-                  <h2 id="round-title" className={styles.roundTitle}>
-                    Round {round.n}
-                    <span>
-                      {round.won ? 'Won' : 'Lost'} on {round.side} side
-                    </span>
-                  </h2>
-                  {round.kills.length > 0 &&
-                    (round.kills.every((kill) => picked.has(kill.id)) ? (
-                      <Button variant="tonal" size="sm" onClick={() => setRound(round, false)}>
-                        Remove all
-                      </Button>
-                    ) : (
-                      <Button variant="tonal" size="sm" onClick={() => setRound(round, true)}>
-                        Add all
-                      </Button>
-                    ))}
-                </div>
-                {round.playId && library.plays[round.playId] && (
-                  <button
-                    type="button"
-                    className={styles.playLink}
-                    onClick={() => {
-                      const play = library.plays[round.playId ?? '']
-                      if (play) viewer.open([playItem(play, match, player)], 0)
-                    }}
-                  >
-                    <Pill>{library.plays[round.playId]?.tag}</Pill>
-                    <Icon name="play" size={14} />
-                    {library.plays[round.playId]?.title}
-                  </button>
-                )}
-                {round.kills.map((kill) => (
-                  <KillRow key={kill.id} kill={kill} on={picked.has(kill.id)} onToggle={() => toggle(kill.id)} />
-                ))}
-              </section>
-            </div>
-          )}
         </div>
+
+        {round && (
+          <div className={styles.matchBody}>
+            <div className={styles.mapBox}>
+              {map?.plan ? (
+                <MapPlan
+                  label={`${map.name}, round ${round.n}`}
+                  zones={map.plan}
+                  picked={busiestZone(round)}
+                  names={narrow ? 'picked' : 'all'}
+                  markers={kills.rounds
+                    .filter((r) => r.n !== round.n)
+                    .flatMap((r) => r.kills)
+                    .filter((kill) => kill.x !== undefined && kill.y !== undefined)
+                    .map((kill) => ({ id: kill.id, x: kill.x ?? 0, y: kill.y ?? 0, className: styles.dot }))}
+                >
+                  {round.kills.map((kill) =>
+                    kill.x === undefined || kill.y === undefined ? null : (
+                      <button
+                        key={kill.id}
+                        type="button"
+                        className={styles.marker}
+                        style={{ left: `${kill.x}%`, top: `${kill.y}%` }}
+                        aria-pressed={picked.has(kill.id)}
+                        aria-label={`Kill ${kill.n}: ${kill.victim}, ${kill.area}`}
+                        onClick={() => toggle(kill.id)}
+                      >
+                        {kill.n}
+                      </button>
+                    ),
+                  )}
+                </MapPlan>
+              ) : (
+                <ul className={styles.areaList} aria-label="Where this round's kills were">
+                  {[...new Set(round.kills.map((kill) => kill.area))].map((area) => (
+                    <li key={area}>
+                      <Pill>{area}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <section aria-labelledby="round-title">
+              <div className={styles.roundHead}>
+                <h2 id="round-title" className={styles.roundTitle}>
+                  Round {round.n}
+                  <span>
+                    {round.won ? 'Won' : 'Lost'} on {round.side} side
+                  </span>
+                </h2>
+                {round.kills.length > 0 &&
+                  (round.kills.every((kill) => picked.has(kill.id)) ? (
+                    <Button variant="tonal" size="sm" onClick={() => setRound(round, false)}>
+                      Remove all
+                    </Button>
+                  ) : (
+                    <Button variant="tonal" size="sm" onClick={() => setRound(round, true)}>
+                      Add all
+                    </Button>
+                  ))}
+              </div>
+              {round.playId && library.plays[round.playId] && (
+                <button
+                  type="button"
+                  className={styles.playLink}
+                  onClick={() => {
+                    const play = library.plays[round.playId ?? '']
+                    if (play) viewer.open([playItem(play, match, player)], 0)
+                  }}
+                >
+                  <Icon name="play" size={14} />
+                  {library.plays[round.playId]?.title}
+                </button>
+              )}
+              {round.kills.map((kill) => (
+                <KillRow key={kill.id} kill={kill} on={picked.has(kill.id)} onToggle={() => toggle(kill.id)} />
+              ))}
+            </section>
+          </div>
+        )}
 
         {phone ? (
           <>

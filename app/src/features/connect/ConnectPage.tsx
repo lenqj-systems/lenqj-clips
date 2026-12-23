@@ -4,7 +4,7 @@ import { providers } from '../../config/providers'
 import { useLibrary } from '../../data/hooks'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Icon } from '../../ui/Icon'
-import { usePhone } from '../../ui/useMediaQuery'
+import { PageHead } from '../../ui/PageHead'
 import { CodesCard } from './CodesCard'
 import styles from './ConnectPage.module.css'
 import { ExtensionCard } from './ExtensionCard'
@@ -12,23 +12,15 @@ import { useConnections } from './useConnections'
 
 /** Where matches come in from on their own: one card per provider, by the way it links. Uploading stays open. */
 export default function ConnectPage() {
-  const phone = usePhone()
   const connections = useConnections()
   const library = useLibrary()
   const plays = pathTo('plays')
 
   return (
-    <div className={`page ${styles.page}`}>
-      {phone && plays && (
-        <Link to={plays} className={styles.back}>
-          <Icon name="back" size={18} />
-          My plays
-        </Link>
-      )}
-      <header className={styles.head}>
-        <h1 className="t-headline">Link your matches</h1>
-        <p className={styles.lede}>New matches come in on their own. You can still upload any demo.</p>
-      </header>
+    <div className="page">
+      <PageHead title="Link your matches" back={{ to: plays, label: 'My plays' }}>
+        New matches come in on their own. You can still upload any demo.
+      </PageHead>
 
       <div className={styles.cards}>
         {(connections.data ?? []).map((connection) => {

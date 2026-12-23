@@ -1,5 +1,5 @@
 import { useSessionState } from '../../app/session'
-import { useLibrary } from '../../data/hooks'
+import { together, useLibrary } from '../../data/hooks'
 import { known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import { DidNotLoad } from '../../parts/DidNotLoad'
@@ -25,8 +25,9 @@ export default function StatsAimPage() {
   const phone = usePhone()
 
   const body = () => {
-    if (aim.error !== undefined && !aim.data) return <DidNotLoad what="Your aim" retry={aim.retry} />
-    if (aim.loading || library.loading || !library.data || !session) return null
+    const asked = together(aim, library)
+    if (asked.error !== undefined) return <DidNotLoad what="Your aim" retry={asked.retry} />
+    if (asked.loading || !library.data || !session) return null
     const data = aim.data
     if (!data) return <StatsEmpty />
 
@@ -48,7 +49,6 @@ export default function StatsAimPage() {
       <>
         <Tiles
           tiles={tiles}
-          phoneColumns={2}
           caption={data.changeSize ? `Change: your last ${data.changeSize} matches against the ${data.changeSize} before` : undefined}
         />
         <div className={aimStyles.row}>

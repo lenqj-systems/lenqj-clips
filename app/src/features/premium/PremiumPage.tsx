@@ -12,16 +12,18 @@ import { Missing } from '../../parts/Missing'
 import { useFailed } from '../../parts/useFailed'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
+import { Dock } from '../../ui/Dock'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/logo/Logo'
 import { LowerThird } from '../../ui/LowerThird'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
-import { Dock } from '../studio/parts/Dock'
 import { Segmented } from '../studio/parts/Segmented'
 import { BrandCard } from './BrandCard'
 import { introLines } from './brandLines'
+import { BrandVideo } from './BrandVideo'
+import { Gains } from './Gains'
 import { usePlan } from './hooks'
 import styles from './Premium.module.css'
 
@@ -226,14 +228,7 @@ function Done({ frames, gains, phone }: { frames: FrameData; gains: readonly str
         <PremiumFrame {...frames} size={phone ? 'sm' : 'lg'} />
         <div>
           <h1 className="t-display">You’re Premium.</h1>
-          <ul className={styles.gains}>
-            {gains.map((gain) => (
-              <li key={gain}>
-                <Icon name="check" size={17} stroke={2.4} />
-                {gain}
-              </li>
-            ))}
-          </ul>
+          <Gains gains={gains} />
           <div className={styles.actions}>
             <ButtonLink to={pathTo('studio') ?? '/'} variant="next" size="lg" block={phone}>
               Open Studio
@@ -295,15 +290,8 @@ function FreeFrame({ player, shot }: FrameData) {
 /** Premium: the player's own intro card and no mark, 1440p. */
 function PremiumFrame({ player, plan, shot, size = 'sm' }: FrameData & { size?: 'lg' | 'sm' }) {
   return (
-    <div role="img" aria-label="A Premium video: your own intro card and no mark, 1440p at 60 frames a second" className={styles.frame}>
-      <Frame ratio="16 / 9" radius="var(--r-row)">
-        <Picture picture={shot.picture} alt="" />
-        <span className={styles.frameShade} />
-        <span className={styles.center}>
-          <BrandCard name={player?.name ?? 'You'} avatar={player?.avatar} lines={player ? introLines(plan.brandText, plan.brand) : []} size={size} />
-        </span>
-        <Pill className={styles.frameTag}>1440p60</Pill>
-      </Frame>
-    </div>
+    <BrandVideo label="A Premium video: your own intro card and no mark, 1440p at 60 frames a second" picture={shot.picture}>
+      <BrandCard name={player?.name ?? 'You'} avatar={player?.avatar} lines={player ? introLines(plan.brandText, plan.brand) : []} size={size} />
+    </BrandVideo>
   )
 }

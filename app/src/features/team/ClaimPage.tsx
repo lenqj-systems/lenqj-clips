@@ -67,7 +67,7 @@ function Unclaimed({ claim }: { claim: Claim }) {
         <p className={styles.line}>
           From {claim.from}’s demo of {matchTitle(claim.match)}, {shortDate(claim.match.playedOn)}.
         </p>
-        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} />}
+        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsBelow} />}
         <SignInButtons busy={busy} onSignIn={signIn} note="They stay private until you post them." />
       </div>
       {!phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsWide} />}
@@ -115,7 +115,7 @@ function Claimed({ claim }: { claim: Claim }) {
         </div>
         <p className={styles.note}>{postedLine(posted)}</p>
 
-        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} />}
+        {phone && <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={styles.playsBelow} />}
 
         <ButtonLink to={pathTo('plays') ?? '/'} variant="text" iconEnd="arrow" className={styles.onward}>
           Open My plays

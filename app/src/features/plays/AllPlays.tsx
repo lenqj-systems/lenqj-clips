@@ -3,7 +3,9 @@ import { games } from '../../config/games'
 import { mapName, playsOf } from '../../domain/library'
 import type { Library, Player } from '../../domain/types'
 import { Button } from '../../ui/Button'
+import { CardGrid } from '../../ui/CardGrid'
 import { Chips, type ChipOption } from '../../ui/Chips'
+import { Empty } from '../../ui/Empty'
 import { PlayCard } from '../../ui/PlayCard'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
@@ -50,13 +52,7 @@ export function AllPlays({ library, player }: { library: Library; player: Player
     setShown(PAGE)
   }
 
-  if (all.length === 0) {
-    return (
-      <div className={styles.empty}>
-        <p className="soft">Your plays show up here.</p>
-      </div>
-    )
-  }
+  if (all.length === 0) return <Empty line="Your plays show up here." />
 
   return (
     <div className={styles.allPlays}>
@@ -65,8 +61,7 @@ export function AllPlays({ library, player }: { library: Library; player: Player
         {mapOptions.length > 2 && <Chips label="Map" options={mapOptions} value={map} onChange={choose(setMap)} scroll={phone} />}
       </div>
       {filtered.length === 0 ? (
-        <div className={styles.empty}>
-          <p className="soft">No plays like that yet.</p>
+        <Empty line="No plays like that yet.">
           <Button
             size="sm"
             onClick={() => {
@@ -76,19 +71,13 @@ export function AllPlays({ library, player }: { library: Library; player: Player
           >
             Show all plays
           </Button>
-        </div>
+        </Empty>
       ) : (
-        <ul className={styles.allGrid} aria-label="Plays">
+        <CardGrid label="Plays" columns={6} narrow={4}>
           {visible.map((play, index) => (
-            <li key={play.id}>
-              <PlayCard
-                play={play}
-                facts={[mapName(play.gameId, play.mapId), `Round ${play.round}`]}
-                onOpen={() => watch(index)}
-              />
-            </li>
+            <PlayCard key={play.id} play={play} facts={[mapName(play.gameId, play.mapId), `Round ${play.round}`]} onOpen={() => watch(index)} />
           ))}
-        </ul>
+        </CardGrid>
       )}
       {shown < filtered.length && (
         <Button className={styles.more} onClick={() => setShown((was) => was + PAGE)}>

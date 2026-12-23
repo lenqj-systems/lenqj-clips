@@ -15,18 +15,18 @@ export interface SeedMatchKills {
 
 /** What an edit can ask for in one spot, and which plays can fill it. CS2's; another game brings its own. */
 export interface EditKind {
-  label: string
+  /** One and many: "ace", "aces". */
   noun: readonly [string, string]
   fits(play: Play): boolean
 }
 
 export const EDIT_KINDS = {
-  multi: { label: 'Multi-kill', noun: ['multi-kill', 'multi-kills'], fits: (p) => p.kills >= 3 },
-  ace: { label: 'Ace', noun: ['ace', 'aces'], fits: (p) => p.kinds.includes('ace') },
-  clutch: { label: 'Clutch', noun: ['clutch', 'clutches'], fits: (p) => p.kinds.includes('clutch') },
-  awp: { label: 'AWP', noun: ['AWP play', 'AWP plays'], fits: (p) => p.kinds.includes('awp') },
-  pistol: { label: 'Pistol', noun: ['pistol play', 'pistol plays'], fits: (p) => p.kinds.includes('pistol') },
-  noscope: { label: 'Noscope', noun: ['noscope', 'noscopes'], fits: (p) => p.tag === 'Noscope' },
+  multi: { noun: ['multi-kill', 'multi-kills'], fits: (p) => p.kills >= 3 },
+  ace: { noun: ['ace', 'aces'], fits: (p) => p.kinds.includes('ace') },
+  clutch: { noun: ['clutch', 'clutches'], fits: (p) => p.kinds.includes('clutch') },
+  awp: { noun: ['AWP play', 'AWP plays'], fits: (p) => p.kinds.includes('awp') },
+  pistol: { noun: ['pistol play', 'pistol plays'], fits: (p) => p.kinds.includes('pistol') },
+  noscope: { noun: ['noscope', 'noscopes'], fits: (p) => p.tag === 'Noscope' },
 } satisfies Record<string, EditKind>
 
 export type EditKindId = keyof typeof EDIT_KINDS

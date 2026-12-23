@@ -43,7 +43,7 @@ describe('premium', () => {
   it('manages Premium: yearly next, cancel with a confirm step, keep it, receipts', async () => {
     const { user, adapter } = renderApp('/settings/plan', { signedIn: true })
     await adapter.plan.checkout('month')
-    const card = await screen.findByRole('region', { name: 'Your plan' }, T)
+    const card = await screen.findByRole('region', { name: 'Premium' }, T)
     expect(within(card).getByText('€4.99 a month')).toBeInTheDocument()
     expect(within(card).getByText(/^Next payment on /)).toBeInTheDocument()
     expect(within(card).getByText('Card ending 4242')).toBeInTheDocument()
@@ -95,5 +95,8 @@ describe('premium', () => {
     expect(screen.getByText('1 of 3 this month')).toBeInTheDocument()
     expect(screen.getByText(/^New videos on 1.January\.$/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Get Premium' })).toHaveAttribute('href', '/premium')
+    const adds = screen.getByRole('region', { name: 'With Premium' })
+    expect(within(adds).getByRole('img', { name: /^A Premium video with your intro, frostbyte, / })).toBeInTheDocument()
+    expect(within(adds).getByText('30 Studio videos a month')).toBeInTheDocument()
   })
 })

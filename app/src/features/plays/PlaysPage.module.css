@@ -1,19 +1,3 @@
-/* Page head */
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-  padding: 48px 0 28px;
-}
-
-.titles {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .linked {
   display: inline-flex;
   align-items: center;
@@ -28,11 +12,9 @@ a.linked:hover {
   color: #fff;
 }
 
-.tabs {
-  margin-bottom: 28px;
-}
-
+/* Every row and what opens under it keep to one inset, so pictures and words stand on the same two lines all the way down. */
 .panel {
+  --inset: 16px;
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -42,65 +24,12 @@ a.linked:hover {
   outline: none;
 }
 
-.aside {
-  color: var(--ink-muted);
-  font-size: 13px;
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 24px 0;
-}
-
 .more {
   align-self: center;
 }
 
-/* Drop zone */
-.drop {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 18px;
-  align-items: center;
-  padding: 18px 20px;
-  border: 1.5px dashed var(--hairline);
-  border-radius: var(--r-frame);
-  transition:
-    background-color var(--fast) var(--ease),
-    border-color var(--fast) var(--ease);
-}
-
-.dragging {
-  border-color: var(--ink);
-  border-style: solid;
-  background: var(--tonal-dim);
-}
-
-.dropIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--tonal);
-  color: var(--ink);
-}
-
-.dropText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.dropTitle {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.dropHint {
+/* What happens next, beside the heading. */
+.aside {
   color: var(--ink-muted);
   font-size: 13px;
 }
@@ -109,7 +38,7 @@ a.linked:hover {
 .rows {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
-  gap: 10px 20px;
+  gap: 8px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -121,7 +50,7 @@ a.linked:hover {
   grid-template-columns: subgrid;
   align-items: center;
   min-height: 76px;
-  padding: 12px 16px 12px 12px;
+  padding: 12px var(--inset);
   border-radius: var(--r-row);
   background: var(--surface);
 }
@@ -192,19 +121,19 @@ a.linked:hover {
 .demos {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .demo {
-  border-radius: var(--r-panel);
-  transition: background-color var(--fast) var(--ease);
+  border-radius: var(--r-row);
+  background: var(--surface);
 }
 
 .demoOpen {
-  background: var(--surface);
+  border-radius: var(--r-panel);
 }
 
 .demoHeading {
@@ -218,9 +147,9 @@ a.linked:hover {
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding: 10px 14px 10px 10px;
+  padding: 12px var(--inset);
   border: 0;
-  border-radius: var(--r-panel);
+  border-radius: inherit;
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -228,7 +157,7 @@ a.linked:hover {
 }
 
 .demo:not(.demoOpen) .demoButton:hover {
-  background: var(--tonal-dim);
+  background: var(--raised);
 }
 
 .demoText {
@@ -262,12 +191,13 @@ a.linked:hover {
   place-items: center;
   width: 32px;
   height: 32px;
+  margin-right: -7px; /* the arrow, not its room, ends at the inset */
   border-radius: 50%;
   color: var(--ink-soft);
 }
 
 .demoBody {
-  padding: 6px 20px 28px;
+  padding: 4px var(--inset) 24px;
 }
 
 .details {
@@ -392,15 +322,6 @@ a.linked:hover {
   letter-spacing: -0.01em;
 }
 
-.playGrid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* All plays */
 .allPlays {
   display: flex;
@@ -414,15 +335,6 @@ a.linked:hover {
   gap: 12px;
 }
 
-.allGrid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 24px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 @media (max-width: 1100px) {
   /* What is happening keeps to one line. */
   .rows {
@@ -433,23 +345,19 @@ a.linked:hover {
   .summaryRow {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .playGrid,
-  .allGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (max-width: 860px) {
+  /* The file's name takes what the picture can spare. */
+  .rows {
+    grid-template-columns: 64px minmax(0, 1fr) minmax(244px, 1fr) auto;
+    column-gap: 12px;
   }
 }
 
 @media (max-width: 720px) {
-  .head {
-    padding: 28px 0 16px;
-  }
-
-  .tabs {
-    margin-bottom: 20px;
-  }
-
   .panel {
+    --inset: 12px;
     gap: 32px;
   }
 
@@ -462,7 +370,6 @@ a.linked:hover {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 12px;
   }
 
   .rowThumb {
@@ -486,9 +393,9 @@ a.linked:hover {
   }
 
   .demoButton {
-    grid-template-columns: 92px minmax(0, 1fr) 32px;
-    gap: 14px;
-    padding: 8px 8px 8px 6px;
+    grid-template-columns: 88px minmax(0, 1fr) 32px;
+    gap: 12px;
+    padding-block: 10px;
   }
 
   .demoTitle {
@@ -496,11 +403,7 @@ a.linked:hover {
   }
 
   .demoBody {
-    padding: 4px 8px 16px;
-  }
-
-  .demoOpen {
-    margin-inline: calc(var(--s2) * -1);
+    padding-bottom: 16px;
   }
 
   .buttons {
@@ -515,19 +418,16 @@ a.linked:hover {
     width: 100%;
   }
 
+  /* One line across the panel, each as wide as what it says. */
   .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .stat dd {
     font-size: 19px;
-  }
-
-  .playGrid,
-  .allGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px 10px;
+    white-space: nowrap;
   }
 }
 

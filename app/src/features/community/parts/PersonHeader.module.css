@@ -33,6 +33,12 @@
   min-width: 0;
 }
 
+/* Nothing under the name, as on the player's own page: the name sits at the portrait's middle. */
+.text:last-child {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
 .more {
   grid-area: more;
   align-self: start;

@@ -7,8 +7,10 @@ import { count, rep } from '../../domain/format'
 import { mapName } from '../../domain/library'
 import type { Challenge } from '../../domain/social'
 import type { Play } from '../../domain/types'
+import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { Button } from '../../ui/Button'
+import { CardGrid } from '../../ui/CardGrid'
 import { ClipCard } from '../../ui/ClipCard'
 import { cx } from '../../ui/cx'
 import { Facts } from '../../ui/Facts'
@@ -30,8 +32,12 @@ const POSTS = 'Entering posts it to the community.'
 
 /** The week's challenge: what counts, entering one of your plays, the best entries so far, last week's winner. */
 export default function CommunityChallengePage() {
-  const { data } = useChallenge()
-  return <CommunityFrame>{data && <ChallengeView challenge={data} />}</CommunityFrame>
+  const { data, error, retry } = useChallenge()
+  return (
+    <CommunityFrame>
+      {data ? <ChallengeView challenge={data} /> : error !== undefined && <DidNotLoad what="The challenge" retry={retry} />}
+    </CommunityFrame>
+  )
 }
 
 function ChallengeView({ challenge }: { challenge: Challenge }) {
@@ -186,7 +192,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
 
       {entries.length > 0 && (
         <Section title="Top entries">
-          <div className={styles.entries}>
+          <CardGrid columns={6} narrow={3} sideways={152}>
             {entries.map((clip, index) => {
               const yours = clip.id === enteredId
               const rank = rivals.indexOf(clip) + 1
@@ -201,7 +207,7 @@ function ChallengeView({ challenge }: { challenge: Challenge }) {
                 />
               )
             })}
-          </div>
+          </CardGrid>
         </Section>
       )}
 

@@ -69,7 +69,7 @@ function Invited({ invite }: { invite: Invite }) {
             </span>
           </p>
         </div>
-        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} />}
+        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}
         <SignInButtons busy={busy} onSignIn={signIn} note="Your plays go into the team’s montages." />
       </div>
       {!phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsWide} />}
@@ -92,7 +92,7 @@ function Joined({ invite }: { invite: Invite }) {
             ? `${count(invite.playCount, 'play')} from team matches, now in My plays.`
             : 'Team matches show up in My plays.'}
         </p>
-        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} />}
+        {phone && <LinkPlays plays={invite.plays} label="Your plays from the team’s matches" facts={facts} onOpen={watch} className={styles.playsBelow} />}
         <div className={styles.buttons}>
           <ButtonLink to={pathTo('team') ?? '/'} variant="next" size="lg">
             Open the team page

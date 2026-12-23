@@ -26,8 +26,9 @@ describe('community words', () => {
   it('puts +rep first and the map after, only when there is one', async () => {
     const thread = await createSampleAdapter({ paused: true, storage: null }).social.getClip('t1')
     if (!thread) throw new Error('t1 is in the seed')
-    const clip = { ...thread.clip, rep: 61_234, views: 2_400_000 }
+    const clip = { ...thread.clip, title: 'Deagle one tap', rep: 61_234, views: 2_400_000 }
     expect(repFacts({ ...clip, mapId: 'nuke' })).toEqual(['61.2K +rep', 'Nuke'])
+    expect(repFacts({ ...clip, mapId: 'nuke', title: '1v5 on Nuke' })).toEqual(['61.2K +rep'])
     expect(repFacts({ ...clip, mapId: undefined })).toEqual(['61.2K +rep'])
     expect(viewsAndRep(clip)).toEqual(['2.4M views', '61.2K +rep'])
   })

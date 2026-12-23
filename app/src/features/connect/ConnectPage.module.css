@@ -1,22 +1,8 @@
-/* Page head */
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 48px 0 28px;
-}
-
-.lede {
-  color: var(--ink-muted);
-  font-size: 16px;
-}
-
 /* Two providers side by side: the codes card is the wider one. */
 .cards {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 24px;
-  align-items: start;
 }
 
 .card {
@@ -192,19 +178,18 @@ a.latest:hover {
   border-top: 1px solid var(--raised);
 }
 
+/* On the shorter card they wait at the bottom, level with the other card's. */
+.quietEnd {
+  margin-top: auto;
+}
+
+.card:has(> .quietEnd) > .brings {
+  margin-bottom: 24px;
+}
+
 /* The extension */
 .extensionStart {
   margin-top: 24px;
-}
-
-.added {
-  margin-top: 24px;
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
-.extensionEnd {
-  margin-top: 12px;
 }
 
 .elsewhere {
@@ -245,18 +230,6 @@ a.latest:hover {
   text-decoration: underline;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-top: 8px;
-  padding-right: 8px;
-  color: var(--ink-soft);
-  font-size: 15px;
-  font-weight: 600;
-}
-
 @media (max-width: 1000px) {
   .latest {
     gap: 12px;
@@ -268,20 +241,9 @@ a.latest:hover {
 }
 
 @media (max-width: 720px) {
-  .head {
-    gap: 10px;
-    padding: 2px 0 22px;
-  }
-
-  .lede {
-    font-size: 15px;
-  }
-
-  /* The cards reach 14px from the screen's edges, as on the board. */
   .cards {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    margin-inline: -6px;
   }
 
   .card {
@@ -347,10 +309,6 @@ a.latest:hover {
 
   .quiet > button {
     font-size: 15px;
-  }
-
-  .added {
-    margin-top: 16px;
   }
 
   .foot {

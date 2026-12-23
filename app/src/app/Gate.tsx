@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
+import { useWaiting } from '../data/waiting'
 import { PageMessage } from '../parts/PageMessage'
 import { Button } from '../ui/Button'
 import { safeReturn, signedInHome, type FeatureDefinition } from './features'
@@ -13,6 +14,7 @@ export function Gate({ feature }: { feature: FeatureDefinition }) {
   const signInHere = useSignInHere()
   const [params] = useSearchParams()
   usePageTitle(feature.tabTitle ?? feature.title)
+  useWaiting(loading)
 
   if (loading) return null
   if (failed) return <NotAnswering />
@@ -25,10 +27,16 @@ export function Gate({ feature }: { feature: FeatureDefinition }) {
 
   const Page = feature.page
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageOnItsWay />}>
       <Page />
     </Suspense>
   )
+}
+
+/** The page itself is still being fetched. */
+function PageOnItsWay() {
+  useWaiting(true)
+  return null
 }
 
 /** Nobody told the site who is here, so it cannot say who the page is for: sending anyone to sign in would be a guess. */

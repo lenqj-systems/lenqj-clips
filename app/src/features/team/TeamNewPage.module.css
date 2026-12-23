@@ -107,8 +107,8 @@
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  margin-inline: -10px;
-  padding: 6px 10px;
+  margin-inline: calc(var(--row-bleed) * -1);
+  padding: 6px var(--row-bleed);
   border-radius: var(--r-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -151,7 +151,6 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  margin-right: 4px;
   border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1.5px var(--outline);
   color: transparent;
@@ -173,7 +172,6 @@
 }
 
 .hint {
-  min-height: 20px;
   color: var(--ink-soft);
   font-size: 14px;
 }
@@ -211,15 +209,19 @@
   min-width: 0;
 }
 
+/* A long name takes a second line, as it does on the team's own page. */
 .teamName {
+  display: -webkit-box;
+  padding-bottom: 0.08em;
   overflow: hidden;
   font-size: 40px;
   font-stretch: var(--wide);
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .unnamed {
@@ -329,25 +331,49 @@
   margin-top: 8px;
 }
 
+/* In one line under the heading, where there is no room beside the form. */
+.compact {
+  padding: 14px;
+  border-radius: var(--r-lg);
+}
+
+.compact .previewTop {
+  gap: 14px;
+}
+
+.compact .crestEmpty {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+}
+
+.compact .teamName {
+  font-size: 24px;
+}
+
+.compact .previewSub {
+  font-size: 13px;
+}
+
 @media (max-width: 1100px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .layout > .preview {
-    grid-row: 1;
+    grid-template-columns: minmax(0, 720px);
   }
 }
 
 @media (max-width: 720px) {
   .page {
     padding-top: 20px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form {
@@ -379,48 +405,8 @@
     font-size: 16px;
   }
 
-  .preview {
-    padding: 14px;
-    border-radius: var(--r-lg);
-  }
-
-  .previewTop {
-    gap: 14px;
-  }
-
-  .crestEmpty {
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-  }
-
-  .teamName {
-    font-size: 24px;
-  }
-
-  .previewSub {
-    font-size: 13px;
-  }
-
-  /* The next step stays at the bottom, above the tab bar. */
-  .dock {
-    position: fixed;
-    z-index: 20;
-    inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px var(--gutter) 14px;
-    border-top: 1px solid var(--raised);
-    background: var(--ground);
-  }
-
-  .dock .hint {
+  .hint {
     text-align: center;
-  }
-
-  .dockSpace {
-    height: 96px;
   }
 
   .made {

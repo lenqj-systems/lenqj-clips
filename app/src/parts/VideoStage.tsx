@@ -23,7 +23,7 @@ import { usePhone } from '../ui/useMediaQuery'
 import { useRemembered } from '../ui/useRemembered'
 import styles from './VideoStage.module.css'
 
-/** How long the name band stays once a video runs; it is back whenever the video stands still. */
+/** How long the name band stays once a video runs. */
 const BAND_SEC = 4
 /** How long the controls stay after the pointer rests. */
 const AWAKE_MS = 2_500
@@ -41,8 +41,8 @@ interface VideoStageProps {
   band: Pick<ComponentProps<typeof LowerThird>, 'name' | 'avatar' | 'title' | 'facts' | 'as'>
   /** Runs as soon as it opens, for where opening it is asking for it. */
   autoPlay?: boolean
-  /** Where Play sits while the video stands still: over the middle, or in the corner of a wide screen. */
-  playAt?: 'middle' | 'corner'
+  /** Whether the band shows while the video stands still. Off where the page already says the same next to it. */
+  bandAtRest?: boolean
   /** The public video it is, when watching it counts as a view. Nobody's own views count. */
   viewOf?: string | undefined
   /** Gives the stage its size, shape and corners. */
@@ -73,8 +73,13 @@ function fileFor(video: VideoFiles | undefined, phone: boolean): File | undefine
 
 type Inner = VideoStageProps & { phone: boolean }
 
+/** The band is there for the first seconds, and again whenever the video stands still. */
+function isBandAway(running: boolean, at: number, atRest: boolean): boolean {
+  return running ? at >= BAND_SEC : !atRest
+}
+
 /** Sample content has no video: its frame stands in, drifting, and the line runs for the video's length. */
-function StandIn({ picture, durationSec, autoPlay = false, viewOf, ...rest }: Inner) {
+function StandIn({ picture, durationSec, autoPlay = false, viewOf, bandAtRest = true, ...rest }: Inner) {
   const [playing, setPlaying] = useState(autoPlay)
   const [at, setAt] = useState(0)
   const ended = at >= durationSec
@@ -95,7 +100,15 @@ function StandIn({ picture, durationSec, autoPlay = false, viewOf, ...rest }: In
   }
 
   return (
-    <Stage {...rest} running={running} time={duration(durationSec)} played={at / durationSec} length={durationSec} onToggle={toggle}>
+    <Stage
+      {...rest}
+      running={running}
+      bandAway={isBandAway(running, at, bandAtRest)}
+      time={duration(durationSec)}
+      played={at / durationSec}
+      length={durationSec}
+      onToggle={toggle}
+    >
       <span className={styles.still}>
         <Picture picture={picture} alt="" eager />
       </span>
@@ -104,7 +117,7 @@ function StandIn({ picture, durationSec, autoPlay = false, viewOf, ...rest }: In
 }
 
 /** The real thing: the file, the line to move along it, its sound, and the whole screen. */
-function Film({ file, picture, durationSec, autoPlay = false, viewOf, ...rest }: Inner & { file: File }) {
+function Film({ file, picture, durationSec, autoPlay = false, viewOf, bandAtRest = true, ...rest }: Inner & { file: File }) {
   const stage = useRef<HTMLDivElement>(null)
   const film = useRef<HTMLVideoElement>(null)
   const [state, setState] = useState<'still' | 'running' | 'broken'>('still')
@@ -168,7 +181,7 @@ function Film({ file, picture, durationSec, autoPlay = false, viewOf, ...rest }:
       broken={state === 'broken'}
       busy={running && waiting}
       quiet={running && !awake}
-      bandAway={running && at >= BAND_SEC}
+      bandAway={isBandAway(running, at, bandAtRest)}
       time={at > 0 || running ? time : duration(length)}
       played={at / length}
       length={length}
@@ -229,7 +242,7 @@ function Film({ file, picture, durationSec, autoPlay = false, viewOf, ...rest }:
   )
 }
 
-interface StageProps extends Pick<Inner, 'band' | 'playAt' | 'phone' | 'className'> {
+interface StageProps extends Pick<Inner, 'band' | 'phone' | 'className'> {
   ref?: Ref<HTMLDivElement>
   running: boolean
   broken?: boolean
@@ -237,7 +250,7 @@ interface StageProps extends Pick<Inner, 'band' | 'playAt' | 'phone' | 'classNam
   busy?: boolean
   /** Nothing over the picture but its line. */
   quiet?: boolean
-  bandAway?: boolean
+  bandAway: boolean
   time: string
   /** 0 to 1. */
   played: number
@@ -254,14 +267,13 @@ interface StageProps extends Pick<Inner, 'band' | 'playAt' | 'phone' | 'classNam
 function Stage({
   ref,
   band,
-  playAt = 'middle',
   phone,
   className,
   running,
   broken = false,
   busy = false,
   quiet = false,
-  bandAway = false,
+  bandAway,
   time,
   played,
   length,
@@ -277,7 +289,6 @@ function Stage({
       className={cx(styles.stage, className)}
       data-running={running}
       data-quiet={quiet}
-      data-play-at={playAt}
       style={{ '--length': `${length}s` } as CSSProperties}
       onPointerMove={onPointerMove}
     >

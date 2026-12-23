@@ -13,11 +13,6 @@
   font-size: 13px;
 }
 
-.empty {
-  color: var(--ink-soft);
-  font-size: 16px;
-}
-
 @media (max-width: 720px) {
   .page {
     padding-top: 24px;

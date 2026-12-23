@@ -14,6 +14,7 @@ import {
   type SettingGroup,
   type StudioVideo,
   TUNE_GROUPS,
+  TUNE_NAMES,
   type VideoRef,
   type VideoSettings,
   advancedNote,
@@ -26,14 +27,19 @@ import {
   withSetting,
 } from '../../../domain/studio'
 import type { Player } from '../../../domain/types'
+import { Missing } from '../../../parts/Missing'
+import { PageMessage } from '../../../parts/PageMessage'
 import { useFailed } from '../../../parts/useFailed'
+import { BackLink } from '../../../ui/BackLink'
 import { IconButton } from '../../../ui/Button'
 import { Chips } from '../../../ui/Chips'
 import { cx } from '../../../ui/cx'
+import { Dock } from '../../../ui/Dock'
 import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { LowerThird } from '../../../ui/LowerThird'
+import { PageHead } from '../../../ui/PageHead'
 import { Frame, Picture } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
 import { useViewer } from '../../../viewer/context'
@@ -41,8 +47,6 @@ import { montageItem, playItem } from '../../../viewer/items'
 import { useVideo } from '../hooks'
 import styles from '../Studio.module.css'
 import { advancedPath, backOf, refFromSearch, setupPath } from '../videoRef'
-import { BackLink } from './BackLink'
-import { Dock } from './Dock'
 import { MakeArea } from './MakeArea'
 import parts from './parts.module.css'
 import { SwitchRow } from '../../../ui/SwitchRow'
@@ -66,18 +70,10 @@ export function SetupScreen({ level }: { level: SetupLevel }) {
   usePageTitle(video.data?.title)
 
   if (!session) return null
-  if (!ref || (!video.loading && !video.data)) {
-    return (
-      <div className="page">
-        <header className={parts.head}>
-          <BackLink to={pathTo('studio')} label="Studio" />
-          <h1 className="t-headline">Nothing to set up</h1>
-          <p className="soft">Pick a play, an edit or a montage first.</p>
-        </header>
-      </div>
-    )
+  if (!video.data) {
+    if (ref && (video.loading || video.error !== undefined)) return <Missing waiting={video.loading} error={video.error} retry={video.retry} />
+    return <PageMessage title="Nothing to set up." line="Pick a play, an edit or a montage first." next={{ to: pathTo('studio'), label: 'Go to Studio' }} />
   }
-  if (!video.data) return null
   return <Setup key={params.toString()} video={video.data} level={level} tune={params.has('tune')} player={session.player} />
 }
 
@@ -122,29 +118,27 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
 
   /** Settings with their choices: stacked, or (`rows`, on a wide screen) a setting a line. */
   const groupsOf = (groups: readonly SettingGroup[], rows = false) => (
-    <>
-      <div className={rows ? styles.rows : styles.groups}>
-        {groups.map((group) => (
-          <div key={group.key} className={rows ? styles.row : undefined}>
-            <p className={rows ? styles.rowName : styles.groupName}>{group.name}</p>
-            <Chips
-              label={group.name}
-              options={group.options}
-              value={settings[group.key]}
-              onChange={(value) => change(group, value)}
-              scroll={phone && !rows}
-              className={rows ? styles.smallChips : undefined}
-            />
-          </div>
-        ))}
-      </div>
-      {groups.some((group) => group.key === 'skins') && (
-        <Link to={pathTo('studio-loadout') ?? '/'} className={parts.textButton}>
-          Edit your loadout
-          <Icon name="arrow" size={14} />
-        </Link>
-      )}
-    </>
+    <div className={rows ? styles.rows : styles.groups}>
+      {groups.map((group) => (
+        <div key={group.key} className={rows ? styles.row : undefined}>
+          <p className={rows ? styles.rowName : styles.groupName}>{group.name}</p>
+          <Chips
+            label={group.name}
+            options={group.options}
+            value={settings[group.key]}
+            onChange={(value) => change(group, value)}
+            scroll={phone && !rows}
+            className={rows ? styles.smallChips : undefined}
+          />
+          {group.key === 'skins' && (
+            <Link to={pathTo('studio-loadout') ?? '/'} className={cx(parts.textButton, styles.groupLink)}>
+              Edit your loadout
+              <Icon name="arrow" size={14} />
+            </Link>
+          )}
+        </div>
+      ))}
+    </div>
   )
 
   const make = (
@@ -174,27 +168,25 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
   if (level === 'advanced') {
     panel = (
       <>
-        <Link to={setupPath(ref, true)} className={parts.back}>
-          <Icon name="back" size={16} />
-          Fine-tune
-        </Link>
-        <h2 className={parts.panelTitle}>Camera, sound and skins</h2>
+        <div>
+          <BackLink to={setupPath(ref, true)} label="Fine-tune" className={parts.panelBack} />
+          <h2 className={parts.panelTitle}>Camera, sound and skins</h2>
+        </div>
         {groupsOf(ADVANCED_GROUPS, !phone)}
       </>
     )
   } else if (tune) {
     panel = (
       <>
-        <button type="button" className={parts.back} onClick={() => navigate(setupPath(ref), { replace: true })}>
-          <Icon name="back" size={16} />
-          Styles
-        </button>
-        <h2 className={parts.panelTitle}>Fine-tune</h2>
+        <div>
+          <BackLink to={setupPath(ref)} label="Styles" replace className={parts.panelBack} />
+          <h2 className={parts.panelTitle}>Fine-tune</h2>
+        </div>
         {groupsOf(TUNE_GROUPS)}
         <Link to={advancedPath(ref)} className={styles.tuneRow} data-on={!sameAdvanced(settings)}>
           <span className={parts.rowText}>
-            <span className={parts.switchTitle}>Camera, sound and skins</span>
-            <span className={parts.switchNote}>{advancedSummary(settings)}</span>
+            <span className={parts.optionTitle}>Camera, sound and skins</span>
+            <span className={parts.optionNote}>{advancedSummary(settings)}</span>
           </span>
           <Icon name="next" size={18} />
         </Link>
@@ -222,8 +214,8 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
                   </Frame>
                 </span>
                 <span className={parts.rowText}>
-                  <span className={parts.switchTitle}>{style.name}</span>
-                  <span className={parts.switchNote}>{style.line}</span>
+                  <span className={parts.optionTitle}>{style.name}</span>
+                  <span className={parts.optionNote}>{style.line}</span>
                 </span>
                 <span className={styles.radio} aria-hidden="true">
                   {on && <Icon name="check" size={13} stroke={2.6} />}
@@ -239,8 +231,8 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
           onClick={() => navigate(setupPath(ref, true), { replace: true })}
         >
           <span className={parts.rowText}>
-            <span className={parts.switchTitle}>{current ? 'Fine-tune' : 'Your own mix'}</span>
-            <span className={parts.switchNote}>{tuneSummary(settings)}</span>
+            <span className={parts.optionTitle}>{current ? 'Fine-tune' : 'Your own mix'}</span>
+            <span className={parts.optionNote}>{TUNE_NAMES}</span>
           </span>
           <Icon name="next" size={18} />
         </button>
@@ -272,11 +264,9 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
 
   return (
     <div className="page">
-      <header className={parts.head}>
-        <BackLink to={back.to} label={back.label} />
-        <h1 className="t-headline">{video.title}</h1>
-        <Facts facts={video.facts} className={parts.headFacts} />
-      </header>
+      <PageHead title={video.title} back={back}>
+        <Facts facts={video.facts} />
+      </PageHead>
 
       <div className={cx(styles.split, styles.split400)}>
         <div className={styles.main}>
@@ -341,7 +331,7 @@ function Preview({ video, settings, player }: { video: StudioVideo; settings: Vi
   return (
     <div className={cx(styles.preview, styles[`look-${settings.look}`])} role="img" aria-label={`Preview: ${video.title}. ${tuneSummary(settings)}.`}>
       <Keyline>
-        <Frame ratio="16 / 9" radius={11}>
+        <Frame ratio="16 / 9">
           <Picture picture={video.picture} alt="" eager />
           <span className={styles.frameLayers} aria-hidden="true">
             {feed.length > 0 && (

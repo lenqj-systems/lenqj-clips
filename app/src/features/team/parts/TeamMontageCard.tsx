@@ -7,6 +7,7 @@ import { Icon } from '../../../ui/Icon'
 import { Keyline } from '../../../ui/Keyline'
 import { Frame, Picture } from '../../../ui/Picture'
 import { Pill } from '../../../ui/Pill'
+import { usePhone } from '../../../ui/useMediaQuery'
 import { Faces } from './Faces'
 import styles from './parts.module.css'
 
@@ -53,12 +54,13 @@ export function TeamMontageCard({
   eager = false,
   className,
 }: TeamMontageCardProps) {
+  const phone = usePhone()
   const open = cutting ? undefined : onOpen
   const frame = (
-    <Frame ratio="16 / 9" radius={own ? 11 : 'var(--r-row)'}>
+    <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-row)'}>
       <Picture picture={picture} alt="" eager={eager} />
       <span aria-hidden="true" className={styles.shade} />
-      {people && people.length > 0 && <Faces people={people} you={you} size={size === 'lg' ? 30 : 26} className={styles.montageFaces} />}
+      {people && people.length > 0 && <Faces people={people} you={you} size={size === 'lg' ? 30 : phone ? 22 : 26} className={styles.montageFaces} />}
       {caption && (
         <span aria-hidden="true" className={styles.caption}>
           <span className={styles.captionTitle}>{caption.title}</span>
@@ -67,7 +69,7 @@ export function TeamMontageCard({
       )}
       {open && (
         <span aria-hidden="true" className={cx(styles.play, band !== undefined && styles.bandPlay)}>
-          <Icon name="play" size={band !== undefined ? 22 : 20} />
+          <Icon name="play" size={band !== undefined ? 22 : size === 'sm' && phone ? 16 : 20} />
         </span>
       )}
       <Pill numeric className={cx(styles.length, band !== undefined && styles.bandLength)}>

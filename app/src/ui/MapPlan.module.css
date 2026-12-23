@@ -65,26 +65,40 @@ button.marker::after {
   border-radius: 50%;
 }
 
-.name {
+.name,
+.nameOn {
   position: absolute;
-  padding: 7px 0 0 8px;
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;
+  line-height: 17px;
   white-space: nowrap;
 }
 
-.nameOn {
-  color: var(--ink);
-  font-weight: 700;
+/* One line high and as wide as its area: a name too long for that wraps under the line and is not shown. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  height: 24px;
+  padding: 7px 5px 0 8px;
+  overflow: hidden;
 }
 
-.compact .name {
+.name::before {
+  content: '';
+  height: 100%;
+}
+
+/* The picked area is always named: a longer name lies over its edge, on the area's own tone. */
+.nameOn {
   margin: 4px 0 0 4px;
-  padding: 2px 7px;
+  padding: 3px 6px 3px 4px;
   border-radius: var(--r-xs);
   background: var(--hover);
   color: var(--ink);
   font-weight: 700;
-  line-height: 1.35;
+}
+
+.compact .nameOn {
+  padding: 2px 7px;
 }

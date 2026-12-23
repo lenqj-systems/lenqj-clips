@@ -1,6 +1,6 @@
 .feature {
   position: relative;
-  display: block;
+  display: grid;
   width: 100%;
   padding: 0;
   border: 0;
@@ -10,9 +10,14 @@
   text-align: left;
 }
 
-.keyline {
-  padding: 4px;
-  border-radius: var(--r-row);
+/* As tall as its shape makes it, or as the list beside it when that is taller. */
+.line {
+  display: grid;
+}
+
+.frame {
+  align-self: stretch;
+  justify-self: stretch;
 }
 
 .badge,
@@ -55,9 +60,11 @@
     right: 10px;
   }
 
-  .band {
+  /* The red line ends inside the picture, as far from its edge as the band starts. */
+  .feature .band {
     bottom: 16px;
     left: 12px;
+    max-width: calc(100% - 24px);
   }
 }
 

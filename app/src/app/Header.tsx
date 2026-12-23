@@ -1,10 +1,12 @@
 import { Link, useMatch, useNavigate } from 'react-router-dom'
 import { live } from '../config/site'
+import { useIsWaiting } from '../data/waiting'
 import { Button, ButtonLink } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Logo } from '../ui/logo/Logo'
 import { Menu } from '../ui/Menu'
 import { Avatar } from '../ui/Picture'
+import { ProgressBar } from '../ui/Progress'
 import { useNarrow, usePhone } from '../ui/useMediaQuery'
 import { accountLinks, navFor, pathTo, signedInHome, signInPath, visitorLinks } from './features'
 import styles from './Header.module.css'
@@ -69,8 +71,14 @@ export function Header() {
           )}
         </div>
       </div>
+      <LoadingLine />
     </header>
   )
+}
+
+/** Along the header's edge while the page waits for something that takes a moment, whatever the page is. */
+function LoadingLine() {
+  return useIsWaiting() ? <ProgressBar label="Loading" value="busy" className={styles.loading} /> : null
 }
 
 function AccountMenu() {

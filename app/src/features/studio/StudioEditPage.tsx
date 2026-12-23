@@ -3,24 +3,25 @@ import { Link, useParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useSessionState } from '../../app/session'
-import { useAdapter, useLibrary } from '../../data/hooks'
+import { together, useAdapter, useLibrary } from '../../data/hooks'
 import { amount, count, duration, known } from '../../domain/format'
 import { matchTitle } from '../../domain/library'
 import { type Edit, emptySlots, shortfallLine } from '../../domain/studio'
 import type { Library, Play } from '../../domain/types'
+import { Missing } from '../../parts/Missing'
 import { useFailed } from '../../parts/useFailed'
 import { Button, IconButton } from '../../ui/Button'
+import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
 import { Keyline } from '../../ui/Keyline'
 import { LowerThird } from '../../ui/LowerThird'
+import { PageHead } from '../../ui/PageHead'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { playItem } from '../../viewer/items'
 import { useEdits, useVideo } from './hooks'
-import { BackLink } from './parts/BackLink'
-import { Dock } from './parts/Dock'
 import { MakeArea } from './parts/MakeArea'
 import parts from './parts/parts.module.css'
 import { Waveform } from './parts/Waveform'
@@ -35,18 +36,18 @@ export default function StudioEditPage() {
   const edit = edits.data?.find((e) => e.id === editId)
   usePageTitle(edit?.name)
 
-  if (edits.data && !edit) {
+  if (!edit || !library.data) {
+    const asked = together(edits, library)
     return (
-      <div className="page">
-        <header className={parts.head}>
-          <BackLink to={pathTo('studio')} label="Studio" />
-          <h1 className="t-headline">No edit here</h1>
-          <p className="soft">It may have been taken down.</p>
-        </header>
-      </div>
+      <Missing
+        waiting={asked.loading}
+        error={asked.error}
+        retry={asked.retry}
+        line="This edit may have been taken down."
+        next={{ to: pathTo('studio'), label: 'Go to Studio' }}
+      />
     )
   }
-  if (!edit || !library.data) return null
   return <EditView edit={edit} library={library.data} />
 }
 
@@ -67,10 +68,10 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
   const filled = edit.slots.length - missing
   const playOf = (id: string | undefined): Play | undefined => (id ? library.plays[id] : undefined)
   const matchOf = (play: Play) => library.matches.find((m) => m.id === play.matchId)
-  /** Why the play has its spot, and where it is from: "Ace", "Inferno 13–7". */
-  const spotFacts = (label: string | false, play: Play) => {
+  /** The match a play is from: "Inferno 13–7". Its title already says what it is. */
+  const spotFacts = (play: Play) => {
     const match = matchOf(play)
-    return known(label, match && matchTitle(match))
+    return known(match && matchTitle(match))
   }
   const current = edit.slots[selected]
   const currentPlay = playOf(current?.playId)
@@ -112,17 +113,15 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
 
   return (
     <div className="page">
-      <header className={parts.head}>
-        <BackLink to={pathTo('studio')} label="Studio" />
-        <h1 className="t-headline">{edit.name}</h1>
-        <Facts facts={[edit.genre, [String(edit.bpm), 'BPM'], amount(edit.slots.length, 'play')]} className={parts.headFacts} />
-      </header>
+      <PageHead title={edit.name} back={{ to: pathTo('studio'), label: 'Studio' }}>
+        <Facts facts={[edit.genre, [String(edit.bpm), 'BPM'], amount(edit.slots.length, 'play')]} />
+      </PageHead>
 
       <div className={styles.split}>
         <div className={styles.main}>
           <div className={styles.preview}>
             <Keyline best={currentPlay?.best}>
-              <Frame ratio="16 / 9" radius={11}>
+              <Frame ratio="16 / 9">
                 {currentPlay ? (
                   <>
                     <Picture picture={currentPlay.picture} alt="" eager />
@@ -134,7 +133,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                       name={player.name}
                       avatar={player.avatar}
                       title={currentPlay.title}
-                      facts={spotFacts(current?.label ?? '', currentPlay)}
+                      facts={spotFacts(currentPlay)}
                       size={phone ? 'md' : 'lg'}
                     />
                   </>
@@ -193,7 +192,7 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                           </span>
                           <span className={parts.rowText}>
                             <span className={parts.rowTitle}>{play.title}</span>
-                            <Facts facts={spotFacts(!phone && slot.label, play)} className={parts.rowFacts} />
+                            <Facts facts={spotFacts(play)} className={parts.rowFacts} />
                           </span>
                         </>
                       ) : (
@@ -203,12 +202,11 @@ function EditView({ edit, library }: { edit: Edit; library: Library }) {
                         </span>
                       )}
                     </button>
-                    {play && (
+                    {play && slot.swappable && (
                       <Button
                         variant="tonal"
                         size="sm"
                         icon={phone ? undefined : 'swap'}
-                        disabled={!slot.swappable}
                         aria-label={`Swap ${play.title} for another ${noun}`}
                         onClick={() => swap(i)}
                       >

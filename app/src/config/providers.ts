@@ -38,8 +38,6 @@ export interface ExtensionConnect {
   method: 'extension'
   brings: string
   add: string
-  /** What happens once it is added. */
-  added: string
   remove: string
   /** A phone cannot add an extension: this line stands in for the button. */
   elsewhere: string
@@ -107,7 +105,6 @@ const PROVIDERS: readonly ProviderDefinition[] = [
       method: 'extension',
       brings: 'Our browser extension sends your FACEIT demos here when a match ends.',
       add: 'Add the extension',
-      added: 'New FACEIT matches come in on their own.',
       remove: 'Remove the extension',
       elsewhere: 'Add it on your computer.',
     },

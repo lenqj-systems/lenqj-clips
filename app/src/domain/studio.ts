@@ -102,6 +102,9 @@ export const TUNE_GROUPS: readonly SettingGroup[] = [
   group('music', 'Music', [['kills', 'On the kills'], ['off', 'Off']]),
 ]
 
+/** What Fine-tune holds, in a line. */
+export const TUNE_NAMES = 'Kill feed, HUD, crosshair, nameplate and music'
+
 /** Camera, sound and skins: the third level, after Fine-tune. */
 export const ADVANCED_GROUPS: readonly SettingGroup[] = [
   group('view', 'Camera', [['first', 'First person'], ['third', 'Third person']]),
@@ -232,8 +235,6 @@ export type MakeResult = { kind: 'making' } | { kind: 'limit'; nextFree: string 
 
 /** One spot on an edit's track and the play that fills it. */
 export interface EditSlot {
-  /** "Multi-kill", "Ace", "Clutch". */
-  label: string
   /** The kind in a sentence, one and many: "multi-kill", "multi-kills". */
   noun: readonly [string, string]
   playId?: string

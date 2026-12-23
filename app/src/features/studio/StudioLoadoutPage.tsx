@@ -5,11 +5,11 @@ import type { LoadoutSlot } from '../../domain/studio'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { useFailed } from '../../parts/useFailed'
 import { Chips } from '../../ui/Chips'
+import { cx } from '../../ui/cx'
 import { Icon } from '../../ui/Icon'
-import { useDrafts, useLoadout } from './hooks'
-import { FreeCounter } from './parts/FreeCounter'
+import { useLoadout } from './hooks'
 import parts from './parts/parts.module.css'
-import { StudioNav } from './parts/StudioNav'
+import { StudioFrame } from './parts/StudioFrame'
 import styles from './Studio.module.css'
 
 /** Two columns, the first half of the groups in the first (one column on a phone, by CSS). */
@@ -22,7 +22,6 @@ const columns = <T,>(groups: readonly T[]): T[][] => {
 export default function StudioLoadoutPage() {
   const { session } = useSessionState()
   const loadout = useLoadout()
-  const drafts = useDrafts()
   const adapter = useAdapter()
   const failed = useFailed()
   /** The one item whose skins are open. */
@@ -35,15 +34,7 @@ export default function StudioLoadoutPage() {
     adapter.studio.setLoadoutSkin(slot.id, skin === slot.options[0] ? undefined : skin).catch(failed('That didn’t save. Try again.'))
 
   return (
-    <div className="page">
-      <header className={parts.head}>
-        <div className={parts.headRow}>
-          <h1 className="t-headline">Studio</h1>
-          <FreeCounter />
-        </div>
-      </header>
-      <StudioNav counts={{ montage: drafts.data?.mix.playIds.length || undefined }} />
-      <p className={parts.intro}>The skins your videos show.</p>
+    <StudioFrame intro="Your videos show these when Skins is set to My loadout.">
       {loadout.error !== undefined && !loadout.data && <DidNotLoad what="Your loadout" retry={loadout.retry} />}
       {loadout.data && (
         <>
@@ -94,24 +85,21 @@ export default function StudioLoadoutPage() {
               </div>
             ))}
           </div>
-          <div className={styles.loadoutFoot}>
-            <p role="status">{any ? 'Shows in videos when Skins is set to My loadout.' : 'Pick skins for your videos.'}</p>
-            {any && (
-              <button
-                type="button"
-                className={parts.textButton}
-                onClick={() => {
-                  setOpen(undefined)
-                  void adapter.studio.resetLoadout()
-                }}
-              >
-                <Icon name="reset" size={16} />
-                Back to default
-              </button>
-            )}
-          </div>
+          {any && (
+            <button
+              type="button"
+              className={cx(parts.textButton, styles.loadoutReset)}
+              onClick={() => {
+                setOpen(undefined)
+                void adapter.studio.resetLoadout()
+              }}
+            >
+              <Icon name="reset" size={16} />
+              Back to default
+            </button>
+          )}
         </>
       )}
-    </div>
+    </StudioFrame>
   )
 }

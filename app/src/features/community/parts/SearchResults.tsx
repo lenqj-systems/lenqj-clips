@@ -4,7 +4,9 @@ import { pathTo } from '../../../app/features'
 import { useSessionState } from '../../../app/session'
 import { count, followers, views } from '../../../domain/format'
 import type { Person } from '../../../domain/social'
+import { DidNotLoad } from '../../../parts/DidNotLoad'
 import { Button } from '../../../ui/Button'
+import { CardGrid } from '../../../ui/CardGrid'
 import { ClipCard } from '../../../ui/ClipCard'
 import { Avatar } from '../../../ui/Picture'
 import { useSearch } from '../useSocial'
@@ -14,17 +16,17 @@ import { useOpenClips } from './useOpenClips'
 /** What the search found: the people first, then the clips. */
 export function SearchResults({ query, onClear }: { query: string; onClear: () => void }) {
   const headingId = useId()
-  const { data } = useSearch(query)
+  const { data, error, retry } = useSearch(query)
   const { session } = useSessionState()
   const open = useOpenClips()
-  if (!data) return null
+  if (!data) return error === undefined ? null : <DidNotLoad what="The results" retry={retry} />
 
   const { people, clips } = data
   const total = people.length + clips.length
   return (
     <section aria-labelledby={headingId} className={styles.results}>
       <h2 id={headingId} className="t-title-sm" aria-live="polite">
-        {count(total, 'result')}
+        {total > 0 ? count(total, 'result') : `Nothing matches “${query}”.`}
       </h2>
       {people.length > 0 && (
         <ul className={styles.people}>
@@ -34,7 +36,7 @@ export function SearchResults({ query, onClear }: { query: string; onClear: () =
         </ul>
       )}
       {clips.length > 0 && (
-        <div className={styles.clips}>
+        <CardGrid columns={4} narrow={2} phone={1}>
           {clips.map((clip, index) => (
             <ClipCard
               key={clip.id}
@@ -45,13 +47,12 @@ export function SearchResults({ query, onClear }: { query: string; onClear: () =
               onOpen={() => open(clips, index)}
             />
           ))}
-        </div>
+        </CardGrid>
       )}
       {total === 0 && (
-        <div className={styles.none}>
-          <p>Nothing matches “{query}”.</p>
-          <Button onClick={onClear}>Clear the search</Button>
-        </div>
+        <Button className={styles.clear} onClick={onClear}>
+          Clear the search
+        </Button>
       )}
     </section>
   )

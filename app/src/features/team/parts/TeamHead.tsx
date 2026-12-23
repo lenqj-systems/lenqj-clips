@@ -1,30 +1,33 @@
+import { pathTo } from '../../../app/features'
 import { score } from '../../../domain/format'
 import type { Team } from '../../../domain/team'
 import { Facts } from '../../../ui/Facts'
+import { PageHead } from '../../../ui/PageHead'
+import { PageTabs } from '../../../ui/PageTabs'
+import { usePhone } from '../../../ui/useMediaQuery'
 import { Crest } from './Crest'
 import { InviteButton } from './InviteButton'
-import { TeamNav, type TeamView } from './TeamNav'
-import styles from './head.module.css'
 
 interface TeamHeadProps {
-  team: Pick<Team, 'name' | 'tag' | 'members' | 'inviteCode'>
+  team: Pick<Team, 'name' | 'tag' | 'inviteCode'>
   record: { won: number; lost: number }
-  view: TeamView
 }
 
-/** The team's mark, name and record, the invite, and the Overview and Stats tabs. */
-export function TeamHead({ team, record, view }: TeamHeadProps) {
+/** The team's mark, name and record, the invite, and its pages as tabs. */
+export function TeamHead({ team, record }: TeamHeadProps) {
+  const phone = usePhone()
   return (
-    <header className={styles.head}>
-      <div className={styles.top}>
-        <Crest tag={team.tag} className={styles.crest} />
-        <div className={styles.title}>
-          <h1 className="t-headline">{team.name}</h1>
-          <Facts facts={[[score(record.won, record.lost), 'in the last 30 days']]} className={styles.record} />
-        </div>
-        <InviteButton code={team.inviteCode} />
-      </div>
-      <TeamNav current={view} />
-    </header>
+    <>
+      <PageHead title={team.name} mark={<Crest tag={team.tag} size={phone ? 56 : 72} />} aside={<InviteButton code={team.inviteCode} />}>
+        <Facts facts={[[score(record.won, record.lost), 'in the last 30 days']]} />
+      </PageHead>
+      <PageTabs
+        label="Team"
+        pages={[
+          { to: pathTo('team'), label: 'Overview' },
+          { to: pathTo('team-stats'), label: 'Stats' },
+        ]}
+      />
+    </>
   )
 }

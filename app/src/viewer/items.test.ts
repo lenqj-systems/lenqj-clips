@@ -75,6 +75,10 @@ describe('viewer items', () => {
     expect(clipFacts(clip({ mapId: undefined }))).toEqual(['2.4M views'])
   })
 
+  it('does not say the map again when the title does', () => {
+    expect(clipFacts(clip({ title: '1v5 on Nuke' }))).toEqual(['2.4M views'])
+  })
+
   it('offers a community clip its creator to follow', () => {
     const item = clipItem(clip(), Date.parse('2026-12-20T12:00:00Z'))
     expect(item.band.facts).toEqual(['Nuke'])

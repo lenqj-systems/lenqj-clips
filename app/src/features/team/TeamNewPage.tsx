@@ -18,10 +18,11 @@ import { Missing } from '../../parts/Missing'
 import { Button, ButtonLink } from '../../ui/Button'
 import { useFailed } from '../../parts/useFailed'
 import { cx } from '../../ui/cx'
+import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Picture'
-import { usePhone } from '../../ui/useMediaQuery'
+import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useCopiedLinks, useTeamCandidates } from './hooks'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Crest } from './parts/Crest'
@@ -44,6 +45,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   const adapter = useAdapter()
   const failed = useFailed()
   const phone = usePhone()
+  const narrow = useNarrow()
   const { session } = useSessionState()
   const nameId = useId()
   const tagId = useId()
@@ -97,7 +99,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
     </Button>
   )
   const hintLine = (
-    <p id={hintId} className={styles.hint} aria-live="polite">
+    <p id={hintId} role="status" className={styles.hint}>
       {hint}
     </p>
   )
@@ -110,7 +112,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
           <p className={styles.lead}>{LEAD}</p>
         </div>
 
-        {phone && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} phone />}
+        {narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} compact />}
 
         <div className={styles.fields}>
           <div className={styles.field}>
@@ -169,13 +171,10 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
         </fieldset>
 
         {phone ? (
-          <>
-            <div className={styles.dock}>
-              {hintLine}
-              {button}
-            </div>
-            <div className={styles.dockSpace} />
-          </>
+          <Dock label="Make the team">
+            {hintLine}
+            {button}
+          </Dock>
         ) : (
           <div className={styles.actions}>
             {button}
@@ -184,7 +183,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
         )}
       </div>
 
-      {!phone && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} />}
+      {!narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} />}
     </form>
   )
 }
@@ -195,23 +194,24 @@ interface PreviewProps {
   people: readonly { name: string; avatar?: Picture | undefined }[]
   you: string
   record: { matches: number; won: number; plays: number }
-  phone?: boolean
+  /** One line under the heading, where there is no room beside the form. */
+  compact?: boolean
 }
 
 /** The team as it will look, filled in while the player types. */
-function Preview({ name, tag, people, you, record, phone = false }: PreviewProps) {
+function Preview({ name, tag, people, you, record, compact = false }: PreviewProps) {
   return (
-    <aside className={styles.preview} aria-label="Preview">
+    <aside className={cx(styles.preview, compact && styles.compact)} aria-label="Preview">
       <div className={styles.previewTop}>
-        {name ? <Crest tag={tag} size={phone ? 60 : 88} /> : <span aria-hidden="true" className={styles.crestEmpty} />}
+        {name ? <Crest tag={tag} size={compact ? 60 : 88} /> : <span aria-hidden="true" className={styles.crestEmpty} />}
         <div className={styles.previewName}>
           <p className={cx(styles.teamName, !name && styles.unnamed)}>{name || 'Team name'}</p>
-          <Facts facts={known(count(people.length, 'player'), phone && `${count(record.plays, 'play')} in 30 days`)} className={styles.previewSub} />
+          <Facts facts={known(count(people.length, 'player'), compact && `${count(record.plays, 'play')} in 30 days`)} className={styles.previewSub} />
         </div>
       </div>
-      {!phone && (
+      {!compact && (
         <>
-          <Faces people={people} size={40} you={you} className={styles.previewFaces} />
+          <Faces people={people} size={40} you={you} />
           <div className={styles.window}>
             <h2 className={styles.windowTitle}>Last 30 days</h2>
             <dl className={styles.windowStats}>

@@ -1,4 +1,5 @@
 import type { Clip } from '../../../domain/types'
+import { CardGrid } from '../../../ui/CardGrid'
 import { ClipCard } from '../../../ui/ClipCard'
 import { Section } from '../../../ui/Section'
 import { usePhone } from '../../../ui/useMediaQuery'
@@ -24,19 +25,19 @@ export function TallShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
   if (!clips.length) return null
   return (
     <Section title={title} count={clips.length}>
-      <div className={styles.tall}>
+      <CardGrid columns={6} narrow={4}>
         {clips.map((clip, index) => (
           <ClipCard
             key={clip.id}
             clip={clip}
             own={own}
             byline={false}
-            titleLines={phone ? 2 : undefined}
+            titleLines={phone ? 3 : undefined}
             facts={facts(clip)}
             onOpen={() => onOpen(index)}
           />
         ))}
-      </div>
+      </CardGrid>
     </Section>
   )
 }
@@ -64,11 +65,11 @@ export function WideShelf({ title, clips, own, facts, onOpen }: ShelfProps) {
           ))}
         </ol>
       ) : (
-        <div className={styles.wide}>
+        <CardGrid columns={3} narrow={2}>
           {clips.map((clip, index) => (
             <ClipCard key={clip.id} clip={clip} shape="wide" own={own} facts={facts(clip)} onOpen={() => onOpen(index)} />
           ))}
-        </div>
+        </CardGrid>
       )}
     </Section>
   )

@@ -31,7 +31,7 @@ describe('stats', () => {
 
   it('opens a play from its round in the match', async () => {
     const { user, location } = open('/stats/matches/vtg')
-    const [watch] = await screen.findAllByRole('button', { name: /^Watch your play: / }, T)
+    const [watch] = await screen.findAllByRole('button', { name: /Watch your play: / }, T)
     if (!watch) throw new Error('No play in the rounds.')
     await user.click(watch)
     expect(await screen.findByRole('dialog', undefined, T)).toBeInTheDocument()

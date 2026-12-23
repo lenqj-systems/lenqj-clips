@@ -152,9 +152,8 @@ describe('studio', () => {
     const name = (option.textContent ?? '').trim()
     await user.click(option)
     expect(await screen.findByRole('button', { name: `AK-47 ${name}` }, T)).toBeInTheDocument()
-    expect(await screen.findByText('Shows in videos when Skins is set to My loadout.', undefined, T)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Back to default' }))
-    expect(await screen.findByText('Pick skins for your videos.', undefined, T)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back to default' })).not.toBeInTheDocument())
   })
 })

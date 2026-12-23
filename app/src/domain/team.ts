@@ -1,3 +1,4 @@
+import { byHalf, type Half } from './rounds'
 import type { GameId, MapId, Match, Picture, Play, Score, SourceId } from './types'
 
 /**
@@ -525,30 +526,9 @@ export function decimal(value: number): string {
   return value.toFixed(2)
 }
 
-export interface Half {
-  label: string
-  side: Side
-  won: number
-  lost: number
-  /** Index of its first round in the match. */
-  start: number
-  rounds: readonly RoundFact[]
-}
-
-/** The rounds of a match by half: twelve a half, then overtime. */
-export function halvesOf(match: Pick<TeamMatch, 'rounds'>): Half[] {
-  const parts: [number, number, string][] = [
-    [0, 12, 'First half'],
-    [12, 24, 'Second half'],
-    [24, match.rounds.length, 'Overtime'],
-  ]
-  return parts.flatMap(([start, end, label]) => {
-    if (start >= match.rounds.length) return []
-    const rounds = match.rounds.slice(start, Math.min(end, match.rounds.length))
-    const won = rounds.filter((round) => round.won).length
-    const side = rounds[0]?.side ?? 'CT'
-    return [{ label, side, won, lost: rounds.length - won, start, rounds }]
-  })
+/** The rounds of a match by half, with the side the team started it on. */
+export function halvesOf(match: Pick<TeamMatch, 'rounds'>, perHalf: number): (Half<RoundFact> & { side: Side })[] {
+  return byHalf(match.rounds, perHalf).map((half) => ({ ...half, side: half.rounds[0]?.side ?? 'CT' }))
 }
 
 /** The five numbers at the top of a team match. */

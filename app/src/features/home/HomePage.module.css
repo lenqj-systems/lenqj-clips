@@ -1,6 +1,7 @@
+/* The pitch is as wide as its title's longest line; the plays take what is left. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 664px);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 664px);
   gap: 56px;
   align-items: center;
   padding: 64px 0 104px;
@@ -11,6 +12,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
+}
+
+/* Beside the plays it gives them room as the window narrows, and stays on two lines. */
+h1.title {
+  font-size: min(4.2vw, 58px);
 }
 
 .line {
@@ -162,8 +168,8 @@
     gap: 48px;
   }
 
-  .showcase {
-    max-width: 664px;
+  h1.title {
+    font-size: clamp(40px, 4.2vw + 8px, 58px);
   }
 }
 
@@ -209,22 +215,10 @@
 
   .strip {
     display: flex;
-    gap: 10px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-
-  .strip::-webkit-scrollbar {
-    display: none;
   }
 
   .strip > li {
     flex: 0 0 72px;
-    scroll-snap-align: start;
   }
 }
 

@@ -9,17 +9,20 @@ import { ago, duration, followers, views } from '../../domain/format'
 import type { Clip, Creator, TrendingPeriod } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { FollowButton } from '../../parts/FollowButton'
-import { ButtonLink } from '../../ui/Button'
+import { CardGrid, WaitingCard } from '../../ui/CardGrid'
 import { Chips, type ChipOption } from '../../ui/Chips'
 import { ClipCard } from '../../ui/ClipCard'
+import { cx } from '../../ui/cx'
 import { Facts } from '../../ui/Facts'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
 import { Section } from '../../ui/Section'
+import row from '../../ui/Sideways.module.css'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useNow } from '../../ui/useNow'
 import { clipFacts } from '../../viewer/items'
 import { FeatureCard } from './parts/FeatureCard'
+import { PostOne } from './parts/PostOne'
 import { useOpenClips } from './parts/useOpenClips'
 import styles from './CommunitySections.module.css'
 
@@ -51,7 +54,13 @@ export function CommunitySections() {
   if (!data && error !== undefined) return <DidNotLoad what="Clips" retry={retry} />
 
   const { trending = [], fragmovies = [], fresh = [], creators = [] } = data ?? {}
-  if (data && trending.length + fragmovies.length + fresh.length === 0) return <NothingYet />
+  if (data && trending.length + fragmovies.length + fresh.length === 0) {
+    return (
+      <Section id="clips" title="No clips yet.">
+        <PostOne />
+      </Section>
+    )
+  }
 
   const isMine = (clip: Clip) => clip.creator.id === session?.player.id
 
@@ -65,18 +74,14 @@ export function CommunitySections() {
         {data && trending.length === 0 ? (
           <p className="soft">Nothing trending {WHEN[period]} yet.</p>
         ) : (
-          <div className={styles.trending} aria-busy={!data}>
+          <CardGrid columns={5} sideways={152} busy={!data}>
             {data
               ? trending.map((clip, index) => (
                   <ClipCard key={clip.id} clip={clip} rank={index + 1} own={isMine(clip)} facts={clipFacts(clip)} onOpen={() => open(trending, index)} />
                 ))
               : // The first row keeps its place while it loads, so nothing on the page jumps.
-                Array.from({ length: TRENDING }, (_, index) => (
-                  <Frame key={index} ratio="9 / 16" radius="var(--r-row)" className={styles.waiting}>
-                    {null}
-                  </Frame>
-                ))}
-          </div>
+                Array.from({ length: TRENDING }, (_, index) => <WaitingCard key={index} ratio="9 / 16" />)}
+          </CardGrid>
         )}
       </Section>
 
@@ -84,7 +89,7 @@ export function CommunitySections() {
 
       {fresh.length > 0 && (
         <Section id="fresh" title="Fresh from demos">
-          <div className={styles.fresh}>
+          <CardGrid columns={4} narrow={2} sideways={272}>
             {fresh.map((clip, index) => (
               <ClipCard
                 key={clip.id}
@@ -96,13 +101,13 @@ export function CommunitySections() {
                 onOpen={() => open(fresh, index)}
               />
             ))}
-          </div>
+          </CardGrid>
         </Section>
       )}
 
       {creators.length > 0 && (
         <Section id="creators" title="Creators">
-          <ul className={styles.creators}>
+          <ul className={cx(styles.creators, row.cards)}>
             {creators.map((creator) => (
               <CreatorCard key={creator.id} creator={creator} self={creator.id === session?.player.id} />
             ))}
@@ -110,24 +115,6 @@ export function CommunitySections() {
         </Section>
       )}
     </div>
-  )
-}
-
-/** Before anyone posted: what will be here, and for a player the way to be the first. */
-function NothingYet() {
-  const { session } = useSessionState()
-  const plays = pathTo('plays')
-  return (
-    <Section id="clips" title="No clips yet.">
-      <div className={styles.nothing}>
-        <p className="soft">Post a play and it shows up here.</p>
-        {session && plays && (
-          <ButtonLink to={plays} variant="next">
-            Go to My plays
-          </ButtonLink>
-        )}
-      </div>
-    </Section>
   )
 }
 

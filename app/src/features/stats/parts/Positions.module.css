@@ -5,7 +5,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  padding-top: var(--s6);
 }
 
 .choices {
@@ -17,7 +16,6 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 420px;
-  align-items: start;
   gap: var(--s6);
   padding-top: var(--s5);
 }
@@ -260,14 +258,14 @@
 @media (max-width: 720px) {
   .filters {
     display: block;
-    padding-top: var(--s4);
   }
 
   .choices {
     flex-wrap: nowrap;
-    margin: 10px calc(var(--gutter) * -1) 0;
-    padding: 0 var(--gutter);
+    margin: calc(10px - var(--ring-room)) calc(var(--gutter) * -1) calc(var(--ring-room) * -1);
+    padding: var(--ring-room) var(--gutter);
     overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
   }
 

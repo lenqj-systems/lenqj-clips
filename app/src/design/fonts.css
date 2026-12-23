@@ -1,0 +1,16 @@
+/*
+ * The site's typeface, Hubot Sans, and a zero of our own. Its zero has a bar through it and no plain
+ * alternate, so "80" read "8θ" and "zyr0" read as a code. LENQJ Zero is the same zero without the bar,
+ * at every weight and width, and stands in for that one character (scripts/make_zero_font.py makes it).
+ */
+@import '@fontsource-variable/hubot-sans/wdth.css';
+
+@font-face {
+  font-family: 'LENQJ Zero';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url('./fonts/lenqj-zero.woff2') format('woff2-variations');
+  unicode-range: U+0030;
+}

@@ -14,6 +14,7 @@ import { Keyline, Sheen } from '../../ui/Keyline'
 import { LowerThird } from '../../ui/LowerThird'
 import { Frame, Picture } from '../../ui/Picture'
 import { Pill } from '../../ui/Pill'
+import row from '../../ui/Sideways.module.css'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { playItem } from '../../viewer/items'
@@ -43,7 +44,7 @@ function Hero() {
   return (
     <section aria-labelledby={headingId} className={styles.hero}>
       <div className={styles.pitch}>
-        <h1 id={headingId} className="t-display">
+        <h1 id={headingId} className={cx('t-display', styles.title)}>
           <span className={styles.line}>Upload a demo.</span> <span className={styles.line}>Get your best plays.</span>
         </h1>
         <p className={styles.lede}>We find your best rounds and cut them into clips and a montage. Your stats come with them.</p>
@@ -95,7 +96,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
         {behind && !phone && (
           <span aria-hidden="true" className={styles.behind}>
             <Keyline>
-              <Frame ratio="16 / 9" radius={11}>
+              <Frame ratio="16 / 9">
                 <Picture picture={behind} alt="" />
               </Frame>
             </Keyline>
@@ -108,7 +109,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
           aria-label={`Watch ${best.title}, ${player.name}'s best play, ${duration(best.durationSec)}`}
         >
           <Keyline best>
-            <Frame ratio="16 / 9" radius={11}>
+            <Frame ratio="16 / 9">
               <Picture picture={best.picture} alt="" eager />
               <Sheen />
               <Pill tone="bone" className={`${styles.corner} ${styles.left}`}>
@@ -142,7 +143,7 @@ function Proof({ showcase }: { showcase: Showcase }) {
         </Button>
       </div>
 
-      <ul className={styles.strip} aria-label={`More plays from the ${map} demo`}>
+      <ul className={cx(styles.strip, row.cards)} aria-label={`More plays from the ${map} demo`}>
         {others.map((play) => (
           <li key={play.id}>
             <button

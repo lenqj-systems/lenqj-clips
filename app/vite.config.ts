@@ -1,11 +1,15 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { hoverNeedsAPointer } from './scripts/hoverNeedsAPointer.ts'
 
 /** Where the server runs during development (server/, npm run dev). */
 const SERVER = 'http://localhost:8787'
 
 export default defineConfig({
   plugins: [react()],
+  css: { postcss: { plugins: [hoverNeedsAPointer()] } },
+  // A font is always a file of its own: the server lets a page load fonts from the site and not from inside a style.
+  build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
   // Only the live site (npm run dev:live) asks for these; the sample one has everything in memory.
   server: { proxy: { '/api': SERVER, '/auth': SERVER, '/media': SERVER } },
   test: {

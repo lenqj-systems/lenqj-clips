@@ -1,0 +1,190 @@
+.section {
+  gap: var(--s4);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* How the round went: a line under it, light when won. */
+.line {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hairline);
+}
+
+.won {
+  background: var(--ink);
+}
+
+.keyPlay {
+  display: block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--red);
+}
+
+.halves {
+  display: flex;
+  gap: var(--s5);
+}
+
+.half {
+  display: flex;
+  flex: var(--rounds) 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.halfHead {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.halfHead strong {
+  margin-left: 6px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.halfSide {
+  margin-left: 6px;
+  color: var(--ink-muted);
+}
+
+.rounds {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(var(--rounds), minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rounds li {
+  display: grid;
+  min-width: 0;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 4px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.withPlay {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.withPlay:hover {
+  background: var(--raised);
+}
+
+.cell .line {
+  width: 72%;
+  max-width: 44px;
+}
+
+.number {
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tag {
+  width: 100%;
+  height: 22px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.withPlay:hover .tag {
+  background: var(--red-hover);
+}
+
+/* The halves one above the other, twelve rounds a row, so a round is the same size in each. */
+@media (max-width: 1100px) {
+  .halves {
+    flex-direction: column;
+  }
+
+  .rounds {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* On a phone there is no room for the tag: a red outline marks a round with a play, and its key. */
+@media (max-width: 720px) {
+  .legend {
+    gap: 6px 14px;
+    font-size: 12px;
+  }
+
+  .halves {
+    gap: var(--s4);
+  }
+
+  .keyPlay {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--red);
+  }
+
+  .cell {
+    gap: 6px;
+    padding: 7px 0;
+    border-radius: var(--r-xs);
+  }
+
+  .withPlay {
+    background: var(--raised);
+    box-shadow: inset 0 0 0 1.5px var(--red);
+  }
+
+  .number {
+    font-size: 10px;
+  }
+
+  .tag {
+    display: none;
+  }
+}

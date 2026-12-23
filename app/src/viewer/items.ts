@@ -43,9 +43,10 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
   }
 }
 
-/** A clip's map, or nothing when nobody can name the one in its picture. */
-export function place(clip: Pick<Clip, 'gameId' | 'mapId'>): string | undefined {
-  return clip.mapId ? mapName(clip.gameId, clip.mapId) : undefined
+/** A clip's map, unless its title names it: "1v5 on Nuke" does not say it twice. */
+export function place(clip: Pick<Clip, 'gameId' | 'mapId' | 'title'>): string | undefined {
+  const map = clip.mapId ? mapName(clip.gameId, clip.mapId) : undefined
+  return map && !clip.title.includes(map) ? map : undefined
 }
 
 /** "2.4M views" and "Nuke". */

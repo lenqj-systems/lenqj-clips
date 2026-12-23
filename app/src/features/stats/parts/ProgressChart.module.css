@@ -186,15 +186,18 @@
   text-align: right;
 }
 
-.hit:hover .crosshair,
-.hit:focus-visible .crosshair {
-  opacity: 1;
-}
+/* A tap shows them too. */
+@media (hover: hover), (hover: none) {
+  .hit:hover .crosshair,
+  .hit:focus-visible .crosshair {
+    opacity: 1;
+  }
 
-.hit:hover .tip,
-.hit:focus-visible .tip {
-  display: grid;
-  animation: tip-in 150ms ease-out;
+  .hit:hover .tip,
+  .hit:focus-visible .tip {
+    display: grid;
+    animation: tip-in 150ms ease-out;
+  }
 }
 
 @keyframes tip-in {
@@ -228,9 +231,10 @@
   }
 
   .measures {
-    margin: 14px -16px 0;
-    padding-inline: 16px;
+    margin: calc(14px - var(--ring-room)) -16px calc(var(--ring-room) * -1);
+    padding: var(--ring-room) 16px;
     overflow-x: auto;
+    scroll-padding-inline: 16px;
     scrollbar-width: none;
   }
 
@@ -238,8 +242,10 @@
     display: none;
   }
 
+  /* Close enough together for all four to fit the panel. */
   .measures > [role='group'] {
     flex-wrap: nowrap;
+    gap: 5px;
   }
 
   .legend {

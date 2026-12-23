@@ -42,7 +42,8 @@ import { Bar } from './parts/Bar'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Faces } from './parts/Faces'
 import { ResultPill } from '../../ui/ResultPill'
-import { InvitedTag, YouTag } from './parts/Tags'
+import { YouTag } from '../../ui/YouTag'
+import { InvitedTag } from './parts/Tags'
 import { TeamHead } from './parts/TeamHead'
 import { TeamMontageCard } from './parts/TeamMontageCard'
 import styles from './TeamPage.module.css'
@@ -66,7 +67,7 @@ function Overview({ team }: { team: Team }) {
 
   return (
     <div className="page">
-      <TeamHead team={team} record={summary} view="overview" />
+      <TeamHead team={team} record={summary} />
       <div className={styles.grid}>
         <div className={styles.main}>
           <Montages team={team} />
@@ -343,22 +344,24 @@ function Matches({ team }: { team: Team }) {
           <p className="soft">They show up here when three or more of you play together.</p>
         ) : (
           <>
-            {!phone && (
-              <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
-                <span className={styles.colMatch}>Match</span>
-                {dated && <span>Date</span>}
-                <span>Best player</span>
-                <span>Plays</span>
-                <span className={styles.colResult}>Result</span>
-              </div>
-            )}
-            <ul className={styles.matchList}>
-              {shown.map((match) => (
-                <li key={match.matchId}>
-                  <MatchRow team={team} match={match} order={order} phone={phone} dated={dated} />
-                </li>
-              ))}
-            </ul>
+            <div className={styles.table}>
+              {!phone && (
+                <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
+                  <span className={styles.colMatch}>Match</span>
+                  {dated && <span>Date</span>}
+                  <span>Best player</span>
+                  <span>Plays</span>
+                  <span className={styles.colResult}>Result</span>
+                </div>
+              )}
+              <ul className={styles.matchList}>
+                {shown.map((match) => (
+                  <li key={match.matchId}>
+                    <MatchRow team={team} match={match} order={order} phone={phone} dated={dated} />
+                  </li>
+                ))}
+              </ul>
+            </div>
             {team.matches.length > MATCHES_SHOWN && (
               <div className={styles.showAll}>
                 <Button onClick={() => setAll((was) => !was)} aria-expanded={all}>

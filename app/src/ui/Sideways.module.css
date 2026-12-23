@@ -1,0 +1,27 @@
+/*
+ * On a phone, a list of cards too wide for the page runs from edge to edge, scrolls sideways and stops at a card.
+ * The scroller cuts what leaves it, so it keeps room above and below for the focus ring. Reached with the keyboard,
+ * it stops where the focused thing is whole instead.
+ */
+@media (max-width: 720px) {
+  ul.cards {
+    margin: calc(var(--ring-room) * -1) calc(var(--gutter) * -1);
+    padding: var(--ring-room) var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  ul.cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  ul.cards:has(:focus-visible) {
+    scroll-snap-type: none;
+  }
+
+  .cards > li {
+    scroll-snap-align: start;
+  }
+}
