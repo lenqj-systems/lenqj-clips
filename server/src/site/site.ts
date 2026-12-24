@@ -23,34 +23,40 @@ const TYPES: Readonly<Record<string, string>> = {
 const HASHED = 'public, max-age=31536000, immutable'
 const CHECKED = 'no-cache'
 
-/** The addresses of a video's page: /p/<id> and /clips/<id>. */
+/** The addresses of a video's page: /p/<id> and /clips/<id>; and of a teammate's link: /claim/<code>. */
 const VIDEO_PAGE = /^\/(?:p|clips)\/([a-z0-9]+)\/?$/
+const CLAIM_PAGE = /^\/claim\/([a-z0-9]+)\/?$/
 
 /**
- * The built site. Any address that is not a file is a page of it, so it gets index.html, and a video's page
- * says what it shows, for the preview other sites and chats make of a link.
+ * The built site. Any address that is not a file is a page of it, so it gets index.html. A page people send each
+ * other says what it shows, for the preview other sites and chats make of a link.
  */
-export function site({ config, community, videos }: Services): MiddlewareHandler<Env> {
+export function site({ config, community, videos, teammates }: Services): MiddlewareHandler<Env> {
   const index = path.join(config.siteDir, 'index.html')
+  const at = (address: string | undefined) => (address ? new URL(address, config.publicUrl).href : undefined)
 
   const preview = (address: string): string => {
     const shown = community.preview(VIDEO_PAGE.exec(address)?.[1] ?? '')
-    if (!shown) return ''
-    const at = (src: string | undefined) => (src ? new URL(src, config.publicUrl).href : undefined)
-    const video = at(videos.watch(shown.row).wide)
-    const tags: [string, string | undefined][] = [
-      ['og:site_name', 'LENQJ'],
-      ['og:type', 'video.other'],
-      ['og:url', at(address)],
-      ['og:title', shown.title],
-      ['og:description', shown.line],
-      ['og:image', at(videos.picture(shown.row).src)],
-      ['og:video', video],
-      ['og:video:type', video && 'video/mp4'],
-      ['og:video:width', video && '1920'],
-      ['og:video:height', video && '1080'],
-    ]
-    return `${tags.map(([name, value]) => (value ? `<meta property="${name}" content="${escaped(value)}" />` : '')).join('')}<meta name="twitter:card" content="summary_large_image" />`
+    if (shown) {
+      const video = at(videos.watch(shown.row).wide)
+      return tags('summary_large_image', {
+        'og:type': 'video.other',
+        'og:url': at(address),
+        'og:title': shown.title,
+        'og:description': shown.line,
+        'og:image': at(videos.picture(shown.row).src),
+        'og:video': video,
+        'og:video:type': video && 'video/mp4',
+        'og:video:width': video && '1920',
+        'og:video:height': video && '1080',
+      })
+    }
+    // Meant for one person: a chat may say whose it is, a search engine may not keep it.
+    const code = CLAIM_PAGE.exec(address)?.[1]
+    if (code === undefined) return ''
+    const sent = teammates.preview(code)
+    const said = sent ? tags('summary', { 'og:type': 'website', 'og:url': at(address), 'og:title': sent.title, 'og:description': sent.line }) : ''
+    return `<meta name="robots" content="noindex" />${said}`
   }
 
   return async (c, next) => {
@@ -66,6 +72,11 @@ export function site({ config, community, videos }: Services): MiddlewareHandler
     c.header('cache-control', CHECKED)
     return c.html(html.replace('</head>', () => `${preview(address)}</head>`))
   }
+}
+
+function tags(card: 'summary' | 'summary_large_image', values: Readonly<Record<string, string | undefined>>): string {
+  const said = Object.entries({ 'og:site_name': 'LENQJ', ...values }).map(([name, value]) => (value ? `<meta property="${name}" content="${escaped(value)}" />` : ''))
+  return `${said.join('')}<meta name="twitter:card" content="${card}" />`
 }
 
 function decoded(address: string): string {

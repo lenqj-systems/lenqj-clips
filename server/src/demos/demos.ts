@@ -1,4 +1,5 @@
-import { rm, statfs } from 'node:fs/promises'
+import { mkdirSync } from 'node:fs'
+import { readdir, rm, statfs } from 'node:fs/promises'
 import path from 'node:path'
 import type { Config } from '../config.ts'
 import type { Demo, DemoStatus } from '../contract.ts'
@@ -6,7 +7,7 @@ import type { Hub } from '../events/hub.ts'
 import { gameForFile, gameOf } from '../games/index.ts'
 import type { Jobs } from '../jobs/jobs.ts'
 import { before, DAY, MINUTE, type Clock } from '../lib/clock.ts'
-import { newId } from '../lib/ids.ts'
+import { isId, newId } from '../lib/ids.ts'
 import { PartialFiles } from '../lib/partialFiles.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
 import type { Matches } from '../matches/matches.ts'
@@ -72,6 +73,7 @@ export class Demos {
     this.#config = options.config
     this.#uploads = new PartialFiles(path.join(options.config.dataDir, 'uploads'))
     this.#folder = path.join(options.config.dataDir, 'demos')
+    mkdirSync(this.#folder, { recursive: true })
   }
 
   byId(id: string): DemoRow | undefined {
@@ -164,11 +166,17 @@ export class Demos {
     return this.#place(id).demo
   }
 
-  /** Records where a demo ended up. Its file is kept only while someone may still need it. */
+  /** Records where a demo ended up. */
   settle(row: DemoRow, state: DemoRow['state'], refusal: DemoRow['refusal'] = null): void {
     this.#set(row.id, { state, refusal, ...(state === 'rejected' ? { match_id: null } : {}) })
-    if (state === 'ready' || state === 'rejected') void rm(this.file(row.id), { force: true })
+    this.letFileGo(row.id)
     this.#hub.tell(row.player_id, 'demos')
+  }
+
+  /** Deletes a demo's file, unless someone may still need it. */
+  letFileGo(id: string): void {
+    // One that is still being read stays for now; the next sweep finds it.
+    if (this.#isDoneWith(id)) rm(this.file(id), { force: true }).catch(() => {})
   }
 
   /** From here on this demo makes the match, and no other one does. */
@@ -185,7 +193,7 @@ export class Demos {
     }
   }
 
-  /** Tells players about uploads that broke off, and forgets what nobody came back for. */
+  /** Tells players about uploads that broke off, and forgets what nobody came back for or needs any more. */
   async sweep(): Promise<void> {
     const quiet = this.#db
       .prepare<[string, string], { player_id: string }>(`SELECT DISTINCT player_id FROM demos WHERE state = 'uploading' AND changed_at BETWEEN ? AND ?`)
@@ -196,9 +204,16 @@ export class Demos {
       .prepare<[string], DemoRow>(`SELECT * FROM demos WHERE state IN ('uploading', 'failed', 'rejected') AND changed_at < ?`)
       .all(before(this.#clock, KEPT_MS))
     for (const row of forgotten) await this.remove(row.player_id, row.id)
+    for (const name of await readdir(this.#folder)) if (isId(name)) this.letFileGo(name)
   }
 
   // ---------------------------------------------------------------- inside
+
+  /** Its plays are out or it was refused, and no work on it is left. A file without a demo is nobody's. */
+  #isDoneWith(id: string): boolean {
+    const state = this.byId(id)?.state
+    return (state === undefined || state === 'ready' || state === 'rejected') && !this.#jobs.isOpen(id)
+  }
 
   async #isWrong(row: DemoRow): Promise<boolean> {
     const game = gameOf(row.game_id)
@@ -237,8 +252,9 @@ export class Demos {
 
   async #checkSpace(bytes: number): Promise<void> {
     const disk = await statfs(this.#config.dataDir)
-    // Room for the file and the videos made from it, which together come to about twice its size.
-    if (disk.bavail * disk.bsize - 2 * bytes < this.#config.minFreeBytes) throw new Refusal(507, 'full')
+    // Room for the file and its videos: one player's come to about its size, a whole team's with their montage to six times that.
+    const needed = bytes * (this.#config.teamPlays ? 7 : 2)
+    if (disk.bavail * disk.bsize - needed < this.#config.minFreeBytes) throw new Refusal(507, 'full')
   }
 
   #insert(playerId: string, gameId: string, file: NewDemo, state: DemoRow['state'], refusal: DemoRow['refusal'] = null): DemoRow {

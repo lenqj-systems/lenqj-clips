@@ -82,7 +82,11 @@ describe('the engine’s side', () => {
     await worker.on(job, 'POST', '/progress', { step: { kind: 'finding', at: { round: 3, rounds: 20 } } })
     expect((await demos())[0]?.status).toEqual({ kind: 'finding', at: { round: 3, rounds: 20 } })
 
-    expect(await (await worker.on(job, 'PUT', '/match', facts())).json()).toEqual({ goOn: true, mapName: 'Inferno' })
+    expect(await (await worker.on(job, 'PUT', '/match', facts())).json()).toEqual({
+      goOn: true,
+      mapName: 'Inferno',
+      videos: ['montage', 'r04_3k', 'r12_ace'].map((key) => ({ key, ready: false, parts: [] })),
+    })
     await worker.on(job, 'POST', '/progress', { step: { kind: 'cutting', play: 1, plays: 2 } })
     expect(await demos()).toMatchObject([
       { status: { kind: 'cutting', play: 1, plays: 2 }, match: { gameId: 'cs2', mapId: 'inferno', sourceId: 'premier', score: { us: 13, them: 7 } } },
@@ -98,7 +102,7 @@ describe('the engine’s side', () => {
     await worker.on(job, 'POST', '/progress', { step: { kind: 'montage' } })
     expect((await demos())[0]?.status).toEqual({ kind: 'montage' })
     await worker.video(job, 'montage', 101.4)
-    expect((await worker.on(job, 'POST', '/done')).status).toBe(204)
+    expect((await worker.on(job, 'POST', '/done')).status).toBe(200)
     expect(await demos()).toEqual([])
 
     const { matches, plays } = await library()
@@ -118,7 +122,7 @@ describe('the engine’s side', () => {
   })
 
   it('deletes the demo once its plays are out', async () => {
-    const { server, worker, claim, demo } = await withDemo()
+    const { server, worker, claim, demo } = await withDemo(demoFile(), 'match.dem', { TEAM_PLAYS: '0' })
     const kept = path.join(server.dataDir, 'demos', demo.id)
     expect(existsSync(kept)).toBe(true)
     await worker.work(await claim(), facts())
@@ -148,7 +152,7 @@ describe('the engine’s side', () => {
   it('takes only what belongs to its match', async () => {
     const { worker, claim } = await withDemo()
     const job = await claim()
-    expect((await worker.on(job, 'PUT', '/videos/r04_3k/wide?offset=0&size=3', Buffer.from('abc'))).status).toBe(404)
+    expect((await worker.on(job, 'PUT', '/videos/r04_3k/wide?offset=0&size=3', Buffer.from('abc'))).status).toBe(409)
     await worker.on(job, 'PUT', '/match', facts())
     expect((await worker.on(job, 'PUT', '/videos/r99_3k/wide?offset=0&size=3', Buffer.from('abc'))).status).toBe(404)
     expect((await worker.on(job, 'PUT', '/videos/r04_3k/..%2F..%2Fx?offset=0&size=3', Buffer.from('abc'))).status).toBe(404)

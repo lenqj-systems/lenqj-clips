@@ -131,12 +131,14 @@ export class Browser {
 
 export interface ClaimedJob {
   id: string
+  kind: string
   lease: string
   attempt: number
   lastAttempt: boolean
   siteAddress?: string
   demo: { id: string; fileName: string; sizeBytes: number; date: string }
   player: { steamId: string; name: string }
+  mates?: { steamId: string; name: string }[]
   videos: { key: string; ready: boolean; parts: string[] }[]
 }
 
@@ -161,8 +163,9 @@ export class Worker {
     )
   }
 
-  async claim(): Promise<ClaimedJob | undefined> {
-    const response = await this.send('POST', '/jobs/claim', { worker: 'test-pc' })
+  /** The next job in line, or nothing. An engine that does not say which kinds it knows gets only demos. */
+  async claim(kinds?: readonly string[]): Promise<ClaimedJob | undefined> {
+    const response = await this.send('POST', '/jobs/claim', { worker: 'test-pc', kinds })
     return response.status === 204 ? undefined : ((await response.json()) as ClaimedJob)
   }
 
@@ -170,13 +173,13 @@ export class Worker {
     return this.send(method, `/jobs/${job.id}${address}`, body, job.lease)
   }
 
-  /** Sends one finished video: its files, then the word that it is whole. */
-  async video(job: ClaimedJob, key: string, durationSec = 12.4): Promise<Response> {
+  /** Sends one finished video: its files, then the word that it is whole. `whose` is '' or '/players/<Steam ID>'. */
+  async video(job: ClaimedJob, key: string, durationSec = 12.4, whose = ''): Promise<Response> {
     for (const part of ['wide', 'tall', 'poster']) {
-      const bytes = Buffer.from(`${key} ${part}`)
-      await this.on(job, 'PUT', `/videos/${key}/${part}?offset=0&size=${bytes.length}`, bytes)
+      const bytes = Buffer.from(`${whose && `${whose} `}${key} ${part}`)
+      await this.on(job, 'PUT', `${whose}/videos/${key}/${part}?offset=0&size=${bytes.length}`, bytes)
     }
-    return this.on(job, 'POST', `/videos/${key}/ready`, { durationSec })
+    return this.on(job, 'POST', `${whose}/videos/${key}/ready`, { durationSec })
   }
 
   /** Does the whole job: the match, its plays, the montage. */
@@ -186,10 +189,28 @@ export class Worker {
     if (facts.plays.length > 0) await this.video(job, 'montage', 101)
     await this.on(job, 'POST', '/done')
   }
+
+  /** Does a whole team job: each teammate's match with their plays (none when left out), then the team montage. */
+  async teamWork(job: ClaimedJob, match: MatchFacts, playsBy: Readonly<Record<string, MatchFacts['plays']>>): Promise<void> {
+    for (const { steamId } of job.mates ?? []) await this.mate(job, steamId, { ...match, plays: playsBy[steamId] ?? [] })
+    if (job.videos.some((video) => video.key === 'team' && !video.ready)) await this.video(job, 'team', 128.4)
+    await this.on(job, 'POST', '/done')
+  }
+
+  /** A teammate's side of the match, whole: what they are missing of their plays and the montage. */
+  async mate(job: ClaimedJob, steamId: string, facts: MatchFacts): Promise<{ goOn: boolean }> {
+    const whose = `/players/${steamId}`
+    const answer = (await (await this.on(job, 'PUT', `${whose}/match`, facts)).json()) as { goOn: boolean; videos: ClaimedJob['videos'] }
+    if (answer.goOn) for (const { key, ready } of answer.videos) if (!ready) await this.video(job, key, key === 'montage' ? 45 : 12.4, whose)
+    return answer
+  }
 }
 
 export const FROSTBYTE = '76561198000000001'
 export const ZYR0 = '76561198000000002'
+export const MIHU = '76561198000000003'
+export const KAPA = '76561198000000004'
+export const D4N = '76561198000000005'
 
 let made = 0
 
@@ -201,8 +222,15 @@ export function demoFile(size = 200): Buffer {
 
 const KILL = { weapon: 'AK-47', weaponType: 'rifle', headshot: false, wallbang: false, noScope: false, throughSmoke: false }
 
-function row(steamId: string, name: string, kills: number, deaths: number): MatchFacts['team'][number] {
+/** Someone's line on the scoreboard. */
+export function row(steamId: string, name: string, kills: number, deaths: number): MatchFacts['team'][number] {
   return { steamId, name, kills, deaths, assists: 4, headshotKills: Math.floor(kills / 2), adr: 88.6, kast: 74.4, rating: 1.234 }
+}
+
+/** A play as the engine tells it: `kills` with the AK-47 in this round. */
+export function play(round: number, kills = 3): MatchFacts['plays'][number] {
+  const label = kills === 5 ? 'ace' : `${kills}k`
+  return { key: `r${String(round).padStart(2, '0')}_${label}`, round, labels: [label], durationSec: 4 * kills, kills: Array.from({ length: kills }, () => KILL) }
 }
 
 /** What the engine says about a match: Inferno 13–7, with an ace and a 3K. */

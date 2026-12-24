@@ -3,13 +3,13 @@ import type { CommunityFeed, Demo, Library, Session, Showcase } from '../../doma
 import type { DataAdapter, Topic } from '../adapter'
 import { Refused } from '../refused'
 import { Topics } from '../topics'
-import { notYet, part, sharingArea, socialArea, statsArea, type Line } from './areas'
+import { leaveToSignIn, notYet, part, sharingArea, socialArea, statsArea, teammatesArea, type Line } from './areas'
 import { Client } from './client'
 import { LiveUpdates } from './liveUpdates'
 import { Uploads } from './uploads'
 import type { WireLibrary, WireSwitch } from './wire'
 
-const EVERYTHING: readonly Topic[] = ['session', 'community', 'library', 'demos', 'stats', 'sharing', 'social']
+const EVERYTHING: readonly Topic[] = ['session', 'community', 'library', 'demos', 'stats', 'team', 'sharing', 'social']
 
 /** A change the player made comes back from the server a moment later as well: told together, it loads once. */
 const GATHER_MS = 50
@@ -94,11 +94,7 @@ export function createHttpAdapter(): DataAdapter {
       else updates.stop()
       return session
     },
-    signIn(provider, returnTo) {
-      window.location.assign(`/auth/${part(provider)}?next=${encodeURIComponent(returnTo)}`)
-      // The site is on its way out; the answer is the page that opens next.
-      return new Promise(() => {})
-    },
+    signIn: leaveToSignIn,
     async signOut() {
       await client.ask('/api/session', { method: 'DELETE' })
       session = null
@@ -153,6 +149,7 @@ export function createHttpAdapter(): DataAdapter {
     stats: statsArea(line),
     sharing,
     social: socialArea(line),
+    teammates: teammatesArea(line),
     team: notYet('team'),
     studio: notYet('studio'),
     plan: notYet('plan'),

@@ -18,7 +18,7 @@ describe('the team area agrees with the boards', () => {
   it('cuts the same team montage from every demo', async () => {
     const data = adapter()
     for (const [matchId, want] of Object.entries(EXPECTED.demos)) {
-      const team = await data.team.getMatchTeam(matchId)
+      const team = await data.teammates.getMatchTeam(matchId)
       expect(team, matchId).not.toBeNull()
       expect(Boolean(team?.montage), matchId).toBe(want.has)
       if (!team?.montage) continue

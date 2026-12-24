@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSessionState } from '../../app/session'
+import { useBroughtBack } from '../../app/useBroughtBack'
 import type { Topic } from '../../data/adapter'
 import { useAdapter, useResource } from '../../data/hooks'
 import type { ProviderId } from '../../domain/types'
@@ -11,10 +12,10 @@ import { useSwitch } from '../../parts/useSwitch'
 const TEAM_AND_LIBRARY: readonly Topic[] = ['team', 'library']
 const TEAM_ONLY: readonly Topic[] = ['team']
 
-/** The other four players of one of the player's demos. */
+/** The other players on the player's side of one of their demos. */
 export function useMatchTeam(matchId: string) {
   const adapter = useAdapter()
-  const load = useCallback(() => adapter.team.getMatchTeam(matchId), [adapter, matchId])
+  const load = useCallback(() => adapter.teammates.getMatchTeam(matchId), [adapter, matchId])
   return useResource(load, TEAM_AND_LIBRARY)
 }
 
@@ -31,10 +32,11 @@ export function useTeamCandidates() {
   return useResource(load, TEAM_ONLY)
 }
 
+/** A teammate's link. Once the plays are theirs, their montage arrives with the library. */
 export function useClaim(code: string) {
   const adapter = useAdapter()
-  const load = useCallback(() => adapter.team.getClaim(code), [adapter, code])
-  return useResource(load, TEAM_ONLY)
+  const load = useCallback(() => adapter.teammates.getClaim(code), [adapter, code])
+  return useResource(load, TEAM_AND_LIBRARY)
 }
 
 export function useInvite(code: string) {
@@ -64,6 +66,7 @@ export function useLinkSignIn(accept: (provider: ProviderId) => Promise<unknown>
   const { session, signIn: signInSite } = useSessionState()
   const location = useLocation()
   const [busy, setBusy] = useState<ProviderId | null>(null)
+  useBroughtBack(useCallback(() => setBusy(null), []))
   const signIn = (provider: ProviderId) => {
     if (busy) return
     setBusy(provider)

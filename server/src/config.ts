@@ -22,6 +22,8 @@ export interface Config {
   demosAtOnce: number
   /** Uploads are refused when they would leave less free disk than this. */
   minFreeBytes: number
+  /** Cut the plays of the player's teammates as well, once the player's own are out. */
+  teamPlays: boolean
   /** Set behind a reverse proxy: the visitor's address then comes from X-Forwarded-For. */
   trustProxy: boolean
 }
@@ -40,6 +42,7 @@ export function readConfig(env: Environment, root: string): Config {
     return value
   }
   const yes = (name: string) => ['1', 'true', 'yes'].includes(text(name)?.toLowerCase() ?? '')
+  const no = (name: string) => ['0', 'false', 'no'].includes(text(name)?.toLowerCase() ?? '')
 
   const port = number('PORT', 8787, 0)
   const given = text('PUBLIC_URL') ?? `http://localhost:${port}`
@@ -64,6 +67,7 @@ export function readConfig(env: Environment, root: string): Config {
     maxDemoBytes: number('MAX_DEMO_MB', 1500, 1) * MB,
     demosAtOnce: number('DEMOS_AT_ONCE', 5, 1),
     minFreeBytes: number('MIN_FREE_GB', 5, 0) * GB,
+    teamPlays: !no('TEAM_PLAYS'),
     trustProxy: yes('TRUST_PROXY'),
   }
 }

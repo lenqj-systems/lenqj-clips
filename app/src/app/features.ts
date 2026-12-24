@@ -113,7 +113,19 @@ const PAGES: readonly FeatureDefinition[] = [
   { id: 'stats-aim', part: 'aim', path: '/stats/aim', title: 'Aim', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsAimPage')) },
   { id: 'stats-match', path: '/stats/matches/:matchId', title: 'Match', audience: 'signedIn', page: lazy(() => import('../features/stats/StatsMatchPage')) },
 
-  // Team
+  // Teammates' plays, and the team they make
+  {
+    id: 'claim',
+    part: 'teammates',
+    path: '/claim/:code',
+    title: 'Your plays',
+    audience: 'public',
+    slots: {
+      matchSection: lazy(() => import('../features/team/TeamSection')),
+      watchActions: lazy(() => import('../features/team/MateWatchActions')),
+    },
+    page: lazy(() => import('../features/team/ClaimPage')),
+  },
   {
     id: 'team',
     part: 'team',
@@ -121,17 +133,13 @@ const PAGES: readonly FeatureDefinition[] = [
     title: 'Team',
     audience: 'signedIn',
     nav: { order: 4, icon: 'flag' },
-    slots: {
-      matchSection: lazy(() => import('../features/team/TeamSection')),
-      watchActions: lazy(() => import('../features/team/TeamWatchActions')),
-    },
+    slots: { watchActions: lazy(() => import('../features/team/TeamWatchActions')) },
     page: lazy(() => import('../features/team/TeamPage')),
   },
   { id: 'team-stats', part: 'team', path: '/team/stats', title: 'Team stats', audience: 'signedIn', page: lazy(() => import('../features/team/TeamStatsPage')) },
   { id: 'team-match', part: 'team', path: '/team/matches/:matchId', title: 'Team match', audience: 'signedIn', page: lazy(() => import('../features/team/TeamMatchPage')) },
   { id: 'team-new', part: 'team', path: '/team/new', title: 'Make a team', audience: 'signedIn', page: lazy(() => import('../features/team/TeamNewPage')) },
   { id: 'team-join', part: 'team', path: '/team/join/:code', title: 'Join a team', audience: 'public', page: lazy(() => import('../features/team/TeamJoinPage')) },
-  { id: 'claim', part: 'team', path: '/claim/:code', title: 'Your plays', audience: 'public', page: lazy(() => import('../features/team/ClaimPage')) },
 
   // Studio and Premium
   {

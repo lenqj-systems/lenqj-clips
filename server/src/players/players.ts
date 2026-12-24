@@ -12,6 +12,8 @@ export interface PlayerRow {
   avatar: string | null
   show_stats: number
   created_at: string
+  /** When they first signed in. Null for someone known only from a teammate's demo. */
+  joined_at: string | null
 }
 
 /** What a sign-in provider says about someone. */
@@ -21,7 +23,7 @@ export interface Profile {
 }
 
 const LONGEST_NAME = 64
-const NAMELESS = 'Player'
+export const NAMELESS = 'Player'
 
 /** The site knows a player by their handle; the database's own id never leaves the server. */
 export function toPlayer(row: PlayerRow): Player {
@@ -41,8 +43,9 @@ export class Players {
     return this.#db.prepare<[string], PlayerRow>('SELECT * FROM players WHERE id = ?').get(id)
   }
 
+  /** Someone's page. Who has not signed in yet has none. */
   byHandle(handle: string): PlayerRow | undefined {
-    return this.#db.prepare<[string], PlayerRow>('SELECT * FROM players WHERE handle = ?').get(handle.toLowerCase())
+    return this.#db.prepare<[string], PlayerRow>('SELECT * FROM players WHERE handle = ? AND joined_at IS NOT NULL').get(handle.toLowerCase())
   }
 
   bySteamId(steamId: string): PlayerRow | undefined {
@@ -57,24 +60,37 @@ export class Players {
     const known = this.bySteamId(steamId)
     const name = cleanName(profile?.name ?? '') || known?.name || NAMELESS
     const avatar = profile ? (profile.avatar ?? null) : (known?.avatar ?? null)
+    const now = this.#clock().toISOString()
     const newHandle = () => freeHandle(name, (handle) => this.byHandle(handle) !== undefined)
     if (known) {
       // Steam did not give a name the first time: the handle made up for it can still change.
-      const handle = known.name === NAMELESS && name !== NAMELESS ? newHandle() : known.handle
-      this.#db.prepare('UPDATE players SET handle = ?, name = ?, avatar = ? WHERE id = ?').run(handle, name, avatar, known.id)
-      return { ...known, handle, name, avatar }
+      const first = known.joined_at === null || (known.name === NAMELESS && name !== NAMELESS)
+      const row: PlayerRow = { ...known, handle: first ? newHandle() : known.handle, name, avatar, joined_at: known.joined_at ?? now }
+      this.#db.prepare('UPDATE players SET handle = @handle, name = @name, avatar = @avatar, joined_at = @joined_at WHERE id = @id').run(row)
+      return row
     }
-    const row: PlayerRow = {
-      id: newId(),
-      handle: newHandle(),
-      steam_id: steamId,
-      name,
-      avatar,
-      show_stats: 0,
-      created_at: this.#clock().toISOString(),
-    }
+    return this.#insert({ handle: newHandle(), steam_id: steamId, name, avatar, joined_at: now })
+  }
+
+  /**
+   * The player a demo names. For someone who never signed in this keeps their place until they do, under the name
+   * they had in the newest demo; until then nothing on the site leads to them but a teammate's link.
+   */
+  fromDemo(steamId: string, name: string): PlayerRow {
+    const known = this.bySteamId(steamId)
+    if (!known) return this.#insert({ handle: `~${steamId}`, steam_id: steamId, name, avatar: null, joined_at: null })
+    if (known.joined_at !== null) return known
+    this.#db.prepare('UPDATE players SET name = ? WHERE id = ?').run(name, known.id)
+    return { ...known, name }
+  }
+
+  #insert(player: Pick<PlayerRow, 'handle' | 'steam_id' | 'name' | 'avatar' | 'joined_at'>): PlayerRow {
+    const row: PlayerRow = { ...player, id: newId(), show_stats: 0, created_at: this.#clock().toISOString() }
     this.#db
-      .prepare('INSERT INTO players (id, handle, steam_id, name, avatar, show_stats, created_at) VALUES (@id, @handle, @steam_id, @name, @avatar, @show_stats, @created_at)')
+      .prepare(
+        `INSERT INTO players (id, handle, steam_id, name, avatar, show_stats, created_at, joined_at)
+         VALUES (@id, @handle, @steam_id, @name, @avatar, @show_stats, @created_at, @joined_at)`,
+      )
       .run(row)
     return row
   }

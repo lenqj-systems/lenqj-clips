@@ -372,7 +372,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
     },
 
     stats: createSampleStats(ctx),
-    team: createSampleTeam(ctx),
+    ...createSampleTeam(ctx),
     studio: createSampleStudio(ctx),
     plan: createSamplePlan(ctx),
     connections: createSampleConnections(ctx, options.connect),

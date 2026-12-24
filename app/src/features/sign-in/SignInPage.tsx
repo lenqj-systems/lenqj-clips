@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { safeReturn } from '../../app/features'
 import { useSessionState } from '../../app/session'
+import { useBroughtBack } from '../../app/useBroughtBack'
 import { art } from '../../config/art'
 import { providers } from '../../config/providers'
 import type { ProviderId } from '../../domain/types'
@@ -17,14 +18,7 @@ export default function SignInPage() {
   // A provider that did not sign the player in sends them back here with its name.
   const [failed, setFailed] = useState(params.get('failed'))
 
-  // The browser's Back, from the provider's page, brings this one back as it was left: busy.
-  useEffect(() => {
-    const onShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setBusy(null)
-    }
-    window.addEventListener('pageshow', onShow)
-    return () => window.removeEventListener('pageshow', onShow)
-  }, [])
+  useBroughtBack(useCallback(() => setBusy(null), []))
 
   const start = (provider: ProviderId) => {
     setBusy(provider)

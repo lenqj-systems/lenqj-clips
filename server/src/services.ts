@@ -15,6 +15,7 @@ import { Matches } from './matches/matches.ts'
 import { Stats } from './matches/stats.ts'
 import { Players } from './players/players.ts'
 import { openStore, type Store } from './store/database.ts'
+import { Teammates } from './team/teammates.ts'
 import { Videos } from './videos/videos.ts'
 import { Viewers } from './videos/viewers.ts'
 import { Intake } from './worker/intake.ts'
@@ -48,8 +49,9 @@ export function createServices({
   const matches = new Matches({ db, clock, hub, videos })
   const stats = new Stats(db, matches)
   const demos = new Demos({ db, clock, jobs, hub, matches, config })
-  const intake = new Intake({ db, clock, log, jobs, hub, demos, players, matches, videos, dataDir })
-  const community = new Community({ db, clock, players, matches, videos, stats })
+  const teammates = new Teammates({ db, hub, players, matches, videos })
+  const intake = new Intake({ db, clock, log, jobs, hub, demos, players, matches, videos, teammates, config })
+  const community = new Community({ db, clock, players, matches, videos, stats, teammates })
   const limits = {
     signIn: new RateLimit(clock, 30, 10 * MINUTE),
     write: new RateLimit(clock, 120, MINUTE),
@@ -77,5 +79,5 @@ export function createServices({
     await intake.sweep()
   }
 
-  return { config, db, clock, log, hub, jobs, players, sessions, signIn, videos, viewers, matches, stats, demos, intake, community, limits, visitor, sweep }
+  return { config, db, clock, log, hub, jobs, players, sessions, signIn, videos, viewers, matches, stats, demos, teammates, intake, community, limits, visitor, sweep }
 }

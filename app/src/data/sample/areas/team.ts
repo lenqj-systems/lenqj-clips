@@ -2,23 +2,15 @@ import { games } from '../../../config/games'
 import { matchTitle } from '../../../domain/library'
 import {
   autoTag,
-  bestFirst,
   cleanTag,
   coverPlay,
-  demoMontageLength,
-  soloMontageLength,
   TEAM_MATCH_PLAYERS,
   TEAM_MIN_OTHERS,
   TEAM_NAME_MAX,
   teamMontageLength,
   waitForJoin,
-  waitForPlays,
   type Buy,
-  type Claim,
   type Invite,
-  type MatchFacts,
-  type MatchMate,
-  type MatchTeam,
   type MemberStatus,
   type RoundFact,
   type Team,
@@ -26,11 +18,23 @@ import {
   type TeamMatch,
   type TeamMember,
   type TeamMontage,
-  type TeamPlay,
   type TeamPlayRef,
 } from '../../../domain/team'
+import {
+  bestFirst,
+  demoMontageLength,
+  playersWaiting,
+  soloMontageLength,
+  type Claim,
+  type MatchFacts,
+  type MatchMate,
+  type MatchTeam,
+  type TeamPlay,
+} from '../../../domain/teammates'
 import type { Match, Picture, Play } from '../../../domain/types'
 import type { TeamData } from '../../areas/team'
+import type { TeammatesData } from '../../areas/teammates'
+import { Refused } from '../../refused'
 import type { SampleContext } from '../context'
 import { SAMPLE_PLAYER_ID } from '../seed'
 import { hash } from '../simulate'
@@ -61,11 +65,11 @@ interface MontageState {
 }
 
 /**
- * Teams from memory. The sample starts with Late Round: zyr0 has an account and is in the team;
+ * Teams and teammates from memory: both know the same five players. The sample starts with Late Round: zyr0 has an account and is in the team;
  * mihu, kapa and d4n are invited and have not signed up, so their plays wait behind their links.
  * Opening mihu's link and signing in gives mihu his plays and puts him in the team.
  */
-export function createSampleTeam(ctx: SampleContext): TeamData {
+export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammates: TeammatesData } {
   const you = ctx.player.name
   const onPlatform = new Set<string>(SAMPLE_TEAM.onPlatform)
   const posted = new Set<string>()
@@ -176,6 +180,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       return {
         name: mate.name,
         onPlatform: on,
+        found: list.length,
         plays: list,
         ...(!on && list.length > 0 ? { claimCode: claimCode(match.id, mate.name) } : {}),
       }
@@ -331,7 +336,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       match: facts(match),
       plays: list,
       montage: { id, durationSec: soloMontageLength(list), picture: first.picture, posted: posted.has(id) },
-      claimed: onPlatform.has(mate.name),
+      state: onPlatform.has(mate.name) ? 'yours' : 'open',
     }
   }
 
@@ -378,7 +383,7 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
   // ------------------------------------------------------------------ answers
   const signedIn = () => (ctx.isSignedIn() ? null : refuse('Sign in to see your team.'))
 
-  return {
+  const teammates: TeammatesData = {
     getMatchTeam(matchId) {
       const out = signedIn()
       if (out) return out
@@ -386,20 +391,38 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       return answer(match ? matchTeam(match) : null)
     },
 
-    setDemoMontagePosted(montageId, next) {
+    getClaim(wanted) {
+      return answer(claimOf(wanted))
+    },
+
+    async acceptClaim(wanted) {
+      const before = claimOf(wanted)
+      if (!before) throw new Error('This link doesn’t work any more.')
+      await signInDelay()
+      joinPlayer(before.name)
+      ctx.emit('team')
+      const after = claimOf(wanted)
+      if (!after) throw new Error('This link doesn’t work any more.')
+      return after
+    },
+
+    setMontagePosted(id, next) {
       const out = signedIn()
       if (out) return out
-      const match = matchById(montageId.replace(/^tm-/, ''))
-      const montage = match ? matchTeam(match) : null
-      if (!montage?.montage) return refuse('There is no such montage.')
-      const waiting = montage.mates.filter((mate) => !mate.onPlatform && mate.plays.length).map((mate) => mate.name)
-      if (next && waiting.length) return refuse(waitForPlays(waiting))
-      if (next) posted.add(montageId)
-      else posted.delete(montageId)
+      const claim = claimOf(id.replace(/^claim-/, ''))
+      const match = matchById(id.replace(/^tm-/, ''))
+      const ofTeam = match && matchTeam(match)
+      if (claim?.state !== 'yours' && !ofTeam?.montage) return refuse('There is no such montage.')
+      const names = playersWaiting(ofTeam?.mates ?? [])
+      if (next && names.length) return Promise.reject(new Refused('team-waits', { names }))
+      if (next) posted.add(id)
+      else posted.delete(id)
       ctx.emit('team')
       return answer(undefined)
     },
+  }
 
+  const teams: TeamData = {
     getTeam() {
       const out = signedIn()
       if (out) return out
@@ -510,30 +533,6 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       return answer({ team: buildTeam(next), invites })
     },
 
-    getClaim(wanted) {
-      return answer(claimOf(wanted))
-    },
-
-    async acceptClaim(wanted) {
-      const before = claimOf(wanted)
-      if (!before) throw new Error('This link doesn’t work any more.')
-      await signInDelay()
-      joinPlayer(before.name)
-      ctx.emit('team')
-      const after = claimOf(wanted)
-      if (!after) throw new Error('This link doesn’t work any more.')
-      return after
-    },
-
-    setClaimMontagePosted(wanted, next) {
-      const claim = claimOf(wanted)
-      if (!claim?.claimed) return refuse('Sign in to post it.')
-      if (next) posted.add(claim.montage.id)
-      else posted.delete(claim.montage.id)
-      ctx.emit('team')
-      return answer(undefined)
-    },
-
     getInvite(wanted) {
       return answer(inviteOf(wanted))
     },
@@ -550,6 +549,8 @@ export function createSampleTeam(ctx: SampleContext): TeamData {
       return after
     },
   }
+
+  return { team: teams, teammates }
 }
 
 /** "WCp1LTf0…": four characters a round. */

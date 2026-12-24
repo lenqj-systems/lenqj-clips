@@ -1,6 +1,7 @@
 import { demoNoun } from '../../config/games'
 import { count } from '../../domain/format'
 import type { DemoRefusal, DemoStatus } from '../../domain/types'
+import { workStage } from '../../parts/workStage'
 
 /** What the player can do about a demo on its way. */
 export type DemoAction = 'cancel' | 'remove' | 'retry'
@@ -34,24 +35,9 @@ export function demoStage(status: DemoStatus): DemoStage {
     case 'waiting':
       return { line: status.ahead === 0 ? 'Next in line' : `${count(status.ahead, 'demo')} ahead`, actions: ['cancel'] }
     case 'finding':
-      return status.at
-        ? {
-            line: 'Finding your plays',
-            figure: `Round ${status.at.round} of ${status.at.rounds}`,
-            progress: status.at.round / status.at.rounds,
-            actions: [],
-          }
-        : { line: 'Finding your plays', progress: 'busy', actions: [] }
     case 'cutting':
-      // The montage comes after the last play, so the bar is not full yet at "7 of 7".
-      return {
-        line: 'Cutting your plays',
-        figure: `${status.play} of ${status.plays}`,
-        progress: status.play / (status.plays + 1),
-        actions: [],
-      }
     case 'montage':
-      return { line: 'Making your montage', progress: 'busy', actions: [] }
+      return { ...workStage(status, 'own'), actions: [] }
     case 'rejected':
       return { line: REFUSALS[status.reason](), trouble: true, actions: ['remove'] }
     case 'failed':

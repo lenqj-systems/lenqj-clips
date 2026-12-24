@@ -37,6 +37,8 @@ export type RefusalCode =
   | 'not-failed'
   // the community
   | 'own-video'
+  /** A team montage waits for everyone in it to have their plays; comes with their names. */
+  | 'team-waits'
   /** The server's own fault. */
   | 'broken'
 

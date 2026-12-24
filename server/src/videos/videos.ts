@@ -47,6 +47,10 @@ export const PARTS = {
   poster: { file: 'poster.jpg', type: 'image/jpeg' },
 } as const satisfies Readonly<Record<string, { file: string; type: string }>>
 
+/** The engine's names for the videos that are more than one play: the player's montage, and their team's. */
+export const MONTAGE = 'montage'
+export const TEAM_MONTAGE = 'team'
+
 export type Part = keyof typeof PARTS
 
 export function isPart(name: string): name is Part {
@@ -99,6 +103,16 @@ export class Videos {
     return this.#db
       .prepare<[string], VideoRow>(`SELECT * FROM videos WHERE match_id = ? AND ready_at IS NOT NULL ORDER BY kind = 'montage', round, key`)
       .all(matchId)
+  }
+
+  /** How many plays a match has, the ones still to come included. */
+  playsIn(matchId: string): number {
+    return this.#db.prepare<[string], { n: number }>(`SELECT count(*) AS n FROM videos WHERE match_id = ? AND kind = 'play'`).get(matchId)?.n ?? 0
+  }
+
+  /** A match's video by the engine's name for it, finished or still to come. */
+  named(matchId: string, key: string): VideoRow | undefined {
+    return this.#db.prepare<[string, string], VideoRow>('SELECT * FROM videos WHERE match_id = ? AND key = ?').get(matchId, key)
   }
 
   /** Everything a player posted, newest first. */

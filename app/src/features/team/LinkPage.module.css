@@ -1,4 +1,4 @@
-/* Claim and join: the words on the left, the player's plays on the right. */
+/* A teammate's link and a team's invite: the words on the left, the player's plays on the right. */
 .page {
   padding-block: 72px 80px;
 }
@@ -53,6 +53,9 @@
   flex-direction: column;
   gap: 12px;
   width: min(100%, 380px);
+}
+
+.text > .signIn {
   margin-top: 36px;
 }
 
@@ -162,6 +165,9 @@ ul.playsBelow {
 
   .signIn {
     width: 100%;
+  }
+
+  .text > .signIn {
     margin-top: 20px;
   }
 

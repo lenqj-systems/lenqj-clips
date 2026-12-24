@@ -1,54 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { WireLibrary } from '../data/http/wire'
-import type { Clip, CommunityFeed, Creator, Demo, DemoStatus, Play, Session } from '../domain/types'
-import { GONE, No, PretendServer, type Asked } from '../test/pretendServer'
+import type { Clip, Creator, Demo, DemoStatus } from '../domain/types'
+import { EMPTY_FEED, LIBRARY, picture, PLAYER, serverFor, video } from '../test/liveData'
+import { GONE, No, type Asked } from '../test/pretendServer'
 import { renderLive } from '../test/renderLive'
 
 const T = { timeout: 5000 }
 const findHeading = (name: string | RegExp, level = 1) => screen.findByRole('heading', { name, level }, T)
-
-const PLAYER: Session = { player: { id: 'lenqj', name: 'lenqj' }, linked: [] }
-const EMPTY_FEED: CommunityFeed = { trending: [], fragmovies: [], fresh: [], creators: [] }
-const EMPTY_LIBRARY: WireLibrary = { matches: [], plays: {} }
-
-const video = (id: string) => ({ wide: `/media/${id}/wide.mp4`, tall: `/media/${id}/tall.mp4` })
-const picture = (id: string) => ({ src: `/media/${id}/poster.jpg` })
-
-const ACE: Play = {
-  id: 'v-ace',
-  matchId: 'match-1',
-  gameId: 'cs2',
-  mapId: 'inferno',
-  tag: 'Ace',
-  kinds: ['ace'],
-  title: 'AK-47 ace',
-  round: 12,
-  weapon: 'AK-47',
-  kills: 5,
-  durationSec: 21,
-  picture: picture('v-ace'),
-  video: video('v-ace'),
-  best: true,
-}
-const LIBRARY: WireLibrary = {
-  matches: [
-    {
-      id: 'match-1',
-      gameId: 'cs2',
-      mapId: 'inferno',
-      sourceId: 'premier',
-      playedOn: '2026-12-20T19:30:00.000Z',
-      score: { us: 13, them: 7 },
-      stats: { kills: 24, deaths: 12 },
-      playIds: ['v-ace'],
-      montage: { id: 'v-montage', matchId: 'match-1', durationSec: 35, playIds: ['v-ace'], posted: false, picture: picture('v-montage'), video: video('v-montage') },
-      isNew: true,
-      picture: picture('v-ace'),
-    },
-  ],
-  plays: { 'v-ace': ACE },
-}
 
 const CREATOR: Creator = { id: 'zyr0', name: 'zyr0', followers: 12, following: false }
 const CLIP: Clip = {
@@ -67,16 +26,6 @@ const CLIP: Clip = {
 }
 
 const demo = (id: string, fileName: string, status: DemoStatus): Demo => ({ id, fileName, sizeBytes: 200_000_000, addedAt: '2026-12-22T10:00:00.000Z', status })
-
-function serverFor(session: Session | null, routes: Readonly<Record<string, unknown>> = {}) {
-  return new PretendServer({
-    'GET /api/session': session,
-    'GET /api/community': EMPTY_FEED,
-    'GET /api/library': EMPTY_LIBRARY,
-    'GET /api/demos': [],
-    ...routes,
-  })
-}
 
 describe('the live site', () => {
   it('offers only what the server has, with nothing left of the sample', async () => {

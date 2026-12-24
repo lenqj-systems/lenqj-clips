@@ -1,4 +1,5 @@
 import { count, shortDate } from '../../domain/format'
+import { cutPoints } from '../../domain/library'
 import type { Team, TeamMontage } from '../../domain/team'
 import type { ViewerItem } from '../../viewer/types'
 import { watchMontageItem } from './items'
@@ -22,6 +23,11 @@ export function montageFacts(montage: TeamMontage, now = Date.now()): string[] {
 /** Who is in a team montage, as faces: the team's members in its order. */
 export function montagePeople(team: Pick<Team, 'members'>, montage: Pick<TeamMontage, 'players'>) {
   return team.members.filter((member) => montage.players.includes(member.name))
+}
+
+/** The marks on a team montage's line: where one play ends and the next begins. */
+export function montageCuts(team: Pick<Team, 'plays'>, montage: Pick<TeamMontage, 'playIds'>): number[] {
+  return cutPoints(montage.playIds.flatMap((id) => team.plays[id] ?? []))
 }
 
 /** A team montage in the viewer: the player watches, downloads and posts it from there. */

@@ -6,7 +6,9 @@
  * When the server learns one, adding it to LIVE brings its screens back.
  */
 export type Part =
-  /** The player's team, and teammates' plays. */
+  /** Everyone's plays from one demo, and the link that gives a teammate theirs. */
+  | 'teammates'
+  /** The player's team: its page, its stats, its montages. */
   | 'team'
   /** Edits, picked kills and how a video looks. */
   | 'studio'
@@ -31,7 +33,7 @@ export type Part =
 /** True in the build that talks to the server (npm run build:live). */
 export const live = import.meta.env.VITE_DATA === 'server'
 
-const LIVE: ReadonlySet<Part> = new Set<Part>([])
+const LIVE: ReadonlySet<Part> = new Set<Part>(['teammates'])
 
 /** Whether this build has the part. Something that belongs to no part is always there. */
 export function offered(part: Part | undefined): boolean {

@@ -13,7 +13,6 @@ import {
   halvesOf,
   isWin,
   matchTiles,
-  montageTicks,
   playersWithPlays,
   teamMontageLength,
   waitForJoin,
@@ -21,8 +20,8 @@ import {
   type Team,
   type TeamMatch,
   type TeamMontage,
-  type TeamPlay,
 } from '../../domain/team'
+import type { TeamPlay } from '../../domain/teammates'
 import type { Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { Missing } from '../../parts/Missing'
@@ -46,7 +45,7 @@ import { playItem } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
 import { useTeam, useTeamPosted } from './hooks'
 import { watchPlayItem } from './items'
-import { montagePeople, teamMontageItem } from './montage'
+import { montageCuts, montagePeople, teamMontageItem } from './montage'
 import { Crest } from './parts/Crest'
 import { NoTeam } from './parts/NoTeam'
 import { ResultPill } from '../../ui/ResultPill'
@@ -305,7 +304,7 @@ function MadeMontage({ team, montage, onOpen, you }: { team: Team; montage: Team
         durationSec={montage.durationSec}
         people={montagePeople(team, montage)}
         you={you}
-        ticks={montageTicks(montage.playIds.length)}
+        ticks={montageCuts(team, montage)}
         label={cutting ? `The montage, being cut` : `Watch ${montage.title}, ${count(montage.playIds.length, 'play')}, ${duration(montage.durationSec)}`}
         onOpen={onOpen}
         cutting={cutting}

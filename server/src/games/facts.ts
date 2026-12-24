@@ -56,6 +56,12 @@ export const matchFacts = z.object({
   plays: z.array(play).max(60),
 })
 
+/** The scoreboard's order: most kills first, then fewest deaths. */
+export function byScore(a: ScoreboardFacts, b: ScoreboardFacts): number {
+  return b.kills - a.kills || a.deaths - b.deaths
+}
+
 export type MatchFacts = z.infer<typeof matchFacts>
+export type ScoreboardFacts = z.infer<typeof scoreboardRow>
 export type PlayFacts = z.infer<typeof play>
 export type KillFacts = z.infer<typeof kill>

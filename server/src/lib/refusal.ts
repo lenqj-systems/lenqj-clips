@@ -1,8 +1,11 @@
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { RefusalCode } from '../contract.ts'
 
-/** What only the engine's worker hears: its password is wrong, or its job went to someone else. */
-type WorkerCode = 'wrong-token' | 'lost-job'
+/**
+ * What only the engine's worker hears: its password is wrong, its job went to someone else, or a teammate's
+ * videos are not needed any more, because their own copy of the demo came in.
+ */
+type WorkerCode = 'wrong-token' | 'lost-job' | 'not-needed'
 
 /** "No", with the reason as a code. The site turns the code into words, so none are written here. */
 export class Refusal extends Error {

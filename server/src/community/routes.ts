@@ -54,7 +54,7 @@ export function communityRoutes({ community, players, hub }: Services): Hono<Env
 }
 
 /** /api/videos: what players do with one video. */
-export function videoRoutes({ community, videos, viewers, limits, visitor }: Services): Hono<Env> {
+export function videoRoutes({ community, teammates, videos, viewers, limits, visitor }: Services): Hono<Env> {
   const routes = new Hono<Env>()
 
   routes.get('/:id', (c) => {
@@ -71,7 +71,10 @@ export function videoRoutes({ community, videos, viewers, limits, visitor }: Ser
   routes.put('/:id/post', async (c) => {
     const player = signedIn(c)
     limits.write.check(player.id)
-    videos.setPosted(player.id, c.req.param('id'), (await body(c, onOff)).on)
+    const id = c.req.param('id')
+    const { on } = await body(c, onOff)
+    if (on) teammates.checkPosting(player, id)
+    videos.setPosted(player.id, id, on)
     return c.body(null, 204)
   })
 

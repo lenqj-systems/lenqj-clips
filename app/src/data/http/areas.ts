@@ -5,10 +5,13 @@
 import type { PageSettings, PublicVideoPage } from '../../domain/sharing'
 import type { ClipThread, Comment, CreatorPage, PublicProfile, SearchResults, WeekTop } from '../../domain/social'
 import type { MatchStatsDetail, StatsOverview } from '../../domain/stats'
+import type { Claim, MatchTeam } from '../../domain/teammates'
+import type { ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
 import type { SharingData } from '../areas/sharing'
 import type { SocialData } from '../areas/social'
 import type { StatsData } from '../areas/stats'
+import type { TeammatesData } from '../areas/teammates'
 import type { Client } from './client'
 import type { WireSwitch } from './wire'
 
@@ -22,6 +25,12 @@ export interface Line {
 
 /** One part of an address: ids come from links people can type. */
 export const part = (id: string) => encodeURIComponent(id)
+
+/** The provider's own page signs the player in and opens the site again at `returnTo`: the answer is the page that opens. */
+export function leaveToSignIn(provider: ProviderId, returnTo: string): Promise<never> {
+  window.location.assign(`/auth/${part(provider)}?next=${encodeURIComponent(returnTo)}`)
+  return new Promise(() => {})
+}
 
 const refuse = (what: string) => () => Promise.reject(new Error(`The server does not have this yet: ${what}.`))
 
@@ -37,6 +46,16 @@ export function statsArea({ client }: Line): StatsData {
     getPositions: refuse('positions'),
     getAim: refuse('aim'),
     getFriends: refuse('friends'),
+  }
+}
+
+export function teammatesArea({ client, turn }: Line): TeammatesData {
+  return {
+    getMatchTeam: async (matchId) => (await client.find<MatchTeam>(`/api/team/matches/${part(matchId)}`)) ?? null,
+    getClaim: async (code) => (await client.find<Claim>(`/api/claims/${part(code)}`)) ?? null,
+    // Who the plays are for, the server knows from the account: signing in is all there is to it.
+    acceptClaim: (code, provider) => leaveToSignIn(provider, `/claim/${part(code)}`),
+    setMontagePosted: (id, posted) => turn(`/api/videos/${part(id)}/post`, posted, 'team', 'library', 'community', 'sharing', 'social'),
   }
 }
 

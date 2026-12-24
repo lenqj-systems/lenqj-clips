@@ -15,13 +15,13 @@ import type {
   WeekTop,
 } from '../contract.ts'
 import { count, duration, known } from '../contract.ts'
-import { gameOf } from '../games/index.ts'
 import { before, DAY, dayOf, weekStart, type Clock } from '../lib/clock.ts'
-import type { Matches, MatchRow } from '../matches/matches.ts'
+import { mapName, type Matches, type MatchRow } from '../matches/matches.ts'
 import type { Stats } from '../matches/stats.ts'
 import { containing, toPlayer, type PlayerRow, type Players } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
-import type { CommentRow, PostedRow, Videos } from '../videos/videos.ts'
+import type { Teammates } from '../team/teammates.ts'
+import { MONTAGE, TEAM_MONTAGE, type CommentRow, type PostedRow, type Videos } from '../videos/videos.ts'
 
 /** How many of each the feed shows: what its rows hold on a desktop. */
 const FEED = { trending: 6, montages: 6, fresh: 8, creators: 5 }
@@ -40,14 +40,16 @@ export class Community {
   readonly #matches: Matches
   readonly #videos: Videos
   readonly #stats: Stats
+  readonly #teammates: Teammates
 
-  constructor(options: { db: Store; clock: Clock; players: Players; matches: Matches; videos: Videos; stats: Stats }) {
+  constructor(options: { db: Store; clock: Clock; players: Players; matches: Matches; videos: Videos; stats: Stats; teammates: Teammates }) {
     this.#db = options.db
     this.#clock = options.clock
     this.#players = options.players
     this.#matches = options.matches
     this.#videos = options.videos
     this.#stats = options.stats
+    this.#teammates = options.teammates
   }
 
   // ---------------------------------------------------------------- the feed
@@ -68,8 +70,9 @@ export class Community {
   /** A demo that says what the platform does: a posted montage, and the posted plays it is made of. */
   showcase(): Showcase | undefined {
     const montage = this.#posted(
-      `kind = 'montage' AND (SELECT count(*) FROM videos p WHERE p.match_id = videos.match_id AND p.kind = 'play' AND p.posted_at IS NOT NULL) >= 2
+      `key = ? AND (SELECT count(*) FROM videos p WHERE p.match_id = videos.match_id AND p.kind = 'play' AND p.posted_at IS NOT NULL) >= 2
        ORDER BY views + ${REP_WEIGHT} * rep DESC, posted_at DESC LIMIT ?`,
+      MONTAGE,
       1,
     )[0]
     const match = montage && this.#matches.byId(montage.match_id)
@@ -168,7 +171,7 @@ export class Community {
     const where = mapName(match)
     const line =
       row.kind === 'montage'
-        ? `${who} on ${where}, ${count(this.#playsIn(row), 'play')} in ${duration(row.duration_sec)}.`
+        ? `${row.key === TEAM_MONTAGE ? `${who}’s team` : who} on ${where}, ${count(this.#playsIn(row, match), 'play')} in ${duration(row.duration_sec)}.`
         : `${who} on ${where}, ${row.kills > 0 ? `${count(row.kills, 'kill')} in round` : 'round'} ${row.round}.`
     return { title: row.title, line, row }
   }
@@ -255,22 +258,20 @@ export class Community {
   }
 
   /**
-   * What the band over a video says under its title: "Inferno, round 17", "AK-47", "5 kills"; or "Montage", "7 plays".
+   * What the band over a video says under its title: "Inferno, round 17", "AK-47", "5 kills"; "Montage", "7 plays";
+   * or "Team montage", "12 plays".
    * A play named by its weapon does not say it twice.
    */
   #facts(row: PostedRow, match: MatchRow): string[] {
-    if (row.kind === 'montage') return ['Montage', count(this.#playsIn(row), 'play')]
+    if (row.kind === 'montage') return [row.key === TEAM_MONTAGE ? 'Team montage' : 'Montage', count(this.#playsIn(row, match), 'play')]
     const weapon = !row.title.includes(row.weapon) && row.weapon
     return known(`${mapName(match)}, round ${row.round}`, weapon, row.kills > 0 && count(row.kills, 'kill'))
   }
 
-  #playsIn(row: PostedRow): number {
-    return row.kind === 'montage' ? this.#videos.ofMatch(row.match_id).filter((video) => video.kind === 'play').length : 0
+  /** How many plays a montage holds: the player's, or everyone's on their side. */
+  #playsIn(row: PostedRow, match: MatchRow): number {
+    return row.key === TEAM_MONTAGE ? this.#teammates.playCount(match) : this.#videos.ofMatch(match.id).filter((video) => video.kind === 'play').length
   }
-}
-
-function mapName(match: MatchRow): string {
-  return gameOf(match.game_id)?.mapName(match.map_id) ?? match.map_id
 }
 
 function kindsOf(row: PostedRow): string[] {

@@ -17,7 +17,7 @@ interface TeamMontageCardProps {
   people?: readonly { name: string; avatar?: PictureData | undefined }[]
   /** The player's own face gets a ring. */
   you?: string
-  /** Where each play starts, as shares of the length: the marks on its line. */
+  /** Where one play ends and the next begins, as shares of the length: the marks on its line (domain/library.ts, cutPoints). */
   ticks?: readonly number[]
   /** What it is, for screen readers: "Watch Week of 30 Nov, 10 plays, 2:28". */
   label: string

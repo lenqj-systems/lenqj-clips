@@ -5,6 +5,7 @@ import type { SocialData } from './areas/social'
 import type { StatsData } from './areas/stats'
 import type { StudioData } from './areas/studio'
 import type { TeamData } from './areas/team'
+import type { TeammatesData } from './areas/teammates'
 import type {
   CommunityFeed,
   Demo,
@@ -76,6 +77,7 @@ export interface CoreData {
  */
 export interface DataAdapter extends CoreData {
   readonly stats: StatsData
+  readonly teammates: TeammatesData
   readonly team: TeamData
   readonly studio: StudioData
   readonly plan: PlanData

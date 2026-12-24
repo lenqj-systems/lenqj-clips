@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { isRefused, type Reason, type Refused } from '../data/refused'
 import { fileSize } from '../domain/format'
+import { waitForPlays } from '../domain/teammates'
 import { useNotice } from '../ui/notice'
 
 /** What to tell the player, for the reasons that mean the same wherever they come up. */
@@ -11,6 +12,7 @@ const WORDS: { readonly [reason in Reason]?: (refused: Refused) => string } = {
   'demo-too-big': ({ details }) => `Demos can be up to ${fileSize(Number(details.maxBytes))}`,
   'too-many-demos': ({ details }) => `${String(details.limit)} demos at a time. Add more when one is done.`,
   full: () => 'There’s no room for new demos right now. Try again later.',
+  'team-waits': ({ details }) => waitForPlays(details.names as readonly string[]),
 }
 
 /**

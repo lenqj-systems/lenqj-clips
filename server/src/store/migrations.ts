@@ -175,4 +175,31 @@ export const migrations: readonly string[] = [
     salt TEXT NOT NULL
   ) STRICT;
   `,
+
+  // Teammates' plays: a demo holds the player's whole side.
+  `
+  -- NULL for someone known only from another player's demo: what was cut of them waits until they sign in.
+  ALTER TABLE players ADD COLUMN joined_at TEXT;
+  UPDATE players SET joined_at = created_at;
+
+  -- Who uploaded the demo, when it was a teammate and not the player; and the code of the link to its plays.
+  ALTER TABLE matches ADD COLUMN uploaded_by TEXT REFERENCES players(id) ON DELETE SET NULL;
+  ALTER TABLE matches ADD COLUMN claim_code TEXT;
+  CREATE UNIQUE INDEX matches_by_claim ON matches (claim_code) WHERE claim_code IS NOT NULL;
+  -- The same match, as each of its players has it.
+  CREATE INDEX matches_by_checksum ON matches (checksum);
+  CREATE INDEX demos_by_match ON demos (match_id);
+
+  -- Who played on the player's side of a match they uploaded, in the scoreboard's order.
+  CREATE TABLE mates (
+    match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+    steam_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    place INTEGER NOT NULL,
+    -- how many plays the engine found for them; NULL until it has looked
+    plays INTEGER,
+    PRIMARY KEY (match_id, steam_id)
+  ) STRICT, WITHOUT ROWID;
+  CREATE INDEX mates_by_steam_id ON mates (steam_id);
+  `,
 ]

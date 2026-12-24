@@ -8,7 +8,7 @@ const T = { timeout: 5000 }
 /** The links' codes, as a signed-in player would copy them: mihu's plays of the Inferno demo, d4n's invite. */
 async function codes() {
   const adapter = createSampleAdapter({ paused: true, storage: null, signedIn: true })
-  const demo = await adapter.team.getMatchTeam('vtg')
+  const demo = await adapter.teammates.getMatchTeam('vtg')
   const team = await adapter.team.getTeam()
   const claim = demo?.mates.find((mate) => mate.name === 'mihu')?.claimCode
   const invite = team?.members.find((member) => member.name === 'd4n')?.inviteCode

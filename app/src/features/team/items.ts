@@ -1,13 +1,13 @@
 import { count, known } from '../../domain/format'
-import type { TeamPlay } from '../../domain/team'
-import type { Picture } from '../../domain/types'
+import type { TeamPlay } from '../../domain/teammates'
+import type { Picture, VideoFiles } from '../../domain/types'
 import { playFacts } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
 
 /**
  * Teammates' plays and team montages in the shared viewer. They open as videos the player may only
- * watch; the key says where they were opened from, so TeamWatchActions can show what the player
- * can do there: send a teammate their link, or sign in to keep the plays.
+ * watch; the key says where they were opened from, so MateWatchActions and TeamWatchActions can show what
+ * the player can do there: send a teammate their link, or sign in to keep the plays.
  */
 export type WatchContext =
   /** A demo's team block in My plays. */
@@ -63,6 +63,7 @@ export function watchPlayItem(play: TeamPlay, facts: readonly string[], context:
     key: watchKey({ what: 'play', context, playId: play.id }),
     title: play.title,
     picture: play.picture,
+    video: play.video,
     durationSec: play.durationSec,
     band: { name: play.by, avatar, facts: playFacts(play) },
     facts,
@@ -74,6 +75,7 @@ interface MontageVideo {
   id: string
   title: string
   picture: Picture
+  video?: VideoFiles | undefined
   durationSec: number
   playCount: number
   /** Who is on the band: the team's name, or the teammate's. */
@@ -91,6 +93,7 @@ export function watchMontageItem(video: MontageVideo, context: WatchContext): Vi
     key: watchKey({ what: 'montage', context, montageId: video.id }),
     title: video.title,
     picture: video.picture,
+    video: video.video,
     durationSec: video.durationSec,
     band: {
       name: video.name,

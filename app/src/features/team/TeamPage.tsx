@@ -12,7 +12,6 @@ import {
   bestPlayer,
   decimal,
   isWin,
-  montageTicks,
   playersWithPlays,
   summarize,
   waitForJoin,
@@ -37,7 +36,7 @@ import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useCopiedLinks, useTeam, useTeamPosted } from './hooks'
 import { NoTeam } from './parts/NoTeam'
-import { madeLine, montageFacts, montagePeople, teamMontageItem } from './montage'
+import { madeLine, montageCuts, montageFacts, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Faces } from './parts/Faces'
@@ -105,7 +104,7 @@ function Montages({ team }: { team: Team }) {
               durationSec={first.durationSec}
               people={phone ? montagePeople(team, first) : undefined}
               you={you}
-              ticks={montageTicks(first.playIds.length)}
+              ticks={montageCuts(team, first)}
               label={label(first)}
               onOpen={() => open(first)}
               cutting={first.status === 'cutting'}
@@ -133,7 +132,7 @@ function Montages({ team }: { team: Team }) {
                     durationSec={montage.durationSec}
                     people={montagePeople(team, montage)}
                     you={you}
-                    ticks={montageTicks(montage.playIds.length)}
+                    ticks={montageCuts(team, montage)}
                     label={label(montage)}
                     onOpen={() => open(montage)}
                     cutting={montage.status === 'cutting'}

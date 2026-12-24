@@ -1,9 +1,10 @@
 import type { MatchStats, Montage, Play, PublicMatch, RoundRecord, ScoreboardRow, WeaponKills, WireLibrary, WireMatch } from '../contract.ts'
 import type { Hub } from '../events/hub.ts'
+import { gameOf } from '../games/index.ts'
 import type { Clock } from '../lib/clock.ts'
 import { notFound } from '../lib/refusal.ts'
 import type { Store } from '../store/database.ts'
-import type { VideoRow, Videos } from '../videos/videos.ts'
+import { MONTAGE, TEAM_MONTAGE, type VideoRow, type Videos } from '../videos/videos.ts'
 
 export interface MatchRow {
   id: string
@@ -22,6 +23,9 @@ export interface MatchRow {
   seen_at: string | null
   done_at: string | null
   created_at: string
+  /** The teammate whose demo it came from; null for the player's own. */
+  uploaded_by: string | null
+  claim_code: string | null
 }
 
 /** What a match's `detail` column holds: the match page, and the kills by weapon for the totals. */
@@ -50,6 +54,21 @@ export class Matches {
     return this.#db.prepare<[string], MatchRow>('SELECT * FROM matches WHERE id = ?').get(id)
   }
 
+  /** The same match can be in several players' libraries, each from their own side: this is the one of this player. */
+  find(playerId: string, checksum: string): MatchRow | undefined {
+    return this.#db.prepare<[string, string], MatchRow>('SELECT * FROM matches WHERE player_id = ? AND checksum = ?').get(playerId, checksum)
+  }
+
+  /** The match behind the link a teammate was sent. */
+  byClaim(code: string): MatchRow | undefined {
+    return this.#db.prepare<[string], MatchRow>('SELECT * FROM matches WHERE claim_code = ?').get(code)
+  }
+
+  /** What a player's upload of this match brought their teammates. */
+  broughtBy(uploaderId: string, checksum: string): MatchRow[] {
+    return this.#db.prepare<[string, string], MatchRow>('SELECT * FROM matches WHERE uploaded_by = ? AND checksum = ?').all(uploaderId, checksum)
+  }
+
   /** The matches in a player's library, newest first. */
   of(playerId: string): MatchRow[] {
     return this.#db
@@ -62,10 +81,12 @@ export class Matches {
     const matches = this.of(playerId).map((match): WireMatch => {
       const videos = this.#videos.ofMatch(match.id)
       for (const video of videos) if (video.kind === 'play') plays[video.id] = this.toPlay(video, match)
+      const uploadedBy = match.uploaded_by && this.#nameOf(match.uploaded_by)
       return {
         ...this.#shape(match, videos),
         stats: statsOf(match),
         isNew: match.seen_at === null || (match.fresh_at ?? '') > match.seen_at,
+        ...(uploadedBy ? { uploadedBy } : {}),
       }
     })
     return { matches, plays }
@@ -119,10 +140,8 @@ export class Matches {
     }
   }
 
-  #shape(match: MatchRow, videos: readonly VideoRow[]) {
-    const playIds = videos.filter((video) => video.kind === 'play').map((video) => video.id)
-    const montage = videos.find((video) => video.kind === 'montage')
-    const cover = videos.find((video) => video.best) ?? videos[0]
+  /** A match as anyone can name it. */
+  toFacts(match: MatchRow) {
     return {
       id: match.id,
       gameId: match.game_id,
@@ -130,6 +149,21 @@ export class Matches {
       sourceId: match.source_id,
       playedOn: match.played_on,
       score: { us: match.us, them: match.them },
+    }
+  }
+
+  #nameOf(playerId: string): string | undefined {
+    return this.#db.prepare<[string], { name: string }>('SELECT name FROM players WHERE id = ?').get(playerId)?.name
+  }
+
+  /** The player's own side of it: the team montage is not only theirs, and has its place in the team block. */
+  #shape(match: MatchRow, all: readonly VideoRow[]) {
+    const videos = all.filter((video) => video.key !== TEAM_MONTAGE)
+    const playIds = videos.filter((video) => video.kind === 'play').map((video) => video.id)
+    const montage = videos.find((video) => video.key === MONTAGE)
+    const cover = videos.find((video) => video.best) ?? videos[0]
+    return {
+      ...this.toFacts(match),
       playIds,
       ...(montage ? { montage: this.#toMontage(montage, playIds) } : {}),
       ...(cover ? { picture: this.#videos.picture(cover) } : {}),
@@ -147,6 +181,16 @@ export class Matches {
       video: this.#videos.watch(video),
     }
   }
+}
+
+/** The map as players call it: "Inferno". */
+export function mapName(match: Pick<MatchRow, 'game_id' | 'map_id'>): string {
+  return gameOf(match.game_id)?.mapName(match.map_id) ?? match.map_id
+}
+
+/** "Inferno 13–7" */
+export function matchName(match: Pick<MatchRow, 'game_id' | 'map_id' | 'us' | 'them'>): string {
+  return `${mapName(match)} ${match.us}–${match.them}`
 }
 
 export function statsOf(match: MatchRow): MatchStats {

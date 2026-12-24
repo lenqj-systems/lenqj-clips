@@ -56,17 +56,20 @@ export class Jobs {
     return this.#db.prepare<[string], JobRow>('SELECT * FROM jobs WHERE subject_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1').get(subjectId)
   }
 
-  /** Gives the oldest waiting job of these kinds to a worker, or nothing when the line is empty. */
-  claim(kinds: readonly string[], worker: string): JobRow | undefined {
-    const now = this.#now()
-    const slots = kinds.map(() => '?').join(', ')
+  /** Whether there is still work to do on this subject, underway or in line. */
+  isOpen(subjectId: string): boolean {
+    return this.#db.prepare(`SELECT 1 FROM jobs WHERE subject_id = ? AND state IN ('queued', 'running')`).get(subjectId) !== undefined
+  }
+
+  /** Gives the oldest waiting job of this kind to a worker, or nothing when the line is empty. */
+  claim(kind: string, worker: string): JobRow | undefined {
     return this.#db
       .prepare<unknown[], JobRow>(
         `UPDATE jobs SET state = 'running', attempt = attempt + 1, lease = ?, lease_until = ?, worker = ?, step = NULL, changed_at = ?
-         WHERE id = (SELECT id FROM jobs WHERE state = 'queued' AND kind IN (${slots}) ORDER BY created_at, rowid LIMIT 1)
+         WHERE id = (SELECT id FROM jobs WHERE state = 'queued' AND kind = ? ORDER BY created_at, rowid LIMIT 1)
          RETURNING *`,
       )
-      .get(newSecret(), this.#leaseEnd(), worker, now, ...kinds)
+      .get(newSecret(), this.#leaseEnd(), worker, this.#now(), kind)
   }
 
   /** The job, as long as this claim on it still stands. */

@@ -15,6 +15,11 @@ export function newId(length = 12): string {
   return id
 }
 
+/** Whether a name could be one of ours. A file called anything else is somebody else's. */
+export function isId(name: string): boolean {
+  return /^[0-9a-z]{12}$/.test(name)
+}
+
 /** A secret for a cookie or a token. */
 export function newSecret(): string {
   return randomBytes(32).toString('base64url')

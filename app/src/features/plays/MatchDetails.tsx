@@ -1,7 +1,7 @@
 import { Slot } from '../../app/Slot'
 import { games } from '../../config/games'
 import { count, duration } from '../../domain/format'
-import { playsOf, roundFacts } from '../../domain/library'
+import { cutPoints, playsOf, roundFacts } from '../../domain/library'
 import type { Match, Montage, Play, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
@@ -114,14 +114,6 @@ function MontageCard({ match, list, onWatch }: { match: Match; list: readonly Pl
       </Keyline>
     </button>
   )
-}
-
-/** Where each play ends in the montage, as a share of its length: the marks on its line. */
-function cutPoints(list: readonly Play[]): number[] {
-  const total = list.reduce((sum, play) => sum + play.durationSec, 0)
-  if (!total) return []
-  const ends = list.slice(0, -1).reduce<number[]>((found, play) => [...found, (found.at(-1) ?? 0) + play.durationSec], [])
-  return ends.map((end) => end / total)
 }
 
 function MontageActions({ montage, playCount }: { montage: Montage; playCount: number }) {

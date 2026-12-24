@@ -103,6 +103,11 @@ button.who:focus-visible {
   min-width: 0;
 }
 
+/* In the montage's place while the teammates' plays are on their way: on the heading's line. */
+.working {
+  padding-top: 8px;
+}
+
 .montageText {
   display: flex;
   flex-direction: column;
@@ -156,6 +161,10 @@ button.who:focus-visible {
 
   .action {
     min-width: 0;
+  }
+
+  .working {
+    padding-top: 0;
   }
 
   .buttons > * {

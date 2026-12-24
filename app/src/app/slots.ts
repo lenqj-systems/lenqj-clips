@@ -7,7 +7,7 @@ import type { ViewerItem } from '../viewer/types'
  * in its entry of the page list (features.ts). The shared screen never imports the area.
  */
 export interface SlotProps {
-  /** Under a demo's plays in My plays: the player's team and their plays. */
+  /** Under a demo's plays in My plays: the others who were in it, and their plays. */
   matchSection: { match: Match; plays: Readonly<Record<string, Play>>; player: Player }
   /** Beside Download under the player's own video in the viewer: Edit video, Share. */
   videoActions: { item: ViewerItem; target: DownloadTarget }

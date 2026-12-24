@@ -50,6 +50,14 @@ export function playsOf(match: Match, plays: Readonly<Record<string, Play>>): Pl
   return match.playIds.flatMap((id) => (plays[id] ? [plays[id]] : []))
 }
 
+/** Where one play ends and the next begins in a montage, as shares of its length: the marks on its line. */
+export function cutPoints(plays: readonly Pick<Play, 'durationSec'>[]): number[] {
+  const total = plays.reduce((sum, play) => sum + play.durationSec, 0)
+  if (!total) return []
+  const ends = plays.slice(0, -1).reduce<number[]>((found, play) => [...found, (found.at(-1) ?? 0) + play.durationSec], [])
+  return ends.map((end) => end / total)
+}
+
 /** Plays that came in and have not been looked at yet: the count on My plays. */
 export function newPlayCount(matches: readonly Match[]): number {
   return matches.reduce((total, match) => total + (match.isNew ? match.playIds.length : 0), 0)

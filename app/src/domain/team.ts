@@ -1,56 +1,11 @@
 import { byHalf, type Half } from './rounds'
-import type { GameId, MapId, Match, Picture, Play, Score, SourceId } from './types'
+import { demoMontageLength, names, type MatchFacts, type TeamPlay } from './teammates'
+import type { GameId, MapId, Picture, Play, Score, SourceId } from './types'
 
 /**
- * Teams and teammates. A demo holds all ten players, so the server cuts the plays of the player's
- * four teammates too; they stay private until each teammate signs in with the account in the demo.
- * A team is five players (or more) whose matches together make montages and stats. A match is the
- * team's when three or more of its players are in it.
+ * Teams: five players (or more) whose matches together make montages and stats. A match is the
+ * team's when three or more of its players are in it. What one demo brings its teammates is in teammates.ts.
  */
-
-/** A play by anyone in a team: the player's own or a teammate's. `by` is the name of who made it. */
-export interface TeamPlay extends Play {
-  by: string
-}
-
-/** A match as a page outside the player's library needs it: a claim or an invite. */
-export type MatchFacts = Pick<Match, 'id' | 'gameId' | 'mapId' | 'sourceId' | 'playedOn' | 'score'>
-
-// ---------------------------------------------------------------------------- one demo's team
-
-/** One of the four other players of a demo. */
-export interface MatchMate {
-  name: string
-  avatar?: Picture
-  /** Has an account: their plays are theirs and they can post them. */
-  onPlatform: boolean
-  /** Their plays in this demo, in round order. */
-  plays: readonly TeamPlay[]
-  /** The code of the link that gives them their plays, while they are not on the platform. */
-  claimCode?: string
-}
-
-/** The montage cut from everyone's best plays of one demo. */
-export interface DemoTeamMontage {
-  id: string
-  /** In round order: the player's own best plays and every teammate play. */
-  playIds: readonly string[]
-  durationSec: number
-  picture: Picture
-  /** Who has a play in it: the player first, then teammates in the demo's order. */
-  players: readonly string[]
-  posted: boolean
-}
-
-/** The other four players of a demo, their plays and the team montage. */
-export interface MatchTeam {
-  matchId: string
-  mates: readonly MatchMate[]
-  /** Every play the team block shows: the teammates' and the player's own in the montage. */
-  plays: Readonly<Record<string, TeamPlay>>
-  /** Made when two or more players have plays. */
-  montage?: DemoTeamMontage
-}
 
 // ---------------------------------------------------------------------------- a team
 
@@ -168,22 +123,6 @@ export interface Team {
 
 // ---------------------------------------------------------------------------- links
 
-/** The page a teammate opens from their link: their plays from someone's demo. */
-export interface Claim {
-  code: string
-  /** Who the plays are for. */
-  name: string
-  /** Who uploaded the demo. */
-  from: string
-  match: MatchFacts
-  /** Best first. */
-  plays: readonly TeamPlay[]
-  /** Their own montage of the demo. */
-  montage: { id: string; durationSec: number; picture: Picture; posted: boolean }
-  /** They signed in: the plays are theirs. */
-  claimed: boolean
-}
-
 /** The page a player opens from a team's invite. */
 export interface Invite {
   code: string
@@ -249,18 +188,6 @@ export const TEAM_MIN_OTHERS = 2
 export const TAG_MAX = 4
 export const TEAM_NAME_MAX = 24
 
-/** "mihu", "mihu and kapa", "mihu, kapa and d4n". */
-export function names(list: readonly string[]): string {
-  if (list.length <= 1) return list.join('')
-  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`
-}
-
-/** "Post it once mihu and kapa have theirs.": teammates who still have to take their plays. */
-export function waitForPlays(waiting: readonly string[]): string {
-  if (waiting.length === 0) return ''
-  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'has' : 'have'} theirs`
-}
-
 /** "Post it once d4n joins.": players invited and not in yet. */
 export function waitForJoin(waiting: readonly string[]): string {
   if (waiting.length === 0) return ''
@@ -292,16 +219,6 @@ export function cleanTag(value: string): string {
     .slice(0, TAG_MAX)
 }
 
-/** A montage of one player's plays plays them whole. */
-export function soloMontageLength(plays: readonly Pick<Play, 'durationSec'>[]): number {
-  return plays.reduce((total, play) => total + play.durationSec, 0)
-}
-
-/** The team montage of one demo is cut a little tighter than the plays. */
-export function demoMontageLength(plays: readonly Pick<Play, 'durationSec'>[]): number {
-  return Math.round(soloMontageLength(plays) * 0.9)
-}
-
 /** A team's montage is cut tighter and opens with the team's card. */
 export function teamMontageLength(plays: readonly Pick<Play, 'durationSec'>[]): number {
   return demoMontageLength(plays) + 4
@@ -314,21 +231,6 @@ export function coverPlay<P extends Pick<TeamPlay, 'kills' | 'by'>>(plays: reado
     if (play.kills !== best.kills) return play.kills > best.kills ? play : best
     return best.by !== you && play.by === you ? play : best
   }, undefined)
-}
-
-/** Where each play starts in a montage, as a share of its length: the marks on its line. */
-export function montageTicks(count: number): number[] {
-  return Array.from({ length: count }, (_, index) => (index + 0.5) / count)
-}
-
-/** The best of someone's plays first: most kills, then the newer match, then the earlier round. */
-export function bestFirst<P extends Pick<Play, 'kills' | 'round' | 'matchId'>>(
-  plays: readonly P[],
-  playedOn: (matchId: string) => string,
-): P[] {
-  return [...plays].sort(
-    (a, b) => b.kills - a.kills || playedOn(b.matchId).localeCompare(playedOn(a.matchId)) || a.round - b.round,
-  )
 }
 
 /**
