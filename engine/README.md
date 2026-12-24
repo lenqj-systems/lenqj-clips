@@ -41,6 +41,9 @@ remove its entry from `clips/processed.json` and delete its clips.
 site for the next demo, analyzes and records it here, and sends back the match, then each play as soon
 as it is cut, then the montage.
 
+With the site on this PC too, `python start.py` in the project's folder does all of this by itself. With the
+site on another computer:
+
 1. Do the setup above. `steam_id` can stay empty: the site says whose plays to look for.
 2. Run `npm run setup` in `server/` and fill in `[Platform]` in `config.ini` with the two lines it prints.
    The token is a password; `config.ini` is not in git.
@@ -72,6 +75,8 @@ CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
 - `make_clips.py` is the entry point: finds demos, analyzes, records, keeps track.
 - `match_video.py` renders the animations and joins the match video with FFmpeg.
 - `platform_worker.py` is the entry point for the site: takes a demo, makes its plays, sends them.
+- `one_pc.py` is what `../start.py` runs: it checks the PC, gets the project ready, and runs the site's server
+  and the worker together.
 - `platform_api.py` talks to the site: asks for work, says it is alive, downloads demos, sends videos in
   parts and tries again when the connection drops.
 - `match_facts.py` is what the site gets to know about a match. `tests/facts.json` is an example, checked by

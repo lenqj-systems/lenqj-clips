@@ -1,8 +1,9 @@
 """The files a video needs on the site: 16:9, 9:16, and the picture shown before it plays."""
 
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from commands import scratch_folder
 
 # Hard to tell from the recording, and light enough to play while it loads: at most 12 Mbit/s, with a
 # whole picture every two seconds to jump to.
@@ -20,7 +21,7 @@ class Encoder:
     def make(self, target, *arguments):
         """Runs FFmpeg into a file that only appears under its name once it is whole."""
         target.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        with scratch_folder(target.parent) as folder:
             draft = Path(folder) / target.name
             result = self.run([self.ffmpeg, '-hide_banner', '-loglevel', 'error', '-y', *arguments, draft])
             if result.returncode != 0 or not draft.exists() or draft.stat().st_size == 0:
@@ -51,7 +52,7 @@ def join_tall(encoder, clips, folder):
     if target.exists():
         return target
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=folder) as scratch:
+    with scratch_folder(folder) as scratch:
         # In FFmpeg's list a quote ends the name, so it is closed, escaped and opened again.
         names = (str(clip.resolve()).replace("'", r"'\''") for clip in clips)
         listing = Path(scratch) / 'clips.txt'

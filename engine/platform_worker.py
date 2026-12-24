@@ -59,9 +59,10 @@ class Cut:
     info: dict
 
 
-def load_settings(path):
-    section = make_clips.read_section(path, 'Platform')
-    server, token = section.get('server', ''), section.get('token', '')
+def load_settings(path, server='', token=''):
+    """Reads config.ini. When the caller knows the site and its token, neither has to be in there."""
+    section = make_clips.read_section(path, 'Platform', optional=bool(server and token))
+    server, token = server or section.get('server', ''), token or section.get('token', '')
     if not server or not token:
         raise SystemExit('config.ini has no server or no token: "npm run setup" in server/ shows both.')
     if not _is_private_line(server):
@@ -278,6 +279,18 @@ class Worker:
                 shutil.rmtree(folder, ignore_errors=True)
 
 
+def work(settings, once=False):
+    """Works for the site until Ctrl+C, or until nothing waits. Returns the program's exit code."""
+    try:
+        Worker(settings, Site(settings.server, settings.token)).run(once)
+    except KeyboardInterrupt:
+        return 0
+    except (SiteAway, WrongToken, Refused) as error:
+        logging.error('%s', error)
+        return 1
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Make the plays for the demos uploaded to the site.')
     parser.add_argument('--once', action='store_true', help='do the demos that are waiting, then stop')
@@ -286,14 +299,7 @@ def main(argv=None):
 
     settings = load_settings(make_clips.PROJECT_DIR / 'config.ini')
     logging.info('Working for %s (Ctrl+C to stop)', settings.server)
-    try:
-        Worker(settings, Site(settings.server, settings.token)).run(args.once)
-    except KeyboardInterrupt:
-        return 0
-    except (SiteAway, WrongToken, Refused) as error:
-        logging.error('%s', error)
-        return 1
-    return 0
+    return work(settings, args.once)
 
 
 if __name__ == '__main__':

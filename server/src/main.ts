@@ -54,3 +54,6 @@ function stop(): void {
 }
 process.once('SIGINT', stop)
 process.once('SIGTERM', stop)
+// engine/one_pc.py starts the server this way and holds the other end of its input. That closes when the program
+// stops, whatever stopped it, so the server never stays behind on its own.
+if (process.argv.includes('--until-input-ends')) process.stdin.once('end', stop).resume()

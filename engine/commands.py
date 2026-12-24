@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import tempfile
 
 # No program here needs this long, not even FFmpeg for a long montage on a slow PC.
 LIMIT_SEC = 45 * 60
@@ -40,6 +41,15 @@ class Commands:
         if not self.output.exists():
             return ''
         return self.output.read_bytes()[-size:].decode('utf-8', 'replace').strip()
+
+
+def scratch_folder(parent=None):
+    """A folder for files that are still being made. It goes away with whatever is left in it.
+
+    Windows does not delete a file that a program has open, and one that was told to stop needs a moment
+    to let go. That is no error worth stopping for, and it must never take the place of a Ctrl+C.
+    """
+    return tempfile.TemporaryDirectory(dir=parent, ignore_cleanup_errors=True)
 
 
 def _stop(process):

@@ -215,6 +215,23 @@ class TroubleTest(Base):
             Worker(self.settings, self.site, lambda _: stop, lambda: False).run()
         self.assertEqual(self.stand_in.ending, 'released')
 
+    def test_stopped_by_hand_while_a_program_still_has_its_file_open(self):
+        in_use = mock.patch('os.unlink', side_effect=PermissionError(13, 'in use by another process'))
+
+        def run(command, **options):
+            result = self.commands(command, **options)
+            if 'video' in command and 'resume' not in command:
+                # From here on Windows does not delete the recording.
+                in_use.start()
+                self.addCleanup(in_use.stop)
+                raise KeyboardInterrupt
+            return result
+
+        self.stand_in.jobs.append(claim(DEMO))
+        with self.assertRaises(KeyboardInterrupt):
+            Worker(self.settings, self.site, lambda _: run, lambda: False).run()
+        self.assertEqual(self.stand_in.ending, 'released')
+
 
 class GameTest(Base):
     def test_waits_for_the_owner_to_stop_playing(self):
@@ -273,6 +290,13 @@ class SettingsTest(Base):
         self.assertEqual((settings.server, settings.token, settings.csdm, settings.accent),
                          ('https://clips.example', '50%off', self.csdm, '#FF0000'))
         self.assertEqual(settings.work_dir, make_clips.PROJECT_DIR / 'work')
+
+    def test_a_caller_that_knows_the_site(self):
+        with mock.patch.object(platform_worker.shutil, 'which', return_value='node'), \
+                mock.patch.object(make_clips, 'find_csdm', return_value=self.csdm):
+            settings = load_settings(self.root / 'config.ini', 'http://127.0.0.1:8787', 'a-token')
+        self.assertEqual((settings.server, settings.token, settings.accent),
+                         ('http://127.0.0.1:8787', 'a-token', '#FF0000'))
 
     def test_the_token_only_goes_over_a_private_line(self):
         for server in ('http://localhost:8787', 'http://192.168.1.20:8787', 'http://pc.local:8787',

@@ -6,9 +6,10 @@ the gameplay clips and adds the watermark.
 
 import json
 import logging
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from commands import scratch_folder
 
 VIDEO_DIR = Path(__file__).resolve().parent / 'video'
 CACHE_DIR = VIDEO_DIR / 'out'
@@ -148,7 +149,7 @@ def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP):
     intro, outro, watermark = _shared_assets(run, look)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Work in a scratch folder so a failed run leaves no partial video behind.
-    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+    with scratch_folder(target.parent) as folder:
         folder = Path(folder)
         props = folder / 'summary.json'
         props.write_text(json.dumps({**summary, 'heading': WORDS[look.language]['highlights'],

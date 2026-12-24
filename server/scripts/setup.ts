@@ -19,11 +19,13 @@ if (!existsSync(target)) {
 }
 
 const read = (name: string) => new RegExp(`^${name}=(.*)$`, 'm').exec(readFileSync(target, 'utf8'))?.[1]?.trim() ?? ''
+// Windows tries "localhost" over IPv6 first, which costs the engine two seconds per request.
+const server = (read('PUBLIC_URL') || 'http://localhost:8787').replace('//localhost', '//127.0.0.1')
 
 console.log(`
 On the computer that makes the videos, fill in this part of engine\\config.ini, or add it if it is missing:
 
 [Platform]
-server = ${read('PUBLIC_URL') || 'http://localhost:8787'}
+server = ${server}
 token = ${read('WORKER_TOKEN')}
 `)

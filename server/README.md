@@ -15,7 +15,19 @@ One Node.js program, one SQLite file, and a folder with the demos and the videos
 
 ## Try it on one PC
 
-On the Windows PC that has CS2. You need Node.js 22.18 or later, and the engine set up as in `../engine/README.md`.
+On the Windows PC that has CS2, with Steam open and signed in. It needs [Node.js](https://nodejs.org) 22.18 or later, [Python](https://www.python.org/downloads/) 3.14 or later and [CS Demo Manager](https://cs-demo-manager.com) 3.21.1 or later. Then, in the project's folder:
+
+```bash
+python start.py
+```
+
+It says what the PC still needs, if anything. The first start installs the packages, writes `.env` and builds the site, which takes a few minutes. Then the site opens on http://localhost:8787 and the engine waits for demos: sign in with Steam and upload a demo you played in. CS2 opens to record it, so leave the PC alone until it closes.
+
+Ctrl+C stops both. A demo it was working on goes back in line and carries on at the next start.
+
+### By hand
+
+The same, one part at a time, for when the server and the engine run on different computers. The engine's PC also needs the setup in `../engine/README.md`.
 
 1. Build the site:
 

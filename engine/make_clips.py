@@ -12,11 +12,11 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from commands import scratch_folder
 from demo_files import ARCHIVES, write_whole
 from highlights import clip_info, find_moments, match_folder_name
 from match_video import DEFAULT_ACCENT, Look, build_summary, build_video
@@ -74,9 +74,13 @@ def read_section(path, name, optional=False):
     return {key: value.strip() for key, value in parser[name].items() if value.strip()}
 
 
-def find_csdm(section):
+def csdm_path(section):
     default = Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/cs-demo-manager/csdm.cmd'
-    csdm = Path(section.get('csdm_path') or default)
+    return Path(section.get('csdm_path') or default)
+
+
+def find_csdm(section):
+    csdm = csdm_path(section)
     if not csdm.is_file():
         raise SystemExit(f'CS Demo Manager CLI not found: {csdm}')
     return csdm
@@ -122,14 +126,18 @@ def find_demos(demos_dir):
     return sorted(demos.values())
 
 
-def is_cs2_running():
-    result = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq cs2.exe', '/NH'],
+def is_running(program):
+    result = subprocess.run(['tasklist', '/FI', f'IMAGENAME eq {program}', '/NH'],
                             capture_output=True, text=True, errors='replace')
-    return 'cs2.exe' in result.stdout.lower()
+    return program in result.stdout.lower()
+
+
+def is_cs2_running():
+    return is_running('cs2.exe')
 
 
 def analyze(config, demo, run):
-    with tempfile.TemporaryDirectory() as folder:
+    with scratch_folder() as folder:
         result = run([config.csdm, 'json', demo, '--output-folder', folder])
         exports = list(Path(folder).glob('*.json'))
         if result.returncode != 0 or len(exports) != 1:
@@ -140,7 +148,7 @@ def analyze(config, demo, run):
 def record(config, demo, moment, target, run):
     """Records into a scratch folder so an interrupted run leaves no partial clip."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+    with scratch_folder(target.parent) as folder:
         run([config.csdm, 'video', 'resume'])
         result = run([config.csdm, 'video', demo,
                       str(moment.start_tick), str(moment.end_tick),
