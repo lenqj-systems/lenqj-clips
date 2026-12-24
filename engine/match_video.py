@@ -14,12 +14,15 @@ from commands import scratch_folder
 VIDEO_DIR = Path(__file__).resolve().parent / 'video'
 CACHE_DIR = VIDEO_DIR / 'out'
 REMOTION = VIDEO_DIR / 'node_modules/@remotion/cli/remotion-cli.js'
-# Must match the composition lengths in video/src/index.tsx.
+# Must match the names and lengths of the compositions in video/src/index.tsx.
+SUMMARY, TEAM_SUMMARY = 'Summary', 'TeamSummary'
 INTRO_SECONDS, SUMMARY_SECONDS, OUTRO_SECONDS = 2.5, 5, 6.5
 DEFAULT_ACCENT = '#2CE87A'
 WORDS = {
-    'ro': {'win': 'Victorie', 'loss': 'Înfrângere', 'draw': 'Egal', 'highlights': 'Highlight-uri'},
-    'en': {'win': 'Win', 'loss': 'Loss', 'draw': 'Draw', 'highlights': 'Highlights'},
+    'ro': {'win': 'Victorie', 'loss': 'Înfrângere', 'draw': 'Egal', 'highlights': 'Highlight-uri',
+           'team': 'Fazele echipei'},
+    'en': {'win': 'Win', 'loss': 'Loss', 'draw': 'Draw', 'highlights': 'Highlights',
+           'team': 'Team highlights'},
 }
 # Barely smaller than the recordings: for a file that is kept, and maybe edited again.
 KEEP = ('-crf', '18')
@@ -47,30 +50,50 @@ def sides(match, player):
 
 
 def build_summary(match, steam_id, moments, language='ro'):
-    player = next(p for p in match['players'] if p['steamId'] == steam_id)
-    mine, theirs = sides(match, player)
-    if mine['score'] > theirs['score']:
-        result = 'win'
-    elif mine['score'] < theirs['score']:
-        result = 'loss'
-    else:
-        result = 'draw'
-
-    def text(label):
-        return label.replace('clutch', 'CLUTCH ') if label.startswith('clutch') else label.upper()
-
+    """The last page of a player's video: how the match went, for them."""
+    player = _player(match, steam_id)
     return {
-        'map': match['mapName'],
-        'result': WORDS[language][result],
-        'score': [mine['score'], theirs['score']],
+        **_result(match, player, language),
         'player': player['name'],
         'kills': player['killCount'],
         'deaths': player['deathCount'],
         'assists': player['assistCount'],
         'headshots': round(player['headshotPercentage']),
         'adr': round(player['averageDamagePerRound']),
-        'highlights': [[f'R{m.round_number}', ' + '.join(map(text, m.labels))] for m in moments],
+        'highlights': _highlights(moments),
     }
+
+
+def build_team_summary(match, moments_by_player, language='ro'):
+    """The last page of a team's video: how the match went, and what each of them did in it."""
+    players = [(_player(match, steam_id), moments) for steam_id, moments in moments_by_player.items()]
+    return {
+        **_result(match, players[0][0], language),
+        'heading': WORDS[language]['team'],
+        'players': [{
+            'name': player['name'],
+            'kills': player['killCount'],
+            'adr': round(player['averageDamagePerRound']),
+            'highlights': _highlights(moments),
+        } for player, moments in players],
+    }
+
+
+def _player(match, steam_id):
+    return next(p for p in match['players'] if p['steamId'] == steam_id)
+
+
+def _result(match, player, language):
+    ours, theirs = (side['score'] for side in sides(match, player))
+    result = 'win' if ours > theirs else 'loss' if ours < theirs else 'draw'
+    return {'map': match['mapName'], 'result': WORDS[language][result], 'score': [ours, theirs]}
+
+
+def _highlights(moments):
+    def text(label):
+        return label.replace('clutch', 'CLUTCH ') if label.startswith('clutch') else label.upper()
+
+    return [[f'R{m.round_number}', ' + '.join(map(text, m.labels))] for m in moments]
 
 
 def _remotion(run, command, composition, target, *options):
@@ -142,8 +165,8 @@ def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target, rat
     ]
 
 
-def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP):
-    """`rate` is how hard FFmpeg squeezes the video, as its own options."""
+def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP, page=SUMMARY):
+    """`rate` is how hard FFmpeg squeezes the video, as its own options; `page` is the animation for the summary."""
     if not REMOTION.exists():
         raise RuntimeError('Remotion is not installed: run "npm install" in the video folder.')
     intro, outro, watermark = _shared_assets(run, look)
@@ -152,10 +175,10 @@ def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP):
     with scratch_folder(target.parent) as folder:
         folder = Path(folder)
         props = folder / 'summary.json'
-        props.write_text(json.dumps({**summary, 'heading': WORDS[look.language]['highlights'],
+        props.write_text(json.dumps({'heading': WORDS[look.language]['highlights'], **summary,
                                      **look.props}), encoding='utf-8')
         summary_video = folder / 'summary.mp4'
-        _remotion(run, 'render', 'Summary', summary_video,
+        _remotion(run, 'render', page, summary_video,
                   '--muted', '--crf=16', f'--props={props}')
         joined = folder / target.name
         result = run(_ffmpeg_command(ffmpeg, intro, clips, summary_video, outro,

@@ -14,21 +14,36 @@ LEASE = 'a-lease-for-tests'
 
 def claim(content=b'', /, **extra):
     """What the site says when it gives a demo to work on."""
-    return {'id': 'job0000000001', 'lease': LEASE, 'heartbeatSec': 20, 'attempt': 1, 'lastAttempt': False,
-            'gameId': 'cs2', 'player': {'steamId': '76561190000000001', 'name': 'frostbyte'}, 'videos': [],
-            'demo': {'id': 'demo00000001', 'fileName': 'match730_0123.dem', 'sizeBytes': len(content),
-                     'date': '2026-12-07T09:45:05.000Z'}, **extra}
+    return {'id': 'job0000000001', 'kind': 'demo', 'lease': LEASE, 'heartbeatSec': 20, 'attempt': 1,
+            'lastAttempt': False, 'gameId': 'cs2', 'player': {'steamId': '76561190000000001', 'name': 'frostbyte'},
+            'videos': [], 'demo': {'id': 'demo00000001', 'fileName': 'match730_0123.dem', 'sizeBytes': len(content),
+                                   'date': '2026-12-07T09:45:05.000Z'}, **extra}
+
+
+def video(key, ready=False):
+    """What the site says of a video it knows about."""
+    return {'key': key, 'ready': ready, 'parts': []}
 
 
 class StandInSite:
     def __init__(self, test, demo=b''):
         self.demo = demo
         self.jobs = []
-        self.has_match = False
+        # The kind of the job that was given last.
+        self.kind = None
+        # Whether the teammates' plays come after the player's own.
+        self.team_next = False
+        # Who already has the match: '' for the player of the demo, a Steam ID for a teammate.
+        self.have_match = set()
+        # Teammates who upload the match themselves while their videos are on the way.
+        self.no_longer_needed = set()
+        self.step_aside = False
         self.calls = []
         self.steps = []
         self.heartbeats = 0
-        self.match = None
+        # What was sent. A teammate's start with their Steam ID: 'r02_ace' is the player's own play,
+        # '76561190000000002/r02_ace' a teammate's.
+        self.matches = {}
         self.files = {}
         self.ready = {}
         self.ending = None
@@ -40,6 +55,10 @@ class StandInSite:
         test.addCleanup(self._server.server_close)
         test.addCleanup(self._server.shutdown)
         self.address = f'http://127.0.0.1:{self._server.server_port}'
+
+    @property
+    def match(self):
+        return self.matches.get('')
 
     def sent(self, key, part):
         return bytes(self.files.get((key, part), b''))
@@ -101,12 +120,17 @@ def _handler(site):
             self.wfile.write(rest[:end])
             self.close_connection = end is not None
 
+        def video(self, address):
+            """.../players/<Steam ID>/videos/<key>/<part> is about '<Steam ID>/<key>' and that part of it."""
+            words = address.split('/')
+            whose = f'{words[-4]}/' if words[-5] == 'players' else ''
+            return whose + words[-2], words[-1]
+
         def keep(self, body):
             """Adds a part to a file. None when it does not start where the file ends."""
             url = urlsplit(self.path)
-            key, part = url.path.split('/')[-2:]
             offset = int(parse_qs(url.query)['offset'][0])
-            file = site.files.setdefault((key, part), bytearray())
+            file = site.files.setdefault(self.video(url.path), bytearray())
             if offset == 0:
                 file.clear()
             if offset != len(file):
@@ -126,9 +150,11 @@ def _handler(site):
             if word != 'claim' and self.headers.get('X-Lease') != LEASE:
                 return lose_job(self, body)
             if self.command == 'PUT' and word != 'match':
+                if self.video(url.path)[0].split('/')[0] in site.no_longer_needed:
+                    return self.answer(409, {'error': {'code': 'not-needed'}})
                 received = self.keep(body)
                 if received is None:
-                    held = len(site.files['/'.join(url.path.split('/')[-2:]).partition('/')[::2]])
+                    held = len(site.files[self.video(url.path)])
                     return self.answer(409, {'error': {'code': 'wrong-offset', 'received': held}})
                 return self.answer(200, {'received': received})
             return getattr(self, f'on_{word}')(json.loads(body) if body else None)
@@ -136,11 +162,12 @@ def _handler(site):
         do_GET = do_POST = do_PUT = handle_it
 
         def on_claim(self, said):
-            assert said['worker']
-            if site.jobs:
-                self.answer(200, site.jobs.pop(0))
-            else:
-                self.answer(204)
+            assert said['worker'] and said['kinds'] == ['demo', 'team']
+            if not site.jobs:
+                return self.answer(204)
+            job = site.jobs.pop(0)
+            site.kind = job['kind']
+            self.answer(200, job)
 
         def on_demo(self, _):
             self.send_demo()
@@ -150,19 +177,24 @@ def _handler(site):
                 site.steps.append(said['step'])
             else:
                 site.heartbeats += 1
-            self.answer(204)
+            self.answer(200, {'stepAside': site.step_aside})
 
         def on_match(self, facts):
-            site.match = facts
-            self.answer(200, {'goOn': not site.has_match, 'mapName': 'Dust II'})
+            words = self.path.split('/')
+            whose = words[-2] if words[-3] == 'players' else ''
+            site.matches[whose] = facts
+            wanted = whose not in site.have_match
+            keys = [play['key'] for play in facts['plays']]
+            videos = [video(key, f'{whose}/{key}'.lstrip('/') in site.ready) for key in (*keys, *(['montage'] if keys else []))]
+            self.answer(200, {'goOn': wanted, 'mapName': 'Dust II', 'videos': videos if wanted else []})
 
         def on_ready(self, said):
-            site.ready[self.path.split('/')[-2]] = said['durationSec']
+            site.ready[self.video(self.path)[0]] = said['durationSec']
             self.answer(204)
 
         def on_done(self, _):
             site.ending = 'done'
-            self.answer(204)
+            self.answer(200, {'next': 'team' if site.team_next and site.kind == 'demo' else None})
 
         def on_release(self, _):
             site.ending = 'released'

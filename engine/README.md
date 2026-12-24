@@ -41,6 +41,11 @@ remove its entry from `clips/processed.json` and delete its clips.
 site for the next demo, analyzes and records it here, and sends back the match, then each play as soon
 as it is cut, then the montage.
 
+After that the same demo comes back for the rest of the team: the plays of each teammate, a montage for
+each of them, and one montage of the whole team, in the order the plays happened. A demo that a player
+waits for goes first, so the team's turn makes way after the play it is on and carries on later.
+`TEAM_PLAYS=0` in `server/.env` leaves the teammates out.
+
 With the site on this PC too, `python start.py` in the project's folder does all of this by itself. With the
 site on another computer:
 
@@ -52,6 +57,7 @@ site on another computer:
 
 While you have CS2 open yourself, demos wait until you close it. Stop the worker with Ctrl+C: its demo goes
 back in line and carries on from the plays already made. Unfinished work stays in `work/` for three days.
+A match with many plays takes a few GB there while it is being made.
 
 Every video is made for the site twice, 16:9 and 9:16 (the middle of the picture, without the kill feed).
 The 9:16 montage is the plays one after another, without the intro, the summary and the outro.
@@ -74,7 +80,10 @@ CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
 - `highlights.py` picks the moments from the analyzed match.
 - `make_clips.py` is the entry point: finds demos, analyzes, records, keeps track.
 - `match_video.py` renders the animations and joins the match video with FFmpeg.
-- `platform_worker.py` is the entry point for the site: takes a demo, makes its plays, sends them.
+- `platform_worker.py` is the entry point for the site: takes one demo after another and decides what to make
+  of each, for the player and for their team.
+- `demo_work.py` is one demo on this PC: reads it, finds a player's plays, cuts them, joins the montages. What
+  it makes stays in the demo's folder, so another try goes on from there.
 - `one_pc.py` is what `../start.py` runs: it checks the PC, gets the project ready, and runs the site's server
   and the worker together.
 - `platform_api.py` talks to the site: asks for work, says it is alive, downloads demos, sends videos in
@@ -83,7 +92,8 @@ CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
   the site's tests too.
 - `web_video.py` makes the files a browser plays, `demo_files.py` unpacks and checks demos, `commands.py`
   runs the other programs and closes them when asked to stop.
-- `video/` holds the animations ([Remotion](https://remotion.dev)): `Intro`, `Summary`, `Outro`,
-  the `Overlay` watermark and the standalone `Logo` animation.
+- `video/` holds the animations ([Remotion](https://remotion.dev)): `Intro`, `Summary` (a player's last page)
+  and `TeamSummary` (a team's), which share `LastPage`, `Outro`, the `Overlay` watermark and the standalone
+  `Logo` animation.
 
 Tests: `python -m unittest discover -s tests -t .`

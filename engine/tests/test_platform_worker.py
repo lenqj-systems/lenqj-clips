@@ -12,15 +12,16 @@ import match_video
 import platform_worker
 from platform_api import Site, WrongToken
 from platform_worker import Settings, Worker, load_settings
-from tests.stand_in_site import TOKEN, StandInSite, break_off, claim, lose_job, refuse
-from tests.test_highlights import kill
+from tests.stand_in_site import TOKEN, StandInSite, break_off, claim, lose_job, refuse, video
+from tests.test_highlights import ME, kill
 from tests.test_make_clips import FakeCsdm
-from tests.test_match_facts import whole_match
+from tests.test_match_facts import MATE as ZYR0, player, whole_match
 
 DEMO = b'PBDEMS2\0' + b'match' * 1000
 ACE, CLUTCH, MONTAGE = 'r02_ace', 'r03_clutch1v3', 'montage'
 # Each play starts five seconds before its first kill.
 ACE_START, CLUTCH_START = 5000 - 5 * 64, 9000 - 5 * 64
+MIHU, D4N = '76561190000000004', '76561190000000005'
 
 
 class FakeCommands(FakeCsdm):
@@ -61,6 +62,9 @@ class Base(unittest.TestCase):
 
     def work(self, cs2_running=lambda: False, **extra):
         self.stand_in.jobs.append(claim(DEMO, **extra))
+        self.run_worker(cs2_running)
+
+    def run_worker(self, cs2_running=lambda: False):
         Worker(self.settings, self.site, lambda _output: self.commands, cs2_running,
                self.naps.append).run(once=True)
 
@@ -110,7 +114,8 @@ class WorkTest(Base):
         self.assertEqual((self.stand_in.ending, self.stand_in.match['plays'], self.stand_in.ready), ('done', [], {}))
 
     def animations(self, **extra):
-        """What each animation that a montage needs is told."""
+        """What each animation is told that the montage of another match needs."""
+        self.stand_in.ready.clear()
         told = {}
 
         def look(command, **options):
@@ -158,7 +163,7 @@ class TroubleTest(Base):
         self.assertEqual((self.stand_in.ending, self.stand_in.match), ({'reason': 'not-in-demo'}, None))
 
     def test_a_match_the_player_already_has(self):
-        self.stand_in.has_match = True
+        self.stand_in.have_match = {''}
         self.work()
         self.assertEqual((self.commands.recorded, self.stand_in.ending), (0, None))
         self.assertFalse(self.folder.exists())
@@ -171,7 +176,7 @@ class TroubleTest(Base):
         self.assertEqual(self.stand_in.ready, {ACE: 20.5})
 
         self.commands.breaks_at = None
-        self.work(attempt=2, videos=[{'key': ACE, 'ready': True, 'parts': []}])
+        self.work(attempt=2)
         self.assertEqual((self.stand_in.ending, set(self.stand_in.ready)), ('done', {ACE, CLUTCH, MONTAGE}))
         # Each play was recorded once, and the ace was sent once.
         self.assertEqual(self.commands.recorded, 2)
@@ -231,6 +236,169 @@ class TroubleTest(Base):
         with self.assertRaises(KeyboardInterrupt):
             Worker(self.settings, self.site, lambda _: run, lambda: False).run()
         self.assertEqual(self.stand_in.ending, 'released')
+
+
+class TeamTest(Base):
+    """The same demo again, for everyone else on the player's side."""
+
+    # In the order they happened: zyr0's 3K, the player's ace and mihu's 3K in one round, the player's clutch.
+    ZYR0_3K, MIHU_3K = f'{ZYR0}/r01_3k', f'{MIHU}/r02_3k'
+
+    def setUp(self):
+        super().setUp()
+        data = whole_match()
+        data['players'] += [player(MIHU, 'mihu', 'mine', 3, 2, 1), player(D4N, 'd4n', 'mine', 1, 2, 1)]
+        data['kills'] += [
+            kill(tick, round_number, killerSteamId=who, weaponName='MP9', weaponType='smg')
+            for who, round_number, ticks in ((ZYR0, 1, (1440, 1500, 1700)), (MIHU, 2, (5100, 5300, 5500)), (D4N, 3, (9100,)))
+            for tick in ticks]
+        self.commands.data = data
+        self.stand_in.team_next = True
+
+    def team_job(self, **extra):
+        own = [video(key, ready=True) for key in (ACE, CLUTCH, MONTAGE)]
+        mates = [{'steamId': steam_id, 'name': 'x'} for steam_id in (ZYR0, MIHU, D4N)]
+        return claim(DEMO, **{'id': 'job0000000002', 'kind': 'team', 'mates': mates, 'videos': [*own, video('team')], **extra})
+
+    def work_for_all(self, **extra):
+        self.stand_in.jobs += [claim(DEMO), self.team_job(**extra)]
+        self.run_worker()
+
+    def recordings(self):
+        """Whose view was recorded, from which tick."""
+        return [(args[args.index('--focus-player') + 1], int(args[3])) for args in self.commands.commands if '--focus-player' in args]
+
+    def joined(self):
+        """The recordings that went into each 16:9 montage, in order."""
+        return [[f'{Path(part).parent.parent.name}/{Path(part).stem}' for part in args if '/clips/' in part]
+                for args in self.commands.commands if any('concat=n=' in part for part in args)]
+
+    def test_everyones_plays_then_the_montage_of_the_team(self):
+        self.work_for_all()
+        self.assertEqual(self.stand_in.ending, 'done')
+        self.assertEqual(self.recordings(), [(ME, ACE_START), (ME, CLUTCH_START), (ZYR0, 1440 - 320), (MIHU, 5100 - 320)])
+        self.assertEqual(set(self.stand_in.ready), {
+            ACE, CLUTCH, MONTAGE, self.ZYR0_3K, f'{ZYR0}/montage', self.MIHU_3K, f'{MIHU}/montage', 'team'})
+        self.assertEqual({part for key, part in self.stand_in.files if key == 'team'}, {'wide', 'tall', 'poster'})
+        # The player's own play goes first when a teammate had one in the same round.
+        self.assertEqual(self.joined()[-1], [f'{ZYR0}/r01_3k', f'{ME}/{ACE}', f'{MIHU}/r02_3k', f'{ME}/{CLUTCH}'])
+        self.assertFalse(self.folder.exists())
+
+    def test_what_the_site_hears_on_the_way(self):
+        self.work_for_all()
+        self.assertEqual(self.stand_in.steps[4:], [
+            {'kind': 'finding'}, {'kind': 'cutting', 'play': 1, 'plays': 2}, {'kind': 'cutting', 'play': 2, 'plays': 2},
+            {'kind': 'montage'}])
+        # Everyone's numbers, each from their own side, before the first play: also of those without one.
+        self.assertEqual({who: [play['key'] for play in facts['plays']] for who, facts in self.stand_in.matches.items()},
+                         {'': [ACE, CLUTCH], ZYR0: ['r01_3k'], MIHU: ['r02_3k'], D4N: []})
+        self.assertEqual(self.stand_in.matches[ZYR0]['weapons'], [{'weapon': 'MP9', 'kills': 3}])
+
+    def test_the_demo_is_read_once(self):
+        self.work_for_all()
+        self.assertEqual(sum('json' in args for args in self.commands.commands), 1)
+        self.assertEqual([path for _, path in self.stand_in.calls].count('job0000000002/demo'), 0)
+
+    def test_on_a_pc_that_did_not_do_the_players_own(self):
+        self.stand_in.jobs.append(self.team_job())
+        self.run_worker()
+        self.assertEqual(self.recordings(), [(ZYR0, 1440 - 320), (MIHU, 5100 - 320), (ME, ACE_START), (ME, CLUTCH_START)])
+        # The player has their own already: only the montage of the team is new for them.
+        self.assertEqual({key for key in self.stand_in.ready if '/' not in key}, {'team'})
+        self.assertEqual(len(self.joined()[-1]), 4)
+
+    def test_steps_aside_for_someones_own_demo(self):
+        def look(command, **options):
+            self.stand_in.step_aside |= ZYR0 in command
+            return FakeCommands.__call__(self.commands, command, **options)
+        self.stand_in.jobs.append(self.team_job())
+        Worker(self.settings, self.site, lambda _: mock.Mock(side_effect=look), lambda: False).run(once=True)
+        # The play that was being recorded still gets there.
+        self.assertEqual((self.stand_in.ending, set(self.stand_in.ready)), ('released', {self.ZYR0_3K, f'{ZYR0}/montage'}))
+        self.assertTrue(self.folder.exists())
+
+        self.stand_in.step_aside = False
+        self.stand_in.jobs.append(self.team_job())
+        self.run_worker()
+        self.assertEqual(self.stand_in.ending, 'done')
+        self.assertEqual([who for who, _ in self.recordings()].count(ZYR0), 1)
+
+    def test_a_teammate_who_has_the_match_still_plays_in_the_montage(self):
+        self.stand_in.have_match = {MIHU}
+        self.work_for_all()
+        self.assertEqual({key for key in self.stand_in.ready if MIHU in key}, set())
+        self.assertIn(f'{MIHU}/r02_3k', self.joined()[-1])
+
+    def test_a_teammate_who_brings_the_match_themselves_meanwhile(self):
+        self.stand_in.no_longer_needed = {ZYR0}
+        self.work_for_all()
+        self.assertEqual((self.stand_in.ending, {key for key in self.stand_in.ready if ZYR0 in key}), ('done', set()))
+        self.assertEqual(len(self.joined()[-1]), 4)
+
+    def test_no_montage_of_one_player(self):
+        self.commands.data['kills'] = [k for k in self.commands.data['kills'] if k['killerSteamId'] == ZYR0]
+        self.commands.data['clutches'] = []
+        self.stand_in.jobs.append(self.team_job(videos=[video('team')]))
+        self.run_worker()
+        self.assertEqual((self.stand_in.ending, set(self.stand_in.ready)), ('done', {self.ZYR0_3K, f'{ZYR0}/montage'}))
+
+    def test_nobody_else_has_a_play(self):
+        self.commands.data = whole_match()
+        self.stand_in.jobs += [claim(DEMO), self.team_job(mates=[{'steamId': ZYR0, 'name': 'zyr0'}])]
+        self.run_worker()
+        self.assertEqual((self.stand_in.ending, set(self.stand_in.ready)), ('done', {ACE, CLUTCH, MONTAGE}))
+        self.assertEqual(self.stand_in.matches[ZYR0]['plays'], [])
+
+    def test_a_montage_of_the_team_the_site_already_has(self):
+        self.stand_in.jobs.append(self.team_job(videos=[video(ACE, ready=True), video('team', ready=True)]))
+        self.run_worker()
+        self.assertEqual([who for who, _ in self.recordings()], [ZYR0, MIHU])
+
+    def test_tries_again_from_there(self):
+        self.commands.breaks_at = 5100 - 320
+        self.stand_in.jobs.append(self.team_job())
+        self.run_worker()
+        self.assertEqual((self.stand_in.ending['again'], set(self.stand_in.ready)), (True, {self.ZYR0_3K, f'{ZYR0}/montage'}))
+
+        self.commands.breaks_at = None
+        self.stand_in.jobs.append(self.team_job(attempt=2))
+        self.run_worker()
+        self.assertEqual((self.stand_in.ending, [who for who, _ in self.recordings()].count(ZYR0)), ('done', 1))
+        self.assertEqual(len(self.joined()[-1]), 4)
+
+    def test_the_last_try_leaves_out_what_cannot_be_made(self):
+        self.commands.breaks_at = 1440 - 320
+        self.stand_in.jobs.append(self.team_job(lastAttempt=True))
+        self.run_worker()
+        self.assertEqual((self.stand_in.ending, set(self.stand_in.ready)), ('done', {self.MIHU_3K, f'{MIHU}/montage', 'team'}))
+        self.assertEqual(self.joined()[-1], [f'{ME}/{ACE}', f'{MIHU}/r02_3k', f'{ME}/{CLUTCH}'])
+
+    def test_the_last_try_with_nothing_to_show(self):
+        self.commands.video_exit = 1
+        self.stand_in.jobs.append(self.team_job(lastAttempt=True))
+        self.run_worker()
+        self.assertIn('None of the plays', self.stand_in.ending['error'])
+
+    def test_the_last_page_and_the_picture(self):
+        pages = {}
+
+        def look(command, **options):
+            args = [str(part) for part in command]
+            if args[0] == 'node' and 'Summary' in args[4]:
+                props = next(part for part in args if part.startswith('--props='))
+                pages[args[4]] = json.loads(Path(props.removeprefix('--props=')).read_text(encoding='utf-8'))
+            return FakeCommands.__call__(self.commands, command, **options)
+        self.stand_in.jobs += [claim(DEMO), self.team_job()]
+        Worker(self.settings, self.site, lambda _: mock.Mock(side_effect=look), lambda: False).run(once=True)
+        page = pages['TeamSummary']
+        self.assertEqual((page['map'], page['result'], page['score'], page['heading']), ('Dust II', 'Win', [2, 1], 'Team highlights'))
+        self.assertEqual(page['players'], [
+            {'name': 'frostbyte', 'kills': 8, 'adr': 82, 'highlights': [['R2', 'ACE'], ['R3', 'CLUTCH 1v3']]},
+            {'name': 'zyr0', 'kills': 7, 'adr': 82, 'highlights': [['R1', '3K']]},
+            {'name': 'mihu', 'kills': 3, 'adr': 82, 'highlights': [['R2', '3K']]}])
+        # A teammate's play: the player's best one is the picture of their own montage.
+        picture = next(args for args in reversed(self.commands.commands) if args[-1].endswith('poster.jpg'))
+        self.assertIn(ZYR0, picture[picture.index('-i') + 1])
 
 
 class GameTest(Base):

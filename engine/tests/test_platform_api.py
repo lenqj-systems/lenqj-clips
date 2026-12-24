@@ -5,11 +5,13 @@ from pathlib import Path
 from unittest import mock
 
 import platform_api
-from platform_api import LostJob, Refused, Site, SiteAway, WrongToken
+from platform_api import LostJob, Refused, Site, SiteAway, StepAside, WrongToken
 from tests.stand_in_site import (TOKEN, StandInSite, away, break_off, claim, hang_up, lose_job,
-                                 redirect, refuse)
+                                 redirect, refuse, video)
 
 DEMO = b'PBDEMS2\0' + bytes(range(256)) * 40
+ME, MATE = claim()['player']['steamId'], '76561190000000002'
+FACTS = {'plays': [{'key': 'r02_ace'}]}
 
 
 class Base(unittest.TestCase):
@@ -36,10 +38,15 @@ class ClaimTest(Base):
         self.assertIsNone(self.site.claim('PC'))
 
     def test_a_job(self):
-        job = self.job(lastAttempt=True, videos=[{'key': 'r02_ace', 'ready': True, 'parts': []},
-                                                 {'key': 'montage', 'ready': False, 'parts': ['wide']}])
-        self.assertEqual((job.demo_id, job.file_name, job.last_attempt, job.ready),
-                         ('demo00000001', 'match730_0123.dem', True, {'r02_ace'}))
+        job = self.job(lastAttempt=True)
+        self.assertEqual((job.kind, job.demo_id, job.file_name, job.last_attempt, job.mates),
+                         ('demo', 'demo00000001', 'match730_0123.dem', True, []))
+
+    def test_a_job_for_the_rest_of_the_team(self):
+        job = self.job(kind='team', mates=[{'steamId': MATE, 'name': 'zyr0'}],
+                       videos=[video('r02_ace', ready=True), video('team')])
+        self.assertEqual((job.kind, job.mates, job.match.ready), ('team', [MATE], {'r02_ace'}))
+        self.assertEqual([job.match.needs(key) for key in ('r02_ace', 'team', 'montage')], [False, True, False])
 
     def test_the_address_of_the_site(self):
         for address in ('clips.lenqj.ro', 'lenqj-clips.ro', 'clips.lenqj.ro:8443'):
@@ -50,6 +57,7 @@ class ClaimTest(Base):
         demo = claim()['demo']
         for extra in ({'demo': {**demo, 'id': '../../evil'}}, {'demo': {**demo, 'id': ''}},
                       {'player': {'steamId': '7656119000000000&calc', 'name': 'x'}},
+                      {'mates': [{'steamId': '../../../evil', 'name': 'x'}]},
                       {'siteAddress': '../../evil'}, {'siteAddress': 'a"&calc'}, {'siteAddress': 'a:b'}):
             with self.assertRaises(ValueError, msg=extra):
                 self.job(**extra)
@@ -112,34 +120,61 @@ class SendTest(Base):
         self.files = {'wide': self.file('wide.mp4', b'w' * 2500), 'tall': self.file('tall.mp4', b't' * 1000),
                       'poster': self.file('poster.jpg', b'p' * 10)}
 
-    def assert_arrived(self):
+    def match(self, whose=ME):
+        return self.job().open_match(whose, FACTS)
+
+    def assert_arrived(self, key='r02_ace'):
         for part, path in self.files.items():
-            self.assertEqual(self.stand_in.sent('r02_ace', part), path.read_bytes(), part)
-        self.assertEqual(self.stand_in.ready, {'r02_ace': 20.51})
+            self.assertEqual(self.stand_in.sent(key, part), path.read_bytes(), part)
+        self.assertEqual(self.stand_in.ready, {key: 20.51})
 
     def test_in_parts_then_ready(self):
-        job = self.job()
-        job.send_video('r02_ace', self.files, 20.5123)
+        match = self.match()
+        match.send('r02_ace', self.files, 20.5123)
         self.assert_arrived()
-        self.assertEqual([call[1].split('/', 2)[-1] for call in self.stand_in.calls[1:]],
+        self.assertEqual([call[1].split('/', 2)[-1] for call in self.stand_in.calls[2:]],
                          ['r02_ace/wide'] * 3 + ['r02_ace/tall', 'r02_ace/poster', 'r02_ace/ready'])
-        self.assertIn('r02_ace', job.ready)
+        self.assertEqual((match.ready, match.needs('r02_ace'), match.needs('montage')), ({'r02_ace'}, False, True))
+
+    def test_a_teammates_video_goes_to_their_own_match(self):
+        self.match(MATE).send('r02_ace', self.files, 20.5123)
+        self.assert_arrived(f'{MATE}/r02_ace')
+        self.assertEqual(set(self.stand_in.matches), {MATE})
+
+    def test_only_what_the_site_waits_for(self):
+        match = self.match()
+        for key in ('r02_ace', 'r02_ace', 'r09_4k'):
+            match.send(key, self.files, 20.5123)
+        self.assert_arrived()
+        self.assertEqual(len(self.stand_in.calls), 2 + 6)
+
+    def test_a_match_that_is_there_already(self):
+        self.stand_in.have_match = {MATE}
+        match = self.match(MATE)
+        match.send('r02_ace', self.files, 20)
+        self.assertEqual((match.wanted, self.stand_in.ready), (False, {}))
+
+    def test_a_teammate_who_brings_the_match_themselves_meanwhile(self):
+        match = self.match(MATE)
+        self.stand_in.no_longer_needed = {MATE}
+        match.send('r02_ace', self.files, 20)
+        self.assertEqual((match.needs('r02_ace'), match.needs('montage'), self.stand_in.ready), (False, False, {}))
 
     def test_goes_on_from_what_arrived(self):
         self.stand_in.trouble['wide'] = [break_off(400), away, break_off(0)]
-        self.job().send_video('r02_ace', self.files, 20.5123)
+        self.match().send('r02_ace', self.files, 20.5123)
         self.assert_arrived()
 
     def test_what_the_site_refuses(self):
         self.stand_in.trouble['wide'] = [refuse(507, 'full')]
         with self.assertRaisesRegex(Refused, 'full'):
-            self.job().send_video('r02_ace', self.files, 20)
+            self.match().send('r02_ace', self.files, 20)
         self.assertEqual(self.waited, [])
 
     def test_a_site_that_never_gets_further(self):
         self.stand_in.trouble['wide'] = [refuse(409, 'wrong-offset', received=0)] * 50
         with self.assertRaises(Refused):
-            self.job().send_video('r02_ace', self.files, 20)
+            self.match().send('r02_ace', self.files, 20)
 
 
 class JobTest(Base):
@@ -150,6 +185,22 @@ class JobTest(Base):
                            {'reason': 'broken', 'error': 'x' * 4000, 'again': False})):
             end(self.job())
             self.assertEqual(self.stand_in.ending, said)
+
+    def test_whether_the_demo_comes_back_for_the_team(self):
+        self.assertFalse(self.job().done())
+        self.stand_in.team_next = True
+        self.assertTrue(self.job().done())
+
+    def test_makes_way_for_a_demo_someone_waits_for(self):
+        spoken, silent = self.job(), self.job(heartbeatSec=0.01)
+        spoken.make_way()
+        self.stand_in.step_aside = True
+        spoken.say(kind='finding')
+        with silent.alive():
+            self.wait_until(silent._step_aside.is_set)
+        for job in (spoken, silent):
+            with self.assertRaises(StepAside):
+                job.make_way()
 
     def test_says_it_is_alive(self):
         with self.job(heartbeatSec=0.01).alive():

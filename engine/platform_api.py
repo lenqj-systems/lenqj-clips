@@ -15,6 +15,10 @@ import urllib.error
 import urllib.request
 from contextlib import contextmanager
 
+# The kinds of work this engine knows: a player's own plays, then their teammates' from the same demo.
+OWN, TEAM = 'demo', 'team'
+# The site's names for the videos that hold more than one play.
+MONTAGE, TEAM_MONTAGE = 'montage', 'team'
 PART_BYTES = 16 * 1024 * 1024
 TIMEOUT_SEC = 60
 # Between tries while the site does not answer: two minutes in all, a little less than it waits for a
@@ -30,8 +34,16 @@ class LostJob(Exception):
     """The site gave this job to another PC, or its player took the demo back."""
 
 
+class StepAside(Exception):
+    """Someone's own demo waits. It goes before anyone's teammates, and this work goes on after it."""
+
+
 class WrongToken(Exception):
     """The site does not take this PC's token."""
+
+
+# Reasons to stop that have nothing to do with the demo: there is no point in going on without a part of it.
+STOPPED = (SiteAway, LostJob, StepAside, WrongToken)
 
 
 class Refused(Exception):
@@ -60,7 +72,7 @@ class Site:
 
     def claim(self, worker):
         """The next demo in line, or None when there is nothing to do."""
-        answer = self.ask('POST', '/jobs/claim', {'worker': worker})
+        answer = self.ask('POST', '/jobs/claim', {'worker': worker, 'kinds': [OWN, TEAM]})
         return Job(self, answer) if answer else None
 
     def ask(self, method, path, body=None, headers=None):
@@ -129,6 +141,7 @@ class Job:
 
     def __init__(self, site, claim):
         self.id = claim['id']
+        self.kind = claim['kind']
         self.game = claim['gameId']
         self.demo_id = claim['demo']['id']
         self.last_attempt = claim['lastAttempt']
@@ -136,18 +149,22 @@ class Job:
         self.demo_bytes = claim['demo']['sizeBytes']
         self.demo_date = claim['demo']['date']
         self.steam_id = claim['player']['steamId']
+        # Whose plays to look for when it is the teammates' turn.
+        self.mates = [mate['steamId'] for mate in claim.get('mates') or ()]
         # The site's address as people type it, once it has one of its own: "clips.lenqj.ro".
         self.site_address = claim.get('siteAddress')
-        # The videos the site already has, from a try that did not get to the end.
-        self.ready = {video['key'] for video in claim['videos'] if video['ready']}
         # These become the names of files and parts of a command line.
-        if (not re.fullmatch(r'[a-z0-9]{1,64}', self.demo_id) or not re.fullmatch(r'\d{17}', self.steam_id)
+        if (not re.fullmatch(r'[a-z0-9]{1,64}', self.demo_id)
+                or not all(re.fullmatch(r'\d{17}', steam_id) for steam_id in (self.steam_id, *self.mates))
                 or not re.fullmatch(r'([a-z0-9.-]{1,253}(:\d{1,5})?)?', self.site_address or '')):
             raise ValueError('The site sent something that is not a job.')
         self._site = site
         self._lease = {'X-Lease': claim['lease']}
         self._heartbeat_sec = claim['heartbeatSec']
         self._lost = threading.Event()
+        self._step_aside = threading.Event()
+        # The player's match as it is on the site, once an earlier job sent it.
+        self.match = SiteMatch(self, '', claim['videos'])
 
     # ------------------------------------------------------------- how it goes
 
@@ -166,22 +183,32 @@ class Job:
     def _beat(self, stop):
         while not stop.wait(self._heartbeat_sec):
             try:
-                self._site.open('POST', self._path('/progress'), {}, self._lease).close()
+                with self._site.open('POST', self._path('/progress'), {}, self._lease) as response:
+                    self._hear(json.loads(_read(response)))
             except LostJob:
                 self._lost.set()
                 return
             except Exception as error:
                 logging.debug('No heartbeat: %s', error)
 
+    def _hear(self, answer):
+        if answer['stepAside']:
+            self._step_aside.set()
+
     def check(self):
         """Raises LostJob once the site has given the job away."""
         if self._lost.is_set():
             raise LostJob('The site gave this demo to someone else.')
 
+    def make_way(self):
+        """Raises StepAside once someone's own demo waits. For between two plays, when nothing is half made."""
+        if self._step_aside.is_set():
+            raise StepAside("Someone's own demo goes first.")
+
     def say(self, **step):
         """What the player reads on their demo: kind='cutting', play=2, plays=5."""
         self.check()
-        self._ask('POST', '/progress', {'step': step})
+        self._hear(self.ask('POST', '/progress', {'step': step}))
 
     # ------------------------------------------------------------- the work
 
@@ -214,26 +241,83 @@ class Job:
                 while block := _read(response, 1 << 20):
                     file.write(block)
 
-    def open_match(self, facts):
-        """Says what the match is. The answer has goOn False when the player already has it."""
-        return self._ask('PUT', '/match', facts)
+    def open_match(self, steam_id, facts):
+        """Says what the match is, as this player played it: the one who uploaded it, or a teammate."""
+        whose = '' if steam_id == self.steam_id else f'/players/{steam_id}'
+        answer = self.ask('PUT', f'{whose}/match', facts)
+        return SiteMatch(self, whose, answer['videos'], answer['goOn'], answer['mapName'])
 
-    def send_video(self, key, files, seconds):
-        """Sends a video's files, then says it is whole: the player sees it from that moment."""
-        for part, path in files.items():
-            self._send_file(f'/videos/{key}/{part}', path)
-        self._ask('POST', f'/videos/{key}/ready', {'durationSec': round(seconds, 2)})
+    # ------------------------------------------------------------- the end
+
+    def done(self):
+        """All that can be made is there. Says whether the teammates' plays of the same demo come next."""
+        return self.ask('POST', '/done')['next'] == TEAM
+
+    def refuse(self, reason):
+        """The demo itself is the problem: 'not-a-demo' or 'not-in-demo'."""
+        self.ask('POST', '/fail', {'reason': reason})
+
+    def give_back(self, error, again=True):
+        """This PC could not do it. The site tries again later, unless that cannot help."""
+        self.ask('POST', '/fail', {'reason': 'broken', 'error': error[:4000], 'again': again})
+
+    def release(self):
+        """This PC stops, with nothing wrong: the demo goes back to its place in line."""
+        self._site.open('POST', self._path('/release'), {}, self._lease).close()
+
+    def ask(self, method, path, body=None):
+        return self._site.ask(method, self._path(path), body, self._lease)
+
+    def _path(self, path):
+        return f'/jobs/{self.id}{path}'
+
+
+class SiteMatch:
+    """A match in one player's library, where their videos go."""
+
+    def __init__(self, job, whose, videos, wanted=True, map_name=''):
+        # False when the player has this match from somewhere else, or has no use for it.
+        self.wanted = wanted
+        # The map's name as people know it: "Dust II".
+        self.map_name = map_name
+        self.ready = {video['key'] for video in videos if video['ready']}
+        self._waiting = {video['key'] for video in videos if not video['ready']}
+        self._job = job
+        self._whose = whose
+
+    def needs(self, key):
+        """Whether the site waits for this video. It may have some from a try that did not get to the end."""
+        return key in self._waiting
+
+    def send(self, key, files, seconds):
+        """Sends a video's files, then says it is whole: its player sees it from that moment."""
+        if not self.needs(key):
+            return
+        address = f'{self._whose}/videos/{key}'
+        try:
+            for part, path in files.items():
+                self._send_file(f'{address}/{part}', path)
+            self._job.ask('POST', f'{address}/ready', {'durationSec': round(seconds, 2)})
+        except Refused as error:
+            if error.code != 'not-needed':
+                raise
+            # A teammate uploaded the match too in the meantime: that demo brings them these videos.
+            logging.info('Their own demo brings these plays.')
+            self._waiting.clear()
+            return
+        self._waiting.remove(key)
         self.ready.add(key)
+        logging.info('Sent %s', key)
 
     def _send_file(self, address, path):
         size = path.stat().st_size
         offset = stuck = 0
         with open(path, 'rb') as file:
             while offset < size:
-                self.check()
+                self._job.check()
                 file.seek(offset)
                 try:
-                    answer = self._ask('PUT', f'{address}?offset={offset}&size={size}', file.read(PART_BYTES))
+                    answer = self._job.ask('PUT', f'{address}?offset={offset}&size={size}', file.read(PART_BYTES))
                     received = answer['received']
                 except Refused as error:
                     # A part that broke off: the site says how much of it is there.
@@ -242,29 +326,6 @@ class Job:
                     received = error.details['received']
                 stuck = 0 if received > offset else stuck + 1
                 offset = received
-
-    # ------------------------------------------------------------- the end
-
-    def done(self):
-        self._ask('POST', '/done')
-
-    def refuse(self, reason):
-        """The demo itself is the problem: 'not-a-demo' or 'not-in-demo'."""
-        self._ask('POST', '/fail', {'reason': reason})
-
-    def give_back(self, error, again=True):
-        """This PC could not do it. The site tries again later, unless that cannot help."""
-        self._ask('POST', '/fail', {'reason': 'broken', 'error': error[:4000], 'again': again})
-
-    def release(self):
-        """This PC stops, with nothing wrong: the demo goes back to its place in line."""
-        self._site.open('POST', self._path('/release'), {}, self._lease).close()
-
-    def _ask(self, method, path, body=None):
-        return self._site.ask(method, self._path(path), body, self._lease)
-
-    def _path(self, path):
-        return f'/jobs/{self.id}{path}'
 
 
 def _size(path):
