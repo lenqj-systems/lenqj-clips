@@ -40,7 +40,7 @@ Every screen of the approved design, for computers and phones:
 - **Linked accounts and sharing:** Steam and FACEIT, the share panel, auto-posting, a public play page, the player's public page.
 - **The viewer**, which opens any play, montage or clip over the page it is on.
 
-The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays, the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
+The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays with the teammates' plays and the link that hands them over, the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
 
 ## How it is put together
 
@@ -113,7 +113,7 @@ One entry in `src/config/formats.ts` (label, use, aspect) or `src/config/destina
 
 ### The server
 
-Screens talk only to `DataAdapter` (`src/data/adapter.ts`): the core (demos, library, community) plus one namespace per area: `stats`, `team`, `studio`, `plan`, `connections`, `sharing`, `social`, each typed in `src/data/areas/`. `src/data/http/` is the one that asks the server, `src/data/sample/` the one that keeps everything in memory. When something changes on the server, an open line (`liveUpdates.ts`) names what changed and the screens that show it load it again.
+Screens talk only to `DataAdapter` (`src/data/adapter.ts`): the core (demos, library, community) plus one namespace per area: `stats`, `teammates`, `team`, `studio`, `plan`, `connections`, `sharing`, `social`, each typed in `src/data/areas/`. `src/data/http/` is the one that asks the server, `src/data/sample/` the one that keeps everything in memory. When something changes on the server, an open line (`liveUpdates.ts`) names what changed and the screens that show it load it again.
 
 To bring a designed part to the live site:
 

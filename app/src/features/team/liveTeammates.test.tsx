@@ -46,8 +46,8 @@ describe('teammates’ plays on the live site', () => {
     await renderLive('/plays', server)
     const team = await block()
     expect(within(team).getByText('Their plays come next')).toBeInTheDocument()
-    expect(within(team).getAllByRole('listitem').map((row) => row.textContent)).toEqual(['zyr0', 'mihu', 'd4n'].map((name) => expect.stringContaining(name)))
-    expect(within(team).queryByText('No plays')).not.toBeInTheDocument()
+    expect(within(team).getByText('zyr0, mihu and d4n')).toBeInTheDocument()
+    expect(within(team).queryByRole('listitem')).not.toBeInTheDocument()
     expect(within(team).queryByRole('progressbar')).not.toBeInTheDocument()
 
     server.on(TEAM_ROUTE, { matchId: 'match-1', mates: names, plays: {}, step: { kind: 'finding' } } satisfies MatchTeam)
@@ -58,6 +58,7 @@ describe('teammates’ plays on the live site', () => {
     server.on(TEAM_ROUTE, { matchId: 'match-1', mates: some, plays: {}, step: { kind: 'cutting', play: 2, plays: 3 } } satisfies MatchTeam)
     server.tell('team')
     expect(await within(team).findByRole('progressbar', { name: 'Cutting your team’s plays' })).toHaveAttribute('aria-valuetext', '2 of 3')
+    expect(within(team).getAllByRole('listitem')).toHaveLength(3)
     expect(within(team).getByRole('button', { name: 'Watch mihu’s 1 play' })).toHaveTextContent('2 plays')
     expect(within(team).getByRole('button', { name: 'Copy mihu’s link' })).toBeInTheDocument()
 

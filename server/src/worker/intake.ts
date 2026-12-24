@@ -317,8 +317,8 @@ export class Intake {
   /** Puts the teammates' plays in line, unless another copy of the same match brought them already or is about to. */
   #lineUpTeam(demo: DemoRow, match: MatchRow): boolean {
     if (this.#teammates.of(match.id).length === 0) return false
-    const before = this.#teammates.job(match.checksum)
-    if (before && before.state !== 'failed') return false
+    const last = this.#teammates.job(match.checksum)
+    if (last && last.state !== 'failed') return false
     this.#records.addTeamMontage(match)
     this.#jobs.add(TEAM_JOB, demo.id)
     return true

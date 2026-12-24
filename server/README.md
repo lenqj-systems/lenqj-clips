@@ -113,6 +113,7 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 | `SITE_DIR` | `../app/dist-live` | The built site |
 | `WORKER_TOKEN` | written by `npm run setup` | The engine's password, at least 32 characters |
 | `STEAM_API_KEY` | none | Optional; without it names and avatars come from public profile pages |
+| `TEAM_PLAYS` | on | `0` leaves out the plays of the player's teammates, which take the engine several times longer than the player's own |
 | `MAX_DEMO_MB` | `1500` | The largest demo |
 | `DEMOS_AT_ONCE` | `5` | How many one player can have on the way |
 | `MIN_FREE_GB` | `5` | Disk space that uploads never use |
@@ -122,8 +123,9 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 1. It arrives in parts. A broken connection costs one part: the same file, picked again, carries on where it stopped. An upload nobody finishes is deleted after 7 days.
 2. The whole file is checked and goes in line. The worker that asks next gets it, and has to say every 20 seconds that it is still there. After 3 minutes of silence the demo goes back in line.
 3. The match comes first, then each play as soon as it is cut, then the montage. A second try goes on from what is already here.
-4. When it is done, the demo file is deleted; the match and its videos stay.
-5. A file that is not a demo, or a demo the player is not in, is refused and the player reads why. If something breaks on our side it is tried 3 times, and then the player can send it back with **Try again**.
+4. The player's own part is done here, and the demo goes in line once more, for their teammates: the plays of each, a montage for each, and one of the whole team. Demos that players wait for go first; this one makes way after the play it is on. A teammate who has signed in here finds the match in their own My plays, the others get a link that hands it over. `TEAM_PLAYS=0` leaves this step out.
+5. When all of it is done, the demo file is deleted; the match and its videos stay.
+6. A file that is not a demo, or a demo the player is not in, is refused and the player reads why. If something breaks on our side it is tried 3 times, and then the player can send it back with **Try again**.
 
 ## How it is put together
 
@@ -138,6 +140,7 @@ src/
   worker/       what the engine calls: take a demo, say how far it is, send the match and the videos
   games/        what is specific to CS2: demo files, maps, weapons, and how plays are named
   matches/      the library and the stats
+  team/         the plays of a player's teammates: who gets them, the links that hand them over, the team montage
   videos/       the files, who may watch them, views
   community/    posting, +rep, follows, comments, search, public pages
   events/       tells open pages what changed
@@ -146,18 +149,19 @@ src/
 ```
 
 - **A private video** opens only for its owner. Posting it, or copying its link, opens it to everyone; Make private closes it again.
+- **A teammate's play** can also be watched by the player whose demo it came from. Downloading and posting stay with its owner, and only the account that is that player in the demo can take what waits behind a link.
 - **Changes** are only taken from the site's own address, so another page cannot act for a signed-in player.
 - **The database** changes only by adding a step at the end of `src/store/migrations.ts`; it runs at the next start.
 
 ## Extending it
 
 - **A game:** one file like `src/games/cs2.ts`, registered in `src/games/index.ts`, plus its entry in the site (`../app/README.md`).
-- **A part of the site that is only designed so far** (Team, Studio, Premium and the rest): its routes here, its calls in `../app/src/data/http/areas.ts`, then its name in `LIVE` in `../app/src/config/site.ts`. Its pages, links and buttons appear with that name.
+- **A part of the site that is only designed so far** (the team's pages, Studio, Premium and the rest): its routes here, its calls in `../app/src/data/http/areas.ts`, then its name in `LIVE` in `../app/src/config/site.ts`. Its pages, links and buttons appear with that name.
 - **Another kind of work** for a machine, such as rendering an edit: a new job kind in `src/jobs/`, claimed in `src/worker/`.
 
 ## Not here yet
 
-- Team, Studio, Premium, matches that come in from Steam or FACEIT on their own, posting to other sites. The live site does not show them.
+- The team's pages, Studio, Premium, matches that come in from Steam or FACEIT on their own, posting to other sites. The live site does not show them.
 - Deleting a match, a comment or an account, and reporting a comment.
 
 ## Checks

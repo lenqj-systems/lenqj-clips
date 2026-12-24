@@ -4,7 +4,7 @@ import { destinations } from '../../config/destinations'
 import { useAdapter } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
 import { cutPoints, matchFacts } from '../../domain/library'
-import { playersWaiting, waitForPlays, type DemoTeamMontage, type MatchMate, type MatchTeam, type TeamStep } from '../../domain/teammates'
+import { names, playersWaiting, waitForPlays, type DemoTeamMontage, type MatchMate, type MatchTeam, type TeamStep } from '../../domain/teammates'
 import type { Match, Player } from '../../domain/types'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
@@ -19,6 +19,7 @@ import { playItem } from '../../viewer/items'
 import type { ViewerItem } from '../../viewer/types'
 import { useCopiedLinks, useMatchTeam, useTeamPosted } from './hooks'
 import { watchMontageItem, watchPlayItem } from './items'
+import { Faces } from './parts/Faces'
 import { HasThem } from './parts/Tags'
 import { TeamMontageCard } from './parts/TeamMontageCard'
 import styles from './TeamSection.module.css'
@@ -34,6 +35,8 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
   if (!team || team.mates.length === 0) return null
 
   const { step, montage } = team
+  // Until the engine has looked for their plays there is nothing to say about anyone: who they are is enough.
+  const looked = team.mates.some((mate) => mate.found !== undefined)
   const facts = matchFacts(match)
   const watch = (mate: MatchMate) =>
     viewer.open(
@@ -50,11 +53,18 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
           </h3>
           <p className="soft">{step?.kind === 'waiting' ? 'Their plays come next' : 'Their plays stay private until they post them'}</p>
         </div>
-        <ul className={styles.rows}>
-          {team.mates.map((mate) => (
-            <MateRow key={mate.name} mate={mate} onWatch={() => watch(mate)} copied={isCopied(mate.claimCode ?? '')} onCopied={markCopied} />
-          ))}
-        </ul>
+        {looked ? (
+          <ul className={styles.rows}>
+            {team.mates.map((mate) => (
+              <MateRow key={mate.name} mate={mate} onWatch={() => watch(mate)} copied={isCopied(mate.claimCode ?? '')} onCopied={markCopied} />
+            ))}
+          </ul>
+        ) : (
+          <div className={styles.who}>
+            <Faces people={team.mates} size={40} />
+            <span className={styles.names}>{names(team.mates.map((mate) => mate.name))}</span>
+          </div>
+        )}
       </div>
       {montage ? <DemoMontage match={match} team={team} montage={montage} player={player} facts={facts} /> : <Working step={step} />}
     </section>
@@ -77,7 +87,6 @@ function MateRow({ mate, onWatch, copied, onCopied }: MateRowProps) {
       <Avatar name={name} picture={avatar} size={44} />
       <span className={styles.text}>
         <span className={styles.name}>{name}</span>
-        {/* Nothing is said about plays nobody has looked for yet. */}
         {found !== undefined && <span className={styles.sub}>{found > 0 ? count(found, 'play') : 'No plays'}</span>}
       </span>
       {ready > 0 && (

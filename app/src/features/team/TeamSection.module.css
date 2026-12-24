@@ -20,6 +20,12 @@
   gap: 8px;
 }
 
+/* Before there is anything to say about their plays. */
+.names {
+  min-width: 0;
+  font-weight: var(--weight-strong);
+}
+
 .rows {
   display: flex;
   flex-direction: column;
@@ -36,7 +42,7 @@
   min-height: 80px;
 }
 
-/* The teammate: tap to watch their plays. */
+/* The teammate: tap to watch their plays. Also all of them, before their plays are looked for. */
 .who {
   display: flex;
   flex: 1;
