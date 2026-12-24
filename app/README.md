@@ -74,7 +74,8 @@ Every page is put together from the same pieces. Reach for these before drawing 
 | Something to press | `Button`: `next` for the one next step, `tonal` for every other choice, `text` for a quiet link; `sm` beside a heading or inside a row. `IconButton` for an icon on its own. `Icon` in 16, 20 or 24px, with one line thickness |
 | Filters | `Chips` |
 | Cards in rows, their pictures, titles and facts lined up | `CardGrid`: `columns` for a page, `fit` beside a panel, `sideways` for one row that scrolls on a phone. `WaitingCard` holds a card's place |
-| A play, a clip, a play to pick | `PlayCard`, `ClipCard`, `PlayFace` |
+| A play, a clip, a play to pick | `PlayCard` (`wide` when it stands alone), `ClipCard`, `PlayFace` |
+| A title that can name a match | `WholeScore` around it, so "13–7" never splits over two lines; the shared cards, rows, bands and page heads have it |
 | Two or three facts about something | `Facts`. The cards of one row say the same things: `rowFacts` (`viewer/items.ts`) gives all of them the map, or none |
 | Headline numbers | `Tiles` |
 | A match | `RoundStrip`, `Scoreboards`, `MapPlan`; `domain/rounds.ts` puts its rounds into halves |
