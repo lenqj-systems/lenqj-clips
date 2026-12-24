@@ -172,6 +172,11 @@ textarea {
   color: var(--ink-muted);
 }
 
+/* A few words that read as one inside a sentence, like "Inferno 13–7": never split over two lines. */
+.keep {
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

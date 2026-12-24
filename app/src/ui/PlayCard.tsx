@@ -15,22 +15,24 @@ interface PlayCardProps {
    * `none` is a play that is not the player's, like a teammate's.
    */
   frame?: 'own' | 'none'
+  /** Its whole 16:9 frame: a play that stands alone, where there is room for it. */
+  wide?: boolean
   onOpen: () => void
   className?: string
 }
 
-/** A play as a 9:16 card: the frame, its kind and length, its title. */
-export function PlayCard({ play, facts, frame = 'own', onOpen, className }: PlayCardProps) {
+/** A play as a card, 9:16 unless said: the frame, its kind and length, its title. */
+export function PlayCard({ play, facts, frame = 'own', wide = false, onOpen, className }: PlayCardProps) {
   const own = frame === 'own'
   const best = own && Boolean(play.best)
   return (
     <button
       type="button"
-      className={cx(styles.card, className)}
+      className={cx(styles.card, wide && styles.large, className)}
       onClick={onOpen}
       aria-label={`Watch ${play.title}${best ? ', your best play' : ''}, ${said([...facts, duration(play.durationSec)])}`}
     >
-      <PlayFace play={play} own={own} best={best} className={styles.lift}>
+      <PlayFace play={play} own={own} best={best} wide={wide} className={styles.lift}>
         {best && (
           <Pill tone="bone" className={styles.topLeft}>
             Best play

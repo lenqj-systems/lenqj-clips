@@ -13,15 +13,17 @@ interface PlayFaceProps {
   own?: boolean
   /** The best play of a set: the foil frame. */
   best?: boolean
+  /** The whole 16:9 frame instead of its 9:16 cut. */
+  wide?: boolean
   /** At the top of the picture: "Best play", a tick. */
   children?: ReactNode
   className?: string | undefined
 }
 
-/** A play's 9:16 picture with its kind and length on it: the face of every card that shows or picks a play. */
-export function PlayFace({ play, own = true, best = false, children, className }: PlayFaceProps) {
+/** A play's picture with its kind and length on it, 9:16 unless said: the face of every card that shows or picks a play. */
+export function PlayFace({ play, own = true, best = false, wide = false, children, className }: PlayFaceProps) {
   return (
-    <span className={cx(own && styles.keyline, best && styles.foil, styles.shape, className)} style={{ aspectRatio: '9 / 16' }}>
+    <span className={cx(own && styles.keyline, best && styles.foil, styles.shape, className)} style={{ aspectRatio: wide ? '16 / 9' : '9 / 16' }}>
       <Frame radius={own ? undefined : 'var(--r-lg)'} className={styles.face}>
         <Picture picture={play.picture} alt="" />
         {best && <Sheen />}

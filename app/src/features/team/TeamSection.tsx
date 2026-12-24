@@ -37,6 +37,8 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
   const { step, montage } = team
   // Until the engine has looked for their plays there is nothing to say about anyone: who they are is enough.
   const looked = team.mates.some((mate) => mate.found !== undefined)
+  // Then whoever has plays comes first.
+  const mates = [...team.mates].sort((a, b) => Number(!a.found) - Number(!b.found))
   const facts = matchFacts(match)
   const watch = (mate: MatchMate) =>
     viewer.open(
@@ -55,14 +57,14 @@ export default function TeamSection({ match, player }: SlotProps['matchSection']
         </div>
         {looked ? (
           <ul className={styles.rows}>
-            {team.mates.map((mate) => (
+            {mates.map((mate) => (
               <MateRow key={mate.name} mate={mate} onWatch={() => watch(mate)} copied={isCopied(mate.claimCode ?? '')} onCopied={markCopied} />
             ))}
           </ul>
         ) : (
           <div className={styles.who}>
-            <Faces people={team.mates} size={40} />
-            <span className={styles.names}>{names(team.mates.map((mate) => mate.name))}</span>
+            <Faces people={mates} size={40} />
+            <span className={styles.names}>{names(mates.map((mate) => mate.name))}</span>
           </div>
         )}
       </div>

@@ -52,6 +52,8 @@ function Open({ claim }: { claim: Claim }) {
   const facts = matchFacts(claim.match)
   const watch = (index: number) => viewer.open(claim.plays.map((play) => watchPlayItem(play, facts, { kind: 'claim', code: claim.code })), index)
   const howMany = count(claim.plays.length, 'play')
+  const one = claim.plays.length === 1
+  const [stay, them] = one ? ['It stays', 'it'] : ['They stay', 'them']
   const plays = (className: string | undefined) => (
     <LinkPlays plays={claim.plays} label={other ? `${claim.name}’s plays` : 'Your plays'} own={!other} facts={roundFacts} onOpen={watch} className={className} />
   )
@@ -62,15 +64,15 @@ function Open({ claim }: { claim: Claim }) {
         <h1 className={cx('t-display', styles.title)}>{other ? `${howMany} for ${claim.name}` : `${claim.name}, you have ${howMany}`}</h1>
         <p className={styles.line}>
           From {claim.from ? `${claim.from}’s demo of ` : ''}
-          {matchTitle(claim.match)}, {shortDate(claim.match.playedOn)}
+          <span className="keep">{matchTitle(claim.match)}</span>, {shortDate(claim.match.playedOn)}
         </p>
         {phone && plays(styles.playsBelow)}
         {other && (
           <p className={styles.line}>
-            You’re signed in as {other}. Only {claim.name}’s own account can take them.
+            You’re signed in as {other}. Only {claim.name}’s own account can take {them}.
           </p>
         )}
-        <SignInButtons busy={busy} onSignIn={signIn} note={`They stay private until ${other ? `${claim.name} posts` : 'you post'} them`} />
+        <SignInButtons busy={busy} onSignIn={signIn} note={`${stay} private until ${other ? `${claim.name} posts` : 'you post'} ${them}`} />
       </div>
       {!phone && plays(styles.playsWide)}
     </div>
@@ -103,7 +105,9 @@ function Yours({ claim, player }: { claim: Claim; player: Player }) {
   return (
     <div className={cx('page', styles.page, styles.split)}>
       <div className={styles.text}>
-        <h1 className={cx('t-display', styles.title)}>They’re yours, {claim.name}</h1>
+        <h1 className={cx('t-display', styles.title)}>
+          {claim.plays.length > 1 || montage ? 'They’re' : 'It’s'} yours, {claim.name}
+        </h1>
         <p className={styles.line}>
           {montage ? `${howMany} and a ${duration(montage.durationSec)} montage` : howMany}, now in My plays
         </p>

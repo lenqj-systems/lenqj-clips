@@ -38,7 +38,7 @@ function NewPlays() {
       </Keyline>
       <span className={styles.newsText}>
         <span className={styles.newsTitle}>
-          {count(match.playIds.length, 'new play', 'new plays')} from <span className={styles.keep}>{matchTitle(match)}</span>
+          {count(match.playIds.length, 'new play', 'new plays')} from <span className="keep">{matchTitle(match)}</span>
         </span>
         {match.montage && <span className={styles.newsMeta}>Your montage is ready too</span>}
       </span>

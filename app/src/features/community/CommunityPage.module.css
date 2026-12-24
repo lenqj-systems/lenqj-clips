@@ -35,10 +35,6 @@
   line-height: var(--lead-title);
 }
 
-.keep {
-  white-space: nowrap;
-}
-
 .newsMeta {
   color: var(--ink-muted);
   font-size: var(--text-sm);

@@ -68,6 +68,12 @@
 
 .playsWide {
   width: 100%;
+  justify-self: end;
+}
+
+/* Two plays stand larger than three in a row, and still end at the page's edge. */
+ul.two {
+  max-width: 536px;
 }
 
 /* Under the words, on a phone. */
@@ -135,6 +141,7 @@ ul.playsBelow {
 
   .playsWide {
     max-width: 640px;
+    justify-self: start;
   }
 }
 
@@ -149,6 +156,15 @@ ul.playsBelow {
 
   .crest {
     margin-bottom: 20px;
+  }
+
+  ul.two {
+    max-width: none;
+  }
+
+  /* A single play leaves room for the sign-in under it. */
+  ul.one {
+    max-width: 200px;
   }
 
   .line {

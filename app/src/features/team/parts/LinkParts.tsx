@@ -4,7 +4,9 @@ import type { ProviderId } from '../../../domain/types'
 import { PageMessage } from '../../../parts/PageMessage'
 import { Button } from '../../../ui/Button'
 import { CardGrid } from '../../../ui/CardGrid'
+import { cx } from '../../../ui/cx'
 import { PlayCard } from '../../../ui/PlayCard'
+import { usePhone } from '../../../ui/useMediaQuery'
 import styles from '../LinkPage.module.css'
 
 interface SignInButtonsProps {
@@ -45,13 +47,15 @@ interface LinkPlaysProps {
   className?: string | undefined
 }
 
-/** A link page's plays, as their 9:16 cards. */
+/** A link page's plays, as their 9:16 cards: three in a row, two larger, and one alone as its whole 16:9 frame on a computer. */
 export function LinkPlays({ plays, label, own = true, facts, onOpen, className }: LinkPlaysProps) {
+  const phone = usePhone()
   if (plays.length === 0) return null
+  const across = Math.min(3, plays.length)
   return (
-    <CardGrid columns={3} label={label} className={className}>
+    <CardGrid columns={across} phone={across} label={label} className={cx(className, across === 1 && styles.one, across === 2 && styles.two)}>
       {plays.map((play, index) => (
-        <PlayCard key={play.id} play={play} facts={facts(play)} frame={own ? 'own' : 'none'} onOpen={() => onOpen(index)} />
+        <PlayCard key={play.id} play={play} facts={facts(play)} frame={own ? 'own' : 'none'} wide={across === 1 && !phone} onOpen={() => onOpen(index)} />
       ))}
     </CardGrid>
   )

@@ -42,7 +42,7 @@ describe('team', () => {
     const { user } = renderApp(`/claim/${claim}`)
 
     expect(await screen.findByRole('heading', { name: 'mihu, you have 3 plays' }, T)).toBeInTheDocument()
-    expect(screen.getByText('From frostbyte’s demo of Inferno 13–7, 5 Dec')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 }).nextSibling).toHaveTextContent('From frostbyte’s demo of Inferno 13–7, 5 Dec')
     await waitFor(() => expect(document.title).toBe('mihu’s plays – LENQJ'))
     expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(3)
 

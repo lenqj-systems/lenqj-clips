@@ -58,7 +58,7 @@ describe('teammates’ plays on the live site', () => {
     server.on(TEAM_ROUTE, { matchId: 'match-1', mates: some, plays: {}, step: { kind: 'cutting', play: 2, plays: 3 } } satisfies MatchTeam)
     server.tell('team')
     expect(await within(team).findByRole('progressbar', { name: 'Cutting your team’s plays' })).toHaveAttribute('aria-valuetext', '2 of 3')
-    expect(within(team).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(team).getAllByRole('listitem').map((row) => row.textContent)).toEqual(['mihu', 'zyr0', 'd4n'].map((name) => expect.stringContaining(name)))
     expect(within(team).getByRole('button', { name: 'Watch mihu’s 1 play' })).toHaveTextContent('2 plays')
     expect(within(team).getByRole('button', { name: 'Copy mihu’s link' })).toBeInTheDocument()
 
@@ -128,8 +128,7 @@ describe('teammates’ plays on the live site', () => {
 describe('a teammate’s link on the live site', () => {
   it('shows their plays, and signs them in at Steam', async () => {
     const { user } = await renderLive('/claim/mihus-code', serverFor(null, { [CLAIM_ROUTE]: CLAIM }))
-    await findHeading('mihu, you have 2 plays')
-    expect(screen.getByText('From lenqj’s demo of Inferno 13–7, 20 Dec')).toBeInTheDocument()
+    expect((await findHeading('mihu, you have 2 plays')).nextSibling).toHaveTextContent('From lenqj’s demo of Inferno 13–7, 20 Dec')
     expect(screen.getByText('They stay private until you post them')).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: /^Watch 3K with the MP9/ })[0] as HTMLElement)
     const viewer = await screen.findByRole('dialog', { name: '3K with the MP9' })
@@ -140,6 +139,26 @@ describe('a teammate’s link on the live site', () => {
     vi.stubGlobal('location', { ...window.location, assign: left })
     await user.click(within(viewer).getByRole('button', { name: 'Sign in with Steam' }))
     expect(left).toHaveBeenCalledWith(expect.stringMatching(/^\/auth\/steam\?next=%2Fclaim%2Fmihus-code/))
+  })
+
+  it('speaks of a single play as one', async () => {
+    const one: Claim = { ...CLAIM, plays: CLAIM.plays.slice(0, 1) }
+    const server = serverFor(null, { [CLAIM_ROUTE]: one })
+    const guest = await renderLive('/claim/mihus-code', server)
+    await findHeading('mihu, you have 1 play')
+    expect(screen.getByText('It stays private until you post it')).toBeInTheDocument()
+    guest.unmount()
+
+    const zyr0 = serverFor({ player: { id: 'zyr0', name: 'zyr0' }, linked: [] }, { [CLAIM_ROUTE]: one })
+    const other = await renderLive('/claim/mihus-code', zyr0)
+    await findHeading('1 play for mihu')
+    expect(screen.getByText('You’re signed in as zyr0. Only mihu’s own account can take it.')).toBeInTheDocument()
+    expect(screen.getByText('It stays private until mihu posts it')).toBeInTheDocument()
+    other.unmount()
+
+    const yours: Claim = { ...one, state: 'yours', plays: MIHUS.slice(0, 1) }
+    await renderLive('/claim/mihus-code', serverFor({ player: { id: 'mihu', name: 'mihu' }, linked: [] }, { [CLAIM_ROUTE]: yours, 'GET /api/videos/v-m1/post': { on: false } }))
+    await findHeading('It’s yours, mihu')
   })
 
   it('gives them the plays, to do all there is to do with them', async () => {
