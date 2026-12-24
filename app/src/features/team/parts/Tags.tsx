@@ -6,12 +6,12 @@ export function InvitedTag() {
   return <span className={styles.invited}>Invited</span>
 }
 
-/** "Has them": a teammate already took their plays. */
-export function HasThem() {
+/** "Has them": a teammate already took their plays; "Has it" when there is one. */
+export function HasThem({ plays }: { plays: number }) {
   return (
     <span className={styles.has}>
       <Icon name="check" size="sm" />
-      Has them
+      {plays === 1 ? 'Has it' : 'Has them'}
     </span>
   )
 }

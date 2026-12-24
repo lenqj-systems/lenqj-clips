@@ -7,6 +7,7 @@ import { Keyline } from './Keyline'
 import { Pill } from './Pill'
 import { Frame, Picture } from './Picture'
 import styles from './VideoRow.module.css'
+import { WholeScore } from './WholeScore'
 
 interface VideoRowProps {
   title: string
@@ -42,7 +43,9 @@ export function VideoRow({ title, by, facts, picture, durationSec, own = false, 
       <>
         {own ? <Keyline thin>{thumb}</Keyline> : thumb}
         <span className={styles.text}>
-          <span className={styles.title}>{title}</span>
+          <span className={styles.title}>
+            <WholeScore>{title}</WholeScore>
+          </span>
           <Facts facts={facts} className={styles.meta} />
         </span>
       </>

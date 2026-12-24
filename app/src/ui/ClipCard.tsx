@@ -6,6 +6,7 @@ import { Facts } from './Facts'
 import styles from './MediaCard.module.css'
 import { Pill } from './Pill'
 import { Frame, Picture } from './Picture'
+import { WholeScore } from './WholeScore'
 
 interface ClipCardProps {
   clip: Clip
@@ -94,7 +95,7 @@ export function ClipCard({
           </span>
         )}
         <span className={styles.title} style={clamp}>
-          {clip.title}
+          <WholeScore>{clip.title}</WholeScore>
         </span>
       </span>
       <Facts facts={facts} layout="ends" className={styles.meta} />

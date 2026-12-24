@@ -114,7 +114,7 @@ function MateRow({ mate, onWatch, copied, onCopied }: MateRowProps) {
       )}
       <span className={styles.action}>
         {mate.onPlatform && ready > 0 ? (
-          <HasThem />
+          <HasThem plays={found ?? ready} />
         ) : claimCode ? (
           <CopyLinkButton
             copied={copied}

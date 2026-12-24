@@ -67,7 +67,7 @@ describe('teammates’ plays on the live site', () => {
     expect(await within(team).findByRole('heading', { name: 'Team montage' })).toBeInTheDocument()
     expect(within(team).queryByRole('progressbar')).not.toBeInTheDocument()
     expect(within(team).getByText('No plays')).toBeInTheDocument()
-    expect(within(team).getByText('Has them')).toBeInTheDocument()
+    expect(within(team).getByText('Has it')).toBeInTheDocument()
   })
 
   it('can be watched and passed on, but not kept or posted', async () => {
@@ -98,7 +98,7 @@ describe('teammates’ plays on the live site', () => {
     // mihu signs in.
     server.on(TEAM_ROUTE, { ...TEAM, mates: JOINED })
     server.tell('team')
-    await waitFor(() => expect(within(team).getAllByText('Has them')).toHaveLength(2))
+    await waitFor(() => expect(within(team).getByText('Has them')).toBeInTheDocument())
     server.on('PUT /api/videos/v-team/post', new No(409, 'team-waits', { names: ['mihu', 'kapa'] }))
     await user.click(within(team).getByRole('button', { name: 'Post to community' }))
     expect(await screen.findByText('Post it once mihu and kapa have theirs')).toBeInTheDocument()

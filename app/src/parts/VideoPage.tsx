@@ -15,6 +15,7 @@ import { Avatar } from '../ui/Picture'
 import { usePhone } from '../ui/useMediaQuery'
 import { useNow } from '../ui/useNow'
 import { VideoRow } from '../ui/VideoRow'
+import { WholeScore } from '../ui/WholeScore'
 import { CommentField, CommentList } from './Comments'
 import { FollowButton } from './FollowButton'
 import { RepButton } from './RepButton'
@@ -67,7 +68,9 @@ export function VideoPage({ video, repGiven, comments, creatorPage, more }: Vide
         {framed ? <Keyline as="div">{stage}</Keyline> : stage}
 
         <header className={styles.head}>
-          <h1 className={cx(styles.title, 't-headline')}>{video.title}</h1>
+          <h1 className={cx(styles.title, 't-headline')}>
+            <WholeScore>{video.title}</WholeScore>
+          </h1>
           <Facts facts={known(views(video.views), mine && rep(video.rep), postedAgo(video.postedAt, now))} className={styles.facts} />
         </header>
 

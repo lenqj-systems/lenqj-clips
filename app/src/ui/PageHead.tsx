@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { BackLink, type Back } from './BackLink'
 import { cx } from './cx'
 import styles from './PageHead.module.css'
+import { WholeScore } from './WholeScore'
 
 interface PageHeadProps {
   title: ReactNode
@@ -33,7 +34,9 @@ export function PageHead({ title, back, mark, tag, children, aside, asideUnder =
           {mark}
           <div className={styles.text}>
             <div className={styles.titleRow}>
-              <h1 className={cx('t-headline', styles.title)}>{title}</h1>
+              <h1 className={cx('t-headline', styles.title)}>
+                <WholeScore>{title}</WholeScore>
+              </h1>
               {tag}
             </div>
             {children && <div className={styles.line}>{children}</div>}

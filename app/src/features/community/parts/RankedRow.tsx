@@ -5,6 +5,7 @@ import { Keyline } from '../../../ui/Keyline'
 import { Frame, Picture } from '../../../ui/Picture'
 import { Pill } from '../../../ui/Pill'
 import { usePhone } from '../../../ui/useMediaQuery'
+import { WholeScore } from '../../../ui/WholeScore'
 import styles from './RankedRow.module.css'
 
 interface RankedRowProps {
@@ -39,7 +40,9 @@ export function RankedRow({ clip, rank, own = false, onOpen }: RankedRowProps) {
       </span>
       {own ? <Keyline thin>{thumb}</Keyline> : thumb}
       <span className={styles.text}>
-        <span className={styles.title}>{clip.title}</span>
+        <span className={styles.title}>
+          <WholeScore>{clip.title}</WholeScore>
+        </span>
         <Facts facts={phone ? [clip.creator.name, rep] : [clip.creator.name]} layout="ends" className={styles.meta} />
       </span>
       {!phone && <span className={styles.rep}>{rep}</span>}

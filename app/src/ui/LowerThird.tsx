@@ -3,6 +3,7 @@ import type { Picture } from '../domain/types'
 import { cx } from './cx'
 import styles from './LowerThird.module.css'
 import { Avatar } from './Picture'
+import { WholeScore } from './WholeScore'
 
 interface LowerThirdProps {
   name: string
@@ -27,7 +28,9 @@ export function LowerThird({ name, avatar, title, facts = [], size = 'lg', anima
         <span className={styles.nameText}>{name}</span>
       </span>
       <span className={styles.plate}>
-        <Title className={styles.title}>{title}</Title>
+        <Title className={styles.title}>
+          <WholeScore>{title}</WholeScore>
+        </Title>
       </span>
       {facts.length > 0 && (
         <span className={styles.facts}>

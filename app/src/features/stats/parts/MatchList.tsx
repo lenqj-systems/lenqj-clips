@@ -11,6 +11,7 @@ import { Frame, Picture } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
 import styles from './Overview.module.css'
 import { ResultPill } from '../../../ui/ResultPill'
+import { WholeScore } from '../../../ui/WholeScore'
 
 const FIRST = 8
 
@@ -54,7 +55,9 @@ export function MatchList({ matches }: { matches: readonly Match[] }) {
                     <Picture picture={match.picture} alt="" />
                   </Frame>
                   <span className={styles.matchTitle}>
-                    <strong>{title}</strong>
+                    <strong>
+                      <WholeScore>{title}</WholeScore>
+                    </strong>
                     <span>{phone ? whereAndWhen(match) : sourceName(match.gameId, match.sourceId)}</span>
                   </span>
                   {phone ? (

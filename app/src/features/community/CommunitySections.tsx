@@ -20,6 +20,7 @@ import { Section } from '../../ui/Section'
 import row from '../../ui/Sideways.module.css'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useNow } from '../../ui/useNow'
+import { WholeScore } from '../../ui/WholeScore'
 import { clipFacts, rowFacts } from '../../viewer/items'
 import { FeatureCard } from './parts/FeatureCard'
 import { PostOne } from './parts/PostOne'
@@ -146,7 +147,9 @@ function LongVideos({ clips, onOpen }: { clips: readonly Clip[]; onOpen: (index:
                   </Pill>
                 </Frame>
                 <span className={styles.rowText}>
-                  <span className={styles.rowTitle}>{clip.title}</span>
+                  <span className={styles.rowTitle}>
+                    <WholeScore>{clip.title}</WholeScore>
+                  </span>
                   <Facts facts={[clip.creator.name, views(clip.views)]} layout="ends" className={styles.rowMeta} />
                 </span>
               </button>
