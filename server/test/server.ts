@@ -129,17 +129,26 @@ export class Browser {
   }
 }
 
-export interface ClaimedJob {
+interface AnyJob {
   id: string
   kind: string
   lease: string
   attempt: number
   lastAttempt: boolean
   siteAddress?: string
+  videos: { key: string; ready: boolean; parts: string[] }[]
+}
+
+/** A demo to turn into plays. */
+export interface ClaimedJob extends AnyJob {
   demo: { id: string; fileName: string; sizeBytes: number; date: string }
   player: { steamId: string; name: string }
   mates?: { steamId: string; name: string }[]
-  videos: { key: string; ready: boolean; parts: string[] }[]
+}
+
+/** Plays to join into one video. */
+export interface ClaimedMontage extends AnyJob {
+  plays: { id: string; durationSec: number; files: Record<string, number> }[]
 }
 
 /** The engine's side, saying what engine/platform_worker.py says. */
@@ -169,13 +178,20 @@ export class Worker {
     return response.status === 204 ? undefined : ((await response.json()) as ClaimedJob)
   }
 
-  on(job: ClaimedJob, method: string, address: string, body?: unknown): Promise<Response> {
+  /** The next montage a player put together. */
+  async claimMontage(): Promise<ClaimedMontage> {
+    const response = await this.send('POST', '/jobs/claim', { worker: 'test-pc', kinds: ['montage'] })
+    if (response.status !== 200) throw new Error('there is no montage to claim')
+    return (await response.json()) as ClaimedMontage
+  }
+
+  on(job: AnyJob, method: string, address: string, body?: unknown): Promise<Response> {
     return this.send(method, `/jobs/${job.id}${address}`, body, job.lease)
   }
 
   /** Sends one finished video: its files, then the word that it is whole. `whose` is '' or '/players/<Steam ID>'. */
-  async video(job: ClaimedJob, key: string, durationSec = 12.4, whose = ''): Promise<Response> {
-    for (const part of ['wide', 'tall', 'poster']) {
+  async video(job: AnyJob, key: string, durationSec = 12.4, whose = '', parts = ['wide', 'tall', 'poster']): Promise<Response> {
+    for (const part of parts) {
       const bytes = Buffer.from(`${whose && `${whose} `}${key} ${part}`)
       await this.on(job, 'PUT', `${whose}/videos/${key}/${part}?offset=0&size=${bytes.length}`, bytes)
     }
@@ -188,6 +204,13 @@ export class Worker {
     for (const { key } of facts.plays) await this.video(job, key)
     if (facts.plays.length > 0) await this.video(job, 'montage', 101)
     await this.on(job, 'POST', '/done')
+  }
+
+  /** Joins a montage's plays. It has its picture already. */
+  async join(job: ClaimedMontage, durationSec = 42.6): Promise<Response> {
+    const response = await this.video(job, 'mix', durationSec, '', ['wide', 'tall'])
+    await this.on(job, 'POST', '/done')
+    return response
   }
 
   /** Does a whole team job: each teammate's match with their plays (none when left out), then the team montage. */

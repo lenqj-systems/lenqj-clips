@@ -2,12 +2,11 @@ import type { MatchStats, ScoreboardRow } from '../contract.ts'
 import { byScore, type MatchFacts, type ScoreboardFacts } from '../games/facts.ts'
 import { gameOf, type GameRules } from '../games/index.ts'
 import type { Clock } from '../lib/clock.ts'
-import { newId } from '../lib/ids.ts'
 import { Refusal } from '../lib/refusal.ts'
 import { matchName, type MatchDetail, type MatchRow } from '../matches/matches.ts'
 import type { PlayerRow } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
-import { MONTAGE, TEAM_MONTAGE, type VideoRow, type Videos } from '../videos/videos.ts'
+import { MONTAGE, TEAM_MONTAGE, type Videos } from '../videos/videos.ts'
 
 /** How a match got into a player's library, when it was not by their own upload. */
 export interface Origin {
@@ -15,8 +14,6 @@ export interface Origin {
   /** For a player who has not signed in yet: the code of the link to it. */
   claimCode: string | null
 }
-
-type ComingVideo = Pick<VideoRow, 'kind' | 'match_id' | 'player_id' | 'key' | 'title'> & Partial<VideoRow>
 
 /** Writes down what the engine says about a match, from the side of one of its players: the match and its videos to come. */
 export class Records {
@@ -43,7 +40,7 @@ export class Records {
 
   /** The video a whole team will have together, in the library of whoever uploaded the demo. */
   addTeamMontage(match: MatchRow): void {
-    this.#add({ kind: 'montage', match_id: match.id, player_id: match.player_id, key: TEAM_MONTAGE, title: `${matchName(match)} team montage` })
+    this.#videos.add({ kind: 'montage', match_id: match.id, player_id: match.player_id, key: TEAM_MONTAGE, title: `${matchName(match)} team montage` })
   }
 
   #saveMatch(id: string, player: PlayerRow, facts: MatchFacts, { game, own, origin }: { game: GameRules; own: ScoreboardFacts; origin: Origin | undefined }): void {
@@ -92,7 +89,7 @@ export class Records {
     const theirs = { match_id: matchId, player_id: player.id }
     for (const play of facts.plays) {
       const { tag, title, weapon, kinds, weight } = game.describe(play)
-      this.#add({
+      this.#videos.add({
         ...theirs,
         kind: 'play',
         key: play.key,
@@ -108,19 +105,9 @@ export class Records {
     }
     if (facts.plays.length > 0) {
       const name = matchName({ game_id: facts.gameId, map_id: game.mapId(facts.map), us: facts.score.us, them: facts.score.them })
-      this.#add({ ...theirs, kind: 'montage', key: MONTAGE, title: `${name} montage` })
+      this.#videos.add({ ...theirs, kind: 'montage', key: MONTAGE, title: `${name} montage` })
     }
     this.#videos.markBest(matchId)
-  }
-
-  #add(video: ComingVideo): void {
-    this.#db
-      .prepare(
-        `INSERT INTO videos (id, kind, match_id, player_id, key, title, duration_sec, round, tag, weapon, kills, weight, kinds)
-         VALUES (@id, @kind, @match_id, @player_id, @key, @title, @duration_sec, @round, @tag, @weapon, @kills, @weight, @kinds)
-         ON CONFLICT (match_id, key) DO UPDATE SET title = @title, round = @round, tag = @tag, weapon = @weapon, kills = @kills, weight = @weight, kinds = @kinds`,
-      )
-      .run({ duration_sec: 0, round: 0, tag: '', weapon: '', kills: 0, weight: 0, kinds: '[]', ...video, id: newId() })
   }
 }
 

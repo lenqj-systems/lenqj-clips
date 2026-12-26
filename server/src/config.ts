@@ -20,6 +20,8 @@ export interface Config {
   maxDemoBytes: number
   /** How many demos one player can have on the way at once. */
   demosAtOnce: number
+  /** How many montages of their own one player can have in the making at once. */
+  montagesAtOnce: number
   /** Uploads are refused when they would leave less free disk than this. */
   minFreeBytes: number
   /** Cut the plays of the player's teammates as well, once the player's own are out. */
@@ -66,6 +68,7 @@ export function readConfig(env: Environment, root: string): Config {
     steamApiKey: text('STEAM_API_KEY'),
     maxDemoBytes: number('MAX_DEMO_MB', 1500, 1) * MB,
     demosAtOnce: number('DEMOS_AT_ONCE', 5, 1),
+    montagesAtOnce: number('MONTAGES_AT_ONCE', 3, 1),
     minFreeBytes: number('MIN_FREE_GB', 5, 0) * GB,
     teamPlays: !no('TEAM_PLAYS'),
     trustProxy: yes('TRUST_PROXY'),

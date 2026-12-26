@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, statSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Picture, VideoFiles } from '../contract.ts'
@@ -11,7 +11,8 @@ import type { Store } from '../store/database.ts'
 export interface VideoRow {
   id: string
   kind: 'play' | 'montage'
-  match_id: string
+  /** The match it was cut from; a montage its player put together comes from none. */
+  match_id: string | null
   player_id: string
   key: string
   title: string
@@ -23,6 +24,7 @@ export interface VideoRow {
   weight: number
   best: number
   kinds: string
+  created_at: string
   ready_at: string | null
   posted_at: string | null
   views: number
@@ -31,6 +33,9 @@ export interface VideoRow {
 
 /** A video that is public. */
 export type PostedRow = VideoRow & { posted_at: string }
+
+/** A video that is still to be made, by what is known of it. */
+export type ComingVideo = Pick<VideoRow, 'kind' | 'match_id' | 'player_id' | 'key' | 'title'> & Partial<VideoRow>
 
 export interface CommentRow {
   id: string
@@ -47,9 +52,10 @@ export const PARTS = {
   poster: { file: 'poster.jpg', type: 'image/jpeg' },
 } as const satisfies Readonly<Record<string, { file: string; type: string }>>
 
-/** The engine's names for the videos that are more than one play: the player's montage, and their team's. */
+/** The engine's names for the videos that are more than one play: the player's montage, their team's, and one they put together themselves. */
 export const MONTAGE = 'montage'
 export const TEAM_MONTAGE = 'team'
+export const MIX = 'mix'
 
 export type Part = keyof typeof PARTS
 
@@ -115,9 +121,54 @@ export class Videos {
     return this.#db.prepare<[string, string], VideoRow>('SELECT * FROM videos WHERE match_id = ? AND key = ?').get(matchId, key)
   }
 
+  /** The plays a player put together into this montage, in their order. */
+  inMix(id: string): VideoRow[] {
+    return this.#db.prepare<[string], VideoRow>('SELECT videos.* FROM montage_plays JOIN videos ON videos.id = play_id WHERE montage_id = ? ORDER BY place').all(id)
+  }
+
   /** Everything a player posted, newest first. */
   postedBy(playerId: string): PostedRow[] {
     return this.#db.prepare<[string], PostedRow>('SELECT * FROM videos WHERE player_id = ? AND posted_at IS NOT NULL ORDER BY posted_at DESC, id').all(playerId)
+  }
+
+  // ---------------------------------------------------------------- making them
+
+  /** Writes down a video that is to be made. One its match has already keeps what there is of it. */
+  add(video: ComingVideo): void {
+    this.#db
+      .prepare(
+        `INSERT INTO videos (id, kind, match_id, player_id, key, title, duration_sec, round, tag, weapon, kills, weight, kinds, created_at)
+         VALUES (@id, @kind, @match_id, @player_id, @key, @title, @duration_sec, @round, @tag, @weapon, @kills, @weight, @kinds, @created_at)
+         ON CONFLICT (match_id, key) DO UPDATE SET title = @title, round = @round, tag = @tag, weapon = @weapon, kills = @kills, weight = @weight, kinds = @kinds`,
+      )
+      .run({ id: newId(), duration_sec: 0, round: 0, tag: '', weapon: '', kills: 0, weight: 0, kinds: '[]', created_at: this.#now(), ...video })
+  }
+
+  /** A video is whole: from here on its player can watch it. */
+  setReady(id: string, durationSec: number): void {
+    this.#db.prepare('UPDATE videos SET ready_at = ?, duration_sec = ? WHERE id = ?').run(this.#now(), durationSec, id)
+  }
+
+  /** Deletes a video, with its files and everything people left on it. */
+  async remove(id: string): Promise<void> {
+    this.#db.prepare('DELETE FROM videos WHERE id = ?').run(id)
+    await this.#clear(id)
+  }
+
+  /** Forgets the videos of a match that never became whole. */
+  async removeUnfinished(matchId: string): Promise<void> {
+    const gone = this.#db.prepare<[string], { id: string }>('DELETE FROM videos WHERE match_id = ? AND ready_at IS NULL RETURNING id').all(matchId)
+    for (const { id } of gone) await this.#clear(id)
+  }
+
+  /** One play of a match is its best. */
+  markBest(matchId: string): void {
+    this.#db
+      .prepare(
+        `UPDATE videos SET best = (id = (SELECT id FROM videos WHERE match_id = @matchId AND kind = 'play' ORDER BY weight DESC, round LIMIT 1))
+         WHERE match_id = @matchId AND kind = 'play'`,
+      )
+      .run({ matchId })
   }
 
   // ---------------------------------------------------------------- files
@@ -132,10 +183,21 @@ export class Videos {
   }
 
   parts(id: string): Part[] {
-    return this.#db
-      .prepare<[string], { part: string }>('SELECT part FROM video_files WHERE video_id = ?')
-      .all(id)
-      .flatMap(({ part }) => (isPart(part) ? [part] : []))
+    return Object.keys(this.sizes(id)) as Part[]
+  }
+
+  /** The files there are, and how many bytes each of them has. */
+  sizes(id: string): Partial<Record<Part, number>> {
+    const files = this.#db.prepare<[string], { part: string; size_bytes: number }>('SELECT part, size_bytes FROM video_files WHERE video_id = ?').all(id)
+    return Object.fromEntries(files.filter(({ part }) => isPart(part)).map(({ part, size_bytes }) => [part, size_bytes]))
+  }
+
+  /** Gives a video the picture of another one, so it has a face before it is made. */
+  lendPicture(from: string, to: string): void {
+    const target = this.file(to, POSTER)
+    mkdirSync(path.dirname(target), { recursive: true })
+    copyFileSync(this.file(from, POSTER), target)
+    this.addFile(to, POSTER, statSync(target).size)
   }
 
   picture(row: Pick<VideoRow, 'id'>): Picture {
@@ -155,20 +217,8 @@ export class Videos {
     return `/media/${id}/${PARTS[part].file}`
   }
 
-  /** Forgets the videos of a match that never became whole, files included. */
-  async removeUnfinished(matchId: string): Promise<void> {
-    const gone = this.#db.prepare<[string], { id: string }>('DELETE FROM videos WHERE match_id = ? AND ready_at IS NULL RETURNING id').all(matchId)
-    for (const { id } of gone) await rm(path.join(this.#folder, id), { recursive: true, force: true })
-  }
-
-  /** One play of a match is its best. */
-  markBest(matchId: string): void {
-    this.#db
-      .prepare(
-        `UPDATE videos SET best = (id = (SELECT id FROM videos WHERE match_id = @matchId AND kind = 'play' ORDER BY weight DESC, round LIMIT 1))
-         WHERE match_id = @matchId AND kind = 'play'`,
-      )
-      .run({ matchId })
+  #clear(id: string): Promise<void> {
+    return rm(path.join(this.#folder, id), { recursive: true, force: true })
   }
 
   // ---------------------------------------------------------------- public or private
@@ -179,7 +229,7 @@ export class Videos {
     if ((row.posted_at !== null) === on) return row
     const posted_at = on ? this.#now() : null
     this.#db.prepare('UPDATE videos SET posted_at = ? WHERE id = ?').run(posted_at, id)
-    this.#hub.tell(playerId, 'library', 'community', 'sharing', 'social')
+    this.#hub.tell(playerId, 'library', 'studio', 'community', 'sharing', 'social')
     return { ...row, posted_at }
   }
 

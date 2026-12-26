@@ -25,7 +25,7 @@ export type RefusalCode =
   | 'invalid'
   | 'wrong-origin'
   | 'too-fast'
-  // uploads
+  // what the player asks us to make: demos to read, montages to join
   | 'demo-too-big'
   | 'too-many-demos'
   | 'full'
@@ -35,6 +35,7 @@ export type RefusalCode =
   | 'not-uploading'
   | 'started'
   | 'not-failed'
+  | 'too-many-montages'
   // the community
   | 'own-video'
   /** A team montage waits for everyone in it to have their plays; comes with their names. */

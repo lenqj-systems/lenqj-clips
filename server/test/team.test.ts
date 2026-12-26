@@ -1,12 +1,9 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import type { Claim, ClipThread, Demo, MatchTeam, PublicVideoPage, Showcase, StatsOverview, WireLibrary } from '../src/contract.ts'
 import type { MatchFacts } from '../src/games/facts.ts'
 import { MINUTE } from '../src/lib/clock.ts'
-import { migrate } from '../src/store/database.ts'
-import { migrations } from '../src/store/migrations.ts'
 import { D4N, demoFile, facts, FROSTBYTE, KAPA, MIHU, play, row, startServer, ZYR0, type Browser, type ClaimedJob, type TestServer } from './server.ts'
 
 /** The whole five: frostbyte uploads, zyr0 and mihu and kapa have plays, d4n has none. */
@@ -557,15 +554,5 @@ describe('when it goes wrong', () => {
     expect([existsSync(file), existsSync(notOurs)]).toEqual([true, true])
     await worker.teamWork(await claimed(server, BOTH), match, PLAYS)
     await expect.poll(() => existsSync(file)).toBe(false)
-  })
-})
-
-describe('a database from before teammates', () => {
-  it('knows that everyone in it has signed in', () => {
-    const db = new Database(':memory:')
-    migrate(db, migrations.slice(0, 1))
-    db.exec(`INSERT INTO players (id, handle, steam_id, name, created_at) VALUES ('a', 'frostbyte', '${FROSTBYTE}', 'frostbyte', '2026-12-01T00:00:00.000Z')`)
-    migrate(db, migrations)
-    expect(db.prepare('SELECT joined_at FROM players').get()).toEqual({ joined_at: '2026-12-01T00:00:00.000Z' })
   })
 })

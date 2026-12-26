@@ -146,7 +146,7 @@ export class Teammates {
   /** A team montage shows other people's plays, so it can be posted once each of them has theirs. */
   checkPosting(player: PlayerRow, videoId: string): void {
     const video = this.#videos.own(player.id, videoId)
-    const match = this.#matches.byId(video.match_id)
+    const match = this.#matches.behind(video)
     if (video.key !== TEAM_MONTAGE || !match) return
     const names = playersWaiting(this.#mates(player, match))
     if (names.length > 0) throw new Refusal(409, 'team-waits', { names })
@@ -245,7 +245,7 @@ export class Teammates {
    */
   watchable(videoId: string, viewerId: string | undefined, code: string | undefined): VideoRow | undefined {
     const video = this.#videos.byId(videoId)
-    const match = video && this.#matches.byId(video.match_id)
+    const match = video && this.#matches.behind(video)
     const owner = match && this.#players.byId(match.player_id)
     if (!owner || !video.ready_at || video.kind !== 'play') return undefined
     if (code && match.claim_code && owner.joined_at === null && sameSecret(code, match.claim_code)) return video

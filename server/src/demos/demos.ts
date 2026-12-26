@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { readdir, rm, statfs } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Config } from '../config.ts'
 import type { Demo, DemoStatus } from '../contract.ts'
@@ -7,6 +7,7 @@ import type { Hub } from '../events/hub.ts'
 import { gameForFile, gameOf } from '../games/index.ts'
 import type { Jobs } from '../jobs/jobs.ts'
 import { before, DAY, MINUTE, type Clock } from '../lib/clock.ts'
+import { checkSpace } from '../lib/diskSpace.ts'
 import { isId, newId } from '../lib/ids.ts'
 import { PartialFiles } from '../lib/partialFiles.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
@@ -112,7 +113,8 @@ export class Demos {
       .prepare<[string], { n: number }>(`SELECT count(*) AS n FROM demos WHERE player_id = ? AND state IN ('uploading', 'processing')`)
       .get(playerId)
     if ((onTheWay?.n ?? 0) >= this.#config.demosAtOnce) throw new Refusal(429, 'too-many-demos', { limit: this.#config.demosAtOnce })
-    await this.#checkSpace(file.sizeBytes)
+    // Room for the file and its videos: one player's come to about its size, a whole team's with their montage to six times that.
+    await checkSpace(this.#config, file.sizeBytes * (this.#config.teamPlays ? 7 : 2))
 
     const row = this.#insert(playerId, game.id, { ...file, fileName }, 'uploading')
     this.#hub.tell(playerId, 'demos')
@@ -248,13 +250,6 @@ export class Demos {
     }
     this.#set(row.id, { sha256, state: 'processing' })
     this.#jobs.add(DEMO_JOB, row.id)
-  }
-
-  async #checkSpace(bytes: number): Promise<void> {
-    const disk = await statfs(this.#config.dataDir)
-    // Room for the file and its videos: one player's come to about its size, a whole team's with their montage to six times that.
-    const needed = bytes * (this.#config.teamPlays ? 7 : 2)
-    if (disk.bavail * disk.bsize - needed < this.#config.minFreeBytes) throw new Refusal(507, 'full')
   }
 
   #insert(playerId: string, gameId: string, file: NewDemo, state: DemoRow['state'], refusal: DemoRow['refusal'] = null): DemoRow {

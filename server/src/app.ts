@@ -12,6 +12,7 @@ import { libraryRoutes, statsRoutes } from './matches/routes.ts'
 import { sessionRoutes, settingsRoutes } from './players/routes.ts'
 import type { Services } from './services.ts'
 import { site } from './site/site.ts'
+import { studioRoutes } from './studio/routes.ts'
 import { claimRoutes, teamRoutes } from './team/routes.ts'
 import { mediaRoutes } from './videos/routes.ts'
 import { workerRoutes } from './worker/routes.ts'
@@ -36,6 +37,7 @@ export function createApp(services: Services): Hono<Env> {
   api.route('/library', libraryRoutes(services))
   api.route('/stats', statsRoutes(services))
   api.route('/demos', demoRoutes(services))
+  api.route('/studio', studioRoutes(services))
   api.route('/team', teamRoutes(services))
   api.route('/claims', claimRoutes(services))
   api.route('/videos', videoRoutes(services))

@@ -4,7 +4,7 @@ import { Sessions } from './auth/sessions.ts'
 import { Steam, type SignIn } from './auth/steam.ts'
 import { Community } from './community/community.ts'
 import type { Config } from './config.ts'
-import { Demos } from './demos/demos.ts'
+import { DEMO_JOB, Demos } from './demos/demos.ts'
 import { Hub } from './events/hub.ts'
 import { Jobs } from './jobs/jobs.ts'
 import { MINUTE, type Clock } from './lib/clock.ts'
@@ -15,10 +15,12 @@ import { Matches } from './matches/matches.ts'
 import { Stats } from './matches/stats.ts'
 import { Players } from './players/players.ts'
 import { openStore, type Store } from './store/database.ts'
-import { Teammates } from './team/teammates.ts'
+import { MONTAGE_JOB, Montages } from './studio/montages.ts'
+import { TEAM_JOB, Teammates } from './team/teammates.ts'
 import { Videos } from './videos/videos.ts'
 import { Viewers } from './videos/viewers.ts'
 import { Intake } from './worker/intake.ts'
+import { Line } from './worker/line.ts'
 
 /** What a test replaces: the time, the outside world, the disk. */
 export interface Outside {
@@ -50,7 +52,21 @@ export function createServices({
   const stats = new Stats(db, matches)
   const demos = new Demos({ db, clock, jobs, hub, matches, config })
   const teammates = new Teammates({ db, hub, players, matches, videos })
-  const intake = new Intake({ db, clock, log, jobs, hub, demos, players, matches, videos, teammates, config })
+  const montages = new Montages({ db, jobs, hub, videos, config })
+  const intake = new Intake({ db, clock, jobs, hub, demos, players, matches, videos, teammates, config })
+  const line = new Line({
+    jobs,
+    videos,
+    clock,
+    log,
+    dataDir,
+    // The engine takes them in this order. A montage is a matter of minutes, with its player watching.
+    posts: [
+      { kind: MONTAGE_JOB, trade: montages },
+      { kind: DEMO_JOB, trade: intake },
+      { kind: TEAM_JOB, trade: intake, makesWay: true },
+    ],
+  })
   const community = new Community({ db, clock, players, matches, videos, stats, teammates })
   const limits = {
     signIn: new RateLimit(clock, 30, 10 * MINUTE),
@@ -76,8 +92,31 @@ export function createServices({
     sessions.sweep()
     viewers.sweep()
     await demos.sweep()
-    await intake.sweep()
+    await line.sweep()
   }
 
-  return { config, db, clock, log, hub, jobs, players, sessions, signIn, videos, viewers, matches, stats, demos, teammates, intake, community, limits, visitor, sweep }
+  return {
+    config,
+    db,
+    clock,
+    log,
+    hub,
+    jobs,
+    players,
+    sessions,
+    signIn,
+    videos,
+    viewers,
+    matches,
+    stats,
+    demos,
+    teammates,
+    montages,
+    intake,
+    line,
+    community,
+    limits,
+    visitor,
+    sweep,
+  }
 }

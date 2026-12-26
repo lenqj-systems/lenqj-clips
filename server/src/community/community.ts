@@ -16,7 +16,7 @@ import type {
 } from '../contract.ts'
 import { count, duration, known } from '../contract.ts'
 import { before, DAY, dayOf, weekStart, type Clock } from '../lib/clock.ts'
-import { mapName, type Matches, type MatchRow } from '../matches/matches.ts'
+import { mapName, type Matches } from '../matches/matches.ts'
 import type { Stats } from '../matches/stats.ts'
 import { containing, toPlayer, type PlayerRow, type Players } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
@@ -75,7 +75,7 @@ export class Community {
       MONTAGE,
       1,
     )[0]
-    const match = montage && this.#matches.byId(montage.match_id)
+    const match = montage && this.#matches.behind(montage)
     const player = montage && this.#players.byId(montage.player_id)
     if (!match || !player) return undefined
     const posted = this.#videos.ofMatch(match.id).filter((video) => video.posted_at !== null)
@@ -139,11 +139,10 @@ export class Community {
 
   video(id: string, viewerId: string | undefined): PublicVideoPage | undefined {
     const row = this.#videos.posted(id)
-    const match = row && this.#matches.byId(row.match_id)
-    if (!row || !match) return undefined
+    if (!row) return undefined
     const video: PublicVideo = {
       ...this.#toCard(row),
-      facts: this.#facts(row, match),
+      facts: this.#facts(row),
       video: this.#videos.watch(row),
       rep: row.rep,
       repGiven: this.#videos.hasRep(id, viewerId),
@@ -165,15 +164,15 @@ export class Community {
   /** What a shared link says about a public video, for the preview other sites and chats show. */
   preview(id: string): { title: string; line: string; row: PostedRow } | undefined {
     const row = this.#videos.posted(id)
-    const match = row && this.#matches.byId(row.match_id)
-    if (!row || !match) return undefined
-    const who = this.#creator(row.player_id, undefined).name
-    const where = mapName(match)
-    const line =
+    if (!row) return undefined
+    const name = this.#creator(row.player_id, undefined).name
+    const who = row.key === TEAM_MONTAGE ? `${name}’s team` : name
+    const map = this.#mapOf(row)
+    const what =
       row.kind === 'montage'
-        ? `${row.key === TEAM_MONTAGE ? `${who}’s team` : who} on ${where}, ${count(this.#playsIn(row, match), 'play')} in ${duration(row.duration_sec)}.`
-        : `${who} on ${where}, ${row.kills > 0 ? `${count(row.kills, 'kill')} in round` : 'round'} ${row.round}.`
-    return { title: row.title, line, row }
+        ? `${count(this.#playsIn(row), 'play')} in ${duration(row.duration_sec)}`
+        : `${row.kills > 0 ? `${count(row.kills, 'kill')} in round` : 'round'} ${row.round}`
+    return { title: row.title, line: `${who}${map ? ` on ${map}` : ''}, ${what}.`, row }
   }
 
   // ---------------------------------------------------------------- one person
@@ -228,14 +227,14 @@ export class Community {
   }
 
   #toClip(row: PostedRow, viewerId: string | undefined): Clip {
-    const match = this.#matches.byId(row.match_id)
+    const place = this.#matches.placeOf(row)
     return {
       id: row.id,
       kind: 'clip',
       title: row.title,
       creator: this.#creator(row.player_id, viewerId),
-      gameId: match?.game_id ?? '',
-      ...(match ? { mapId: match.map_id } : {}),
+      gameId: place?.game_id ?? '',
+      ...(place?.map_id ? { mapId: place.map_id } : {}),
       views: row.views,
       rep: row.rep,
       durationSec: Math.round(row.duration_sec),
@@ -262,14 +261,22 @@ export class Community {
    * or "Team montage", "12 plays".
    * A play named by its weapon does not say it twice.
    */
-  #facts(row: PostedRow, match: MatchRow): string[] {
-    if (row.kind === 'montage') return [row.key === TEAM_MONTAGE ? 'Team montage' : 'Montage', count(this.#playsIn(row, match), 'play')]
+  #facts(row: PostedRow): string[] {
+    if (row.kind === 'montage') return [row.key === TEAM_MONTAGE ? 'Team montage' : 'Montage', count(this.#playsIn(row), 'play')]
     const weapon = !row.title.includes(row.weapon) && row.weapon
-    return known(`${mapName(match)}, round ${row.round}`, weapon, row.kills > 0 && count(row.kills, 'kill'))
+    return known(`${this.#mapOf(row)}, round ${row.round}`, weapon, row.kills > 0 && count(row.kills, 'kill'))
   }
 
-  /** How many plays a montage holds: the player's, or everyone's on their side. */
-  #playsIn(row: PostedRow, match: MatchRow): number {
+  /** The map a video was played on, by its name; '' for a montage from several. */
+  #mapOf(row: PostedRow): string {
+    const { game_id = '', map_id } = this.#matches.placeOf(row) ?? {}
+    return map_id === undefined ? '' : mapName({ game_id, map_id })
+  }
+
+  /** How many plays a montage holds: the player's in that match, everyone's on their side, or the ones they picked. */
+  #playsIn(row: PostedRow): number {
+    const match = this.#matches.behind(row)
+    if (!match) return this.#videos.inMix(row.id).length
     return row.key === TEAM_MONTAGE ? this.#teammates.playCount(match) : this.#videos.ofMatch(match.id).filter((video) => video.kind === 'play').length
   }
 }

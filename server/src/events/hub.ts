@@ -1,5 +1,5 @@
 /** What a signed-in player's open pages should load again. The names are the site's topics (app/src/data/adapter.ts). */
-export type Topic = 'session' | 'library' | 'demos' | 'stats' | 'community' | 'social' | 'sharing' | 'team'
+export type Topic = 'session' | 'library' | 'demos' | 'studio' | 'stats' | 'community' | 'social' | 'sharing' | 'team'
 
 type Listener = (topics: readonly Topic[]) => void
 

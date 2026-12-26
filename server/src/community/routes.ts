@@ -3,19 +3,13 @@ import { z } from 'zod'
 import type { TrendingPeriod, WireSwitch } from '../contract.ts'
 import { body, signedIn, type Env } from '../lib/http.ts'
 import { notFound } from '../lib/refusal.ts'
+import { oneLine } from '../lib/text.ts'
 import type { Services } from '../services.ts'
 
 const PERIODS: readonly TrendingPeriod[] = ['day', 'week', 'month']
 const LONGEST_COMMENT = 500
 
-/** One line of plain text: marks that hide or reorder what is around them are taken out. */
-const commentText = z.object({
-  text: z
-    .string()
-    .max(4 * LONGEST_COMMENT)
-    .transform((text) => text.replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ').replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim())
-    .pipe(z.string().min(1).max(LONGEST_COMMENT)),
-})
+const commentText = z.object({ text: oneLine(LONGEST_COMMENT, 1) })
 
 /** A switch: posted or not, followed or not, +rep or not. */
 const onOff: z.ZodType<WireSwitch> = z.object({ on: z.boolean() })

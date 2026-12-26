@@ -1,5 +1,6 @@
-import type { Fact } from './format'
-import type { Picture } from './types'
+// The server reads this file as it is, so it names the one it needs in full (server/src/contract.ts).
+import { list, type Fact } from './format.ts'
+import type { Picture, Play, VideoFiles } from './types'
 
 /**
  * Studio: videos the player makes from their own plays. Everything here is the shape the server
@@ -17,6 +18,38 @@ export type VideoRef =
   | { kind: 'mix' }
   /** Kills picked from one match. */
   | { kind: 'cut'; matchId: string }
+
+// ---------------------------------------------------------------- montages the player puts together
+
+/** How many plays a montage can hold. */
+export const MONTAGE_PLAYS = { min: 2, max: 20 } as const
+export const LONGEST_MONTAGE_NAME = 60
+
+/** Where a montage is on its way. It can be watched once it is ready. */
+export type MontageStatus =
+  | { kind: 'waiting'; ahead: number }
+  | { kind: 'making' }
+  | { kind: 'failed' }
+  | { kind: 'ready'; posted: boolean; video?: VideoFiles }
+
+/** A montage the player put together themselves, from plays of any of their matches. */
+export interface OwnMontage {
+  id: string
+  title: string
+  /** Its plays, in the order they come. */
+  playIds: readonly string[]
+  picture: Picture
+  durationSec: number
+  /** When the player asked for it. */
+  madeAt: string
+  status: MontageStatus
+}
+
+/** What a montage is called when its player gives it no name, by its biggest plays: "Ace, 4K, and 1v3 montage". */
+export function montageName(plays: readonly Pick<Play, 'tag' | 'kills'>[]): string {
+  const tags = new Set([...plays].sort((a, b) => b.kills - a.kills).map((play) => play.tag))
+  return `${list([...tags].slice(0, 3))} montage`
+}
 
 // ---------------------------------------------------------------- the look of a video
 

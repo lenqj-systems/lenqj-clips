@@ -202,4 +202,50 @@ export const migrations: readonly string[] = [
   ) STRICT, WITHOUT ROWID;
   CREATE INDEX mates_by_steam_id ON mates (steam_id);
   `,
+
+  // Montages a player puts together themselves, from plays of any of their matches.
+  `
+  CREATE TABLE new_videos (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('play', 'montage')),
+    -- the match it was cut from; NULL for a montage its player put together
+    match_id TEXT REFERENCES matches(id) ON DELETE CASCADE,
+    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    -- the engine's name for it within its match: "r12_3k", "montage"; "mix" when it has none
+    key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    duration_sec REAL NOT NULL,
+    round INTEGER NOT NULL DEFAULT 0,
+    tag TEXT NOT NULL DEFAULT '',
+    weapon TEXT NOT NULL DEFAULT '',
+    kills INTEGER NOT NULL DEFAULT 0,
+    -- how good a play is; the best of its match is marked
+    weight REAL NOT NULL DEFAULT 0,
+    best INTEGER NOT NULL DEFAULT 0,
+    -- JSON: the play kinds it counts under
+    kinds TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    ready_at TEXT,
+    posted_at TEXT,
+    views INTEGER NOT NULL DEFAULT 0,
+    rep INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (match_id, key)
+  ) STRICT;
+  INSERT INTO new_videos (id, kind, match_id, player_id, key, title, duration_sec, round, tag, weapon, kills, weight, best, kinds, created_at, ready_at, posted_at, views, rep)
+    SELECT v.id, v.kind, v.match_id, v.player_id, v.key, v.title, v.duration_sec, v.round, v.tag, v.weapon, v.kills, v.weight, v.best, v.kinds, m.created_at, v.ready_at, v.posted_at, v.views, v.rep
+    FROM videos v JOIN matches m ON m.id = v.match_id ORDER BY v.rowid;
+  DROP TABLE videos;
+  ALTER TABLE new_videos RENAME TO videos;
+  CREATE INDEX videos_posted ON videos (posted_at) WHERE posted_at IS NOT NULL;
+  CREATE INDEX videos_by_player ON videos (player_id);
+
+  -- The plays of a montage its player put together, in their order.
+  CREATE TABLE montage_plays (
+    montage_id TEXT NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+    place INTEGER NOT NULL,
+    play_id TEXT NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+    PRIMARY KEY (montage_id, place)
+  ) STRICT, WITHOUT ROWID;
+  CREATE INDEX montage_plays_by_play ON montage_plays (play_id);
+  `,
 ]

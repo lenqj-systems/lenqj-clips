@@ -36,6 +36,12 @@ export interface MatchDetail {
   weapons: WeaponKills[]
 }
 
+/** A game, and a map of it when there is only one to name. */
+export interface Place {
+  game_id: string
+  map_id?: string
+}
+
 /** The players' matches as their library shows them. */
 export class Matches {
   readonly #db: Store
@@ -52,6 +58,23 @@ export class Matches {
 
   byId(id: string): MatchRow | undefined {
     return this.#db.prepare<[string], MatchRow>('SELECT * FROM matches WHERE id = ?').get(id)
+  }
+
+  /** The match a video was cut from. A montage its player put together comes from none. */
+  behind(video: Pick<VideoRow, 'match_id'>): MatchRow | undefined {
+    return video.match_id === null ? undefined : this.byId(video.match_id)
+  }
+
+  /** Where a video was played. A montage of plays from several maps is only of its game. */
+  placeOf(video: Pick<VideoRow, 'id' | 'match_id'>): Place | undefined {
+    const places = this.#db
+      .prepare<[string | null, string], { game_id: string; map_id: string }>(
+        `SELECT DISTINCT game_id, map_id FROM matches
+         WHERE id = ? OR id IN (SELECT videos.match_id FROM montage_plays JOIN videos ON videos.id = play_id WHERE montage_id = ?)`,
+      )
+      .all(video.match_id, video.id)
+    const [first] = places
+    return first && { game_id: first.game_id, ...(places.length === 1 ? { map_id: first.map_id } : {}) }
   }
 
   /** The same match can be in several players' libraries, each from their own side: this is the one of this player. */
@@ -165,15 +188,15 @@ export class Matches {
     return {
       ...this.toFacts(match),
       playIds,
-      ...(montage ? { montage: this.#toMontage(montage, playIds) } : {}),
+      ...(montage ? { montage: this.#toMontage(match, montage, playIds) } : {}),
       ...(cover ? { picture: this.#videos.picture(cover) } : {}),
     }
   }
 
-  #toMontage(video: VideoRow, playIds: readonly string[]): Montage {
+  #toMontage(match: MatchRow, video: VideoRow, playIds: readonly string[]): Montage {
     return {
       id: video.id,
-      matchId: video.match_id,
+      matchId: match.id,
       durationSec: Math.round(video.duration_sec),
       playIds,
       posted: video.posted_at !== null,

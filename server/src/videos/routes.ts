@@ -9,12 +9,15 @@ const parts = Object.entries(PARTS).map(([part, { file, type }]) => ({ part: par
 
 /** /media: the videos themselves. A private one plays only for its owner, and a teammate's for who played with them. */
 export function mediaRoutes({ videos, matches, players, teammates }: Services): Hono<Env> {
-  /** "frostbyte-inferno-ace-tall.mp4" */
-  const saveAs = (row: VideoRow, file: string) =>
-    [players.byId(row.player_id)?.handle, matches.byId(row.match_id)?.map_id, row.tag || (row.key === TEAM_MONTAGE ? 'team-montage' : row.kind), file]
+  /** "frostbyte-inferno-ace-tall.mp4"; a montage its player put together goes by the name it has. */
+  const saveAs = (row: VideoRow, file: string) => {
+    const match = matches.behind(row)
+    const what = match ? [match.map_id, row.tag || (row.key === TEAM_MONTAGE ? 'team-montage' : row.kind)] : [row.title]
+    return [players.byId(row.player_id)?.handle, ...what, file]
       .join('-')
       .toLowerCase()
-      .replace(/[^a-z0-9.-]+/g, '-')
+      .replace(/[^a-z0-9.]+/g, '-')
+  }
 
   const routes = new Hono<Env>()
   routes.on(['GET', 'HEAD'], '/:id/:file', (c) => {
