@@ -131,7 +131,7 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 ## What happens to a montage a player puts together
 
 1. The player picks 2 to 20 of their own finished plays, from any of their matches, and may name the montage. Any other video is refused as if it did not exist.
-2. It goes in line ahead of the demos, as it is quick work next to recording one. Until it is made, its picture is that of its strongest play, and it keeps it.
+2. It goes in line ahead of the demos, as it is quick work next to recording one. Until it is made, its picture is that of its strongest play, and it keeps it. Its length is that of its plays, the intro and the outro; once made, what the engine measured.
 3. The engine fetches the plays from here and joins them, so CS2 stays closed.
 4. It can be cancelled at any point; the engine hears so the next time it speaks. If something breaks it is tried 3 times, and then the player can send it back with **Try again**.
 5. A finished one is a video like any other: private until posted, and deleted for good when its player deletes it. The plays in it stay.

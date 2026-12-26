@@ -1,5 +1,5 @@
 import type { Config } from '../config.ts'
-import { MONTAGE_PLAYS, montageName, type MontageStatus, type OwnMontage } from '../contract.ts'
+import { MONTAGE_PLAYS, montageLength, montageName, type MontageStatus, type OwnMontage } from '../contract.ts'
 import type { Hub } from '../events/hub.ts'
 import type { JobRow, Jobs } from '../jobs/jobs.ts'
 import { checkSpace } from '../lib/diskSpace.ts'
@@ -70,7 +70,7 @@ export class Montages implements Trade {
         player_id: playerId,
         key: MIX,
         title: title || montageName(plays),
-        duration_sec: sum(plays.map((play) => play.duration_sec)),
+        duration_sec: montageLength(plays.map((play) => play.duration_sec)),
       })
       this.#videos.lendPicture(best.id, id)
       const save = this.#db.prepare('INSERT INTO montage_plays (montage_id, place, play_id) VALUES (?, ?, ?)')

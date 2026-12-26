@@ -36,5 +36,5 @@ export type { MatchStatsDetail, RoundRecord, ScoreboardRow, StatsOverview, Weapo
 export type { RefusalCode, WireLibrary, WireMatch, WireRefusal, WireSwitch } from '../../app/src/data/http/wire.ts'
 export { count, duration, known } from '../../app/src/domain/format.ts'
 export { recentChange, summarize, won } from '../../app/src/domain/stats.ts'
-export { LONGEST_MONTAGE_NAME, MONTAGE_PLAYS, montageName } from '../../app/src/domain/studio.ts'
+export { LONGEST_MONTAGE_NAME, MONTAGE_PLAYS, montageLength, montageName } from '../../app/src/domain/studio.ts'
 export { playersWaiting } from '../../app/src/domain/teammates.ts'

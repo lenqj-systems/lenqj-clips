@@ -13,6 +13,7 @@ import {
   type VideoRef,
   type VideoSettings,
   cutLength,
+  montageLength,
 } from '../../../domain/studio'
 import type { Match, Play } from '../../../domain/types'
 import type { StudioData } from '../../areas/studio'
@@ -288,12 +289,11 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const list = playsOf(mix.playIds)
         if (list.length === 0) return undefined
         const parts = fromPlays(list)
-        const length = list.reduce((sum, play) => sum + play.durationSec, 0)
         return {
           title: mix.title || 'Your montage',
           facts: [amount(list.length, 'play'), musicName(mix.music)],
           picture: parts.picture ?? list[0]!.picture,
-          baseSec: length,
+          baseSec: montageLength(list.map((play) => play.durationSec)),
           kills: parts.kills,
           feed: parts.feed,
           plate: [count(list.length, 'play'), count(parts.kills, 'kill')],

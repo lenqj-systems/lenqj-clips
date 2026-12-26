@@ -14,7 +14,8 @@ from commands import scratch_folder
 VIDEO_DIR = Path(__file__).resolve().parent / 'video'
 CACHE_DIR = VIDEO_DIR / 'out'
 REMOTION = VIDEO_DIR / 'node_modules/@remotion/cli/remotion-cli.js'
-# Must match the names and lengths of the compositions in video/src/index.tsx.
+# Must match the names and lengths of the compositions in video/src/index.tsx. The site counts on the intro and
+# the outro too, to say how long a montage comes out before it is made (app/src/domain/studio.ts).
 SUMMARY, TEAM_SUMMARY = 'Summary', 'TeamSummary'
 INTRO_SECONDS, SUMMARY_SECONDS, OUTRO_SECONDS = 2.5, 5, 6.5
 DEFAULT_ACCENT = '#2CE87A'

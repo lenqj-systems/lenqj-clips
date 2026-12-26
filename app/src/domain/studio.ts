@@ -51,6 +51,14 @@ export function montageName(plays: readonly Pick<Play, 'tag' | 'kills'>[]): stri
   return `${list([...tags].slice(0, 3))} montage`
 }
 
+/** The intro and the outro around a montage's plays, in seconds (engine/match_video.py). */
+const AROUND_THE_PLAYS = 9
+
+/** How long a montage of plays this long comes out. */
+export function montageLength(plays: readonly number[]): number {
+  return plays.reduce((sum, seconds) => sum + seconds, AROUND_THE_PLAYS)
+}
+
 // ---------------------------------------------------------------- the look of a video
 
 export type StyleId = 'clean' | 'played' | 'cinematic'

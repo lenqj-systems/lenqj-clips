@@ -1,10 +1,7 @@
-import { montageName, type MontageStatus, type OwnMontage } from '../../../domain/studio'
+import { montageLength, montageName, type MontageStatus, type OwnMontage } from '../../../domain/studio'
 import type { Play } from '../../../domain/types'
 import type { SampleContext } from '../context'
 import { SAMPLE_MONTAGES } from './studioSeed'
-
-/** What the engine puts around the plays, an opening and an end, in seconds. */
-const AROUND_SEC = 9
 
 interface Entry extends Omit<OwnMontage, 'status'> {
   step: Exclude<MontageStatus['kind'], 'failed'>
@@ -53,7 +50,7 @@ export function createSampleMontages(ctx: SampleContext): SampleMontages {
       title: title || montageName(picked),
       playIds: picked.map((play) => play.id),
       picture: best.picture,
-      durationSec: picked.reduce((sum, play) => sum + play.durationSec, AROUND_SEC),
+      durationSec: montageLength(picked.map((play) => play.durationSec)),
       madeAt,
       step,
       wasOut: false,

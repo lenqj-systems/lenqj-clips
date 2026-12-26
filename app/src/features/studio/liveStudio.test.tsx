@@ -74,6 +74,8 @@ describe('Studio on the live site', () => {
     expect(picked()).toEqual([expect.stringContaining('1v3 clutch'), expect.stringContaining('AK-47 ace')])
     expect(screen.getByRole('button', { name: 'AK-47 ace, number 2 in your montage' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('placeholder', 'Ace and 1v3 montage')
+    // As long as it comes out, with the intro and the outro.
+    expect(screen.getByText('0:54')).toBeInTheDocument()
 
     // At the top a play can only go down, so the focus moves on to that button.
     await user.click(screen.getByRole('button', { name: 'Move AK-47 ace up' }))

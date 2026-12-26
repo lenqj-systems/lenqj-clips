@@ -44,7 +44,7 @@ describe('a montage the player puts together', () => {
       title: 'Ace, 4K, and 3K montage',
       playIds: [threeKill, fourKill, ace],
       picture: { src: `/media/${asked.id}/poster.jpg` },
-      durationSec: 37,
+      durationSec: 46,
       madeAt: '2026-12-22T12:01:00.000Z',
       status: { kind: 'waiting', ahead: 0 },
     })
