@@ -1,4 +1,4 @@
-"""Builds one branded video per match: intro, highlights, summary, outro.
+"""Builds the branded videos: intro, highlights, the match's summary when they are all from one, outro.
 
 The animations come from the Remotion project in video/; FFmpeg joins them with
 the gameplay clips and adds the watermark.
@@ -126,9 +126,18 @@ def _shared_assets(run, look):
     return assets
 
 
+def _summary_video(run, page, summary, look, folder):
+    props = folder / 'summary.json'
+    props.write_text(json.dumps({'heading': WORDS[look.language]['highlights'], **summary, **look.props}),
+                     encoding='utf-8')
+    target = folder / 'summary.mp4'
+    _remotion(run, 'render', page, target, '--muted', '--crf=16', f'--props={props}')
+    return target
+
+
 def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target, rate):
     segments = [(intro, INTRO_SECONDS), *((c, None) for c in clips),
-                (summary, SUMMARY_SECONDS), (outro, OUTRO_SECONDS)]
+                *([(summary, SUMMARY_SECONDS)] if summary else []), (outro, OUTRO_SECONDS)]
     command = [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y']
     for path, _ in segments:
         command += ['-i', path]
@@ -166,7 +175,10 @@ def _ffmpeg_command(ffmpeg, intro, clips, summary, outro, watermark, target, rat
 
 
 def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP, page=SUMMARY):
-    """`rate` is how hard FFmpeg squeezes the video, as its own options; `page` is the animation for the summary."""
+    """Without a `summary` the video goes from its last clip to the end: the clips come from more than one match.
+
+    `rate` is how hard FFmpeg squeezes the video, as its own options; `page` is the animation for the summary.
+    """
     if not REMOTION.exists():
         raise RuntimeError('Remotion is not installed: run "npm install" in the video folder.')
     intro, outro, watermark = _shared_assets(run, look)
@@ -174,12 +186,7 @@ def build_video(clips, summary, target, ffmpeg, run, look=Look(), rate=KEEP, pag
     # Work in a scratch folder so a failed run leaves no partial video behind.
     with scratch_folder(target.parent) as folder:
         folder = Path(folder)
-        props = folder / 'summary.json'
-        props.write_text(json.dumps({'heading': WORDS[look.language]['highlights'], **summary,
-                                     **look.props}), encoding='utf-8')
-        summary_video = folder / 'summary.mp4'
-        _remotion(run, 'render', page, summary_video,
-                  '--muted', '--crf=16', f'--props={props}')
+        summary_video = _summary_video(run, page, summary, look, folder) if summary else None
         joined = folder / target.name
         result = run(_ffmpeg_command(ffmpeg, intro, clips, summary_video, outro,
                                      watermark, joined, rate))

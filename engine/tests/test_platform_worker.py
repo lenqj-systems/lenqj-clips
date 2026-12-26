@@ -12,7 +12,7 @@ import match_video
 import platform_worker
 from platform_api import Site, WrongToken
 from platform_worker import Settings, Worker, load_settings
-from tests.stand_in_site import TOKEN, StandInSite, break_off, claim, lose_job, refuse, video
+from tests.stand_in_site import TOKEN, StandInSite, break_off, claim, claim_mix, lose_job, refuse, video
 from tests.test_highlights import ME, kill
 from tests.test_make_clips import FakeCsdm
 from tests.test_match_facts import MATE as ZYR0, player, whole_match
@@ -399,6 +399,71 @@ class TeamTest(Base):
         # A teammate's play: the player's best one is the picture of their own montage.
         picture = next(args for args in reversed(self.commands.commands) if args[-1].endswith('poster.jpg'))
         self.assertIn(ZYR0, picture[picture.index('-i') + 1])
+
+
+class MixTest(Base):
+    """A montage a player put together from plays the site has already."""
+
+    PLAYS = [('play2', 12.4, {'wide': b'wide of 2', 'tall': b'tall of 2', 'poster': b'jpg'}),
+             ('play1', 20.5, {'wide': b'wide of 1', 'tall': b'tall of 1', 'poster': b'jpg'})]
+
+    def setUp(self):
+        super().setUp()
+        self.stand_in.plays = {f'{name}/{part}': content for name, _, files in self.PLAYS for part, content in files.items()}
+        self.listed = ''
+
+    def join(self, does=None, **extra):
+        self.stand_in.jobs.append(claim_mix(self.PLAYS, **extra))
+        commands = mock.Mock(side_effect=does or self.look, last_words=self.commands.last_words)
+        Worker(self.settings, self.site, lambda _output: commands, lambda: False).run(once=True)
+
+    def look(self, command, **options):
+        args = [str(part) for part in command]
+        if 'concat' in args:
+            self.listed = Path(args[args.index('-i') + 1]).read_text(encoding='utf-8')
+        return self.commands(command, **options)
+
+    @property
+    def folder(self):
+        return self.root / 'work/mix000000001'
+
+    def test_joins_the_plays_in_the_players_order(self):
+        self.join(siteAddress='clips.lenqj.ro')
+        self.assertEqual((self.stand_in.ending, self.stand_in.steps), ('done', []))
+        # The opening, the plays and the end. The site has its picture already.
+        self.assertEqual(self.stand_in.ready, {'mix': 41.9})
+        self.assertEqual(set(self.stand_in.files), {('mix', 'wide'), ('mix', 'tall')})
+        wide = next(args for args in self.commands.commands if any('concat=n=' in part for part in args))
+        inputs = [Path(wide[at + 1]) for at, part in enumerate(wide) if part == '-i']
+        self.assertEqual([path.parent.name for path in inputs[1:-2]], ['play2', 'play1'])
+        self.assertIn('concat=n=4:v=1:a=1', wide[wide.index('-filter_complex') + 1])
+        self.assertEqual([Path(line.split("'")[1]).parent.name for line in self.listed.splitlines()], ['play2', 'play1'])
+        # The game did not run for it, and nothing is made of a match there is none of.
+        self.assertEqual((self.commands.recorded, [args[4] for args in self.commands.renders]), (0, ['Intro', 'Outro', 'Overlay']))
+        self.assertFalse(self.folder.exists())
+
+    def test_tries_again_from_there(self):
+        self.commands.ffmpeg_exit = 1
+        self.join()
+        self.assertEqual((self.stand_in.ending['again'], self.stand_in.ready), (True, {}))
+        self.assertIn('FFmpeg could not join', self.stand_in.ending['error'])
+
+        self.commands.ffmpeg_exit = 0
+        self.join(attempt=2)
+        self.assertEqual((self.stand_in.ending, self.stand_in.ready), ('done', {'mix': 41.9}))
+        # Its plays came once.
+        self.assertEqual([path for _, path in self.stand_in.calls].count('job0000000001/plays/play1/wide'), 1)
+        self.assertFalse(self.folder.exists())
+
+    def test_a_montage_its_player_deletes_meanwhile(self):
+        self.stand_in.trouble['tall'] = [lose_job]
+        self.join()
+        self.assertEqual((self.stand_in.ending, self.stand_in.ready), (None, {}))
+
+    def test_stopped_by_hand(self):
+        with self.assertRaises(KeyboardInterrupt):
+            self.join(KeyboardInterrupt)
+        self.assertEqual(self.stand_in.ending, 'released')
 
 
 class GameTest(Base):

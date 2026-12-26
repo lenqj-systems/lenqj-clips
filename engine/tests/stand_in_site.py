@@ -20,6 +20,15 @@ def claim(content=b'', /, **extra):
                                    'date': '2026-12-07T09:45:05.000Z'}, **extra}
 
 
+def claim_mix(plays, /, **extra):
+    """What the site says when it gives a montage to join. `plays` are those of `StandInSite.plays`, in order."""
+    return {**{key: value for key, value in claim().items() if key not in ('gameId', 'player', 'demo')},
+            'kind': 'montage', 'montage': {'id': 'mix000000001', 'title': 'Cold nights'},
+            'plays': [{'id': name, 'durationSec': seconds, 'files': {part: len(content) for part, content in files.items()}}
+                      for name, seconds, files in plays],
+            'videos': [{'key': 'mix', 'ready': False, 'parts': ['poster']}], **extra}
+
+
 def video(key, ready=False):
     """What the site says of a video it knows about."""
     return {'key': key, 'ready': ready, 'parts': []}
@@ -28,6 +37,8 @@ def video(key, ready=False):
 class StandInSite:
     def __init__(self, test, demo=b''):
         self.demo = demo
+        # The files of plays the site has already: {'play1/wide': b'...'}.
+        self.plays = {}
         self.jobs = []
         # The kind of the job that was given last.
         self.kind = None
@@ -92,7 +103,7 @@ def break_off(after):
             handler.keep(body[:after])
             handler.close_connection = True
         else:
-            handler.send_demo(after)
+            handler.send_file(after)
     return drop
 
 
@@ -111,9 +122,12 @@ def _handler(site):
             self.end_headers()
             self.wfile.write(body)
 
-        def send_demo(self, end=None):
+        def send_file(self, end=None):
+            """The demo, or .../plays/<id>/<part>. With an `end` the line drops there."""
+            words = urlsplit(self.path).path.split('/')
+            content = site.demo if words[-1] == 'demo' else site.plays['/'.join(words[-2:])]
             start = int(self.headers.get('Range', 'bytes=0-').removeprefix('bytes=').rstrip('-'))
-            rest = site.demo[start:]
+            rest = content[start:]
             self.send_response(206)
             self.send_header('Content-Length', str(len(rest)))
             self.end_headers()
@@ -162,7 +176,7 @@ def _handler(site):
         do_GET = do_POST = do_PUT = handle_it
 
         def on_claim(self, said):
-            assert said['worker'] and said['kinds'] == ['demo', 'team']
+            assert said['worker'] and said['kinds'] == ['demo', 'team', 'montage']
             if not site.jobs:
                 return self.answer(204)
             job = site.jobs.pop(0)
@@ -170,7 +184,9 @@ def _handler(site):
             self.answer(200, job)
 
         def on_demo(self, _):
-            self.send_demo()
+            self.send_file()
+
+        on_wide = on_tall = on_demo
 
         def on_progress(self, said):
             if 'step' in said:

@@ -52,7 +52,7 @@ describe('a montage the player puts together', () => {
     expect(heard).toEqual(['studio'])
 
     const job = await worker.claimMontage()
-    expect(job).toMatchObject({ kind: 'montage', attempt: 1, lastAttempt: false, videos: [{ key: 'mix', ready: false, parts: ['poster'] }] })
+    expect(job).toMatchObject({ kind: 'montage', attempt: 1, lastAttempt: false, montage: { id: asked.id, title: asked.title }, videos: [{ key: 'mix', ready: false, parts: ['poster'] }] })
     expect(job.plays.map((one) => one.id)).toEqual([threeKill, fourKill, ace])
     expect(job.plays[2]).toEqual({ id: ace, durationSec: 12.4, files: { poster: 14, tall: 12, wide: 12 } })
     expect((await montages())[0]?.status).toEqual({ kind: 'making' })

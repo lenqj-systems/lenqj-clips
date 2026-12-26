@@ -110,6 +110,7 @@ export class Montages implements Trade {
   brief(job: JobRow) {
     const video = this.#video(job)
     return {
+      montage: { id: video.id, title: video.title },
       plays: this.#videos.inMix(video.id).map((play) => ({ id: play.id, durationSec: play.duration_sec, files: this.#videos.sizes(play.id) })),
       videos: [{ key: MIX, ready: video.ready_at !== null, parts: this.#videos.parts(video.id) }],
     }

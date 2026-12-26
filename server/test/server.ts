@@ -148,6 +148,7 @@ export interface ClaimedJob extends AnyJob {
 
 /** Plays to join into one video. */
 export interface ClaimedMontage extends AnyJob {
+  montage: { id: string; title: string }
   plays: { id: string; durationSec: number; files: Record<string, number> }[]
 }
 

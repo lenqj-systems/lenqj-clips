@@ -113,7 +113,7 @@ class DemoWork:
             place.mkdir(exist_ok=True)
             upload = self.folder / 'upload'
             self.job.download_demo(upload)
-            demo = open_demo(upload, self.job.file_name, place)
+            demo = open_demo(upload, self.job.name, place)
         # CS Demo Manager takes the file's date for the date of the match.
         date = datetime.fromisoformat(self.job.demo_date).timestamp()
         os.utime(demo, (date, date))

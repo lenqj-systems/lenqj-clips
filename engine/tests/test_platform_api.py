@@ -6,7 +6,7 @@ from unittest import mock
 
 import platform_api
 from platform_api import LostJob, Refused, Site, SiteAway, StepAside, WrongToken
-from tests.stand_in_site import (TOKEN, StandInSite, away, break_off, claim, hang_up, lose_job,
+from tests.stand_in_site import (TOKEN, StandInSite, away, break_off, claim, claim_mix, hang_up, lose_job,
                                  redirect, refuse, video)
 
 DEMO = b'PBDEMS2\0' + bytes(range(256)) * 40
@@ -27,6 +27,12 @@ class Base(unittest.TestCase):
         self.stand_in.jobs.append(claim(DEMO, **extra))
         return self.site.claim('PC')
 
+    def mix(self, *plays, **extra):
+        """A montage of these plays: (id, seconds, {part: content})."""
+        self.stand_in.plays |= {f'{name}/{part}': content for name, _, files in plays for part, content in files.items()}
+        self.stand_in.jobs.append(claim_mix(plays, **extra))
+        return self.site.claim('PC')
+
     def file(self, name, content):
         path = self.folder / name
         path.write_bytes(content)
@@ -39,7 +45,7 @@ class ClaimTest(Base):
 
     def test_a_job(self):
         job = self.job(lastAttempt=True)
-        self.assertEqual((job.kind, job.demo_id, job.file_name, job.last_attempt, job.mates),
+        self.assertEqual((job.kind, job.subject, job.name, job.last_attempt, job.mates),
                          ('demo', 'demo00000001', 'match730_0123.dem', True, []))
 
     def test_a_job_for_the_rest_of_the_team(self):
@@ -48,10 +54,19 @@ class ClaimTest(Base):
         self.assertEqual((job.kind, job.mates, job.match.ready), ('team', [MATE], {'r02_ace'}))
         self.assertEqual([job.match.needs(key) for key in ('r02_ace', 'team', 'montage')], [False, True, False])
 
+    def test_a_montage_to_join(self):
+        job = self.mix(('play2', 12.4, {'wide': b'ww', 'tall': b't'}), ('play1', 20, {'wide': b'w', 'tall': b'tt'}))
+        self.assertEqual((job.kind, job.subject, job.name), ('montage', 'mix000000001', 'Cold nights'))
+        self.assertEqual([(play.id, play.seconds, play.files) for play in job.plays],
+                         [('play2', 12.4, {'wide': 2, 'tall': 1}), ('play1', 20, {'wide': 1, 'tall': 2})])
+        self.assertTrue(job.videos.needs('mix'))
+        with self.assertRaises(ValueError):
+            self.mix(('../../evil', 1, {}))
+
     def test_the_address_of_the_site(self):
         for address in ('clips.lenqj.ro', 'lenqj-clips.ro', 'clips.lenqj.ro:8443'):
             self.assertEqual(self.job(siteAddress=address).site_address, address)
-        self.assertIsNone(self.job().site_address)
+        self.assertEqual(self.job().site_address, '')
 
     def test_what_would_not_be_safe_in_a_file_name_or_a_command(self):
         demo = claim()['demo']
@@ -95,9 +110,25 @@ class DownloadTest(Base):
     def test_goes_on_where_it_stopped(self):
         self.stand_in.trouble['demo'] = [break_off(3000), break_off(1), hang_up, away]
         target = self.folder / 'upload'
-        self.job().download_demo(target)
+        self.assertEqual(self.job().download_demo(target), target)
         self.assertEqual(target.read_bytes(), DEMO)
         self.assertEqual(list(self.folder.iterdir()), [target])
+        # It is there now, so nothing has to come again.
+        calls = len(self.stand_in.calls)
+        self.job().download_demo(target)
+        self.assertEqual(len(self.stand_in.calls), calls + 1)
+
+    def test_the_files_of_a_play(self):
+        job = self.mix(('play1', 20, {'wide': b'wide' * 900, 'tall': b'tall' * 700}))
+        self.stand_in.trouble['wide'] = [break_off(1000), away]
+        for part in ('wide', 'tall'):
+            target = job.download_play(job.plays[0], part, self.folder / 'plays/play1' / f'{part}.mp4')
+            self.assertEqual(target.read_bytes(), self.stand_in.plays[f'play1/{part}'])
+
+    def test_stops_when_the_job_is_gone(self):
+        self.stand_in.trouble['demo'] = [break_off(3000), lose_job]
+        with self.assertRaises(LostJob):
+            self.job().download_demo(self.folder / 'upload')
 
     def test_goes_on_from_an_earlier_run(self):
         self.file('upload.part', DEMO[:5000])

@@ -1,4 +1,4 @@
-"""This PC's side of the talk with the site: it takes a demo, says how far it is, sends videos back.
+"""This PC's side of the talk with the site: it takes a job, says how far it is, sends videos back.
 
 The site never calls this PC. Every request goes out from here, so no port has to be open. The site's
 side is server/src/worker/routes.ts.
@@ -14,11 +14,13 @@ import time
 import urllib.error
 import urllib.request
 from contextlib import contextmanager
+from dataclasses import dataclass
 
-# The kinds of work this engine knows: a player's own plays, then their teammates' from the same demo.
-OWN, TEAM = 'demo', 'team'
+# The kinds of work this engine knows: a player's own plays, their teammates' from the same demo, and a montage
+# a player put together from plays the site has already.
+OWN, TEAM, MIX = 'demo', 'team', 'montage'
 # The site's names for the videos that hold more than one play.
-MONTAGE, TEAM_MONTAGE = 'montage', 'team'
+MONTAGE, TEAM_MONTAGE, MIXED = 'montage', 'team', 'mix'
 PART_BYTES = 16 * 1024 * 1024
 TIMEOUT_SEC = 60
 # Between tries while the site does not answer: two minutes in all, a little less than it waits for a
@@ -31,7 +33,10 @@ class SiteAway(Exception):
 
 
 class LostJob(Exception):
-    """The site gave this job to another PC, or its player took the demo back."""
+    """The site gave this job to another PC, or its player does not want it any more."""
+
+    def __init__(self):
+        super().__init__('This is not our job any more.')
 
 
 class StepAside(Exception):
@@ -42,7 +47,7 @@ class WrongToken(Exception):
     """The site does not take this PC's token."""
 
 
-# Reasons to stop that have nothing to do with the demo: there is no point in going on without a part of it.
+# Reasons to stop that have nothing to do with the work itself: there is no point in going on without a part of it.
 STOPPED = (SiteAway, LostJob, StepAside, WrongToken)
 
 
@@ -71,9 +76,9 @@ class Site:
         self._opener = urllib.request.build_opener(_NoRedirects)
 
     def claim(self, worker):
-        """The next demo in line, or None when there is nothing to do."""
-        answer = self.ask('POST', '/jobs/claim', {'worker': worker, 'kinds': [OWN, TEAM]})
-        return Job(self, answer) if answer else None
+        """The next job in line, or None when there is nothing to do."""
+        answer = self.ask('POST', '/jobs/claim', {'worker': worker, 'kinds': list(JOBS)})
+        return JOBS[answer['kind']](self, answer) if answer else None
 
     def ask(self, method, path, body=None, headers=None):
         """Sends JSON or a file's bytes, and reads the answer. Asks again while the site is away."""
@@ -127,7 +132,7 @@ def _refusal(error):
     if error.code == 401:
         return WrongToken('The site does not accept the token in config.ini.')
     if code == 'lost-job':
-        return LostJob('The site gave this demo to someone else.')
+        return LostJob()
     # A full disk is no passing trouble: it stays full until someone makes room.
     if error.code >= 500 and code != 'full':
         return SiteAway(f'The site answered {error.code}.')
@@ -136,35 +141,36 @@ def _refusal(error):
     return Refused(error.code, code, said)
 
 
-class Job:
-    """One demo to work on, for as long as the site says it is ours."""
+def _safe(pattern, *texts):
+    """What the site says that becomes the name of a file, or a part of a command line."""
+    for text in texts:
+        if not re.fullmatch(pattern, text):
+            raise ValueError('The site sent something that is not a job.')
+    return texts[0]
 
-    def __init__(self, site, claim):
+
+_ID = r'[a-z0-9]{1,64}'
+_STEAM_ID = r'\d{17}'
+_ADDRESS = r'([a-z0-9.-]{1,253}(:\d{1,5})?)?'
+
+
+class Job:
+    """A piece of work, for as long as the site says it is ours."""
+
+    def __init__(self, site, claim, about):
+        """`about` is the part of the claim that says what the work is on."""
         self.id = claim['id']
         self.kind = claim['kind']
-        self.game = claim['gameId']
-        self.demo_id = claim['demo']['id']
+        # What the work is on. Another try at it, or its next part, has the same one.
+        self.subject = _safe(_ID, claim[about]['id'])
         self.last_attempt = claim['lastAttempt']
-        self.file_name = claim['demo']['fileName']
-        self.demo_bytes = claim['demo']['sizeBytes']
-        self.demo_date = claim['demo']['date']
-        self.steam_id = claim['player']['steamId']
-        # Whose plays to look for when it is the teammates' turn.
-        self.mates = [mate['steamId'] for mate in claim.get('mates') or ()]
         # The site's address as people type it, once it has one of its own: "clips.lenqj.ro".
-        self.site_address = claim.get('siteAddress')
-        # These become the names of files and parts of a command line.
-        if (not re.fullmatch(r'[a-z0-9]{1,64}', self.demo_id)
-                or not all(re.fullmatch(r'\d{17}', steam_id) for steam_id in (self.steam_id, *self.mates))
-                or not re.fullmatch(r'([a-z0-9.-]{1,253}(:\d{1,5})?)?', self.site_address or '')):
-            raise ValueError('The site sent something that is not a job.')
+        self.site_address = _safe(_ADDRESS, claim.get('siteAddress') or '')
         self._site = site
         self._lease = {'X-Lease': claim['lease']}
         self._heartbeat_sec = claim['heartbeatSec']
         self._lost = threading.Event()
         self._step_aside = threading.Event()
-        # The player's match as it is on the site, once an earlier job sent it.
-        self.match = SiteMatch(self, '', claim['videos'])
 
     # ------------------------------------------------------------- how it goes
 
@@ -198,7 +204,7 @@ class Job:
     def check(self):
         """Raises LostJob once the site has given the job away."""
         if self._lost.is_set():
-            raise LostJob('The site gave this demo to someone else.')
+            raise LostJob()
 
     def make_way(self):
         """Raises StepAside once someone's own demo waits. For between two plays, when nothing is half made."""
@@ -206,63 +212,55 @@ class Job:
             raise StepAside("Someone's own demo goes first.")
 
     def say(self, **step):
-        """What the player reads on their demo: kind='cutting', play=2, plays=5."""
+        """What the player reads about it: kind='cutting', play=2, plays=5."""
         self.check()
         self._hear(self.ask('POST', '/progress', {'step': step}))
 
-    # ------------------------------------------------------------- the work
+    # ------------------------------------------------------------- the files
 
-    def download_demo(self, target):
-        """Gets the player's file. A download that broke off goes on where it stopped."""
+    def download(self, path, size, target):
+        """Gets a file that has `size` bytes. A download that broke off goes on where it stopped."""
         if target.exists():
-            return
+            return target
+        target.parent.mkdir(parents=True, exist_ok=True)
         part = target.with_name(target.name + '.part')
         tries = 0
-        while (here := _size(part)) != self.demo_bytes:
-            if here > self.demo_bytes:
+        while (here := _size(part)) != size:
+            if here > size:
                 part.unlink()
                 continue
+            self.check()
             try:
-                self._download_rest(part, here)
+                self._download_rest(path, part, here)
             except SiteAway:
                 # Only tries that brought nothing count: a slow line may break often and still get there.
                 tries = 0 if _size(part) > here else tries + 1
                 if tries > len(self._site.waits):
                     raise
-                self.check()
                 self._site.sleep(self._site.waits[max(tries - 1, 0)])
         part.replace(target)
+        return target
 
-    def _download_rest(self, part, here):
+    def _download_rest(self, path, part, here):
         headers = {**self._lease, 'Range': f'bytes={here}-'}
-        with self._site.open('GET', self._path('/demo'), headers=headers) as response:
+        with self._site.open('GET', self._path(path), headers=headers) as response:
             # A site that sends the whole file anyway is taken from the start.
             with open(part, 'ab' if response.status == 206 else 'wb') as file:
                 while block := _read(response, 1 << 20):
                     file.write(block)
 
-    def open_match(self, steam_id, facts):
-        """Says what the match is, as this player played it: the one who uploaded it, or a teammate."""
-        whose = '' if steam_id == self.steam_id else f'/players/{steam_id}'
-        answer = self.ask('PUT', f'{whose}/match', facts)
-        return SiteMatch(self, whose, answer['videos'], answer['goOn'], answer['mapName'])
-
     # ------------------------------------------------------------- the end
 
     def done(self):
-        """All that can be made is there. Says whether the teammates' plays of the same demo come next."""
-        return self.ask('POST', '/done')['next'] == TEAM
-
-    def refuse(self, reason):
-        """The demo itself is the problem: 'not-a-demo' or 'not-in-demo'."""
-        self.ask('POST', '/fail', {'reason': reason})
+        """All that can be made is there. Says whether more work on the same thing comes next."""
+        return self.ask('POST', '/done')['next'] is not None
 
     def give_back(self, error, again=True):
         """This PC could not do it. The site tries again later, unless that cannot help."""
         self.ask('POST', '/fail', {'reason': 'broken', 'error': error[:4000], 'again': again})
 
     def release(self):
-        """This PC stops, with nothing wrong: the demo goes back to its place in line."""
+        """This PC stops, with nothing wrong: the job goes back to its place in line."""
         self._site.open('POST', self._path('/release'), {}, self._lease).close()
 
     def ask(self, method, path, body=None):
@@ -272,14 +270,67 @@ class Job:
         return f'/jobs/{self.id}{path}'
 
 
-class SiteMatch:
-    """A match in one player's library, where their videos go."""
+class DemoJob(Job):
+    """A demo to turn into plays: its player's own, or then those of their teammates."""
 
-    def __init__(self, job, whose, videos, wanted=True, map_name=''):
-        # False when the player has this match from somewhere else, or has no use for it.
-        self.wanted = wanted
-        # The map's name as people know it: "Dust II".
-        self.map_name = map_name
+    def __init__(self, site, claim):
+        super().__init__(site, claim, 'demo')
+        self.game = claim['gameId']
+        self.name = claim['demo']['fileName']
+        self.demo_bytes = claim['demo']['sizeBytes']
+        self.demo_date = claim['demo']['date']
+        # Whose plays to look for when it is the teammates' turn.
+        self.mates = [mate['steamId'] for mate in claim.get('mates') or ()]
+        self.steam_id = _safe(_STEAM_ID, claim['player']['steamId'], *self.mates)
+        # The player's match as it is on the site, once an earlier job sent it.
+        self.match = SiteMatch(self, '', claim['videos'])
+
+    def download_demo(self, target):
+        """Gets the player's file."""
+        return self.download('/demo', self.demo_bytes, target)
+
+    def open_match(self, steam_id, facts):
+        """Says what the match is, as this player played it: the one who uploaded it, or a teammate."""
+        whose = '' if steam_id == self.steam_id else f'/players/{steam_id}'
+        answer = self.ask('PUT', f'{whose}/match', facts)
+        return SiteMatch(self, whose, answer['videos'], answer['goOn'], answer['mapName'])
+
+    def refuse(self, reason):
+        """The demo itself is the problem: 'not-a-demo' or 'not-in-demo'."""
+        self.ask('POST', '/fail', {'reason': reason})
+
+
+@dataclass(frozen=True)
+class SitePlay:
+    """A play the site has already."""
+    id: str
+    seconds: float
+    # How many bytes each of its files has: {'wide': 11830272, 'tall': 9720301}.
+    files: dict
+
+
+class MixJob(Job):
+    """A montage a player put together from plays the site has already."""
+
+    def __init__(self, site, claim):
+        super().__init__(site, claim, 'montage')
+        self.name = claim['montage']['title']
+        # In the order they come in the montage.
+        self.plays = [SitePlay(_safe(_ID, play['id']), play['durationSec'], play['files']) for play in claim['plays']]
+        self.videos = SiteVideos(self, '', claim['videos'])
+
+    def download_play(self, play, part, target):
+        """Gets one file of a play."""
+        return self.download(f'/plays/{play.id}/{part}', play.files[part], target)
+
+
+JOBS = {OWN: DemoJob, TEAM: DemoJob, MIX: MixJob}
+
+
+class SiteVideos:
+    """The videos the site waits for, and where they go."""
+
+    def __init__(self, job, whose, videos):
         self.ready = {video['key'] for video in videos if video['ready']}
         self._waiting = {video['key'] for video in videos if not video['ready']}
         self._job = job
@@ -326,6 +377,17 @@ class SiteMatch:
                     received = error.details['received']
                 stuck = 0 if received > offset else stuck + 1
                 offset = received
+
+
+class SiteMatch(SiteVideos):
+    """A match in one player's library, where their videos go."""
+
+    def __init__(self, job, whose, videos, wanted=True, map_name=''):
+        super().__init__(job, whose, videos)
+        # False when the player has this match from somewhere else, or has no use for it.
+        self.wanted = wanted
+        # The map's name as people know it: "Dust II".
+        self.map_name = map_name
 
 
 def _size(path):
