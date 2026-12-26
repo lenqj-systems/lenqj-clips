@@ -50,6 +50,14 @@
 
 .label {
   position: relative;
+  white-space: nowrap;
+}
+
+/* Five of them on the narrowest phones: the letters draw in, so no two names touch. */
+@media (max-width: 340px) {
+  .label {
+    font-stretch: 85%;
+  }
 }
 
 .tab[aria-current='page'] .label::after {

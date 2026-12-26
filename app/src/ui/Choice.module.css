@@ -151,6 +151,16 @@
   .tab:is([aria-selected='true'], [aria-current='page'])::after {
     inset: auto 8px 0;
   }
+
+  /* More than four keep to the screen: a size down, spread over the line. */
+  .many {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .many > .tab {
+    font-size: var(--text-sm);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

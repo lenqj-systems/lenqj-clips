@@ -83,6 +83,12 @@ export const SAMPLE_EDITS: readonly SeedEdit[] = [
 ]
 
 /** Music for montages and cuts; the first is where a new one starts. */
+/** The montages the sample player has made, the newest first. One without a title is named by its plays. */
+export const SAMPLE_MONTAGES: readonly { title?: string; playIds: readonly string[]; madeDaysAgo: number }[] = [
+  { title: 'Banana diaries', playIds: ['vtg4-1', 'vtg2-2', 'p6'], madeDaysAgo: 2 },
+  { playIds: ['m3', 'mrg2-2', 'a1'], madeDaysAgo: 21 },
+]
+
 export const SAMPLE_MUSIC = [
   { id: 'phonk', name: 'Phonk' },
   { id: 'dnb', name: 'Drum and bass' },

@@ -55,10 +55,10 @@ describe('premium', () => {
     expect(await within(card).findByText(/^Next payment on /, undefined, T)).toBeInTheDocument()
 
     await user.click(within(card).getByRole('button', { name: 'Cancel Premium' }))
-    const confirm = within(card).getByRole('group', { name: 'Cancel Premium' })
+    const confirm = within(card).getByRole('group', { name: 'Cancel Premium?' })
     expect(within(confirm).getByText(/Then you’re on Free: 3 videos a month and the Lenqj mark\.$/)).toBeInTheDocument()
     await user.click(within(confirm).getByRole('button', { name: 'Keep it' }))
-    expect(within(card).queryByRole('group', { name: 'Cancel Premium' })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('group', { name: 'Cancel Premium?' })).not.toBeInTheDocument()
 
     await user.click(within(card).getByRole('button', { name: 'Cancel Premium' }))
     await user.click(within(card).getByRole('button', { name: 'Cancel Premium' }))

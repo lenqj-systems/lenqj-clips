@@ -14,6 +14,14 @@
   background: var(--ground);
 }
 
+/* On the narrowest phones the words go a size down, so two buttons still share the line. */
+@media (max-width: 340px) {
+  .dock button,
+  .dock a {
+    font-size: var(--text-sm);
+  }
+}
+
 /* What the bar covers at the end of the page. */
 .space {
   height: var(--dock-h);

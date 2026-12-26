@@ -27,8 +27,17 @@
   background: var(--hairline);
 }
 
-.title {
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
   margin-bottom: var(--s3);
+}
+
+/* As tall without the button as with it, so the panel holds still when it comes or goes. */
+.withAside {
+  min-height: 44px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

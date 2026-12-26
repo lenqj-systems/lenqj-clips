@@ -1,21 +1,12 @@
 import { demoNoun } from '../../config/games'
-import { count } from '../../domain/format'
 import type { DemoRefusal, DemoStatus } from '../../domain/types'
-import { workStage } from '../../parts/workStage'
+import type { WorkAction } from '../../parts/WorkButtons'
+import { BROKE, inLine, workStage } from '../../parts/workStage'
+import type { WorkState } from '../../ui/WorkRows'
 
-/** What the player can do about a demo on its way. */
-export type DemoAction = 'cancel' | 'remove' | 'retry'
-
-/** How a demo's row reads: what is happening, how far it is, a bar if something moves, and the buttons. */
-export interface DemoStage {
-  line: string
-  /** At the line's far end: "64%", "Round 14 of 19". */
-  figure?: string
-  /** 0 to 1, or 'busy' while nobody can tell how far it is. Left out when nothing moves. */
-  progress?: number | 'busy'
-  /** The player has to do something about it: a warning mark stands before the line. */
-  trouble?: boolean
-  actions: readonly DemoAction[]
+/** How a demo's row reads, and its buttons. */
+export interface DemoStage extends WorkState {
+  actions: readonly WorkAction[]
 }
 
 const REFUSALS: Readonly<Record<DemoRefusal, () => string>> = {
@@ -33,7 +24,7 @@ export function demoStage(status: DemoStatus): DemoStage {
     case 'stopped':
       return { line: `Upload stopped at ${percent(status.progress)}. Add the file again to carry on.`, trouble: true, actions: ['remove'] }
     case 'waiting':
-      return { line: status.ahead === 0 ? 'Next in line' : `${count(status.ahead, 'demo')} ahead`, actions: ['cancel'] }
+      return { ...inLine(status.ahead, 'demo'), actions: ['cancel'] }
     case 'finding':
     case 'cutting':
     case 'montage':
@@ -41,7 +32,7 @@ export function demoStage(status: DemoStatus): DemoStage {
     case 'rejected':
       return { line: REFUSALS[status.reason](), trouble: true, actions: ['remove'] }
     case 'failed':
-      return { line: 'Something broke on our side', trouble: true, actions: ['retry', 'remove'] }
+      return { ...BROKE, actions: ['retry', 'remove'] }
     case 'ready':
       return { line: 'Your plays are ready', actions: [] }
   }

@@ -7,6 +7,7 @@ import type { Comment } from '../domain/social'
 import { Button, ButtonLink } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Avatar } from '../ui/Picture'
+import { TextInput } from '../ui/TextField'
 import { useNow } from '../ui/useNow'
 import styles from './Comments.module.css'
 import { useFailed } from './useFailed'
@@ -78,10 +79,9 @@ export function CommentField({ videoId, className }: { videoId: string; classNam
       <label htmlFor={fieldId} className="visually-hidden">
         Add a comment
       </label>
-      <input
+      <TextInput
         id={fieldId}
         className={styles.input}
-        type="text"
         value={draft}
         maxLength={MAX}
         placeholder="Add a comment"

@@ -120,6 +120,12 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
       </Button>
     )
 
+  const clear = cutKills.length > 0 && (
+    <button type="button" className={parts.textButton} onClick={() => void save([])}>
+      Clear
+    </button>
+  )
+
   const cutList = (
     <>
       {cutRounds.length === 0 ? (
@@ -294,7 +300,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
                 <span className={styles.dockNext}>{next}</span>
               </div>
             </Dock>
-            <Sheet open={sheet} onClose={() => setSheet(false)} title="Your cut">
+            <Sheet open={sheet} onClose={() => setSheet(false)} title="Your cut" aside={clear}>
               <div className={styles.groups}>{cutList}</div>
             </Sheet>
           </>
@@ -303,11 +309,7 @@ function Picker({ match, kills, drafts, library, player, back }: PickerProps) {
             <section className={parts.panel}>
               <div className={parts.panelHead}>
                 <h2 className={parts.panelTitle}>Your cut</h2>
-                {cutKills.length > 0 && (
-                  <button type="button" className={parts.textButton} onClick={() => void save([])}>
-                    Clear
-                  </button>
-                )}
+                {clear}
               </div>
               {cutList}
               <Facts facts={summary} layout="ends" className={styles.summary} />

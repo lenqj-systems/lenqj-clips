@@ -17,6 +17,7 @@ export const ICONS = {
   link: '<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L10 5"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/>',
   x: '<path d="M5 5l10 10M15 5L5 15"/>',
   plus: '<path d="M10 4v12M4 10h12"/>',
+  more: '<g fill="currentColor" stroke="none"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></g>',
   down: '<path d="M5 8l5 5 5-5"/>',
   up: '<path d="M5 12l5-5 5 5"/>',
   people: '<circle cx="7.5" cy="7" r="3"/><path d="M2.5 16.5c.6-2.8 2.6-4.5 5-4.5s4.4 1.7 5 4.5"/><path d="M13 4.3a3 3 0 0 1 0 5.4M14.6 12.2c1.5.6 2.5 2 2.9 4.3"/>',

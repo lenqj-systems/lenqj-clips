@@ -36,6 +36,23 @@
   font-size: var(--text-xs);
 }
 
+.lg {
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.lg .title {
+  font-size: var(--text-xl);
+  font-stretch: var(--wide);
+  font-weight: var(--weight-title);
+  letter-spacing: var(--track-title);
+  line-height: var(--lead-title);
+}
+
+.lg .meta {
+  font-size: var(--text-sm);
+}
+
 .row:hover {
   text-decoration: none;
 }
@@ -56,6 +73,10 @@
 
   .title {
     font-size: var(--text-md);
+  }
+
+  .lg .title {
+    font-size: var(--text-lg);
   }
 
   .meta {

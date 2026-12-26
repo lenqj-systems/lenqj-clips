@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
+import { offered } from '../../config/site'
 import { useLibrary } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
 import { matchTitle, whereAndWhen } from '../../domain/library'
@@ -18,8 +19,13 @@ import styles from './Studio.module.css'
 
 const MATCHES_SHOWN = 8
 
-/** Studio: edits to make, the montage, kills from a match, and how many free videos are left. */
+/** Studio's own address: the edits, or a match's kills. A build without them opens on a new montage. */
 export default function StudioPage() {
+  if (!offered('edits')) return <Navigate to={pathTo('studio-montage') ?? '/'} replace />
+  return <EditsAndMatches />
+}
+
+function EditsAndMatches() {
   const { session } = useSessionState()
   const [params] = useSearchParams()
   const edits = useEdits()

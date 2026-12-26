@@ -1,5 +1,6 @@
 import { useId, type Ref } from 'react'
 import { Icon } from '../../../ui/Icon'
+import { TextInput } from '../../../ui/TextField'
 import styles from './CodeField.module.css'
 
 interface CodeFieldProps {
@@ -27,10 +28,9 @@ export function CodeField({ step, label, placeholder, value, onChange, problem, 
         </span>
         {label}
       </label>
-      <input
+      <TextInput
         ref={ref}
         id={inputId}
-        type="text"
         value={value}
         placeholder={placeholder}
         spellCheck={false}

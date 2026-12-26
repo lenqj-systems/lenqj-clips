@@ -9,6 +9,7 @@ import type { Library, Picture as PictureData, Player } from '../../domain/types
 import { Missing } from '../../parts/Missing'
 import { useDownload } from '../../parts/useDownload'
 import { useFailed } from '../../parts/useFailed'
+import { AskFirst } from '../../ui/AskFirst'
 import { Button, ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { PageHead } from '../../ui/PageHead'
@@ -40,7 +41,7 @@ export default function PlanPage() {
   const data = plan.data
   const free = data.tier === 'free'
   const picture = backdrop(library.data)
-  const card = free ? <FreePlanCard plan={data} /> : <PlanCard plan={data} phone={phone} />
+  const card = free ? <FreePlanCard plan={data} /> : <PlanCard plan={data} />
   const Videos = free ? PremiumAdds : BrandSection
   const videos = <Videos plan={data} player={session.player} picture={picture} />
   const receipts = data.receipts.length > 0 && <Receipts plan={data} />
@@ -164,7 +165,7 @@ function BrandSection({ plan, player, picture }: VideosProps) {
 }
 
 /** Premium: what it costs, when it renews, the videos used, the card, switching and cancelling. */
-function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
+function PlanCard({ plan }: { plan: Plan }) {
   const adapter = useAdapter()
   const failed = useFailed()
   const [asking, setAsking] = useState(false)
@@ -225,20 +226,15 @@ function PlanCard({ plan, phone }: { plan: Plan; phone: boolean }) {
           </Button>
         </div>
       ) : asking ? (
-        <div role="group" aria-label="Cancel Premium" className={styles.confirm}>
-          <p className={styles.confirmTitle}>Cancel Premium?</p>
-          <p className={styles.confirmText}>
-            You keep it until {next}. Then you’re on Free: {plan.freeVideosPerMonth} videos a month and the Lenqj mark.
-          </p>
-          <div className={cx(styles.confirmButtons, phone && styles.confirmStack)}>
-            <Button variant="next" onClick={() => end(true)}>
-              Cancel Premium
-            </Button>
-            <Button variant="tonal" onClick={() => setAsking(false)}>
-              Keep it
-            </Button>
-          </div>
-        </div>
+        <AskFirst
+          question="Cancel Premium?"
+          detail={`You keep it until ${next}. Then you’re on Free: ${plan.freeVideosPerMonth} videos a month and the Lenqj mark.`}
+          yes="Cancel Premium"
+          no="Keep it"
+          onYes={() => end(true)}
+          onNo={() => setAsking(false)}
+          className={styles.confirm}
+        />
       ) : (
         <div className={styles.cardActions}>
           {!yearly && (

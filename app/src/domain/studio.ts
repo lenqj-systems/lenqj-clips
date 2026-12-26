@@ -315,10 +315,21 @@ export interface Music {
   name: string
 }
 
-/** What the player has picked for the Studio montage and for cuts from matches. */
+/** The next montage, while the player is putting it together. */
+export interface Mix {
+  /** Its plays, in the order they were picked. */
+  playIds: readonly string[]
+  /** One of `Drafts.music`. */
+  music: string
+  /** The name the player gives it; empty for the one it gets from its plays. */
+  title: string
+}
+
+/** What the player has picked for the next montage and for cuts from matches. */
 export interface Drafts {
-  mix: { playIds: readonly string[]; music: string }
+  mix: Mix
   cuts: Readonly<Record<string, { killIds: readonly string[]; music: string }>>
+  /** What a video can be cut to. Empty while there is none to offer. */
   music: readonly Music[]
 }
 

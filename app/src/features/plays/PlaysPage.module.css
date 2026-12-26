@@ -12,9 +12,7 @@ a.linked:hover {
   color: var(--ink-hover);
 }
 
-/* Every row and what opens under it keep to one inset, so pictures and words stand on the same two lines all the way down. */
 .panel {
-  --inset: 16px;
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -28,90 +26,7 @@ a.linked:hover {
   align-self: center;
 }
 
-/* What happens next, beside the heading. */
-.aside {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-/* In progress: the rows share their columns, so every line starts at the same place whatever its buttons. */
-.rows {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
-  gap: 8px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  min-height: 76px;
-  padding: 12px var(--inset);
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-
-.fileBox {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--r-sm);
-  background: var(--raised);
-  color: var(--ink-soft);
-}
-
-.rowText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rowName {
-  overflow: hidden;
-  font-size: var(--text-md);
-  font-weight: var(--weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rowMeta {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-.rowStatus {
-  min-width: 0;
-}
-
-.rowAction {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.rowLine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  line-height: var(--lead-label);
-}
-
-.rowLine svg {
-  flex: none;
-}
-
-.trouble {
-  color: var(--ink);
-}
-
-/* Demos */
+/* Demos. Every row and what opens under it keep to one inset, so pictures and words stand on the same two lines all the way down. */
 .demoList {
   display: flex;
   flex-direction: column;
@@ -147,7 +62,7 @@ a.linked:hover {
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding: 12px var(--inset);
+  padding: 12px var(--row-inset);
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -205,7 +120,7 @@ a.linked:hover {
 }
 
 .demoBody {
-  padding: 4px var(--inset) 24px;
+  padding: 4px var(--row-inset) 24px;
 }
 
 .details {
@@ -344,60 +259,14 @@ a.linked:hover {
 }
 
 @media (max-width: 1100px) {
-  /* What is happening keeps to one line. */
-  .rows {
-    grid-template-columns: 80px minmax(0, 1fr) minmax(256px, 1.3fr) auto;
-    column-gap: 16px;
-  }
-
   .summaryRow {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 860px) {
-  /* The file's name takes what the picture can spare. */
-  .rows {
-    grid-template-columns: 64px minmax(0, 1fr) minmax(244px, 1fr) auto;
-    column-gap: 12px;
-  }
-}
-
 @media (max-width: 720px) {
   .panel {
-    --inset: 12px;
     gap: 32px;
-  }
-
-  .rows {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The buttons go under the line when it would get too narrow beside them. */
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .rowThumb {
-    width: 64px;
-  }
-
-  .rowText {
-    flex: 1 1 60%;
-  }
-
-  .rowStatus {
-    flex: 1 1 192px;
-  }
-
-  .rowAction {
-    margin-left: auto;
-  }
-
-  .rowAction:empty {
-    display: none;
   }
 
   .demoButton {

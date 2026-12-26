@@ -1,0 +1,145 @@
+/* What the player can do meanwhile, beside the heading. */
+.meanwhile {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* The rows share their columns, so every line starts at the same place whatever its buttons. */
+.rows {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) minmax(112px, auto);
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px var(--row-inset);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.file {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink-soft);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name,
+.fileName {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--lead-label);
+}
+
+/* A name in words takes a second line before it loses one. */
+.name {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* A file's name is one long word: its start tells it apart. */
+.fileName {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.state {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: var(--lead-label);
+}
+
+.line svg {
+  flex: none;
+}
+
+.trouble {
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  /* What is happening keeps to one line. */
+  .rows {
+    grid-template-columns: 80px minmax(0, 1fr) minmax(256px, 1.3fr) auto;
+    column-gap: 16px;
+  }
+}
+
+@media (max-width: 860px) {
+  /* The name takes what the picture can spare. */
+  .rows {
+    grid-template-columns: 64px minmax(0, 1fr) minmax(244px, 1fr) auto;
+    column-gap: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The buttons go under the line when it would get too narrow beside them. */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .thumb {
+    width: 64px;
+  }
+
+  .text {
+    flex: 1 1 60%;
+  }
+
+  .state {
+    flex: 1 1 192px;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .actions:empty {
+    display: none;
+  }
+}

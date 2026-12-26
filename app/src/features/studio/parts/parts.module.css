@@ -24,6 +24,17 @@
   line-height: var(--lead-title);
 }
 
+/* What is in it, when the same is also shown in a phone's sheet. */
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.panelBody:focus {
+  outline: none;
+}
+
 /* "‹ Styles" above a panel's title: the panel already has room above it. */
 .panelBack {
   margin-top: -8px;

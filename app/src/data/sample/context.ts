@@ -1,4 +1,4 @@
-import type { Clip, Creator, Library, Player, ProviderId } from '../../domain/types'
+import type { Clip, Creator, Library, Montage, Player, ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
 import type { SampleComments } from './comments'
 
@@ -10,6 +10,14 @@ export interface SamplePublicVideo {
   rep: number
   /** ISO time it went public. */
   postedAt: string
+}
+
+/** One of the player's montages that is out: a match's own, or one they put together in Studio. */
+export interface SampleMontage extends Pick<Montage, 'id' | 'picture' | 'durationSec' | 'playIds'> {
+  title: string
+  gameId: string
+  /** The map all of its plays are on. */
+  mapId?: string | undefined
 }
 
 /**
@@ -25,6 +33,10 @@ export interface SampleContext {
   readonly player: Player
   /** The player's matches and plays as they are now. */
   library(): Library
+  /** The player's montages that are out, wherever they were made. */
+  montages(): SampleMontage[]
+  /** The ones put together in Studio, by id: that area keeps them here for the others to find. */
+  readonly studioMontages: Map<string, SampleMontage>
   community: {
     creator(id: string): Creator | undefined
     creators(): Creator[]

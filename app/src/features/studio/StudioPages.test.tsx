@@ -88,10 +88,25 @@ describe('studio', () => {
     const montage = screen.getByRole('list', { name: 'Your montage' })
     expect(within(montage).getAllByRole('listitem')).toHaveLength(2)
 
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Two for the road')
+
     await user.click(screen.getByRole('link', { name: 'Next' }))
     expect(location().pathname).toBe('/studio/setup')
     expect(location().search).toBe('?mix')
+    expect(await screen.findByRole('heading', { name: 'Two for the road', level: 1 }, T)).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Make the montage' }, T)).toBeInTheDocument()
+  })
+
+  it('has the montages made before, and another look for each', async () => {
+    const { user, location } = open('/studio/montages')
+    const list = await screen.findByRole('list', { name: 'Your montages' }, T)
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    await user.click(within(list).getByRole('button', { name: /^Watch Banana diaries, yours, 3 plays, / }))
+    const viewer = await screen.findByRole('dialog', { name: 'Banana diaries' })
+    await user.click(await within(viewer).findByRole('link', { name: 'Edit video' }, T))
+    expect(location().pathname).toBe('/studio/setup')
+    expect(await screen.findByRole('heading', { name: 'Banana diaries', level: 1 }, T)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Your montages' })).toHaveAttribute('href', '/studio/montages')
   })
 
   it('picks kills from a round and puts them in the cut', async () => {

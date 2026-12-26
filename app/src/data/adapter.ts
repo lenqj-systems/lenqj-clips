@@ -28,6 +28,8 @@ export type Topic =
   | 'stats'
   | 'team'
   | 'studio'
+  /** What is picked in Studio and not made yet. */
+  | 'drafts'
   | 'plan'
   | 'connections'
   | 'sharing'

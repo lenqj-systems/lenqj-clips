@@ -7,6 +7,7 @@ import {
   type EditSlot,
   type FeedKill,
   type MatchKills,
+  type Mix,
   type StudioVideo,
   type VideoJob,
   type VideoRef,
@@ -18,6 +19,7 @@ import type { StudioData } from '../../areas/studio'
 import type { SampleContext } from '../context'
 import { NEXT_VIDEOS, planStoreFor } from './planStore'
 import { SAMPLE_KILLS } from './studioKills'
+import { createSampleMontages } from './studioMontages'
 import { EDIT_KINDS, SAMPLE_EDITS, SAMPLE_LOADOUT_GROUPS, SAMPLE_LOADOUT_PICKS, SAMPLE_MUSIC, type SeedEdit, waveOf } from './studioSeed'
 
 interface VideoState {
@@ -28,6 +30,8 @@ interface VideoState {
   job: VideoJob
   /** The making took one of the month's videos, given back if it is cancelled. */
   charged: boolean
+  /** The montage on the player's list this is making. */
+  montageId?: string | undefined
   later: boolean
   timer?: ReturnType<typeof setInterval>
 }
@@ -110,17 +114,32 @@ function fillEdit(seed: SeedEdit, plays: readonly Play[], pins: readonly (string
 /** The sample's Studio: edits filled from the library, drafts and videos kept in memory. */
 export function createSampleStudio(ctx: SampleContext): StudioData {
   const plan = planStoreFor(ctx)
+  const montages = createSampleMontages(ctx)
+  const making = new Set<ReturnType<typeof setTimeout>>()
   /** The plays an edit keeps once the player has made or swapped it, spot by spot. */
   const pins = new Map<string, (string | undefined)[]>()
-  let mix: { playIds: string[]; music: string } = { playIds: [], music: SAMPLE_MUSIC[0].id }
+  let mix: Mix = { playIds: [], music: SAMPLE_MUSIC[0].id, title: '' }
   const cuts = new Map<string, { killIds: string[]; music: string }>()
   const videos = new Map<string, VideoState>()
   let defaults: VideoSettings = DEFAULT_SETTINGS
   let picks: Record<string, string> = { ...SAMPLE_LOADOUT_PICKS }
 
   const changed = () => ctx.emit('studio')
-  const stopAll = () => videos.forEach((video) => clearInterval(video.timer))
-  ctx.onDispose(stopAll)
+  ctx.onDispose(() => {
+    videos.forEach((video) => clearInterval(video.timer))
+    making.forEach((timer) => clearTimeout(timer))
+  })
+
+  /** Takes a montage from the line to its end, a step at a time. */
+  const make = (id: string) => {
+    for (const steps of ctx.paused ? [] : [1, 4]) {
+      const timer = setTimeout(() => {
+        making.delete(timer)
+        montages.moveOn(id)
+      }, steps * ctx.tickMs)
+      making.add(timer)
+    }
+  }
 
   const library = () => ctx.library()
   const allPlays = () => {
@@ -128,6 +147,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
     return matches.flatMap((match) => match.playIds.map((id) => plays[id]).filter((play): play is Play => play !== undefined))
   }
   const matchOf = (id: string) => library().matches.find((match) => match.id === id)
+  const montageOf = (id: string) => ctx.montages().find((montage) => montage.id === id)
   const musicName = (id: string) => SAMPLE_MUSIC.find((music) => music.id === id)?.name ?? ''
 
   const edit = (id: string) => {
@@ -179,7 +199,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
       case 'play':
         return library().plays[ref.playId] ? `play:${ref.playId}` : undefined
       case 'montage':
-        return library().matches.some((m) => m.montage?.id === ref.montageId) ? `montage:${ref.montageId}` : undefined
+        return montageOf(ref.montageId) && `montage:${ref.montageId}`
       case 'edit': {
         const filled = edit(ref.editId)?.slots.flatMap((slot) => (slot.playId ? [slot.playId] : []))
         return filled && filled.length > 0 ? `edit:${ref.editId}:${sorted(filled)}` : undefined
@@ -234,12 +254,12 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         }
       }
       case 'montage': {
+        const montage = montageOf(ref.montageId)
+        if (!montage) return undefined
         const match = library().matches.find((m) => m.montage?.id === ref.montageId)
-        const montage = match?.montage
-        if (!match || !montage) return undefined
         const parts = fromPlays(playsOf(montage.playIds))
         return {
-          title: matchTitle(match),
+          title: match ? matchTitle(match) : montage.title,
           facts: ['Montage', amount(montage.playIds.length, 'play')],
           picture: montage.picture,
           baseSec: montage.durationSec,
@@ -270,7 +290,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
         const parts = fromPlays(list)
         const length = list.reduce((sum, play) => sum + play.durationSec, 0)
         return {
-          title: 'Your montage',
+          title: mix.title || 'Your montage',
           facts: [amount(list.length, 'play'), musicName(mix.music)],
           picture: parts.picture ?? list[0]!.picture,
           baseSec: length,
@@ -304,16 +324,35 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
     }
   }
 
-  /** What is in a video changed: a made one is no longer this video, and making stops. */
-  const contentChanged = (ref: VideoRef) => {
-    const video = videos.get(refKey(ref))
-    if (!video) return
+  const stop = (video: VideoState) => {
     clearInterval(video.timer)
     video.timer = undefined
     if (video.job.state !== 'idle') video.job = { state: 'idle' }
+    if (video.montageId) montages.stop(video.montageId)
+    video.montageId = undefined
+  }
+
+  /** What is in a video changed: a made one is no longer this video, and making stops. */
+  const contentChanged = (ref: VideoRef) => {
+    const video = videos.get(refKey(ref))
+    if (video) stop(video)
   }
 
   return {
+    getMontages: () => Promise.resolve(montages.list()),
+    makeMontage: (playIds, title) => {
+      const id = montages.begin(playIds, title)
+      make(id)
+      const montage = montages.list().find((one) => one.id === id)
+      return montage ? Promise.resolve(montage) : Promise.reject(new Error('Nothing to make yet.'))
+    },
+    // Nothing breaks in the sample.
+    retryMontage: () => Promise.resolve(),
+    removeMontage: (id) => {
+      montages.remove(id)
+      return Promise.resolve()
+    },
+
     getEdits: () => Promise.resolve(SAMPLE_EDITS.map((seed) => fillEdit(seed, allPlays(), pins.get(seed.id)))),
     swapEditPlay: (editId, slot) => {
       const seed = SAMPLE_EDITS.find((e) => e.id === editId)
@@ -334,16 +373,16 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
 
     getDrafts: () =>
       Promise.resolve({
-        mix: { playIds: [...mix.playIds], music: mix.music },
+        mix,
         cuts: Object.fromEntries([...cuts].map(([id, cut]) => [id, { killIds: [...cut.killIds], music: cut.music }])),
         music: SAMPLE_MUSIC,
       }),
-    setMix: (playIds, music) => {
+    setMix: (next) => {
       const { plays } = library()
-      const next = playIds.filter((id, i) => plays[id] && playIds.indexOf(id) === i)
-      if (sorted(next) !== sorted(mix.playIds)) contentChanged({ kind: 'mix' })
-      mix = { playIds: next, music }
-      changed()
+      const playIds = next.playIds.filter((id, i) => plays[id] && next.playIds.indexOf(id) === i)
+      if (sorted(playIds) !== sorted(mix.playIds)) contentChanged({ kind: 'mix' })
+      mix = { ...next, playIds }
+      ctx.emit('drafts', 'studio')
       return Promise.resolve()
     },
     getMatchKills: (matchId) => Promise.resolve(killsOf(matchId)),
@@ -352,7 +391,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
       const next = [...new Set(killIds)].filter((id) => known.has(id))
       if (sorted(next) !== sorted(cuts.get(matchId)?.killIds ?? [])) contentChanged({ kind: 'cut', matchId })
       cuts.set(matchId, { killIds: next, music })
-      changed()
+      ctx.emit('drafts', 'studio')
       return Promise.resolve()
     },
 
@@ -397,6 +436,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
       video.charged = paid === 'charged'
       video.later = false
       video.job = { state: 'making', progress: 0 }
+      if (ref.kind === 'mix') video.montageId = montages.remake(mix.playIds, mix.title)
       if (!ctx.paused) {
         const step = Math.max(10, Math.round(ctx.tickMs / 4))
         video.timer = setInterval(() => {
@@ -409,6 +449,8 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
             video.timer = undefined
             video.job = { state: 'ready' }
             video.made = { settings, content }
+            if (video.montageId) montages.moveOn(video.montageId)
+            video.montageId = undefined
           }
           changed()
         }, step)
@@ -419,9 +461,7 @@ export function createSampleStudio(ctx: SampleContext): StudioData {
     cancelVideo: (ref) => {
       const video = stateOf(ref)
       if (video.job.state !== 'making') return Promise.resolve()
-      clearInterval(video.timer)
-      video.timer = undefined
-      video.job = { state: 'idle' }
+      stop(video)
       if (video.charged) {
         const content = contentOf(ref)
         if (content) plan.state.made.delete(content)

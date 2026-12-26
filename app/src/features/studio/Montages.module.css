@@ -1,0 +1,89 @@
+/* Your montages: what is on its way over what is out. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.page:focus {
+  outline: none;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The video on the left, what to do with it on the right, on the same ground and inset as a demo in My plays. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 12px var(--row-inset);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.actions {
+  --round: 48px; /* as tall as the buttons beside it */
+  display: flex;
+  gap: 8px;
+}
+
+/* As wide for "Posted" as for "Post to community", so the buttons before it stay where they are. */
+.post {
+  width: 200px;
+}
+
+.ask {
+  max-width: 480px;
+}
+
+@media (max-width: 1000px) {
+  /* The buttons go under the title, on the line it starts at. */
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions,
+  .ask {
+    margin-left: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: 32px;
+  }
+
+  .actions,
+  .ask {
+    margin-left: 0;
+  }
+
+  /* Download and Post share the line. */
+  .actions > :not(:last-child) {
+    flex: 1;
+    width: auto;
+  }
+
+  .actions > :first-child > button {
+    width: 100%;
+  }
+}
+
+/* On the narrowest phones the words go a size down, so the three still share the line. */
+@media (max-width: 340px) {
+  .actions {
+    gap: 4px;
+  }
+
+  .actions button {
+    font-size: var(--text-sm);
+  }
+}

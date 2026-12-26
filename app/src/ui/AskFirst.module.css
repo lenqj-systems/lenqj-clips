@@ -1,0 +1,36 @@
+/* The buttons go under the words when there is no room beside them. */
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.ask:focus {
+  outline: none;
+}
+
+.words {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.question {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.detail {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lead-text);
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}

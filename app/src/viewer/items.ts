@@ -1,5 +1,6 @@
 import { ago, count, known, views } from '../domain/format'
 import { mapName, matchFacts, matchTitle, roundFacts } from '../domain/library'
+import type { OwnMontage } from '../domain/studio'
 import type { Clip, Match, Play, Player, PublicMatch } from '../domain/types'
 import type { ViewerActions, ViewerItem } from './types'
 
@@ -40,6 +41,21 @@ export function montageItem(match: Match, player: Player): ViewerItem | undefine
     band: { name: player.name, avatar: player.avatar, facts: ['Montage', count(montage.playIds.length, 'play')] },
     facts: matchFacts(match),
     actions: { kind: 'own', download: { kind: 'montage', id: montage.id } },
+  }
+}
+
+/** A montage the player put together in Studio. */
+export function ownMontageItem(montage: OwnMontage, player: Player, now = Date.now()): ViewerItem {
+  const { id, title, picture, durationSec, playIds, madeAt, status } = montage
+  return {
+    key: `montage:${id}`,
+    title,
+    picture,
+    video: status.kind === 'ready' ? status.video : undefined,
+    durationSec,
+    band: { name: player.name, avatar: player.avatar, facts: ['Montage', count(playIds.length, 'play')] },
+    facts: [ago(madeAt, now)],
+    actions: { kind: 'own', download: { kind: 'montage', id } },
   }
 }
 

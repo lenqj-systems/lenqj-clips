@@ -9,7 +9,7 @@ import { Icon } from '../../ui/Icon'
 import { usePhone } from '../../ui/useMediaQuery'
 import styles from './ConnectPage.module.css'
 import { StatusPill } from './parts/StatusPill'
-import { useKeepFocus } from './parts/useKeepFocus'
+import { useKeepFocus } from '../../ui/useKeepFocus'
 
 interface ExtensionCardProps {
   provider: ProviderDefinition

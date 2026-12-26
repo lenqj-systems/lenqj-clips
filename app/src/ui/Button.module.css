@@ -116,7 +116,8 @@
   cursor: not-allowed;
 }
 
-.tonal:disabled {
+.tonal:disabled,
+.round:disabled {
   background: var(--tonal-dim);
   color: var(--ink-muted);
   cursor: not-allowed;
@@ -157,11 +158,11 @@
   inset: -4px;
 }
 
-.round:hover {
+.round:hover:not(:disabled) {
   background: var(--tonal-hover);
   color: var(--ink-hover);
 }
 
-.round:active {
+.round:active:not(:disabled) {
   transform: scale(0.97);
 }

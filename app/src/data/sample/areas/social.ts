@@ -1,6 +1,6 @@
-import { mapName, matchTitle } from '../../../domain/library'
+import { mapName } from '../../../domain/library'
 import type { Challenge, ClipThread, CreatorPage, Person, PublicProfile, SearchResults, WeekTop, Win } from '../../../domain/social'
-import type { Clip, Match, Play, PlayKindId } from '../../../domain/types'
+import type { Clip, Play, PlayKindId } from '../../../domain/types'
 import type { PageSettings } from '../../../domain/sharing'
 import type { TrustLevel } from '../../../domain/stats'
 import type { SocialData } from '../../areas/social'
@@ -99,27 +99,15 @@ export function createSampleSocial(ctx: SampleContext, { pageShows = () => Promi
     })
   }
 
-  /** The player's montages posted from My plays. */
+  /** The player's posted montages. */
   const montageClips = (): Clip[] => {
     const creator = person(me())
     if (!creator) return []
-    return ctx.library().matches.flatMap((match: Match) => {
-      const montage = match.montage
-      const stats = montage && ctx.publicVideos.get(montage.id)
-      if (!montage || !stats) return []
-      const clip: Clip = {
-        id: montage.id,
-        kind: 'clip',
-        title: `${matchTitle(match)} montage`,
-        creator,
-        gameId: match.gameId,
-        mapId: match.mapId,
-        views: stats.views,
-        rep: stats.rep,
-        durationSec: montage.durationSec,
-        picture: montage.picture,
-        postedAt: stats.postedAt,
-      }
+    return ctx.montages().flatMap(({ id, title, gameId, mapId, durationSec, picture }) => {
+      const stats = ctx.publicVideos.get(id)
+      if (!stats) return []
+      const { views, rep, postedAt } = stats
+      const clip: Clip = { id, kind: 'clip', title, creator, gameId, ...(mapId ? { mapId } : {}), views, rep, durationSec, picture, postedAt }
       return [clip]
     })
   }

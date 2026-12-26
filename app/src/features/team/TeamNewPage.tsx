@@ -22,6 +22,7 @@ import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Picture'
+import { TextField } from '../../ui/TextField'
 import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useCopiedLinks, useTeamCandidates } from './hooks'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
@@ -47,8 +48,6 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   const phone = usePhone()
   const narrow = useNarrow()
   const { session } = useSessionState()
-  const nameId = useId()
-  const tagId = useId()
   const hintId = useId()
 
   const [name, setName] = useState('')
@@ -115,37 +114,24 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
         {narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} compact />}
 
         <div className={styles.fields}>
-          <div className={styles.field}>
-            <label htmlFor={nameId} className={styles.label}>
-              Name
-            </label>
-            <input
-              id={nameId}
-              type="text"
-              value={name}
-              maxLength={TEAM_NAME_MAX}
-              autoComplete="off"
-              spellCheck={false}
-              className={styles.input}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor={tagId} className={styles.label}>
-              Tag
-            </label>
-            <input
-              id={tagId}
-              type="text"
-              value={tag}
-              maxLength={TAG_MAX}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              className={cx(styles.input, styles.tagInput)}
-              onChange={(event) => setOwnTag(cleanTag(event.target.value))}
-            />
-          </div>
+          <TextField
+            label="Name"
+            value={name}
+            maxLength={TEAM_NAME_MAX}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <TextField
+            label="Tag"
+            value={tag}
+            maxLength={TAG_MAX}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            className={styles.tagInput}
+            onChange={(event) => setOwnTag(cleanTag(event.target.value))}
+          />
         </div>
 
         <fieldset className={styles.players}>

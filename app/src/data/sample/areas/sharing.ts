@@ -2,15 +2,14 @@ import { autoPosts, destinations, platforms } from '../../../config/destinations
 import { count, known } from '../../../domain/format'
 import { mapName, matchTitle, weaponFact } from '../../../domain/library'
 import type { PlatformId, PlatformLink, Post, PostStatus, PublicVideo, PublicVideoCard } from '../../../domain/sharing'
-import type { Creator, DownloadTarget, Match, Play } from '../../../domain/types'
+import type { Creator, DownloadTarget, Play } from '../../../domain/types'
 import type { SharingData } from '../../areas/sharing'
-import type { SampleContext, SamplePublicVideo } from '../context'
+import type { SampleContext, SampleMontage, SamplePublicVideo } from '../context'
 import { SAMPLE_PAGE, SAMPLE_PLATFORMS, SAMPLE_POSTS } from './sharingSeed'
 
 /** Where an upload to another site starts, and how far each step of the pretend server takes it. */
 const POST_START = 8
 const POST_STEP = 14
-const MONTAGE_PREFIX = 'mt-'
 
 interface PlatformState {
   status: PlatformLink['status']
@@ -93,14 +92,11 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
   }
 
   // ---------------------------------------------------------------- the player's videos
-  const findVideo = (id: string): { kind: 'play'; play: Play; match: Match | undefined } | { kind: 'montage'; match: Match } | undefined => {
-    const library = ctx.library()
-    if (id.startsWith(MONTAGE_PREFIX)) {
-      const match = library.matches.find((m) => m.montage?.id === id)
-      return match ? { kind: 'montage', match } : undefined
-    }
-    const play = library.plays[id]
-    return play ? { kind: 'play', play, match: library.matches.find((m) => m.id === play.matchId) } : undefined
+  const findVideo = (id: string): { kind: 'play'; play: Play } | { kind: 'montage'; montage: SampleMontage } | undefined => {
+    const play = ctx.library().plays[id]
+    if (play) return { kind: 'play', play }
+    const montage = ctx.montages().find((one) => one.id === id)
+    return montage && { kind: 'montage', montage }
   }
 
   const owner = (): Creator => {
@@ -111,22 +107,14 @@ export function createSampleSharing(ctx: SampleContext): SharingData {
   const card = (id: string, state: SamplePublicVideo): PublicVideoCard | undefined => {
     const video = findVideo(id)
     if (!video) return undefined
-    if (video.kind === 'montage') {
-      const montage = video.match.montage
-      if (!montage) return undefined
-      return { id, kind: 'montage', title: `${matchTitle(video.match)} montage`, picture: montage.picture, durationSec: montage.durationSec, views: state.views, postedAt: state.postedAt }
-    }
-    const { play } = video
-    return { id, kind: 'play', title: play.title, picture: play.picture, durationSec: play.durationSec, views: state.views, postedAt: state.postedAt }
+    const { title, picture, durationSec } = video.kind === 'montage' ? video.montage : video.play
+    return { id, kind: video.kind, title, picture, durationSec, views: state.views, postedAt: state.postedAt }
   }
 
   const facts = (id: string): string[] => {
     const video = findVideo(id)
     if (!video) return []
-    if (video.kind === 'montage') {
-      const montage = video.match.montage
-      return montage ? ['Montage', count(montage.playIds.length, 'play')] : []
-    }
+    if (video.kind === 'montage') return ['Montage', count(video.montage.playIds.length, 'play')]
     const { play } = video
     return known(`${mapName(play.gameId, play.mapId)}, round ${play.round}`, weaponFact(play), count(play.kills, 'kill'))
   }

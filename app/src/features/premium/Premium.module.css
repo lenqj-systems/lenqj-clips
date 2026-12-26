@@ -544,37 +544,6 @@
   border-top: 1px solid var(--raised);
 }
 
-.confirmTitle {
-  font-size: var(--text-md);
-  font-weight: var(--weight-strong);
-}
-
-.confirmText {
-  margin-top: 6px;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-  line-height: var(--lead-text);
-}
-
-.confirmButtons {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.confirmButtons > * {
-  flex: 1;
-}
-
-.confirmStack {
-  flex-direction: column;
-}
-
-/* Stacked, each button keeps its own height (a shared flex: 1 would squash it to its text). */
-.confirmStack > * {
-  flex: none;
-}
-
 .receipts {
   margin: 0;
   padding: 0;

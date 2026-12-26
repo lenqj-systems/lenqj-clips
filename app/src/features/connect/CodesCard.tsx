@@ -19,7 +19,7 @@ import styles from './ConnectPage.module.css'
 import { CodeField } from './parts/CodeField'
 import { StatusPill } from './parts/StatusPill'
 import { SwitchRow } from '../../ui/SwitchRow'
-import { useKeepFocus } from './parts/useKeepFocus'
+import { useKeepFocus } from '../../ui/useKeepFocus'
 
 interface CodesCardProps {
   provider: ProviderDefinition

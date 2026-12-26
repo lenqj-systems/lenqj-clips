@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
 import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
-import { useUpload } from '../../app/upload'
 import { usePageTitle } from '../../app/usePageTitle'
 import { useLibrary } from '../../data/hooks'
 import { count, shortDate } from '../../domain/format'
-import { DropZone } from '../../parts/DropZone'
-import { useFileDrop } from '../../parts/useFileDrop'
+import { FirstDemo } from '../../parts/FirstDemo'
 import { PageHead } from '../../ui/PageHead'
 import { PageTabs } from '../../ui/PageTabs'
 import { Avatar } from '../../ui/Picture'
@@ -65,8 +63,7 @@ export function StatsQuiet({ children }: { children: ReactNode }) {
   return <p className={styles.quiet}>{children}</p>
 }
 
-/** Before the first demo: the one thing to do. */
+/** Before the first demo. */
 export function StatsEmpty() {
-  const { upload } = useUpload()
-  return <DropZone dragging={useFileDrop(upload)} first="Your stats come with it" />
+  return <FirstDemo line="Your stats come with it" />
 }

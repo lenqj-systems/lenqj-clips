@@ -1,6 +1,6 @@
 import { gameForFile, games } from '../../config/games'
 import { providers } from '../../config/providers'
-import { mapPicture } from '../../domain/library'
+import { mapPicture, matchTitle } from '../../domain/library'
 import type {
   Clip,
   CommunityFeed,
@@ -41,7 +41,7 @@ import { createSampleStats } from './areas/stats'
 import { createSampleStudio } from './areas/studio'
 import { createSampleTeam } from './areas/team'
 import { createSampleComments } from './comments'
-import type { SampleContext, SamplePublicVideo } from './context'
+import type { SampleContext, SampleMontage, SamplePublicVideo } from './context'
 import { cutPlays, hash } from './simulate'
 
 export interface SampleAdapterOptions {
@@ -227,19 +227,25 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
       if (posted.has(id)) return
       posted.set(id, { id, views: 0, rep: 0, postedAt: new Date().toISOString() })
       flagMontage(id, true)
-      emit('library', 'sharing', 'social')
+      emit('library', 'studio', 'sharing', 'social')
     },
     remove(id) {
       if (!posted.delete(id)) return
       flagMontage(id, false)
-      emit('library', 'sharing', 'social')
+      emit('library', 'studio', 'sharing', 'social')
     },
   }
+  const studioMontages = new Map<string, SampleMontage>()
   const ctx: SampleContext = {
     emit,
     isSignedIn: () => signedIn,
     player,
     library: () => ({ matches, plays }),
+    montages: () => [
+      ...matches.flatMap((match) => (match.montage ? [{ ...match.montage, title: `${matchTitle(match)} montage`, gameId: match.gameId, mapId: match.mapId }] : [])),
+      ...studioMontages.values(),
+    ],
+    studioMontages,
     community: {
       creator: (id) => creators.get(id),
       creators: () => [...creators.values()],

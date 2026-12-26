@@ -5,6 +5,15 @@ import type { VideoRef } from '../../domain/studio'
 import { refKey } from './videoRef'
 
 const STUDIO: readonly Topic[] = ['studio', 'library', 'session']
+const MONTAGES: readonly Topic[] = ['studio', 'session']
+const DRAFTS: readonly Topic[] = ['drafts', 'session']
+
+/** The montages the player put together, the newest first. */
+export function useMontages() {
+  const adapter = useAdapter()
+  const load = useCallback(() => adapter.studio.getMontages(), [adapter])
+  return useResource(load, MONTAGES)
+}
 
 export function useEdits() {
   const adapter = useAdapter()
@@ -15,7 +24,7 @@ export function useEdits() {
 export function useDrafts() {
   const adapter = useAdapter()
   const load = useCallback(() => adapter.studio.getDrafts(), [adapter])
-  return useResource(load, STUDIO)
+  return useResource(load, DRAFTS)
 }
 
 export function useMatchKills(matchId: string | undefined) {

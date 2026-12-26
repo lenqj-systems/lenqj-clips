@@ -63,7 +63,7 @@ describe('sample studio', () => {
 
     const library = await adapter!.getLibrary()
     const plays = Object.keys(library.plays).slice(0, 3)
-    await studio.setMix(plays, 'phonk')
+    await studio.setMix({ playIds: plays, music: 'phonk', title: '' })
     expect(await studio.makeVideo({ kind: 'mix' })).toEqual({ kind: 'limit', nextFree: '2027-01-01' })
     expect((await plan.getPlan()).videosUsed).toBe(3)
 
@@ -92,18 +92,18 @@ describe('sample studio', () => {
     const library = await adapter!.getLibrary()
     const [a, b, c] = Object.keys(library.plays)
     if (!a || !b || !c) throw new Error('Three plays needed.')
-    await studio.setMix([a, b], 'phonk')
+    await studio.setMix({ playIds: [a, b], music: 'phonk', title: '' })
     await studio.makeVideo({ kind: 'mix' })
     await until(async () => (await studio.getVideo({ kind: 'mix' }))?.job.state === 'ready')
     const used = (await plan.getPlan()).videosUsed
 
     // The same plays in another order, with other music: no new video.
-    await studio.setMix([b, a], 'dnb')
+    await studio.setMix({ playIds: [b, a], music: 'dnb', title: '' })
     expect(await studio.makeVideo({ kind: 'mix' })).toEqual({ kind: 'making' })
     expect((await plan.getPlan()).videosUsed).toBe(used)
 
     // Another play in it: a new video.
-    await studio.setMix([a, b, c], 'dnb')
+    await studio.setMix({ playIds: [a, b, c], music: 'dnb', title: '' })
     await studio.makeVideo({ kind: 'mix' })
     expect((await plan.getPlan()).videosUsed).toBe(used + 1)
   })

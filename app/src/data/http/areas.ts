@@ -5,22 +5,29 @@
 import type { PageSettings, PublicVideoPage } from '../../domain/sharing'
 import type { ClipThread, Comment, CreatorPage, PublicProfile, SearchResults, WeekTop } from '../../domain/social'
 import type { MatchStatsDetail, StatsOverview } from '../../domain/stats'
+import type { OwnMontage } from '../../domain/studio'
 import type { Claim, MatchTeam } from '../../domain/teammates'
 import type { ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
 import type { SharingData } from '../areas/sharing'
 import type { SocialData } from '../areas/social'
 import type { StatsData } from '../areas/stats'
+import type { StudioData } from '../areas/studio'
 import type { TeammatesData } from '../areas/teammates'
 import type { Client } from './client'
+import { KeptMix } from './keptMix'
 import type { WireSwitch } from './wire'
 
 /** What every area works with: the way to ask, and the way to tell the screens that something changed. */
 export interface Line {
   client: Client
   tell: (...topics: Topic[]) => void
+  /** The same for what only this browser knows: no word of it comes from the server, so there is nothing to wait for. */
+  tellNow: (...topics: Topic[]) => void
   /** Turns one of the player's switches on or off, then has these topics load again. */
   turn: (path: string, on: boolean, ...topics: Topic[]) => Promise<void>
+  /** Whose page this is. Asked without anyone signed in, it says so the way the server would. */
+  playerId: () => string
 }
 
 /** One part of an address: ids come from links people can type. */
@@ -34,9 +41,14 @@ export function leaveToSignIn(provider: ProviderId, returnTo: string): Promise<n
 
 const refuse = (what: string) => () => Promise.reject(new Error(`The server does not have this yet: ${what}.`))
 
-/** An area the server does not have. Its pages are not in this build (config/site.ts), so nothing should ask. */
-export function notYet<Area extends object>(area: string): Area {
-  return new Proxy({} as Area, { get: (_, method) => refuse(`${area}.${String(method)}`) })
+/**
+ * An area the server does not have, or has only `has` of. The rest of its pages are not in this build
+ * (config/site.ts), so nothing should ask for what is missing.
+ */
+export function notYet<Area extends object>(area: string, has: Partial<Area> = {}): Area {
+  return new Proxy(has, {
+    get: (known, method) => Reflect.get(known, method) as unknown ?? refuse(`${area}.${String(method)}`),
+  }) as Area
 }
 
 export function statsArea({ client }: Line): StatsData {
@@ -59,6 +71,38 @@ export function teammatesArea({ client, turn }: Line): TeammatesData {
   }
 }
 
+export function studioArea({ client, tell, tellNow, playerId }: Line): StudioData {
+  const montages = '/api/studio/montages'
+  const kept = new KeptMix()
+  return notYet<StudioData>('studio', {
+    async getMontages() {
+      playerId()
+      return client.get<readonly OwnMontage[]>(montages)
+    },
+    async makeMontage(playIds, title) {
+      const montage = await client.ask<OwnMontage>(montages, { method: 'POST', body: { playIds, title } })
+      tell('studio')
+      return montage
+    },
+    async retryMontage(id) {
+      await client.ask(`${montages}/${part(id)}/retry`, { method: 'POST' })
+      tell('studio')
+    },
+    async removeMontage(id) {
+      await client.ask(`${montages}/${part(id)}`, { method: 'DELETE' })
+      tell('studio', 'community', 'sharing', 'social')
+    },
+
+    // Edits and music wait for tracks we may use.
+    getEdits: () => Promise.resolve([]),
+    getDrafts: async () => ({ mix: kept.read(playerId()), cuts: {}, music: [] }),
+    async setMix(mix) {
+      kept.write(playerId(), mix)
+      tellNow('drafts')
+    },
+  })
+}
+
 export function sharingArea({ client, tell, turn }: Line): SharingData {
   return {
     // No other sites to post to yet, so nothing was posted there.
@@ -78,8 +122,8 @@ export function sharingArea({ client, tell, turn }: Line): SharingData {
       const { on } = await client.get<WireSwitch>(`/api/videos/${part(target.id)}/post`)
       return { target, posted: on, platforms: [] }
     },
-    publish: ({ id }) => turn(`/api/videos/${part(id)}/post`, true, 'library', 'community', 'sharing', 'social'),
-    unpublish: ({ id }) => turn(`/api/videos/${part(id)}/post`, false, 'library', 'community', 'sharing', 'social'),
+    publish: ({ id }) => turn(`/api/videos/${part(id)}/post`, true, 'library', 'studio', 'community', 'sharing', 'social'),
+    unpublish: ({ id }) => turn(`/api/videos/${part(id)}/post`, false, 'library', 'studio', 'community', 'sharing', 'social'),
     requestStory: refuse('stories'),
 
     getPublicVideo: (id) => client.find<PublicVideoPage>(`/api/videos/${part(id)}`),

@@ -17,7 +17,7 @@ export function PageTabs({ label, pages, className }: { label: string; pages: re
   const tabs = pages.flatMap(({ to, ...page }) => (to === undefined ? [] : [{ ...page, to }]))
   if (tabs.length < 2) return null
   return (
-    <nav aria-label={label} className={cx(styles.tabs, className)}>
+    <nav aria-label={label} className={cx(styles.tabs, tabs.length > 4 && styles.many, className)}>
       {tabs.map((tab) => (
         <Link key={tab.label} to={tab.to} aria-current={(tab.current ?? tab.to === pathname) ? 'page' : undefined} className={styles.tab}>
           {tab.label}

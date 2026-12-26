@@ -3,13 +3,13 @@ import type { CommunityFeed, Demo, Library, Session, Showcase } from '../../doma
 import type { DataAdapter, Topic } from '../adapter'
 import { Refused } from '../refused'
 import { Topics } from '../topics'
-import { leaveToSignIn, notYet, part, sharingArea, socialArea, statsArea, teammatesArea, type Line } from './areas'
+import { leaveToSignIn, notYet, part, sharingArea, socialArea, statsArea, studioArea, teammatesArea, type Line } from './areas'
 import { Client } from './client'
 import { LiveUpdates } from './liveUpdates'
 import { Uploads } from './uploads'
 import type { WireLibrary, WireSwitch } from './wire'
 
-const EVERYTHING: readonly Topic[] = ['session', 'community', 'library', 'demos', 'stats', 'team', 'sharing', 'social']
+const EVERYTHING: readonly Topic[] = ['session', 'community', 'library', 'demos', 'stats', 'team', 'studio', 'sharing', 'social']
 
 /** A change the player made comes back from the server a moment later as well: told together, it loads once. */
 const GATHER_MS = 50
@@ -45,8 +45,12 @@ export function createHttpAdapter(): DataAdapter {
 
   const client = new Client(signedOut)
   /** For what only a signed-in player has. The server would say the same, one trip later. */
-  const own = async <T>(load: () => Promise<T>): Promise<T> => {
+  const playerId = (): string => {
     if (!session) throw new Refused('sign-in')
+    return session.player.id
+  }
+  const own = async <T>(load: () => Promise<T>): Promise<T> => {
+    playerId()
     return load()
   }
 
@@ -77,11 +81,13 @@ export function createHttpAdapter(): DataAdapter {
   const line: Line = {
     client,
     tell,
+    tellNow: (...changed) => topics.emit(...changed),
     async turn(path, on, ...changed) {
       const body: WireSwitch = { on }
       await client.ask(path, { method: 'PUT', body })
       tell(...changed)
     },
+    playerId,
   }
   const sharing = sharingArea(line)
 
@@ -151,7 +157,7 @@ export function createHttpAdapter(): DataAdapter {
     social: socialArea(line),
     teammates: teammatesArea(line),
     team: notYet('team'),
-    studio: notYet('studio'),
+    studio: studioArea(line),
     plan: notYet('plan'),
     connections: notYet('connections'),
   }

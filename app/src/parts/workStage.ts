@@ -1,7 +1,19 @@
+import { count } from '../domain/format'
 import type { DemoStatus } from '../domain/types'
+import type { WorkState } from '../ui/WorkRows'
 
 /** The steps where our side works on a demo: for the player's own plays, then for their team's. */
 export type WorkStep = Extract<DemoStatus, { kind: 'finding' | 'cutting' | 'montage' }>
+
+/** What waits its turn: "Next in line", "2 demos ahead". */
+export function inLine(ahead: number, what: string): WorkState {
+  return { line: ahead === 0 ? 'Next in line' : `${count(ahead, what)} ahead` }
+}
+
+export const MONTAGE_MAKING = 'Making your montage'
+
+/** What our side could not finish. */
+export const BROKE: WorkState = { line: 'Something broke on our side', trouble: true }
 
 /** What is happening and how far it is, the way `Progress` shows it. */
 export interface WorkStage {
@@ -13,7 +25,7 @@ export interface WorkStage {
 }
 
 const LINES = {
-  own: { finding: 'Finding your plays', cutting: 'Cutting your plays', montage: 'Making your montage' },
+  own: { finding: 'Finding your plays', cutting: 'Cutting your plays', montage: MONTAGE_MAKING },
   team: { finding: 'Finding your team’s plays', cutting: 'Cutting your team’s plays', montage: 'Making the team montage' },
 } as const
 

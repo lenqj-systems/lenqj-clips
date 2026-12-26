@@ -11,7 +11,8 @@ const WORDS: { readonly [reason in Reason]?: (refused: Refused) => string } = {
   'too-fast': () => 'That’s too many at once. Try again in a minute.',
   'demo-too-big': ({ details }) => `Demos can be up to ${fileSize(Number(details.maxBytes))}`,
   'too-many-demos': ({ details }) => `${String(details.limit)} demos at a time. Add more when one is done.`,
-  full: () => 'There’s no room for new demos right now. Try again later.',
+  'too-many-montages': ({ details }) => `${String(details.limit)} montages at a time. Make more when one is done.`,
+  full: () => 'We’re out of room right now. Try again later.',
   'team-waits': ({ details }) => waitForPlays(details.names as readonly string[]),
 }
 

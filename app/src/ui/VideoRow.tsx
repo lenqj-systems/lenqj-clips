@@ -19,6 +19,8 @@ interface VideoRowProps {
   durationSec: number
   /** The player's own: the keyline on the thumbnail. */
   own?: boolean
+  /** `lg` where the videos are what the page is for. */
+  size?: 'md' | 'lg'
   className?: string
 }
 
@@ -26,7 +28,7 @@ interface VideoRowProps {
 type Press = { to: string } | { onOpen: () => void }
 
 /** A video as a row: a 16:9 thumbnail with its length, the title over one line. */
-export function VideoRow({ title, by, facts, picture, durationSec, own = false, className, ...press }: VideoRowProps & Press) {
+export function VideoRow({ title, by, facts, picture, durationSec, own = false, size = 'md', className, ...press }: VideoRowProps & Press) {
   const length = duration(durationSec)
   const thumb = (
     <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
@@ -37,7 +39,7 @@ export function VideoRow({ title, by, facts, picture, durationSec, own = false, 
     </Frame>
   )
   const row = {
-    className: cx(styles.row, className),
+    className: cx(styles.row, size === 'lg' && styles.lg, className),
     'aria-label': `Watch ${title}${own ? ', yours' : by ? ` by ${by}` : ''}, ${said([...facts, length])}`,
     children: (
       <>

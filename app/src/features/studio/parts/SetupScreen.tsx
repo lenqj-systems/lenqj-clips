@@ -43,8 +43,8 @@ import { PageHead } from '../../../ui/PageHead'
 import { Frame, Picture } from '../../../ui/Picture'
 import { usePhone } from '../../../ui/useMediaQuery'
 import { useViewer } from '../../../viewer/context'
-import { montageItem, playItem } from '../../../viewer/items'
-import { useVideo } from '../hooks'
+import { montageItem, ownMontageItem, playItem } from '../../../viewer/items'
+import { useMontages, useVideo } from '../hooks'
 import styles from '../Studio.module.css'
 import { advancedPath, backOf, refFromSearch, setupPath } from '../videoRef'
 import { MakeArea } from './MakeArea'
@@ -88,7 +88,9 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
   const [every, setEvery] = useState(video.everyVideo)
   const ref = video.ref
   const labels = LABELS[ref.kind]
-  const back = backOf(ref, video.title)
+  const montages = useMontages()
+  const own = ref.kind === 'montage' ? montages.data?.find((montage) => montage.id === ref.montageId) : undefined
+  const back = own ? { to: pathTo('studio-montages'), label: 'Your montages' } : backOf(ref, video.title)
   const length = lengthWith(settings, video.baseSec, video.kills)
 
   const save = (next: VideoSettings, nextEvery = every) => {
@@ -101,6 +103,7 @@ function Setup({ video, level, tune, player }: { video: StudioVideo; level: Setu
   const changedFromMade = video.made ? !sameSettings(settings, video.made) : false
 
   const watch = (() => {
+    if (own) return () => viewer.open([ownMontageItem(own, player)], 0)
     const data = library.data
     if (!data) return undefined
     if (ref.kind === 'play') {

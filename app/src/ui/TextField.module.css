@@ -1,0 +1,47 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+/* 48px, ground fill, 1.5px hairline border, 12px corners, red caret. Text stays at 16px, so a phone does not zoom in. */
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  transition: border-color var(--fast) var(--ease);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--outline);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--ink);
+}
+
+.input:disabled {
+  color: var(--ink-soft);
+}

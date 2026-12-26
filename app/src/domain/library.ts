@@ -46,8 +46,8 @@ export function sourceName(gameId: string, sourceId: string): string {
 }
 
 /** The plays of a match, in the order they happened. */
-export function playsOf(match: Match, plays: Readonly<Record<string, Play>>): Play[] {
-  return match.playIds.flatMap((id) => (plays[id] ? [plays[id]] : []))
+export function playsOf<P>(of: { readonly playIds: readonly string[] }, plays: Readonly<Record<string, P>>): P[] {
+  return of.playIds.flatMap((id) => plays[id] ?? [])
 }
 
 /** Where one play ends and the next begins in a montage, as shares of its length: the marks on its line. */

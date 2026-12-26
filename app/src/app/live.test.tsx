@@ -32,13 +32,13 @@ describe('the live site', () => {
     const { user, router } = await renderLive('/community', serverFor(PLAYER))
     await findHeading('Community')
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Community', 'My plays', 'Stats'])
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Community', 'My plays', 'Stats', 'Studio'])
     expect(screen.queryByText(/sample content/i)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'lenqj, account' }))
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Your page', 'Sharing', 'Sign out'])
 
-    await router.navigate('/studio')
+    await router.navigate('/premium')
     await findHeading('Nothing here')
   })
 

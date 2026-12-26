@@ -99,6 +99,7 @@
   --page-max: 1440px;
   --page-end: 104px; /* space between a page and the footer */
   --row-bleed: 12px; /* a row's content keeps to the page's edge; its tint runs this far past it */
+  --row-inset: 16px; /* a row on its own ground: from its edge to what is in it, the same down the whole list */
   --ring-room: 4px; /* what a focus ring needs around it: a row that scrolls sideways keeps this much above and below */
 
   /* Depth: only cards and menus cast a shadow */
@@ -118,5 +119,6 @@
     --header-h: 64px;
     --page-end: 64px;
     --row-bleed: 8px;
+    --row-inset: 12px;
   }
 }

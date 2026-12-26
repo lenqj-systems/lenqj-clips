@@ -1,19 +1,28 @@
-import type { Drafts, Edit, Loadout, MakeResult, MatchKills, StudioVideo, VideoRef, VideoSettings } from '../../domain/studio'
+import type { Drafts, Edit, Loadout, MakeResult, MatchKills, Mix, OwnMontage, StudioVideo, VideoRef, VideoSettings } from '../../domain/studio'
 import type { DownloadResult, FormatId } from '../../domain/types'
 
 /**
- * Studio: edits, the montage the player builds, kills picked from a match, and the look of any
- * video. Changes are told on the 'studio' topic; what a video costs is the plan's ('plan').
+ * Studio: the montages the player puts together, edits, kills picked from a match, and the look of any
+ * video. Changes are told on the 'studio' topic, picks on 'drafts'; what a video costs is the plan's ('plan').
  */
 export interface StudioData {
+  /** The montages the player put together, the newest first. */
+  getMontages(): Promise<readonly OwnMontage[]>
+  /** Joins plays into one video, in this order. Without a title it gets one from its plays. */
+  makeMontage(playIds: readonly string[], title?: string): Promise<OwnMontage>
+  /** Sends a montage our side failed on back to be made. */
+  retryMontage(id: string): Promise<void>
+  /** Deletes a montage, or stops it while it is being made. Its plays stay. */
+  removeMontage(id: string): Promise<void>
+
   /** The edits, each filled with the player's plays. */
   getEdits(): Promise<Edit[]>
   /** Puts another play of the same kind in one spot of an edit. */
   swapEditPlay(editId: string, slot: number): Promise<void>
 
-  /** What is picked for the Studio montage and for cuts from matches. */
+  /** What is picked for the next montage and for cuts from matches. */
   getDrafts(): Promise<Drafts>
-  setMix(playIds: readonly string[], music: string): Promise<void>
+  setMix(mix: Mix): Promise<void>
   /** Every kill of a match, round by round, for picking a cut. Undefined for a match that is not the player's. */
   getMatchKills(matchId: string): Promise<MatchKills | undefined>
   setCut(matchId: string, killIds: readonly string[], music: string): Promise<void>
