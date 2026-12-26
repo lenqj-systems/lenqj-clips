@@ -14,7 +14,7 @@ export default function PublicPlayPage() {
   usePageTitle(page?.video.title)
   if (!page) {
     return (
-      <Missing waiting={loading || Boolean(data)} error={error} retry={retry} line="This play isn’t public, or the link is wrong" />
+      <Missing waiting={loading || Boolean(data)} error={error} retry={retry} line="This video isn’t public, or the link is wrong" />
     )
   }
 

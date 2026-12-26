@@ -76,6 +76,22 @@ describe('a montage the player puts together', () => {
     expect(await worker.claim(ALL)).toBeUndefined()
   })
 
+  it('has a face before it is made, for its player alone', async () => {
+    const { server, worker, browser, visitor, make } = await withPlays()
+    const { browser: other } = await playerWithMatch(server, ZYR0, 'zyr0')
+    const { id } = await make()
+    const poster = async (who: typeof browser) => {
+      const answer = await who.send('GET', `/media/${id}/poster.jpg`)
+      return answer.status === 200 ? await answer.text() : answer.status
+    }
+    // The ace's: the strongest of its plays.
+    expect([await poster(browser), await poster(other), await poster(visitor)]).toEqual(['r12_ace poster', 404, 404])
+    expect((await browser.send('GET', `/media/${id}/wide.mp4`)).status).toBe(404)
+    await worker.join(await worker.claimMontage())
+    expect([await poster(browser), await poster(other), await poster(visitor)]).toEqual(['r12_ace poster', 404, 404])
+    expect((await browser.send('GET', `/media/${id}/wide.mp4`)).status).toBe(200)
+  })
+
   it('has the name they give it, or one of its own', async () => {
     const { ask, make, montages } = await withPlays({ MONTAGES_AT_ONCE: '9' })
     expect((await make(undefined, '  Cold \n nights\u202e ')).title).toBe('Cold nights')

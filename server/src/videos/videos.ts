@@ -91,10 +91,14 @@ export class Videos {
     return this.#db.prepare<[string], PostedRow>('SELECT * FROM videos WHERE id = ? AND posted_at IS NOT NULL').get(id)
   }
 
-  /** The video, when this player or visitor may watch it: a public one, or their own. */
-  watchable(id: string, viewerId: string | undefined): VideoRow | undefined {
+  /**
+   * The video, when this player or visitor may have this file of it: one of a public video, or of their own.
+   * Its player sees its picture from the start; everything else once the video is whole.
+   */
+  open(id: string, part: Part, viewerId: string | undefined): VideoRow | undefined {
     const row = this.byId(id)
-    return row?.ready_at && (row.posted_at || row.player_id === viewerId) ? row : undefined
+    if (!row?.ready_at) return row?.player_id === viewerId && part === POSTER ? row : undefined
+    return row.posted_at || row.player_id === viewerId ? row : undefined
   }
 
   /** One of this player's own videos, once it is finished. */

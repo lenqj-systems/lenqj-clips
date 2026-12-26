@@ -343,14 +343,14 @@ A name, a score or a price never breaks inside: the column gets wider or its nei
 The phone has the same screens, in the same order, with the same words; only the arrangement changes.
 
 - **Frame:** one column with 20px gutters, a 64px sticky header (logo, Sample content mark, red Upload) and the 64px bottom tab bar; the footer ends the page clear of it.
-- **Sheets for menus:** download formats and the montage list open as bottom sheets over a dimmed page: a grab handle, 20px top corners, options at least 56px tall.
-- **The red action docks:** on work screens (the video look, an edit) the one red button sits full width at the bottom, above everything; in the montage picker a bar above the tab bar shows the count and the red Next.
+- **Sheets for menus:** download formats and the montage list open as bottom sheets over a dimmed page: a grab handle, 20px top corners, options at least 56px tall. A sheet that holds a panel has its title at the left and one quiet action at the right end ("Clear").
+- **The red action docks:** on work screens (the video look, an edit) the one red button sits full width at the bottom, above everything; in the montage picker a bar above the tab bar shows the count and the red button (Next, or Make the montage where a video has no look to set).
 - **Cards:** play cards run three to a row with a 4px keyline; chips and carousels stay on one row, run from edge to edge and scroll sideways, stopping at a card.
 - **The bars stay clear:** nothing that is scrolled to, or reached with the keyboard, ends up under the header, the docked button or the tab bar.
 - **Touch:** targets answer over at least 44px even where they are drawn smaller (a 36px chip, an icon in a field), input text is 16px so the page never zooms, long codes end in an ellipsis, and nothing needs hover.
 - **Formats:** Download lists 9:16 first on the phone and 16:9 first on desktop.
 - **Computer-only steps say so:** the FACEIT extension shows "Add it on your computer" instead of a button.
-- **Short tab names:** where four tabs would not fit, the phone shortens their names rather than scroll the chosen one out of view (Studio: Edits, Montage, Match, Loadout).
+- **Short tab names:** where four tabs would not fit, the phone shortens their names rather than scroll the chosen one out of view (Studio: Edits, Montage, Match, Loadout, Yours); the counts go too.
 - **Your team:** the teammate rows drop their thumbnails; the team montage runs full width under them, and the page a teammate's link opens stacks in one column.
 
 ## Elevation & Depth
@@ -425,6 +425,11 @@ The broadcast replay band on a picture: a red name band (the 28px avatar with 4p
 ### Progress and status
 Status is a short line over a 4px Ember Red bar on a Hover Ash track: what is happening at the left, how far it is at the right end ("Uploading" and "64%", "Finding your plays" and "Round 14 of 19"). A file that is not a CS2 demo stays in the list with a warning mark, one plain line in Bone Ink ("This isn’t a CS2 demo") and a tonal Remove; it is never red. Nothing else on the page waits or spins.
 
+Demos and montages on their way are the same rows: the name at the left with its picture or file, the line in the middle, what can be done at the right end (Cancel; Try again and Remove once something broke). How far something is shows only when it is known: a bar without a number runs on its own. In line, the row says how many are ahead ("2 montages ahead", then "Next in line"). One line beside the heading says that the page can be closed.
+
+### Asking first
+Before something that cannot be taken back, the question takes the place of the button that was pressed, in the same row: the question (16px, 650) over one Muted Ink line when more comes of it ("It leaves the community too"), then the red answer that goes on ("Delete") and the tonal one that changes nothing ("Keep it"). Never a dialog. It takes the focus, and Escape says no.
+
 ### Empty, loading, failed
 - **The first demo:** an account with nothing in it opens My plays and Stats on one thing to do: the drop zone across the page, with "Drop your first CS2 demo here" ("Upload your first CS2 demo" on a phone), one line on what comes of it and the red Choose a file. No tabs, filters or zeros around it.
 - **Nothing yet:** one Soft Ink line that says what will stand there ("Post a play and it shows up here") and, when the player can do something about it, the red step that does it (Go to My plays).
@@ -461,6 +466,10 @@ On the phone the viewer fills the screen: the picture covers it, a tap pauses, c
 - **Sharing page:** two Surface cards with 20px corners side by side, and a list under them. Your page: the avatar, the address, how many follow and what is on it, tonal Copy link and View page, the Stats and Trust switches, then "Plays show there once you post them". Post automatically: a block per platform with its name, one line ("Linked as frostbyte", "Your plays, posted when they’re ready", "Signing in") and its state in a pill ("Linked" with a tick, "Not linked"); a linked platform adds two switches (Best play from each demo, Montage from each demo) and a text "Unlink YouTube", the others a tonal "Link TikTok". Posted: a row per post with a 112×63 thumbnail, the title, where and when, and its state: Live with a tick, Posting with a 4px bar and its percent, or "Couldn’t post" with a warning icon and a tonal Try again.
 - **Phone:** Share is a round icon beside Download and Post. The panel becomes a bottom sheet in the same order, with the story as a small card beside its line; the public pages and Sharing are one column.
 
+### Your montages
+- **New montage:** the player's plays as cards with a numbered circle, and beside them the panel "Your montage" with a quiet Clear: a row per play in its order (number, a 56px thumbnail that gives way when the row is narrow, the title over its match, then up, down and remove as round buttons), the name with the one we would give it as the hint, the music where there are tracks, and "3 plays" at the left with "0:47" at the right end over the red button. Empty, it says "Pick 2 or more plays" in plain text.
+- **The list:** what is on its way on top, then a Surface row per finished montage: a 200px 16:9 thumbnail with the keyline, the name (24px, 780) over "3 plays" and "2 min ago", then Download, Post to community and a round More with Edit a copy and Delete. Download is red on the newest one only. Up to 1000px the buttons go under the name; on a phone Download and Post share the line.
+
 ### Advanced Studio
 - **Match cards:** From a match lists the player's matches four to a row: the match's picture, a Won, Lost or Draw pill, the title and two facts ("FACEIT, 5 Dec" and "27 kills"); a card with picks carries a white "5 picked" pill. Eight show, then Show more.
 - **Rounds strip:** a button per round, split into the two halves with their score above. Each shows its number, five 12x4px pips from the bottom up (Bone Ink for kills in the cut, Outline Grey for the other kills, Hover Ash for none), a 4px bar (Bone Ink won, Hairline lost) and an 8px Ember Red square when the round holds one of the player's plays. The open round is Raised Ash with a 1.5px Bone Ink ring; a round without kills is disabled, its number in Outline Grey. A legend under the strip names all five marks, and the play's name is in each round's label, not on the strip. Rounds narrow from 44px to 32px before anything moves; below that the strip scrolls sideways, so the halves never run into each other.
@@ -469,7 +478,7 @@ On the phone the viewer fills the screen: the picture covers it, a tap pauses, c
 - **Your cut:** a 420px Surface panel beside the picker: a row per round (thumbnail, "Round 8", "3 kills" and "M4A1-S", a remove button), Clear, the music chips, the total ("10 kills" at the left, "0:37" at the right end) and Next, red only from two kills. Empty, it says so in plain text, with no box in the box: "Pick 2 or more kills" and "They play in match order".
 - **Camera, sound and skins:** a third level behind Fine-tune, with the way back at its top: a row of chips per setting (Camera, Intro, Slow motion, Game sound, Skins) and "Edit your loadout". The Fine-tune row shows the current choice in words ("First person, game sound full, skins as played"). The video's length follows the intro and slow motion, and a line under the player names what only the finished video shows ("Third person, slow motion and your loadout show in the finished video").
 - **Loadout:** two columns of Surface cards (Agents, Knife and gloves, Rifles, Pistols); a row per item with its skin under the name (Muted Ink when Default) opens the item's skins as chips, and Back to default clears them. One line says when the loadout shows.
-- **Phone:** the rounds strip scrolls sideways with 40px rounds; the plan's markers are 20px and the areas carry no names; Your cut docks above the tab bar with the count and Next and opens as a bottom sheet; a loadout row opens its skins in a bottom sheet; the Studio tabs read Edits, Montage, Match, Loadout so all four fit.
+- **Phone:** the rounds strip scrolls sideways with 40px rounds; the plan's markers are 20px and the areas carry no names; Your cut docks above the tab bar with the count and Next and opens as a bottom sheet; a loadout row opens its skins in a bottom sheet; the Studio tabs read Edits, Montage, Match, Loadout, Yours so all five fit.
 
 ### Teams
 - **Team mark:** the tag (up to four letters, Display font) on a Bone Ink square with rounded corners, in ground-coloured letters. The other team's mark is Raised Ash with Bone Ink letters, and an opponent the demo does not name gets no mark. While the name is empty the preview shows a dashed Outline square and "Team name" in Muted Ink.

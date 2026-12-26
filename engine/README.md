@@ -46,6 +46,9 @@ each of them, and one montage of the whole team, in the order the plays happened
 waits for goes first, so the team's turn makes way after the play it is on and carries on later.
 `TEAM_PLAYS=0` in `server/.env` leaves the teammates out.
 
+A montage a player put together on the site comes before any demo. Its plays come back from the site as they
+are and are joined here, so CS2 does not open for it.
+
 With the site on this PC too, `python start.py` in the project's folder does all of this by itself. With the
 site on another computer:
 
@@ -55,7 +58,7 @@ site on another computer:
 3. Keep Steam running and start `python platform_worker.py`. With `--once` it does the demos that are
    waiting now, then stops.
 
-While you have CS2 open yourself, demos wait until you close it. Stop the worker with Ctrl+C: its demo goes
+While you have CS2 open yourself, all of it waits until you close it. Stop the worker with Ctrl+C: its demo goes
 back in line and carries on from the plays already made. Unfinished work stays in `work/` for three days.
 A match with many plays takes a few GB there while it is being made.
 
@@ -84,6 +87,7 @@ CS Demo Manager draws a "who is talking" panel into recordings. To hide it, set
   of each, for the player and for their team.
 - `demo_work.py` is one demo on this PC: reads it, finds a player's plays, cuts them, joins the montages. What
   it makes stays in the demo's folder, so another try goes on from there.
+- `mix_work.py` is one montage a player put together: gets its plays from the site and joins them.
 - `one_pc.py` is what `../start.py` runs: it checks the PC, gets the project ready, and runs the site's server
   and the worker together.
 - `platform_api.py` talks to the site: asks for work, says it is alive, downloads demos, sends videos in

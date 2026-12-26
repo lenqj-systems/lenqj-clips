@@ -22,11 +22,12 @@ export function mediaRoutes({ videos, matches, players, teammates }: Services): 
   const routes = new Hono<Env>()
   routes.on(['GET', 'HEAD'], '/:id/:file', (c) => {
     const asked = parts.find(({ file }) => file === c.req.param('file'))
+    if (!asked) throw notFound()
     const id = c.req.param('id')
     const viewerId = c.get('player')?.id
     const toKeep = c.req.query('download') !== undefined
-    const row = videos.watchable(id, viewerId) ?? (toKeep ? undefined : teammates.watchable(id, viewerId, c.req.query('code')))
-    if (!asked || !row) throw notFound()
+    const row = videos.open(id, asked.part, viewerId) ?? (toKeep ? undefined : teammates.watchable(id, viewerId, c.req.query('code')))
+    if (!row) throw notFound()
     return sendFile(c, {
       path: videos.file(row.id, asked.part),
       type: asked.type,

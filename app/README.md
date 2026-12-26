@@ -35,12 +35,12 @@ Every screen of the approved design, for computers and phones:
 - **My plays:** demos (upload, processing, the plays of each demo, the montage), All plays, the team block under each demo.
 - **Stats:** overview with trust, positions on the map, friends, aim, a match's page.
 - **Team:** the team page, team stats from scrims, a team match, making a team, the invite page, a teammate's claim page.
-- **Studio:** edits, the montage, kills picked from a match, setting up a video (style, Fine-tune, camera, sound and skins), the loadout.
+- **Studio:** edits, a new montage, the montages the player made, kills picked from a match, setting up a video (style, Fine-tune, camera, sound and skins), the loadout.
 - **Premium:** the plans, the free-video limit, the subscription in settings.
 - **Linked accounts and sharing:** Steam and FACEIT, the share panel, auto-posting, a public play page, the player's public page.
 - **The viewer**, which opens any play, montage or clip over the page it is on.
 
-The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays with the teammates' plays and the link that hands them over, the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
+The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays with the teammates' plays and the link that hands them over, the Studio's montages (picking, naming, making, and the list of them), the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
 
 ## How it is put together
 
@@ -78,16 +78,21 @@ Every page is put together from the same pieces. Reach for these before drawing 
 | A title that can name a match | `WholeScore` around it, so "13–7" never splits over two lines; the shared cards, rows, bands and page heads have it |
 | Two or three facts about something | `Facts`. The cards of one row say the same things: `rowFacts` (`viewer/items.ts`) gives all of them the map, or none |
 | Headline numbers | `Tiles` |
+| Something being made: where it is, and what the player can do about it | `WorkRows` with a `WorkRow` each, and `WorkButtons` in it; `parts/workStage.ts` has the words for the line |
+| A video in a list, with its title and facts | `VideoRow`, `lg` where the videos are what the page is for |
+| One line of words to type | `TextField`, or `TextInput` where the label stands elsewhere |
+| A question before something that cannot be taken back | `AskFirst`, in the place of the button that was pressed; never a dialog |
 | A match | `RoundStrip`, `Scoreboards`, `MapPlan`; `domain/rounds.ts` puts its rounds into halves |
-| Nothing to show yet | `Empty`, with the way to put something there |
+| Nothing to show yet | `Empty`, with the way to put something there; `FirstDemo` before the player's first demo |
 | It did not load; it is not there | `DidNotLoad`; `Missing` |
-| The next step at the thumb, on a phone | `Dock` |
+| The next step at the thumb, on a phone; a panel that comes up from the bottom | `Dock`; `Sheet`, with a quiet action beside its title |
 
 Some things then happen on their own:
 
 - **Loading.** A page asks through a hook in `data/hooks.ts`; while an answer is on its way the header shows a thin line. A page that asks several things reads them as one with `together(...)`.
 - **Hover.** Write `:hover` plainly. The build keeps it to devices with a pointer, so nothing stays lit after a tap.
-- **Focus.** What the Tab key reaches comes into view whole, clear of the header and of the phone's bars (`app/useFocusInView.ts`). A row that scrolls sideways leaves `--ring-room` above and below for the ring.
+- **A picture that does not load** leaves its dark ground, and a portrait the player's initial; no broken marks.
+- **Focus.** Where a press takes its own button away, as when a play moves to the top of a montage, `useKeepFocus` or the row itself hands the focus on. What the Tab key reaches comes into view whole, clear of the header and of the phone's bars (`app/useFocusInView.ts`). A row that scrolls sideways leaves `--ring-room` above and below for the ring.
 
 ## Extending it
 
@@ -120,7 +125,7 @@ To bring a designed part to the live site:
 
 1. Give the server its routes (`../server/README.md`).
 2. Write its calls in `src/data/http/areas.ts`.
-3. Add its name to `LIVE` in `src/config/site.ts`. Its pages, links and buttons appear.
+3. Add its name to `LIVE` in `src/config/site.ts`. Its pages, links and buttons appear. An area can come in pieces: Studio is live with its montages, while `edits`, `kills`, `looks` and `loadout` are parts of their own, and its pages ask `offered(part)` for what they may show.
 
 The sample's tests (`src/data/sample/*.test.ts`) describe how each part behaves; `src/app/live.test.tsx` runs the live site against a stand-in for the server. Two rules hold in both:
 

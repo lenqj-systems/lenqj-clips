@@ -116,6 +116,7 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 | `TEAM_PLAYS` | on | `0` leaves out the plays of the player's teammates, which take the engine several times longer than the player's own |
 | `MAX_DEMO_MB` | `1500` | The largest demo |
 | `DEMOS_AT_ONCE` | `5` | How many one player can have on the way |
+| `MONTAGES_AT_ONCE` | `3` | How many montages of their own one player can have in the making |
 | `MIN_FREE_GB` | `5` | Disk space that uploads never use |
 
 ## What happens to a demo
@@ -126,6 +127,14 @@ All in `.env`; `.env.example` explains each one. `.env` and `data/` stay out of 
 4. The player's own part is done here, and the demo goes in line once more, for their teammates: the plays of each, a montage for each, and one of the whole team. Demos that players wait for go first; this one makes way after the play it is on. A teammate who has signed in here finds the match in their own My plays, the others get a link that hands it over. `TEAM_PLAYS=0` leaves this step out.
 5. When all of it is done, the demo file is deleted; the match and its videos stay.
 6. A file that is not a demo, or a demo the player is not in, is refused and the player reads why. If something breaks on our side it is tried 3 times, and then the player can send it back with **Try again**.
+
+## What happens to a montage a player puts together
+
+1. The player picks 2 to 20 of their own finished plays, from any of their matches, and may name the montage. Any other video is refused as if it did not exist.
+2. It goes in line ahead of the demos, as it is quick work next to recording one. Until it is made, its picture is that of its strongest play, and it keeps it.
+3. The engine fetches the plays from here and joins them, so CS2 stays closed.
+4. It can be cancelled at any point; the engine hears so the next time it speaks. If something breaks it is tried 3 times, and then the player can send it back with **Try again**.
+5. A finished one is a video like any other: private until posted, and deleted for good when its player deletes it. The plays in it stay.
 
 ## How it is put together
 
@@ -141,6 +150,7 @@ src/
   games/        what is specific to CS2: demo files, maps, weapons, and how plays are named
   matches/      the library and the stats
   team/         the plays of a player's teammates: who gets them, the links that hand them over, the team montage
+  studio/       the montages players put together from their own plays
   videos/       the files, who may watch them, views
   community/    posting, +rep, follows, comments, search, public pages
   events/       tells open pages what changed
@@ -148,7 +158,7 @@ src/
   site/         serves the built site, with a preview for links shared in chats
 ```
 
-- **A private video** opens only for its owner. Posting it, or copying its link, opens it to everyone; Make private closes it again.
+- **A private video** opens only for its owner, who sees its picture even before the video is whole. Posting it, or copying its link, opens it to everyone; Make private closes it again.
 - **A teammate's play** can also be watched by the player whose demo it came from. Downloading and posting stay with its owner, and only the account that is that player in the demo can take what waits behind a link.
 - **Changes** are only taken from the site's own address, so another page cannot act for a signed-in player.
 - **The database** changes only by adding a step at the end of `src/store/migrations.ts`; it runs at the next start.
@@ -156,12 +166,12 @@ src/
 ## Extending it
 
 - **A game:** one file like `src/games/cs2.ts`, registered in `src/games/index.ts`, plus its entry in the site (`../app/README.md`).
-- **A part of the site that is only designed so far** (the team's pages, Studio, Premium and the rest): its routes here, its calls in `../app/src/data/http/areas.ts`, then its name in `LIVE` in `../app/src/config/site.ts`. Its pages, links and buttons appear with that name.
-- **Another kind of work** for a machine, such as rendering an edit: a new job kind in `src/jobs/`, claimed in `src/worker/`.
+- **A part of the site that is only designed so far** (the team's pages, the Studio's edits, Premium and the rest): its routes here, its calls in `../app/src/data/http/areas.ts`, then its name in `LIVE` in `../app/src/config/site.ts`. Its pages, links and buttons appear with that name.
+- **Another kind of work** for a machine, such as rendering an edit: a new kind with its `Trade` (`src/worker/line.ts`), which says what the engine needs to know and what happens when it is done, added to `posts` in `src/services.ts`. The order there is the order the work is done in. `src/studio/montages.ts` is a short example.
 
 ## Not here yet
 
-- The team's pages, Studio, Premium, matches that come in from Steam or FACEIT on their own, posting to other sites. The live site does not show them.
+- The team's pages, the Studio's edits, picked kills, looks and loadout, Premium, matches that come in from Steam or FACEIT on their own, posting to other sites. The live site does not show them.
 - Deleting a match, a comment or an account, and reporting a comment.
 
 ## Checks
