@@ -5,6 +5,7 @@ import { body, signedIn, type Env } from '../lib/http.ts'
 import { notFound } from '../lib/refusal.ts'
 import { oneLine } from '../lib/text.ts'
 import type { Services } from '../services.ts'
+import { isOfTeam } from '../videos/videos.ts'
 
 const PERIODS: readonly TrendingPeriod[] = ['day', 'week', 'month']
 const LONGEST_COMMENT = 500
@@ -48,7 +49,7 @@ export function communityRoutes({ community, players, hub }: Services): Hono<Env
 }
 
 /** /api/videos: what players do with one video. */
-export function videoRoutes({ community, teammates, videos, viewers, limits, visitor }: Services): Hono<Env> {
+export function videoRoutes({ community, teammates, rosters, videos, viewers, limits, visitor }: Services): Hono<Env> {
   const routes = new Hono<Env>()
 
   routes.get('/:id', (c) => {
@@ -68,7 +69,7 @@ export function videoRoutes({ community, teammates, videos, viewers, limits, vis
     const id = c.req.param('id')
     const { on } = await body(c, onOff)
     if (on) teammates.checkPosting(player, id)
-    videos.setPosted(player.id, id, on)
+    if (isOfTeam(videos.setPosted(player.id, id, on))) rosters.tellTeamsOf(player.id)
     return c.body(null, 204)
   })
 

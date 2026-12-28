@@ -230,6 +230,30 @@ export class Worker {
   }
 }
 
+/** Someone who signed in on a browser of their own. */
+export async function signedIn(server: TestServer, steamId: string, name: string): Promise<Browser> {
+  const browser = server.browser()
+  await browser.signIn(steamId, name)
+  return browser
+}
+
+/** The next job in line for an engine that knows these kinds. */
+export async function claimed(server: TestServer, kinds?: readonly string[]): Promise<ClaimedJob> {
+  const job = await server.worker().claim(kinds)
+  if (!job) throw new Error('there is no job to claim')
+  return job
+}
+
+/** Changes, by topic, that reach a player's open page from here on. */
+export function heard(server: TestServer, steamId: string): string[] {
+  const topics: string[] = []
+  server.services.hub.listen(server.services.players.bySteamId(steamId)?.id ?? '', (said) => topics.push(...said))
+  return topics
+}
+
+/** What the site answers to someone who opens this address. */
+export const status = async (browser: Browser, address: string) => (await browser.send('GET', address)).status
+
 export const FROSTBYTE = '76561198000000001'
 export const ZYR0 = '76561198000000002'
 export const MIHU = '76561198000000003'

@@ -29,6 +29,8 @@ export interface VideoRow {
   posted_at: string | null
   views: number
   rep: number
+  /** The team a montage was made for, which has it too. */
+  team_id: string | null
 }
 
 /** A video that is public. */
@@ -64,6 +66,11 @@ export function isPart(name: string): name is Part {
 }
 
 const POSTER: Part = 'poster'
+
+/** Whether a montage shows the plays of a whole team, not only its owner's. */
+export function isOfTeam(video: Pick<VideoRow, 'key' | 'team_id'>): boolean {
+  return video.key === TEAM_MONTAGE || video.team_id !== null
+}
 
 /** The players' videos: their files, who may see them, and what the community did with them. */
 export class Videos {
@@ -130,6 +137,11 @@ export class Videos {
     return this.#db.prepare<[string], VideoRow>('SELECT videos.* FROM montage_plays JOIN videos ON videos.id = play_id WHERE montage_id = ? ORDER BY place').all(id)
   }
 
+  /** The montages made for a team, the newest first. */
+  madeFor(teamId: string): VideoRow[] {
+    return this.#db.prepare<[string], VideoRow>('SELECT * FROM videos WHERE team_id = ? ORDER BY created_at DESC, rowid DESC').all(teamId)
+  }
+
   /** Everything a player posted, newest first. */
   postedBy(playerId: string): PostedRow[] {
     return this.#db.prepare<[string], PostedRow>('SELECT * FROM videos WHERE player_id = ? AND posted_at IS NOT NULL ORDER BY posted_at DESC, id').all(playerId)
@@ -141,11 +153,11 @@ export class Videos {
   add(video: ComingVideo): void {
     this.#db
       .prepare(
-        `INSERT INTO videos (id, kind, match_id, player_id, key, title, duration_sec, round, tag, weapon, kills, weight, kinds, created_at)
-         VALUES (@id, @kind, @match_id, @player_id, @key, @title, @duration_sec, @round, @tag, @weapon, @kills, @weight, @kinds, @created_at)
+        `INSERT INTO videos (id, kind, match_id, player_id, key, title, duration_sec, round, tag, weapon, kills, weight, kinds, created_at, team_id)
+         VALUES (@id, @kind, @match_id, @player_id, @key, @title, @duration_sec, @round, @tag, @weapon, @kills, @weight, @kinds, @created_at, @team_id)
          ON CONFLICT (match_id, key) DO UPDATE SET title = @title, round = @round, tag = @tag, weapon = @weapon, kills = @kills, weight = @weight, kinds = @kinds`,
       )
-      .run({ id: newId(), duration_sec: 0, round: 0, tag: '', weapon: '', kills: 0, weight: 0, kinds: '[]', created_at: this.#now(), ...video })
+      .run({ id: newId(), duration_sec: 0, round: 0, tag: '', weapon: '', kills: 0, weight: 0, kinds: '[]', created_at: this.#now(), team_id: null, ...video })
   }
 
   /** A video is whole: from here on its player can watch it. */
@@ -157,6 +169,11 @@ export class Videos {
   async remove(id: string): Promise<void> {
     this.#db.prepare('DELETE FROM videos WHERE id = ?').run(id)
     await this.#clear(id)
+  }
+
+  /** The montages a player made for a team are only theirs from here on. */
+  leaveTeam(playerId: string, teamId: string): void {
+    this.#db.prepare('UPDATE videos SET team_id = NULL WHERE player_id = ? AND team_id = ?').run(playerId, teamId)
   }
 
   /** Forgets the videos of a match that never became whole. */

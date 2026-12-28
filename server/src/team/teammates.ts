@@ -5,8 +5,9 @@ import { byScore, type MatchFacts } from '../games/facts.ts'
 import type { JobRow } from '../jobs/jobs.ts'
 import { sameSecret } from '../lib/ids.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
+import { distinct } from '../lib/text.ts'
 import { matchName, type Matches, type MatchRow } from '../matches/matches.ts'
-import { cleanName, NAMELESS, type PlayerRow, type Players } from '../players/players.ts'
+import { cleanName, faceOf, hasJoined, NAMELESS, type PlayerRow, type Players } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
 import { MONTAGE, TEAM_MONTAGE, type VideoRow, type Videos } from '../videos/videos.ts'
 
@@ -22,8 +23,11 @@ export interface MateRow {
 /** The job kind for the plays of a demo's teammates. It is about the same demo, after the player's own plays. */
 export const TEAM_JOB = 'team'
 
-/** A person's account. Bots have none, and matches on a server without Steam have made-up ones. */
-const STEAM_ID = /^7656119\d{10}$/
+/** Whether a line of a scoreboard is a person's. Bots have no account, and matches on a server without Steam have made-up ones. */
+export function isPerson(steamId: string): boolean {
+  return /^7656119\d{10}$/.test(steamId)
+}
+
 /** Four, and one who came in for one of them. */
 const MOST_MATES = 5
 
@@ -59,7 +63,7 @@ export class Teammates {
        ON CONFLICT (match_id, steam_id) DO UPDATE SET name = excluded.name, place = excluded.place`,
     )
     facts.team
-      .filter((row) => row.steamId !== player.steam_id && STEAM_ID.test(row.steamId))
+      .filter((row) => row.steamId !== player.steam_id && isPerson(row.steamId))
       .sort(byScore)
       .slice(0, MOST_MATES)
       .forEach((row, place) => save.run(matchId, row.steamId, cleanName(row.name) || NAMELESS, place))
@@ -83,6 +87,32 @@ export class Teammates {
          WHERE jobs.kind = ? AND matches.checksum = ? ORDER BY jobs.created_at DESC, jobs.rowid DESC LIMIT 1`,
       )
       .get(TEAM_JOB, checksum)
+  }
+
+  /** Whether more plays of this match are on their way, from anyone's copy of its demo. */
+  coming(checksum: string): boolean {
+    const job = this.job(checksum)
+    if (job?.state === 'queued' || job?.state === 'running') return true
+    return (
+      this.#db.prepare(`SELECT 1 FROM demos JOIN matches ON matches.id = demos.match_id WHERE matches.checksum = ? AND demos.state = 'processing'`).get(checksum) !==
+      undefined
+    )
+  }
+
+  /** How many plays someone has in a match, the ones on their way included; undefined when nobody looked. */
+  playsOf(steamId: string, checksum: string): number | undefined {
+    const account = this.#players.bySteamId(steamId)
+    const theirs = account && this.#matches.find(account.id, checksum)
+    return theirs ? this.#videos.playsIn(theirs.id) : this.#foundBefore(steamId, checksum)
+  }
+
+  /** Whether this player uploaded a demo of the match and was on that person's side in it. */
+  playedWith(playerId: string, checksum: string, steamId: string): boolean {
+    return (
+      this.#db
+        .prepare('SELECT 1 FROM mates JOIN matches ON matches.id = mates.match_id WHERE matches.player_id = ? AND matches.checksum = ? AND mates.steam_id = ?')
+        .get(playerId, checksum, steamId) !== undefined
+    )
   }
 
   // ---------------------------------------------------------------- what changes for whom
@@ -136,11 +166,21 @@ export class Teammates {
     }
   }
 
-  /** How many plays the team montage of this match is made of. */
-  playCount(match: MatchRow): number {
-    const player = this.#players.byId(match.player_id)
-    const mates = player ? this.#mates(player, match) : []
-    return this.#readyPlays(match).length + mates.reduce((sum, mate) => sum + mate.plays.length, 0)
+  /**
+   * The team montage of the demo behind a match, once it is out: who has plays in it, its player first, and who of them
+   * has no account yet.
+   */
+  montageOf(match: MatchRow): { video: VideoRow; players: { steamId: string; name: string; waits: boolean; plays: VideoRow[] }[] } | undefined {
+    const video = this.#ready(match, TEAM_MONTAGE)
+    const owner = this.#players.byId(match.player_id)
+    if (!video || !owner) return undefined
+    const mates = this.of(match.id).map(({ steam_id, name }) => {
+      const account = this.#players.bySteamId(steam_id)
+      const theirs = account && this.#matches.find(account.id, match.checksum)
+      return { steamId: steam_id, name, waits: !hasJoined(account), plays: theirs ? this.#readyPlays(theirs) : [] }
+    })
+    const own = { steamId: owner.steam_id, name: owner.name, waits: false, plays: this.#readyPlays(match) }
+    return { video, players: [own, ...mates].filter(({ plays }) => plays.length > 0) }
   }
 
   /** A team montage shows other people's plays, so it can be posted once each of them has theirs. */
@@ -154,18 +194,18 @@ export class Teammates {
 
   #mates(player: PlayerRow, match: MatchRow): MatchMate[] {
     const rows = this.of(match.id)
-    const names = distinct([player.name, ...rows.map((row) => row.name)]).slice(1)
+    const names = distinct(rows.map((row) => row.name), [player.name])
     return rows.map((row, index) => {
       const name = names[index] ?? row.name
       const account = this.#players.bySteamId(row.steam_id)
-      const onPlatform = account !== undefined && account.joined_at !== null
+      const onPlatform = hasJoined(account)
       const theirs = account && this.#matches.find(account.id, match.checksum)
       const plays = theirs ? this.#readyPlays(theirs).map((video) => this.#toTeamPlay(video, match, name)) : []
-      const found = theirs ? this.#videos.playsIn(theirs.id) : this.#foundBefore(row.steam_id, match.checksum)
+      const found = this.playsOf(row.steam_id, match.checksum)
       const claimCode = !onPlatform && plays.length > 0 && theirs?.claim_code
       return {
         name,
-        ...(onPlatform && account.avatar ? { avatar: { src: account.avatar } } : {}),
+        ...(onPlatform ? faceOf(account) : {}),
         onPlatform,
         ...(found === undefined ? {} : { found }),
         plays,
@@ -249,10 +289,7 @@ export class Teammates {
     const owner = match && this.#players.byId(match.player_id)
     if (!owner || !video.ready_at || video.kind !== 'play') return undefined
     if (code && match.claim_code && owner.joined_at === null && sameSecret(code, match.claim_code)) return video
-    const playedWith = this.#db
-      .prepare('SELECT 1 FROM mates JOIN matches ON matches.id = mates.match_id WHERE matches.player_id = ? AND matches.checksum = ? AND mates.steam_id = ?')
-      .get(viewerId ?? '', match.checksum, owner.steam_id)
-    return playedWith ? video : undefined
+    return viewerId !== undefined && this.playedWith(viewerId, match.checksum, owner.steam_id) ? video : undefined
   }
 
   // ---------------------------------------------------------------- inside
@@ -282,19 +319,8 @@ export class Teammates {
   }
 }
 
-/** Two players can go by the same name: the second is "mihu (2)", so that a page can tell them apart. */
-function distinct(names: readonly string[]): string[] {
-  const taken = new Set<string>()
-  return names.map((name) => {
-    let shown = name
-    for (let n = 2; taken.has(shown); n += 1) shown = `${name} (${n})`
-    taken.add(shown)
-    return shown
-  })
-}
-
-/** A play whose files open with the link's code: whoever holds the link has no account that could open them. */
-function openWith(code: string, play: TeamPlay): TeamPlay {
+/** A play whose files open with a link's code: whoever holds the link has no account that could open them. */
+export function openWith(code: string, play: TeamPlay): TeamPlay {
   const open = (address: string) => `${address}?${new URLSearchParams({ code })}`
   const picture: Picture = { ...play.picture, src: open(play.picture.src) }
   const video: VideoFiles = Object.fromEntries(Object.entries(play.video ?? {}).flatMap(([format, address]) => (address ? [[format, open(address)]] : [])))

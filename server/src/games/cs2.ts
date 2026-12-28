@@ -1,4 +1,4 @@
-import type { SourceId } from '../contract.ts'
+import type { Buy, SourceId } from '../contract.ts'
 import type { KillFacts, PlayFacts } from './facts.ts'
 import type { GameRules, PlayWords } from './types.ts'
 
@@ -34,6 +34,12 @@ const WEAPONS: Readonly<Record<string, string>> = {
   'R8 Revolver': 'R8',
 }
 
+/** What a side bought, by the demo parser's word for it. */
+const BUYS: Readonly<Record<string, Buy>> = { pistol: 'pistol', eco: 'eco', semi: 'force', 'force-buy': 'force', full: 'full' }
+
+/** The sides when nobody named them: "Team A", "COUNTER-TERRORISTS"; or FACEIT's "team_" and one player's name. */
+const UNNAMED = /^(|cts?|ts?|(counter[- ]?)?terrorists?|team[ _]?[ab12]|team_.*)$/i
+
 export const cs2: GameRules = {
   id: 'cs2',
   demoEndings: ['.dem', '.dem.gz', '.dem.bz2', '.dem.zst', '.zip'],
@@ -49,6 +55,8 @@ export const cs2: GameRules = {
 
   sourceId: (source, mode) => (source === 'valve' ? VALVE_MODES[mode] : SOURCES[source]) ?? 'custom',
   weaponName,
+  buy: (word) => BUYS[word],
+  isTeamName: (name) => !UNNAMED.test(name.trim()),
   describe,
 }
 

@@ -3,16 +3,16 @@ import type { Env } from '../lib/http.ts'
 import { notFound } from '../lib/refusal.ts'
 import { sendFile } from '../lib/sendFile.ts'
 import type { Services } from '../services.ts'
-import { PARTS, TEAM_MONTAGE, type Part, type VideoRow } from './videos.ts'
+import { isOfTeam, PARTS, type Part, type VideoRow } from './videos.ts'
 
 const parts = Object.entries(PARTS).map(([part, { file, type }]) => ({ part: part as Part, file, type }))
 
-/** /media: the videos themselves. A private one plays only for its owner, and a teammate's for who played with them. */
-export function mediaRoutes({ videos, matches, players, teammates }: Services): Hono<Env> {
+/** /media: the videos themselves. A private one plays only for its owner, their team, and whoever uploaded the demo it is from. */
+export function mediaRoutes({ videos, matches, players, teammates, teams }: Services): Hono<Env> {
   /** "frostbyte-inferno-ace-tall.mp4"; a montage its player put together goes by the name it has. */
   const saveAs = (row: VideoRow, file: string) => {
     const match = matches.behind(row)
-    const what = match ? [match.map_id, row.tag || (row.key === TEAM_MONTAGE ? 'team-montage' : row.kind)] : [row.title]
+    const what = match ? [match.map_id, row.tag || (isOfTeam(row) ? 'team-montage' : row.kind)] : [row.title]
     return [players.byId(row.player_id)?.handle, ...what, file]
       .join('-')
       .toLowerCase()
@@ -25,8 +25,12 @@ export function mediaRoutes({ videos, matches, players, teammates }: Services): 
     if (!asked) throw notFound()
     const id = c.req.param('id')
     const viewerId = c.get('player')?.id
+    const code = c.req.query('code')
     const toKeep = c.req.query('download') !== undefined
-    const row = videos.open(id, asked.part, viewerId) ?? (toKeep ? undefined : teammates.watchable(id, viewerId, c.req.query('code')))
+    const row =
+      videos.open(id, asked.part, viewerId) ??
+      teams.shared(id, asked.part, viewerId, { toKeep, code }) ??
+      (toKeep ? undefined : teammates.watchable(id, viewerId, code))
     if (!row) throw notFound()
     return sendFile(c, {
       path: videos.file(row.id, asked.part),

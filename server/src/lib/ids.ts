@@ -29,6 +29,11 @@ export function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex')
 }
 
+/** A name for something that must not go by its own: the same every time, and nothing can be read from it. */
+export function aliasOf(...parts: readonly string[]): string {
+  return sha256(parts.join('\n')).slice(0, 12)
+}
+
 /** Compares two secrets without giving away, by how long it takes, how much of them matches. */
 export function sameSecret(a: string, b: string): boolean {
   return timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)))

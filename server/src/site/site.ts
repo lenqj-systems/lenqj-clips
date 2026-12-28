@@ -23,15 +23,16 @@ const TYPES: Readonly<Record<string, string>> = {
 const HASHED = 'public, max-age=31536000, immutable'
 const CHECKED = 'no-cache'
 
-/** The addresses of a video's page: /p/<id> and /clips/<id>; and of a teammate's link: /claim/<code>. */
+/** The addresses of a video's page: /p/<id> and /clips/<id>; of a teammate's link: /claim/<code>; and of an invite to a team. */
 const VIDEO_PAGE = /^\/(?:p|clips)\/([a-z0-9]+)\/?$/
 const CLAIM_PAGE = /^\/claim\/([a-z0-9]+)\/?$/
+const INVITE_PAGE = /^\/team\/join\/([a-z0-9]+)\/?$/
 
 /**
  * The built site. Any address that is not a file is a page of it, so it gets index.html. A page people send each
  * other says what it shows, for the preview other sites and chats make of a link.
  */
-export function site({ config, community, videos, teammates }: Services): MiddlewareHandler<Env> {
+export function site({ config, community, videos, teammates, teams }: Services): MiddlewareHandler<Env> {
   const index = path.join(config.siteDir, 'index.html')
   const at = (address: string | undefined) => (address ? new URL(address, config.publicUrl).href : undefined)
 
@@ -51,10 +52,11 @@ export function site({ config, community, videos, teammates }: Services): Middle
         'og:video:height': video && '1080',
       })
     }
-    // Meant for one person: a chat may say whose it is, a search engine may not keep it.
-    const code = CLAIM_PAGE.exec(address)?.[1]
-    if (code === undefined) return ''
-    const sent = teammates.preview(code)
+    // Meant for one person, or a few: a chat may say whose it is, a search engine may not keep it.
+    const claim = CLAIM_PAGE.exec(address)?.[1]
+    const invite = INVITE_PAGE.exec(address)?.[1]
+    if (claim === undefined && invite === undefined) return ''
+    const sent = claim === undefined ? teams.preview(invite ?? '') : teammates.preview(claim)
     const said = sent ? tags('summary', { 'og:type': 'website', 'og:url': at(address), 'og:title': sent.title, 'og:description': sent.line }) : ''
     return `<meta name="robots" content="noindex" />${said}`
   }

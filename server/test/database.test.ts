@@ -40,12 +40,27 @@ describe('a database from before', () => {
     `)
     const before = db.prepare('SELECT * FROM videos ORDER BY id').all() as object[]
     migrate(db, migrations)
-    expect(db.prepare('SELECT * FROM videos ORDER BY id').all()).toEqual(before.map((row) => ({ ...row, created_at: DAY })))
+    expect(db.prepare('SELECT * FROM videos ORDER BY id').all()).toEqual(before.map((row) => ({ ...row, created_at: DAY, team_id: null })))
     const left = () => ['videos', 'video_files', 'rep', 'comments', 'video_days', 'viewers'].map((table) => (db.prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n)
     expect(left()).toEqual([2, 2, 1, 1, 1, 1])
     // The rules are back on, and the tables still point at the new one.
     db.exec(`DELETE FROM matches WHERE id = 'm'`)
     expect(left()).toEqual([0, 0, 0, 0, 0, 0])
+  })
+})
+
+describe('teams', () => {
+  it('have a player once, who is in no more than one of them', () => {
+    const db = from(migrations.length)
+    db.exec(`INSERT INTO teams (id, name, tag, invite_code, made_at) VALUES ('t', 'Late Round', 'LTR', 'x', '${DAY}'), ('u', 'Copper', 'CPR', 'y', '${DAY}')`)
+    const add = db.prepare('INSERT INTO team_members (team_id, player_id, place, invite_code, joined_at) VALUES (?, ?, ?, ?, ?)')
+    add.run('t', 'a', 0, null, DAY)
+    expect(() => add.run('t', 'a', 1, null, null)).toThrow('UNIQUE')
+    // Another team can ask, and is where they are only once they left the first.
+    add.run('u', 'a', 0, 'code', null)
+    expect(() => db.exec(`UPDATE team_members SET joined_at = '${DAY}' WHERE team_id = 'u'`)).toThrow('UNIQUE')
+    db.exec(`DELETE FROM teams WHERE id = 't'; UPDATE team_members SET joined_at = '${DAY}' WHERE team_id = 'u'`)
+    expect(db.prepare('SELECT team_id FROM team_members').all()).toEqual([{ team_id: 'u' }])
   })
 })
 

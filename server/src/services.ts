@@ -16,7 +16,11 @@ import { Stats } from './matches/stats.ts'
 import { Players } from './players/players.ts'
 import { openStore, type Store } from './store/database.ts'
 import { MONTAGE_JOB, Montages } from './studio/montages.ts'
+import { Candidates } from './team/candidates.ts'
+import { Games } from './team/games.ts'
+import { Rosters } from './team/rosters.ts'
 import { TEAM_JOB, Teammates } from './team/teammates.ts'
+import { Teams } from './team/teams.ts'
 import { Videos } from './videos/videos.ts'
 import { Viewers } from './videos/viewers.ts'
 import { Intake } from './worker/intake.ts'
@@ -52,8 +56,11 @@ export function createServices({
   const stats = new Stats(db, matches)
   const demos = new Demos({ db, clock, jobs, hub, matches, config })
   const teammates = new Teammates({ db, hub, players, matches, videos })
-  const montages = new Montages({ db, jobs, hub, videos, config })
-  const intake = new Intake({ db, clock, jobs, hub, demos, players, matches, videos, teammates, config })
+  const rosters = new Rosters({ db, clock, hub, players, videos })
+  const montages = new Montages({ db, jobs, hub, videos, rosters, config })
+  const teams = new Teams({ matches, videos, teammates, rosters, games: new Games({ clock, matches }), montages })
+  const candidates = new Candidates({ clock, players, matches, videos, rosters, teammates })
+  const intake = new Intake({ db, clock, jobs, hub, demos, players, matches, videos, teammates, rosters, config })
   const line = new Line({
     jobs,
     videos,
@@ -111,6 +118,9 @@ export function createServices({
     stats,
     demos,
     teammates,
+    rosters,
+    teams,
+    candidates,
     montages,
     intake,
     line,

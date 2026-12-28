@@ -36,6 +36,22 @@ const scoreboardRow = z.object({
   adr: z.number().min(0).max(1000),
   kast: z.number().min(0).max(100),
   rating: z.number().min(-10).max(20),
+  // For the numbers of a whole team. An engine from before teams leaves them out.
+  openingWon: count.optional(),
+  openingLost: count.optional(),
+  clutchesWon: count.optional(),
+  clutches: count.optional(),
+  flashAssists: count.optional(),
+})
+
+const round = z.object({
+  /** Whether the player's side won it, and the player's kills in it. */
+  won: z.boolean(),
+  kills: count,
+  /** The side they were on, what that side bought, and whether the first kill was theirs; what the demo does not say is left out. */
+  side: z.enum(['CT', 'T']).optional(),
+  buy: name.optional(),
+  firstKill: z.boolean().optional(),
 })
 
 export const matchFacts = z.object({
@@ -46,11 +62,12 @@ export const matchFacts = z.object({
   mode: name.default(''),
   playedOn: z.iso.datetime({ offset: true }),
   score: z.object({ us: count, them: count }),
-  /** Every round in order: whether the player's side won it, and the player's kills. */
-  rounds: z.array(z.object({ won: z.boolean(), kills: count })).max(200),
-  /** The player's side, the player included; and the other one. */
+  /** Every round, in order. */
+  rounds: z.array(round).max(200),
+  /** The player's side, the player included; and the other one, with the name the server had for it. */
   team: z.array(scoreboardRow).min(1).max(20),
   opponents: z.array(scoreboardRow).max(20),
+  opponent: name.optional(),
   /** The player's kills by weapon. */
   weapons: z.array(z.object({ weapon: name, kills: count })).max(60),
   plays: z.array(play).max(60),

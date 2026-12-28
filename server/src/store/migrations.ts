@@ -248,4 +248,37 @@ export const migrations: readonly string[] = [
   ) STRICT, WITHOUT ROWID;
   CREATE INDEX montage_plays_by_play ON montage_plays (play_id);
   `,
+
+  // Teams: players who are together in match after match.
+  `
+  CREATE TABLE teams (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    -- the team's mark: up to four letters
+    tag TEXT NOT NULL,
+    -- the code of the team's own link, which lets anyone in
+    invite_code TEXT NOT NULL UNIQUE,
+    made_at TEXT NOT NULL
+  ) STRICT;
+
+  -- Who is in a team, and who was asked. The one who is in longest looks after it.
+  CREATE TABLE team_members (
+    team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    -- where they stand in the team's list
+    place INTEGER NOT NULL,
+    -- the code of the link made for them alone; NULL for whoever came in by the team's own
+    invite_code TEXT UNIQUE,
+    -- NULL while they were only asked
+    joined_at TEXT,
+    PRIMARY KEY (team_id, player_id)
+  ) STRICT, WITHOUT ROWID;
+  -- A player is in one team at a time. More than one can ask them.
+  CREATE UNIQUE INDEX team_members_in ON team_members (player_id) WHERE joined_at IS NOT NULL;
+  CREATE INDEX team_members_by_player ON team_members (player_id);
+
+  -- The team a montage was made for, which has it too. When its player leaves, or the team ends, it is only theirs.
+  ALTER TABLE videos ADD COLUMN team_id TEXT REFERENCES teams(id) ON DELETE SET NULL;
+  CREATE INDEX videos_by_team ON videos (team_id) WHERE team_id IS NOT NULL;
+  `,
 ]

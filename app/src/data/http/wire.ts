@@ -1,3 +1,4 @@
+import type { Team, TeamMatch } from '../../domain/team'
 import type { Library, Match, Picture } from '../../domain/types'
 
 /**
@@ -12,6 +13,10 @@ export interface WireLibrary {
   matches: readonly WireMatch[]
   plays: Library['plays']
 }
+
+/** A team's match shows its map too, while there is no play to show. */
+export type WireTeamMatch = Omit<TeamMatch, 'picture'> & { picture?: Picture }
+export type WireTeam = Omit<Team, 'matches'> & { matches: readonly WireTeamMatch[] }
 
 /** Something that is on or off: a posted video, a followed player, a +rep. Asked for and sent the same way. */
 export interface WireSwitch {
@@ -40,6 +45,11 @@ export type RefusalCode =
   | 'own-video'
   /** A team montage waits for everyone in it to have their plays; comes with their names. */
   | 'team-waits'
+  // teams
+  | 'in-a-team'
+  | 'team-full'
+  /** The invite was made for another account. */
+  | 'not-yours'
   /** The server's own fault. */
   | 'broken'
 

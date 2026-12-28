@@ -1,4 +1,4 @@
-import type { MatchStats, Montage, Play, PublicMatch, RoundRecord, ScoreboardRow, WeaponKills, WireLibrary, WireMatch } from '../contract.ts'
+import type { MatchStats, Montage, Play, PublicMatch, RoundFact, RoundRecord, ScoreboardRow, TeamLine, WeaponKills, WireLibrary, WireMatch } from '../contract.ts'
 import type { Hub } from '../events/hub.ts'
 import { gameOf } from '../games/index.ts'
 import type { Clock } from '../lib/clock.ts'
@@ -28,12 +28,23 @@ export interface MatchRow {
   claim_code: string | null
 }
 
-/** What a match's `detail` column holds: the match page, and the kills by weapon for the totals. */
+/** A round as it is kept: for the player's match page, and for the numbers of a team. */
+export type RoundNote = RoundRecord & RoundFact
+
+/** What only the numbers of a team need of a line. */
+type TeamNumbers = Pick<TeamLine, 'openingWon' | 'openingLost' | 'clutchesWon' | 'clutches' | 'flashAssists'>
+
+/** A line of a scoreboard as it is kept. The account it belongs to tells a team's players apart, and never leaves the server. */
+export type BoardLine = ScoreboardRow & { steamId?: string } & Partial<TeamNumbers>
+
+/** What a match's `detail` column holds: the match page, what a team's numbers need, and the kills by weapon for the totals. */
 export interface MatchDetail {
-  rounds: RoundRecord[]
-  team: ScoreboardRow[]
-  opponents: ScoreboardRow[]
+  rounds: RoundNote[]
+  team: BoardLine[]
+  opponents: BoardLine[]
   weapons: WeaponKills[]
+  /** The other team's name, when it is a team of its own. */
+  opponent?: string
 }
 
 /** A game, and a map of it when there is only one to name. */

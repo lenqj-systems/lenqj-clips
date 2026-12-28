@@ -21,7 +21,7 @@ import type { Stats } from '../matches/stats.ts'
 import { containing, toPlayer, type PlayerRow, type Players } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
 import type { Teammates } from '../team/teammates.ts'
-import { MONTAGE, TEAM_MONTAGE, type CommentRow, type PostedRow, type Videos } from '../videos/videos.ts'
+import { isOfTeam, MONTAGE, TEAM_MONTAGE, type CommentRow, type PostedRow, type Videos } from '../videos/videos.ts'
 
 /** How many of each the feed shows: what its rows hold on a desktop. */
 const FEED = { trending: 6, montages: 6, fresh: 8, creators: 5 }
@@ -166,7 +166,7 @@ export class Community {
     const row = this.#videos.posted(id)
     if (!row) return undefined
     const name = this.#creator(row.player_id, undefined).name
-    const who = row.key === TEAM_MONTAGE ? `${name}’s team` : name
+    const who = isOfTeam(row) ? `${name}’s team` : name
     const map = this.#mapOf(row)
     const what =
       row.kind === 'montage'
@@ -262,7 +262,7 @@ export class Community {
    * A play named by its weapon does not say it twice.
    */
   #facts(row: PostedRow): string[] {
-    if (row.kind === 'montage') return [row.key === TEAM_MONTAGE ? 'Team montage' : 'Montage', count(this.#playsIn(row), 'play')]
+    if (row.kind === 'montage') return [isOfTeam(row) ? 'Team montage' : 'Montage', count(this.#playsIn(row), 'play')]
     const weapon = !row.title.includes(row.weapon) && row.weapon
     return known(`${this.#mapOf(row)}, round ${row.round}`, weapon, row.kills > 0 && count(row.kills, 'kill'))
   }
@@ -273,11 +273,12 @@ export class Community {
     return map_id === undefined ? '' : mapName({ game_id, map_id })
   }
 
-  /** How many plays a montage holds: the player's in that match, everyone's on their side, or the ones they picked. */
+  /** How many plays a montage holds: the player's in that match, everyone's on their side, or the ones it was put together from. */
   #playsIn(row: PostedRow): number {
     const match = this.#matches.behind(row)
     if (!match) return this.#videos.inMix(row.id).length
-    return row.key === TEAM_MONTAGE ? this.#teammates.playCount(match) : this.#videos.ofMatch(match.id).filter((video) => video.kind === 'play').length
+    if (row.key === TEAM_MONTAGE) return (this.#teammates.montageOf(match)?.players ?? []).flatMap(({ plays }) => plays).length
+    return this.#videos.ofMatch(match.id).filter((video) => video.kind === 'play').length
   }
 }
 

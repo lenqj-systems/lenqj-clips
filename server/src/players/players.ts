@@ -1,4 +1,4 @@
-import type { Creator, Player } from '../contract.ts'
+import type { Creator, Picture, Player } from '../contract.ts'
 import type { Clock } from '../lib/clock.ts'
 import { newId } from '../lib/ids.ts'
 import type { Store } from '../store/database.ts'
@@ -27,7 +27,17 @@ export const NAMELESS = 'Player'
 
 /** The site knows a player by their handle; the database's own id never leaves the server. */
 export function toPlayer(row: PlayerRow): Player {
-  return { id: row.handle, name: row.name, ...(row.avatar ? { avatar: { src: row.avatar } } : {}) }
+  return { id: row.handle, name: row.name, ...faceOf(row) }
+}
+
+/** Their picture on Steam, if there is one. */
+export function faceOf(row: Pick<PlayerRow, 'avatar'>): { avatar?: Picture } {
+  return row.avatar ? { avatar: { src: row.avatar } } : {}
+}
+
+/** Whether someone has signed in here, and is not only known from a demo. */
+export function hasJoined(row: PlayerRow | undefined): row is PlayerRow {
+  return row !== undefined && row.joined_at !== null
 }
 
 export class Players {

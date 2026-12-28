@@ -7,8 +7,9 @@ import type { Clock } from '../lib/clock.ts'
 import { newId } from '../lib/ids.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
 import type { Matches, MatchRow } from '../matches/matches.ts'
-import type { PlayerRow, Players } from '../players/players.ts'
+import { hasJoined, type PlayerRow, type Players } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
+import type { Rosters } from '../team/rosters.ts'
 import { TEAM_JOB, type Teammates } from '../team/teammates.ts'
 import { TEAM_MONTAGE, type VideoRow, type Videos } from '../videos/videos.ts'
 import type { Flaw, Trade, VideoName, VideoState } from './line.ts'
@@ -41,6 +42,7 @@ export class Intake implements Trade {
   readonly #matches: Matches
   readonly #videos: Videos
   readonly #teammates: Teammates
+  readonly #rosters: Rosters
   readonly #records: Records
   readonly #teamPlays: boolean
 
@@ -54,6 +56,7 @@ export class Intake implements Trade {
     matches: Matches
     videos: Videos
     teammates: Teammates
+    rosters: Rosters
     config: Config
   }) {
     this.#db = options.db
@@ -65,6 +68,7 @@ export class Intake implements Trade {
     this.#matches = options.matches
     this.#videos = options.videos
     this.#teammates = options.teammates
+    this.#rosters = options.rosters
     this.#records = new Records(options)
     this.#teamPlays = options.config.teamPlays
   }
@@ -124,6 +128,7 @@ export class Intake implements Trade {
       return teamToo
     })()
     this.#hub.tell(player.id, 'library', 'stats')
+    this.#rosters.tellTeamsOf(player.id)
     return { next: teamToo ? TEAM_JOB : null }
   }
 
@@ -165,6 +170,7 @@ export class Intake implements Trade {
     })()
     this.#hub.tell(player.id, 'demos')
     this.#teammates.tell(facts.checksum)
+    this.#rosters.tellTeamsOf(player.id)
     return { goOn: true, videos: this.#videosIn(id) }
   }
 
@@ -179,15 +185,14 @@ export class Intake implements Trade {
     if (!mate || facts.checksum !== own.checksum || facts.gameId !== own.game_id) throw new Refusal(400, 'invalid', { problems: 'that player is no teammate in this match' })
 
     const account = this.#players.bySteamId(steamId)
-    const hasJoined = account !== undefined && account.joined_at !== null
     const known = account && this.#matches.find(account.id, own.checksum)
-    const wanted = known ? known.uploaded_by === player.id && known.done_at === null : hasJoined || facts.plays.length > 0
+    const wanted = known ? known.uploaded_by === player.id && known.done_at === null : hasJoined(account) || facts.plays.length > 0
     const id = known?.id ?? newId()
     this.#db.transaction(() => {
       this.#teammates.found(own.id, steamId, facts.plays.length)
       if (!wanted) return
       const owner = this.#players.fromDemo(steamId, mate.name)
-      this.#records.save(id, owner, facts, { uploadedBy: player.id, claimCode: hasJoined ? null : newId(CLAIM_CODE_LENGTH) })
+      this.#records.save(id, owner, facts, { uploadedBy: player.id, claimCode: hasJoined(account) ? null : newId(CLAIM_CODE_LENGTH) })
     })()
     this.#teammates.tell(own.checksum)
     return { goOn: wanted, videos: wanted ? this.#videosIn(id) : [] }
@@ -215,6 +220,7 @@ export class Intake implements Trade {
     })()
     if (inLibrary) this.#hub.tell(match.player_id, 'library', 'stats')
     this.#teammates.tell(match.checksum)
+    this.#rosters.tellTeamsOf(match.player_id)
   }
 
   // ---------------------------------------------------------------- inside
@@ -259,6 +265,7 @@ export class Intake implements Trade {
       this.#hub.tell(match.player_id, 'library', 'stats')
     }
     await this.#videos.removeUnfinished(own.id)
+    this.#rosters.tellTeamsOf(player.id)
   }
 
   /** Another copy of the same match's demo is on its way right now. */

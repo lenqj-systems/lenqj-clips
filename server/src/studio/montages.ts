@@ -6,6 +6,7 @@ import { checkSpace } from '../lib/diskSpace.ts'
 import { newId } from '../lib/ids.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
 import type { Store } from '../store/database.ts'
+import type { Rosters } from '../team/rosters.ts'
 import { MIX, type Part, type VideoRow, type Videos } from '../videos/videos.ts'
 import type { Trade, VideoName } from '../worker/line.ts'
 
@@ -19,30 +20,32 @@ export interface NewMontage {
 }
 
 /**
- * Montages players put together themselves: any of their own plays, in the order they like. The engine only joins what
- * is on the site already, so the game does not run for it and it takes minutes.
+ * Montages players ask for themselves: any of their own plays, in the order they like, or those of their team in a match.
+ * The engine only joins what is on the site already, so the game does not run for it and it takes minutes.
  */
 export class Montages implements Trade {
   readonly #db: Store
   readonly #jobs: Jobs
   readonly #hub: Hub
   readonly #videos: Videos
+  readonly #rosters: Rosters
   readonly #config: Config
 
-  constructor(options: { db: Store; jobs: Jobs; hub: Hub; videos: Videos; config: Config }) {
+  constructor(options: { db: Store; jobs: Jobs; hub: Hub; videos: Videos; rosters: Rosters; config: Config }) {
     this.#db = options.db
     this.#jobs = options.jobs
     this.#hub = options.hub
     this.#videos = options.videos
+    this.#rosters = options.rosters
     this.#config = options.config
   }
 
   // ---------------------------------------------------------------- the player's side
 
-  /** The player's montages, the newest first. */
+  /** The player's montages, the newest first. The ones they made for their team are on its page. */
   of(playerId: string): OwnMontage[] {
     return this.#db
-      .prepare<[string], VideoRow>('SELECT * FROM videos WHERE player_id = ? AND match_id IS NULL ORDER BY created_at DESC, rowid DESC')
+      .prepare<[string], VideoRow>('SELECT * FROM videos WHERE player_id = ? AND match_id IS NULL AND team_id IS NULL ORDER BY created_at DESC, rowid DESC')
       .all(playerId)
       .map((row) => this.#toMontage(row))
   }
@@ -54,10 +57,20 @@ export class Montages implements Trade {
     }
     const plays = playIds.map((id) => this.#videos.own(playerId, id))
     if (plays.some((play) => play.kind !== 'play')) throw notFound()
-    // Its files come to about as much as those of its plays.
-    await checkSpace(this.#config, sum(plays.flatMap((play) => Object.values(this.#videos.sizes(play.id)))))
+    await this.checkRoom(plays)
+    return this.start(playerId, plays, { title: title || montageName(plays) })
+  }
 
-    // Nothing waits from here on, so two requests at once cannot both take the last place.
+  /** Whether the disk has room for a montage of these plays: its files come to about as much as theirs. */
+  checkRoom(plays: readonly VideoRow[]): Promise<void> {
+    return checkSpace(this.#config, sum(plays.flatMap((play) => Object.values(this.#videos.sizes(play.id)))))
+  }
+
+  /**
+   * Puts a montage of these plays in line. It is the player's; one made for their team shows there too. Nothing in here
+   * waits, so two requests at once cannot both take the last place.
+   */
+  start(playerId: string, plays: readonly VideoRow[], { title, teamId = null }: { title: string; teamId?: string | null }): OwnMontage {
     const limit = this.#config.montagesAtOnce
     if (this.#underway(playerId) >= limit) throw new Refusal(429, 'too-many-montages', { limit })
     const id = newId()
@@ -69,25 +82,27 @@ export class Montages implements Trade {
         match_id: null,
         player_id: playerId,
         key: MIX,
-        title: title || montageName(plays),
+        title,
         duration_sec: montageLength(plays.map((play) => play.duration_sec)),
+        team_id: teamId,
       })
       this.#videos.lendPicture(best.id, id)
       const save = this.#db.prepare('INSERT INTO montage_plays (montage_id, place, play_id) VALUES (?, ?, ?)')
       plays.forEach((play, place) => save.run(id, place, play.id))
       this.#jobs.add(MONTAGE_JOB, id)
     })()
-    this.#hub.tell(playerId, 'studio')
-    return this.#toMontage(this.#own(playerId, id))
+    const video = this.#own(playerId, id)
+    this.#tell([video])
+    return this.#toMontage(video)
   }
 
   /** Sends a montage our side failed on back to the line. */
   retry(playerId: string, id: string): OwnMontage {
     const video = this.#own(playerId, id)
-    if (this.#status(video).kind !== 'failed') throw new Refusal(409, 'not-failed')
+    if (this.status(video).kind !== 'failed') throw new Refusal(409, 'not-failed')
     this.#jobs.drop(id)
     this.#jobs.add(MONTAGE_JOB, id)
-    this.#hub.tell(playerId, 'studio')
+    this.#tell([video])
     return this.#toMontage(video)
   }
 
@@ -97,8 +112,18 @@ export class Montages implements Trade {
     // An engine that is at it hears so the next time it speaks.
     this.#jobs.drop(id)
     await this.#videos.remove(id)
-    this.#hub.tell(playerId, 'studio', ...(video.posted_at ? (['community', 'sharing', 'social'] as const) : []))
+    this.#tell([video])
+    if (video.posted_at) this.#hub.tell(playerId, 'community', 'sharing', 'social')
     this.#tellWaiting()
+  }
+
+  /** Where a montage is on its way. */
+  status(row: VideoRow): MontageStatus {
+    if (row.ready_at) return { kind: 'ready', posted: row.posted_at !== null, video: this.#videos.watch(row) }
+    const job = this.#jobs.about(row.id)
+    if (job?.state === 'running') return { kind: 'making' }
+    if (job?.state === 'queued') return { kind: 'waiting', ahead: this.#jobs.ahead(job) }
+    return { kind: 'failed' }
   }
 
   // ---------------------------------------------------------------- the engine's side
@@ -124,7 +149,7 @@ export class Montages implements Trade {
 
   tell(job: JobRow): void {
     const video = this.#videos.byId(job.subject_id)
-    if (video) this.#hub.tell(video.player_id, 'studio')
+    if (video) this.#tell([video])
   }
 
   moved(job: JobRow): void {
@@ -170,8 +195,13 @@ export class Montages implements Trade {
 
   /** The montages still in line see their place move when another one starts or ends. */
   #tellWaiting(): void {
-    const owners = this.#jobs.waiting(MONTAGE_JOB).map((id) => this.#videos.byId(id)?.player_id)
-    for (const owner of new Set(owners)) if (owner) this.#hub.tell(owner, 'studio')
+    this.#tell(this.#jobs.waiting(MONTAGE_JOB).flatMap((id) => this.#videos.byId(id) ?? []))
+  }
+
+  /** Something about these montages changed, for whoever has them on a page: their player, or the team they are for. */
+  #tell(videos: readonly VideoRow[]): void {
+    for (const playerId of new Set(videos.map((video) => video.player_id))) this.#hub.tell(playerId, 'studio')
+    for (const teamId of new Set(videos.map((video) => video.team_id))) if (teamId) this.#rosters.tellTeam(teamId)
   }
 
   #own(playerId: string, id: string): VideoRow {
@@ -194,16 +224,8 @@ export class Montages implements Trade {
       picture: this.#videos.picture(row),
       durationSec: Math.round(row.duration_sec),
       madeAt: row.created_at,
-      status: this.#status(row),
+      status: this.status(row),
     }
-  }
-
-  #status(row: VideoRow): MontageStatus {
-    if (row.ready_at) return { kind: 'ready', posted: row.posted_at !== null, video: this.#videos.watch(row) }
-    const job = this.#jobs.about(row.id)
-    if (job?.state === 'running') return { kind: 'making' }
-    if (job?.state === 'queued') return { kind: 'waiting', ahead: this.#jobs.ahead(job) }
-    return { kind: 'failed' }
   }
 }
 

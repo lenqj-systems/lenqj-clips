@@ -1,10 +1,10 @@
-import type { MatchStats, ScoreboardRow } from '../contract.ts'
+import type { MatchStats } from '../contract.ts'
 import { byScore, type MatchFacts, type ScoreboardFacts } from '../games/facts.ts'
 import { gameOf, type GameRules } from '../games/index.ts'
 import type { Clock } from '../lib/clock.ts'
 import { Refusal } from '../lib/refusal.ts'
-import { matchName, type MatchDetail, type MatchRow } from '../matches/matches.ts'
-import type { PlayerRow } from '../players/players.ts'
+import { matchName, type BoardLine, type MatchDetail, type MatchRow } from '../matches/matches.ts'
+import { cleanName, type PlayerRow } from '../players/players.ts'
 import type { Store } from '../store/database.ts'
 import { MONTAGE, TEAM_MONTAGE, type Videos } from '../videos/videos.ts'
 
@@ -53,12 +53,14 @@ export class Records {
       kast: Math.round(own.kast),
       rating: round2(own.rating),
     }
-    const board = (rows: readonly ScoreboardFacts[]) => [...rows].sort(byScore).map((row) => toBoardRow(row, player.steam_id))
+    const board = (rows: readonly ScoreboardFacts[]) => [...rows].sort(byScore).map((row) => toBoardLine(row, player.steam_id))
+    const opponent = cleanName(facts.opponent ?? '')
     const detail: MatchDetail = {
-      rounds: facts.rounds,
+      rounds: facts.rounds.map(({ buy, ...round }) => ({ ...round, buy: buy === undefined ? undefined : game.buy(buy) })),
       team: board(facts.team),
       opponents: board(facts.opponents),
       weapons: facts.weapons.map(({ weapon, kills }) => ({ weapon: game.weaponName(weapon), kills })),
+      opponent: game.isTeamName(opponent) ? opponent : undefined,
     }
     this.#db
       .prepare(
@@ -111,8 +113,9 @@ export class Records {
   }
 }
 
-function toBoardRow(row: ScoreboardFacts, ownSteamId: string): ScoreboardRow {
+function toBoardLine(row: ScoreboardFacts, ownSteamId: string): BoardLine {
   return {
+    steamId: row.steamId,
     name: row.name,
     you: row.steamId === ownSteamId,
     kills: row.kills,
@@ -122,6 +125,11 @@ function toBoardRow(row: ScoreboardFacts, ownSteamId: string): ScoreboardRow {
     headshots: row.kills > 0 ? Math.round((row.headshotKills / row.kills) * 100) : 0,
     kast: Math.round(row.kast),
     rating: round2(row.rating),
+    openingWon: row.openingWon,
+    openingLost: row.openingLost,
+    clutchesWon: row.clutchesWon,
+    clutches: row.clutches,
+    flashAssists: row.flashAssists,
   }
 }
 

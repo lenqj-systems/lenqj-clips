@@ -1,4 +1,4 @@
-import type { GameId, MapId, PlayKindId, SourceId } from '../contract.ts'
+import type { Buy, GameId, MapId, PlayKindId, SourceId } from '../contract.ts'
 import type { PlayFacts } from './facts.ts'
 
 /** How a play is shown. */
@@ -28,5 +28,9 @@ export interface GameRules {
   /** Where it was played, from who ran the server and the game mode. */
   sourceId(source: string, mode: string): SourceId
   weaponName(name: string): string
+  /** What a side bought for a round, from the demo parser's word for it. */
+  buy(word: string): Buy | undefined
+  /** Whether a team gave itself this name; otherwise it is only what the server calls that side. */
+  isTeamName(name: string): boolean
   describe(play: PlayFacts): PlayWords
 }

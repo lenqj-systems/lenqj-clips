@@ -1,7 +1,7 @@
 import { recentChange, summarize, won } from '../contract.ts'
-import type { GameId, MatchStatsDetail, ProfileStats, StatsOverview, WeaponKills } from '../contract.ts'
+import type { GameId, MatchStatsDetail, ProfileStats, ScoreboardRow, StatsOverview, WeaponKills } from '../contract.ts'
 import type { Store } from '../store/database.ts'
-import { detailOf, statsOf, type Matches, type MatchRow } from './matches.ts'
+import { detailOf, statsOf, type BoardLine, type Matches, type MatchRow } from './matches.ts'
 
 /** The weapons named one by one; the rest are counted together. */
 const WEAPONS_NAMED = 7
@@ -38,7 +38,12 @@ export class Stats {
     const match = this.#matches.byId(matchId)
     if (match?.player_id !== playerId || match.shown_at === null) return undefined
     const { rounds, team, opponents } = detailOf(match)
-    return { matchId, rounds, team, opponents }
+    return {
+      matchId,
+      rounds: rounds.map(({ won, kills }) => ({ won, kills })),
+      team: team.map(toRow),
+      opponents: opponents.map(toRow),
+    }
   }
 
   /** The numbers for a player's public page, once they have a match that carries all of them. */
@@ -65,6 +70,11 @@ export class Stats {
       .all(playerId, gameId, BEST_PLAYS)
       .map((row) => row.id)
   }
+}
+
+/** A line as the match page shows it: whose account it is stays here. */
+function toRow({ name, you, kills, deaths, assists, adr, headshots, kast, rating }: BoardLine): ScoreboardRow {
+  return { name, you, kills, deaths, assists, adr, headshots, kast, rating }
 }
 
 function numbers(match: MatchRow) {

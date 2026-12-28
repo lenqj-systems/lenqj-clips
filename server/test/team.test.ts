@@ -2,71 +2,9 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Claim, ClipThread, Demo, MatchTeam, PublicVideoPage, Showcase, StatsOverview, WireLibrary } from '../src/contract.ts'
-import type { MatchFacts } from '../src/games/facts.ts'
 import { MINUTE } from '../src/lib/clock.ts'
-import { D4N, demoFile, facts, FROSTBYTE, KAPA, MIHU, play, row, startServer, ZYR0, type Browser, type ClaimedJob, type TestServer } from './server.ts'
-
-/** The whole five: frostbyte uploads, zyr0 and mihu and kapa have plays, d4n has none. */
-const FIVE = [row(MIHU, 'mihu', 14, 15), row(FROSTBYTE, 'frostbyte', 24, 12), row(ZYR0, 'zyr0', 19, 14), row(D4N, 'd4n', 9, 16), row(KAPA, 'kapa', 14, 13)]
-const PLAYS: Readonly<Record<string, MatchFacts['plays']>> = {
-  [ZYR0]: [play(4), play(17, 4)],
-  [MIHU]: [play(2), play(9, 5), play(12)],
-  [KAPA]: [play(20, 4)],
-}
-const BOTH = ['demo', 'team']
-
-const matchOfFive = (change: Partial<MatchFacts> = {}) => facts({ team: FIVE, ...change })
-
-/** frostbyte's demo with their own plays out, and the teammates' next in line. */
-async function withOwnPlays({ change = {}, env = {} }: { change?: Partial<MatchFacts>; env?: Record<string, string> } = {}) {
-  const server = startServer(env)
-  const browser = await signedIn(server, FROSTBYTE, 'frostbyte')
-  const { demo } = await browser.upload(demoFile())
-  const worker = server.worker()
-  const match = matchOfFive(change)
-  await worker.work(await claimed(server), match)
-  const library = await browser.get<WireLibrary>('/api/library')
-  const matchId = library.matches[0]?.id ?? ''
-  const team = async () => {
-    const answer = await browser.get<MatchTeam | null>(`/api/team/matches/${matchId}`)
-    if (!answer) throw new Error('the match shows no team')
-    return answer
-  }
-  const mate = async (name: string) => {
-    const found = (await team()).mates.find((one) => one.name === name)
-    if (!found) throw new Error(`${name} is not on the team`)
-    return found
-  }
-  return { server, browser, worker, demo, match, matchId, team, mate, file: path.join(server.dataDir, 'demos', demo.id) }
-}
-
-/** The same with everything done. */
-async function withTeam(options: Parameters<typeof withOwnPlays>[0] = {}) {
-  const made = await withOwnPlays(options)
-  await made.worker.teamWork(await claimed(made.server, BOTH), made.match, PLAYS)
-  return made
-}
-
-async function signedIn(server: TestServer, steamId: string, name: string): Promise<Browser> {
-  const browser = server.browser()
-  await browser.signIn(steamId, name)
-  return browser
-}
-
-async function claimed(server: TestServer, kinds?: readonly string[]): Promise<ClaimedJob> {
-  const job = await server.worker().claim(kinds)
-  if (!job) throw new Error('there is no job to claim')
-  return job
-}
-
-/** Changes, by topic, that reach a player's open page from here on. */
-function heard(server: TestServer, steamId: string): string[] {
-  const topics: string[] = []
-  server.services.hub.listen(server.services.players.bySteamId(steamId)?.id ?? '', (said) => topics.push(...said))
-  return topics
-}
-
-const status = async (browser: Browser, address: string) => (await browser.send('GET', address)).status
+import { BOTH, matchOfFive, PLAYS, withOwnPlays, withTeam } from './five.ts'
+import { claimed, D4N, demoFile, facts, FROSTBYTE, heard, KAPA, MIHU, play, row, signedIn, startServer, status, ZYR0, type ClaimedJob } from './server.ts'
 
 describe('the teammates’ plays', () => {
   it('come after the player’s own, for an engine that knows how', async () => {

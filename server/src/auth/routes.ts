@@ -45,7 +45,7 @@ export function signOut(services: Services, c: Ctx): void {
 
 /** /auth/steam sends the player to Steam; /auth/steam/return is where Steam sends them back. */
 export function authRoutes(services: Services): Hono<Env> {
-  const { config, players, sessions, signIn, teammates, clock, limits, log } = services
+  const { config, players, sessions, signIn, teammates, rosters, clock, limits, log } = services
   const cookie = cookies(services)
   const address = (path: string) => new URL(path, config.publicUrl)
 
@@ -92,6 +92,7 @@ export function authRoutes(services: Services): Hono<Env> {
     const isNew = !players.bySteamId(verified.steamId)?.joined_at
     const player = players.fromSteam(verified.steamId, profile)
     if (isNew) teammates.joined(player)
+    rosters.tellTeamsOf(player.id)
     cookie.keep(c, sessions.start(player.id))
     return c.redirect(next)
   })
