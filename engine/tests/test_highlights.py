@@ -8,7 +8,8 @@ ME = '76561190000000001'
 def kill(tick, round_number=12, **extra):
     base = {'tick': tick, 'roundNumber': round_number, 'killerSteamId': ME,
             'killerSide': 2, 'victimSide': 3, 'isKillerControllingBot': False,
-            'victimName': 'enemy', 'weaponName': 'AK-47', 'isHeadshot': True}
+            'victimSteamId': '76561190000000003', 'victimName': 'enemy', 'weaponName': 'AK-47',
+            'isHeadshot': True, 'assisterSteamId': '', 'isAssistedFlash': False}
     return {**base, **extra}
 
 

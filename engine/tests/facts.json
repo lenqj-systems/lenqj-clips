@@ -9,18 +9,28 @@
     "us": 2,
     "them": 1
   },
+  "opponent": "theirs",
   "rounds": [
     {
       "won": false,
-      "kills": 1
+      "kills": 1,
+      "side": "T",
+      "buy": "pistol",
+      "firstKill": false
     },
     {
       "won": true,
-      "kills": 5
+      "kills": 5,
+      "side": "T",
+      "buy": "semi",
+      "firstKill": true
     },
     {
       "won": true,
-      "kills": 2
+      "kills": 2,
+      "side": "CT",
+      "buy": "eco",
+      "firstKill": false
     }
   ],
   "team": [
@@ -33,18 +43,28 @@
       "headshotKills": 3,
       "adr": 81.608696,
       "kast": 73.913,
-      "rating": 1.0876
+      "rating": 1.0876,
+      "openingWon": 1,
+      "openingLost": 0,
+      "clutchesWon": 1,
+      "clutches": 2,
+      "flashAssists": 0
     },
     {
       "steamId": "76561190000000002",
       "name": "zyr0",
       "kills": 7,
-      "deaths": 1,
+      "deaths": 2,
       "assists": 4,
       "headshotKills": 2,
       "adr": 81.608696,
       "kast": 73.913,
-      "rating": 1.0876
+      "rating": 1.0876,
+      "openingWon": 0,
+      "openingLost": 2,
+      "clutchesWon": 0,
+      "clutches": 0,
+      "flashAssists": 1
     }
   ],
   "opponents": [
@@ -57,7 +77,12 @@
       "headshotKills": 1,
       "adr": 81.608696,
       "kast": 73.913,
-      "rating": 1.0876
+      "rating": 1.0876,
+      "openingWon": 2,
+      "openingLost": 1,
+      "clutchesWon": 0,
+      "clutches": 0,
+      "flashAssists": 0
     }
   ],
   "weapons": [
