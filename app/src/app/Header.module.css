@@ -155,6 +155,18 @@
   }
 }
 
+/* A small tablet, with a count beside My plays and Team. */
+@media (min-width: 721px) and (max-width: 800px) {
+  .bar {
+    gap: 16px;
+  }
+
+  .nav,
+  .end {
+    gap: 12px;
+  }
+}
+
 @media (max-width: 720px) {
   .bar {
     gap: 16px;
