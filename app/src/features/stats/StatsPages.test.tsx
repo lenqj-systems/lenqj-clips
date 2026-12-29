@@ -16,7 +16,7 @@ describe('stats', () => {
 
     const list = screen.getByRole('region', { name: 'Matches' })
     expect(within(list).getAllByRole('link')).toHaveLength(8)
-    await user.click(within(list).getByRole('button', { name: 'Show all 21' }))
+    await user.click(within(list).getByRole('button', { name: 'Show all 21 matches' }))
     expect(within(list).getAllByRole('link')).toHaveLength(21)
 
     const [first] = within(list).getAllByRole('link')

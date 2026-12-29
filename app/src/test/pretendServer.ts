@@ -61,6 +61,15 @@ export class PretendServer {
     return this.asked.filter((one) => one.route === route).length
   }
 
+  /** What a route was sent the last time it was asked, once it was: a press sends its request a moment later. */
+  sent(route: string): Promise<unknown> {
+    return vi.waitFor(() => {
+      const last = this.asked.findLast((one) => one.route === route)
+      if (!last) throw new Error(`${route} was never asked`)
+      return last.body
+    })
+  }
+
   get listeners(): number {
     return this.#lines.size
   }

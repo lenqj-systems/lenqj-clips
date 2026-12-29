@@ -1,6 +1,7 @@
+import { pathTo } from '../../app/features'
 import { count, shortDate } from '../../domain/format'
 import { cutPoints } from '../../domain/library'
-import { yourName, type Team, type TeamMember, type TeamMontage } from '../../domain/team'
+import { montagePlays, yourName, type AwaitedPlayer, type Team, type TeamMember, type TeamMontage } from '../../domain/team'
 import { waitForPlays } from '../../domain/teammates'
 import { postedLine } from '../../parts/usePosted'
 import { montageWork } from '../../parts/workStage'
@@ -44,7 +45,28 @@ export function isYours(team: Pick<Team, 'members'>, montage: Pick<TeamMontage, 
 /** Under its buttons: who can see it, or what it waits for. */
 export function postingLine(montage: Pick<TeamMontage, 'by' | 'waitsFor'>, { yours, posted }: { yours: boolean; posted: boolean }): string {
   if (!yours) return posted ? `${montage.by} posted it` : `Only ${montage.by} can post it`
-  return montage.waitsFor.length > 0 ? waitForPlays(montage.waitsFor) : postedLine(posted)
+  return montage.waitsFor.length > 0 ? waitForPlays(montage.waitsFor.map(({ name }) => name)) : postedLine(posted)
+}
+
+/** What to send whom, so a montage can be posted: an invite to those who were asked into the team, their plays to the others. */
+export function linksToSend({ members }: Pick<Team, 'members'>, waitsFor: readonly AwaitedPlayer[]): { name: string; path: string }[] {
+  return waitsFor.flatMap(({ name, claimCode }) => {
+    const inviteCode = members.find((member) => member.name === name)?.inviteCode
+    const path = inviteCode ? pathTo('team-join', { code: inviteCode }) : claimCode ? pathTo('claim', { code: claimCode }) : undefined
+    return path ? [{ name, path }] : []
+  })
+}
+
+/**
+ * The match whose montage can be made again without the players this one waits for, who may never come. None when too
+ * few of the team have plays in it, or when there is such a montage already.
+ */
+export function matchWithoutThem(team: Pick<Team, 'members' | 'plays' | 'matches' | 'montages'>, montage: Pick<TeamMontage, 'matchIds' | 'waitsFor'>): string | undefined {
+  const [matchId, another] = montage.matchIds
+  const match = another === undefined ? team.matches.find((one) => one.matchId === matchId) : undefined
+  if (!match || montage.waitsFor.length === 0 || montagePlays(team, match).length === 0) return undefined
+  const there = team.montages.some(({ matchIds, waitsFor }) => waitsFor.length === 0 && matchIds.length === 1 && matchIds[0] === matchId)
+  return there ? undefined : matchId
 }
 
 /** A team montage in the viewer: the player watches, downloads and posts it from there. */

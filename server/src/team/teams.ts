@@ -72,7 +72,10 @@ export class Teams {
     }
   }
 
-  /** Starts the montage of one of the team's matches, by whoever asks. One that is there, or on its way, is enough. */
+  /**
+   * Starts the montage of one of the team's matches, out of who is in, by whoever asks. One that is there, or on its
+   * way, is enough, except one that waits for somebody before it can be posted: they may never come.
+   */
   async makeMontage(player: PlayerRow, matchId: string): Promise<void> {
     const roster = this.#rosters.of(player.id)
     const game = roster && this.#games.of(roster, player.id).find(({ id }) => id === matchId)
@@ -84,7 +87,9 @@ export class Teams {
 
     await this.#montages.checkRoom(picked)
     // From here on nothing waits: when two of the team ask at once, the second finds the first one's.
-    const there = [...this.#madeHere(roster, player), this.#fromDemo(game, player)].some((montage) => montage?.matchIds.includes(matchId) && montage.status.kind !== 'failed')
+    const there = [...this.#madeHere(roster, player), this.#fromDemo(game, player)].some(
+      (montage) => montage?.matchIds.includes(matchId) && montage.status.kind !== 'failed' && montage.waitsFor.length === 0,
+    )
     if (there || this.#teammates.coming(game.match.checksum)) return
     this.#montages.start(player.id, picked, { title: `${matchName(game.match)} team montage`, teamId: roster.team.id })
   }
@@ -248,7 +253,7 @@ export class Teams {
         status: { kind: 'ready', posted: video.posted_at !== null, video: this.#videos.watch(video) },
         ...(video.posted_at ? { postedAt: video.posted_at } : {}),
         by: by.name,
-        waitsFor: players.filter(({ waits }) => waits).map(({ steamId, name }) => nameOf(steamId) ?? name),
+        waitsFor: players.flatMap(({ steamId, name, waits, claimCode }) => (waits ? [{ name: nameOf(steamId) ?? name, ...(claimCode ? { claimCode } : {}) }] : [])),
       }
     }
     return undefined

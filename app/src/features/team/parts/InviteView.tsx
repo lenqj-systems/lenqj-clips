@@ -21,7 +21,7 @@ import { useInvite, useLinkSignIn, usePlayItem } from '../hooks'
 import styles from '../LinkPage.module.css'
 import { Crest } from './Crest'
 import { Faces } from './Faces'
-import { BrokenLink, LinkPlays, SignInButtons } from './LinkParts'
+import { BrokenLink, LinkPage, SignInButtons } from './LinkParts'
 
 interface InviteViewProps {
   code: string
@@ -49,14 +49,11 @@ interface PageProps {
   title: string
   /** The plays are for whoever is looking. */
   own?: boolean
-  /** What it says under the title. */
-  about: ReactNode
-  /** What to do, under the plays on a phone. */
+  /** What it says under the title, and what to do. */
   children: ReactNode
 }
 
-/** The words on the left and the plays on the right; a phone has the plays between the words and the buttons. */
-function Page({ invite, title, own = true, about, children }: PageProps) {
+function Page({ invite, title, own = true, children }: PageProps) {
   const phone = usePhone()
   const viewer = useViewer()
   const toItem = usePlayItem()
@@ -73,28 +70,13 @@ function Page({ invite, title, own = true, about, children }: PageProps) {
     const match = matchOf(play)
     return known(match && matchTitle(match), `Round ${play.round}`)
   }
-  const plays = (className: string | undefined) => (
-    <LinkPlays
-      plays={invite.plays}
-      label={`${own ? 'Your' : `${invite.name}’s`} plays from the team’s matches`}
-      own={own}
-      facts={facts}
-      onOpen={watch}
-      className={className}
-    />
-  )
 
   return (
-    <div className={cx('page', styles.page, invite.plays.length > 0 && styles.split)}>
-      <div className={styles.text}>
-        <Crest tag={invite.team.tag} size={phone ? 60 : 72} className={styles.crest} />
-        <h1 className={cx('t-display', styles.title)}>{title}</h1>
-        {about}
-        {phone && plays(styles.playsBelow)}
-        {children}
-      </div>
-      {!phone && plays(styles.playsWide)}
-    </div>
+    <LinkPage plays={invite.plays} label={`${own ? 'Your' : `${invite.name}’s`} plays from the team’s matches`} own={own} facts={facts} onOpen={watch}>
+      <Crest tag={invite.team.tag} size={phone ? 60 : 72} className={styles.crest} />
+      <h1 className={cx('t-display', styles.title)}>{title}</h1>
+      {children}
+    </LinkPage>
   )
 }
 
@@ -106,25 +88,19 @@ function Invited({ invite, other }: { invite: Invite; other: ReactNode }) {
   const title = someoneElses ? `An invite for ${name}` : name ? `${name}, join ${team.name}` : `Join ${team.name}`
 
   return (
-    <Page
-      invite={invite}
-      title={title}
-      own={!someoneElses}
-      about={
-        <div className={styles.who}>
-          <Faces people={members} size={phone ? 32 : 36} />
-          <p className={styles.whoText}>
-            {names(members.map((member) => member.name))} {members.length === 1 ? 'is' : 'are'} in
-            {record.won + record.lost + record.drawn > 0 && (
-              <>
-                <br />
-                {recordText(record)} in the last 30 days
-              </>
-            )}
-          </p>
-        </div>
-      }
-    >
+    <Page invite={invite} title={title} own={!someoneElses}>
+      <div className={styles.who}>
+        <Faces people={members} size={phone ? 32 : 36} />
+        <p className={styles.whoText}>
+          {names(members.map((member) => member.name))} {members.length === 1 ? 'is' : 'are'} in
+          {record.won + record.lost + record.drawn > 0 && (
+            <>
+              <br />
+              {recordText(record)} in the last 30 days
+            </>
+          )}
+        </p>
+      </div>
       {session ? <Answer invite={invite} me={session.player.name} /> : <SignInToJoin code={invite.code} note="Your plays go into the team’s montages" />}
       {other}
     </Page>
@@ -221,15 +197,10 @@ function JoinOrDecline({ invite }: { invite: Invite }) {
 
 function Joined({ invite }: { invite: Invite }) {
   return (
-    <Page
-      invite={invite}
-      title={invite.name ? `You’re in, ${invite.name}` : 'You’re in'}
-      about={
-        <p className={styles.line}>
-          {invite.playCount > 0 ? `${count(invite.playCount, 'play')} from team matches, now in My plays` : 'Team matches show up in My plays'}
-        </p>
-      }
-    >
+    <Page invite={invite} title={invite.name ? `You’re in, ${invite.name}` : 'You’re in'}>
+      <p className={styles.line}>
+        {invite.playCount > 0 ? `${count(invite.playCount, 'play')} from team matches, now in My plays` : 'Team matches show up in My plays'}
+      </p>
       <div className={styles.buttons}>
         <ButtonLink to={pathTo('team') ?? '/'} variant="next">
           Open the team page

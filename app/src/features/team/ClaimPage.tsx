@@ -20,7 +20,7 @@ import { montageItem } from '../../viewer/items'
 import { useClaim, useLinkSignIn, usePlayItem, useTeamPosted } from './hooks'
 import { watchMontageItem, watchPlayItem } from './items'
 import styles from './LinkPage.module.css'
-import { BrokenLink, LinkPlays, SignInButtons } from './parts/LinkParts'
+import { BrokenLink, LinkPage, SignInButtons } from './parts/LinkParts'
 import { TeamMontageCard } from './parts/TeamMontageCard'
 
 /** A teammate's link: the plays someone else's demo found for them, theirs once they sign in. */
@@ -44,7 +44,6 @@ function useClaimSignIn(claim: Claim) {
 
 /** Waiting for its player. Whoever is signed in already is somebody else, or the player with another account. */
 function Open({ claim }: { claim: Claim }) {
-  const phone = usePhone()
   const viewer = useViewer()
   const { session } = useSessionState()
   const { busy, signIn } = useClaimSignIn(claim)
@@ -54,28 +53,21 @@ function Open({ claim }: { claim: Claim }) {
   const howMany = count(claim.plays.length, 'play')
   const one = claim.plays.length === 1
   const [stay, them] = one ? ['It stays', 'it'] : ['They stay', 'them']
-  const plays = (className: string | undefined) => (
-    <LinkPlays plays={claim.plays} label={other ? `${claim.name}’s plays` : 'Your plays'} own={!other} facts={roundFacts} onOpen={watch} className={className} />
-  )
 
   return (
-    <div className={cx('page', styles.page, styles.split)}>
-      <div className={styles.text}>
-        <h1 className={cx('t-display', styles.title)}>{other ? `${howMany} for ${claim.name}` : `${claim.name}, you have ${howMany}`}</h1>
+    <LinkPage plays={claim.plays} label={other ? `${claim.name}’s plays` : 'Your plays'} own={!other} facts={roundFacts} onOpen={watch}>
+      <h1 className={cx('t-display', styles.title)}>{other ? `${howMany} for ${claim.name}` : `${claim.name}, you have ${howMany}`}</h1>
+      <p className={styles.line}>
+        From {claim.from ? `${claim.from}’s demo of ` : ''}
+        <span className="keep">{matchTitle(claim.match)}</span>, {shortDate(claim.match.playedOn)}
+      </p>
+      {other && (
         <p className={styles.line}>
-          From {claim.from ? `${claim.from}’s demo of ` : ''}
-          <span className="keep">{matchTitle(claim.match)}</span>, {shortDate(claim.match.playedOn)}
+          You’re signed in as {other}. Only {claim.name}’s own account can take {them}.
         </p>
-        {phone && plays(styles.playsBelow)}
-        {other && (
-          <p className={styles.line}>
-            You’re signed in as {other}. Only {claim.name}’s own account can take {them}.
-          </p>
-        )}
-        <SignInButtons busy={busy} onSignIn={signIn} note={`${stay} private until ${other ? `${claim.name} posts` : 'you post'} ${them}`} />
-      </div>
-      {!phone && plays(styles.playsWide)}
-    </div>
+      )}
+      <SignInButtons busy={busy} onSignIn={signIn} note={`${stay} private until ${other ? `${claim.name} posts` : 'you post'} ${them}`} />
+    </LinkPage>
   )
 }
 
@@ -93,40 +85,32 @@ function Taken({ claim }: { claim: Claim }) {
 }
 
 function Yours({ claim, player }: { claim: Claim; player: Player }) {
-  const phone = usePhone()
   const watch = useYours(claim, player)
   const { montage } = claim
   const howMany = count(claim.plays.length, 'play')
-  const plays = (className: string | undefined) => (
-    <LinkPlays plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play} className={className} />
-  )
   const onward = pathTo('plays') ?? '/'
 
   return (
-    <div className={cx('page', styles.page, styles.split)}>
-      <div className={styles.text}>
-        <h1 className={cx('t-display', styles.title)}>
-          {claim.plays.length > 1 || montage ? 'They’re' : 'It’s'} yours, {claim.name}
-        </h1>
-        <p className={styles.line}>
-          {montage ? `${howMany} and a ${duration(montage.durationSec)} montage` : howMany}, now in My plays
-        </p>
-        {montage && <YourMontage claim={claim} montage={montage} onOpen={watch.montage} />}
-        {phone && plays(styles.playsBelow)}
-        {montage ? (
-          <ButtonLink to={onward} variant="text" iconEnd="arrow" className={styles.onward}>
+    <LinkPage plays={claim.plays} label="Your plays" facts={roundFacts} onOpen={watch.play}>
+      <h1 className={cx('t-display', styles.title)}>
+        {claim.plays.length > 1 || montage ? 'They’re' : 'It’s'} yours, {claim.name}
+      </h1>
+      <p className={styles.line}>
+        {montage ? `${howMany} and a ${duration(montage.durationSec)} montage` : howMany}, now in My plays
+      </p>
+      {montage && <YourMontage claim={claim} montage={montage} onOpen={watch.montage} />}
+      {montage ? (
+        <ButtonLink to={onward} variant="text" iconEnd="arrow" className={styles.onward}>
+          Open My plays
+        </ButtonLink>
+      ) : (
+        <div className={styles.buttons}>
+          <ButtonLink to={onward} variant="next">
             Open My plays
           </ButtonLink>
-        ) : (
-          <div className={styles.buttons}>
-            <ButtonLink to={onward} variant="next">
-              Open My plays
-            </ButtonLink>
-          </div>
-        )}
-      </div>
-      {!phone && plays(styles.playsWide)}
-    </div>
+        </div>
+      )}
+    </LinkPage>
   )
 }
 

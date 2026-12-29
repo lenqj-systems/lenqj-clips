@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { Invite, MadeTeam, OwnMontage, PublicVideoPage, TeamCandidates, WaitingInvite, WireLibrary, WireTeam } from '../src/contract.ts'
+import type { Claim, Invite, MadeTeam, OwnMontage, PublicVideoPage, TeamCandidates, WaitingInvite, WireLibrary, WireTeam } from '../src/contract.ts'
 import type { MatchFacts } from '../src/games/facts.ts'
 import { DAY, MINUTE } from '../src/lib/clock.ts'
 import { BOTH, FIVE, matchOfFive, PLAYS, withOwnPlays, withTeam } from './five.ts'
@@ -277,7 +277,7 @@ describe('the montage of a team’s match', () => {
     const { server, browser, join } = await withInvites()
     const zyr0 = await join(ZYR0)
     const [own] = (await teamOf(browser)).montages
-    expect(own).toMatchObject({ title: 'Inferno 13–7', by: 'frostbyte', durationSec: 128, players: ['frostbyte', 'zyr0', 'kapa', 'mihu'], waitsFor: ['kapa', 'mihu'], status: { kind: 'ready', posted: false } })
+    expect(own).toMatchObject({ title: 'Inferno 13–7', by: 'frostbyte', durationSec: 128, players: ['frostbyte', 'zyr0', 'kapa', 'mihu'], waitsFor: [{ name: 'kapa' }, { name: 'mihu' }], status: { kind: 'ready', posted: false } })
     expect(own?.playIds).toHaveLength(8)
     expect(own?.matchIds).toEqual([(await teamOf(browser)).matches[0]?.matchId])
 
@@ -337,6 +337,24 @@ describe('the montage of a team’s match', () => {
     })
     // frostbyte's demo came with one that has kapa in it too.
     expect((await teamOf(browser)).montages.map(({ by }) => by).sort()).toEqual(['frostbyte', 'zyr0'])
+  })
+
+  it('can be made without those its demo’s own waits for, who may never come', async () => {
+    const { server, browser, join } = await withInvites()
+    await join(ZYR0)
+    const { matches, montages } = await teamOf(browser)
+    // Their links are at hand for whoever uploaded it.
+    const links = montages[0]?.waitsFor.map(({ claimCode }) => claimCode) ?? []
+    const open = await Promise.all(links.map((code) => server.browser().get<Claim>(`/api/claims/${code}`)))
+    expect(open).toMatchObject([
+      { name: 'kapa', state: 'open' },
+      { name: 'mihu', state: 'open' },
+    ])
+    for (let times = 0; times < 2; times += 1) expect((await browser.send('POST', '/api/team/montages', { matchId: matches[0]?.matchId })).status).toBe(204)
+    expect((await teamOf(browser)).montages).toMatchObject([
+      { by: 'frostbyte', players: ['frostbyte', 'zyr0'], waitsFor: [], status: { kind: 'waiting' } },
+      { id: montages[0]?.id, waitsFor: [{ name: 'kapa' }, { name: 'mihu' }] },
+    ])
   })
 
   it('needs plays of two who are in, and a match of theirs', async () => {

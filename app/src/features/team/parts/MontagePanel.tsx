@@ -1,11 +1,10 @@
-import { useId, useState, type ReactNode } from 'react'
-import { useAdapter } from '../../../data/hooks'
+import { useId, type ReactNode } from 'react'
 import { count, duration } from '../../../domain/format'
 import { coverPlay, montagePlays, teamMontageLength, yourName, type Team, type TeamMatch, type TeamMontage } from '../../../domain/team'
 import type { TeamPlay } from '../../../domain/teammates'
-import { useFailed } from '../../../parts/useFailed'
 import { Button } from '../../../ui/Button'
 import { useViewer } from '../../../viewer/context'
+import { useMakeMontage } from '../hooks'
 import { montageCuts, montagePeople, teamMontageItem } from '../montage'
 import styles from './MontagePanel.module.css'
 import { TeamMontageActions } from './TeamMontageActions'
@@ -61,20 +60,10 @@ interface NewMontageProps {
 
 /** A montage that can be made now, as it would come out, and the button that makes it. */
 export function NewMontage({ team, match, plays, title, sub }: NewMontageProps) {
-  const adapter = useAdapter()
-  const failed = useFailed()
-  const [asking, setAsking] = useState(false)
+  const { asking, make } = useMakeMontage(match.matchId)
   const you = yourName(team)
   const players = [...new Set(plays.map((play) => play.by))]
   const length = teamMontageLength(plays)
-
-  const make = () => {
-    setAsking(true)
-    adapter.team
-      .makeMatchMontage(match.matchId)
-      .catch(failed('The montage didn’t start. Try again.'))
-      .finally(() => setAsking(false))
-  }
 
   return (
     <Panel

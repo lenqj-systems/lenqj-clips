@@ -278,6 +278,10 @@ export function createSampleTeam(ctx: SampleContext, start?: SampleTeamStart): {
     return { kind: 'waiting', ahead: montages.slice(0, montages.indexOf(montage)).filter((other) => other.step !== 'ready').length }
   }
 
+  /** The link to someone's plays, from the match a montage was cut from. */
+  const linkOf = ({ matchIds: [matchId, another] }: MontageState, name: string) =>
+    matchId && another === undefined ? { claimCode: claimCode(matchId, name) } : {}
+
   const buildTeam = (state: TeamState): Team => {
     const matches = teamMatches(state)
     const plays = Object.fromEntries(matches.flatMap(playsIn).map((play) => [play.id, play]))
@@ -304,7 +308,7 @@ export function createSampleTeam(ctx: SampleContext, start?: SampleTeamStart): {
             status: montageStatus(m),
             ...(at ? { postedAt: at } : {}),
             by: you,
-            waitsFor: players.filter((name) => name !== you && !onPlatform.has(name)),
+            waitsFor: players.filter((name) => name !== you && !onPlatform.has(name)).map((name) => ({ name, ...linkOf(m, name) })),
           },
         ]
       })
@@ -455,7 +459,8 @@ export function createSampleTeam(ctx: SampleContext, start?: SampleTeamStart): {
       const match = team && teamMatches(team).find((one) => one.matchId === matchId)
       if (!team || !match) return refuse('not-found')
       const id = `mm-${matchId}`
-      if (montages.some((m) => m.id === id || (m.matchIds.length === 1 && m.matchIds[0] === matchId))) return answer(undefined)
+      // One that waits for somebody is not enough: they may never come.
+      if (buildTeam(team).montages.some((m) => m.waitsFor.length === 0 && m.matchIds.length === 1 && m.matchIds[0] === matchId)) return answer(undefined)
       const picked = montageOfMatch(playsIn(match), joinedNames(team))
       if (picked.length === 0) return refuse('invalid')
       montages = [
@@ -491,7 +496,7 @@ export function createSampleTeam(ctx: SampleContext, start?: SampleTeamStart): {
       if (out) return out
       const montage = team && buildTeam(team).montages.find((m) => m.id === montageId)
       if (!montage || montage.status.kind !== 'ready') return refuse('not-found')
-      if (next && montage.waitsFor.length) return refuse('team-waits', { names: montage.waitsFor })
+      if (next && montage.waitsFor.length) return refuse('team-waits', { names: montage.waitsFor.map(({ name }) => name) })
       if (next) postedAt.set(montageId, new Date().toISOString())
       else postedAt.delete(montageId)
       ctx.emit('team')

@@ -93,6 +93,13 @@ export interface TeamMatch {
   coming?: boolean
 }
 
+/** Someone with a play in a team montage and no account yet. */
+export interface AwaitedPlayer {
+  name: string
+  /** The code of the link that gives them their plays from that match. */
+  claimCode?: string
+}
+
 /** A montage cut from the team's plays: a week of matches, or one match. */
 export interface TeamMontage {
   id: string
@@ -112,8 +119,8 @@ export interface TeamMontage {
   postedAt?: string
   /** The player whose video it is. Posting it is up to them. */
   by: string
-  /** Who is in it without an account yet: it can be posted once they have one. */
-  waitsFor: readonly string[]
+  /** It can be posted once each of them has an account. */
+  waitsFor: readonly AwaitedPlayer[]
 }
 
 export interface Team {

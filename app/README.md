@@ -79,6 +79,7 @@ Every page is put together from the same pieces. Reach for these before drawing 
 | A title that can name a match | `WholeScore` around it, so "13–7" never splits over two lines; the shared cards, rows, bands and page heads have it |
 | Two or three facts about something | `Facts`. The cards of one row say the same things: `rowFacts` (`viewer/items.ts`) gives all of them the map, or none |
 | Headline numbers | `Tiles` |
+| A long list on a page with more under it | `ShowAll`: the first few, and one button for the rest |
 | Something being made: where it is, and what the player can do about it | `WorkRows` with a `WorkRow` each, and `WorkButtons` in it; `parts/workStage.ts` has the words for the line |
 | A video in a list, with its title and facts | `VideoRow`, `lg` where the videos are what the page is for |
 | One line of words to type | `TextField`, or `TextInput` where the label stands elsewhere |

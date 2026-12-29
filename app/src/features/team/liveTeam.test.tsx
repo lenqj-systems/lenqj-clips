@@ -135,7 +135,7 @@ describe('the team on the live site', () => {
 
     server.on(TEAM_ROUTE, withMontage({ status: { kind: 'making' } }))
     await user.click(within(offer).getByRole('button', { name: 'Make the montage' }))
-    expect(server.asked.find(({ route }) => route === 'POST /api/team/montages')?.body).toEqual({ matchId: 'inferno' })
+    expect(await server.sent('POST /api/team/montages')).toEqual({ matchId: 'inferno' })
     expect(await screen.findByRole('progressbar', { name: 'Making the team montage' }, T)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Make the montage' })).not.toBeInTheDocument()
   })
@@ -175,7 +175,7 @@ describe('the team on the live site', () => {
 
     server.on(TEAM_ROUTE, withMontage({ status: { kind: 'waiting', ahead: 1 } }))
     await user.click(within(panel).getByRole('button', { name: 'Make the montage' }))
-    expect(server.asked.find(({ route }) => route === 'POST /api/team/montages')?.body).toEqual({ matchId: 'inferno' })
+    expect(await server.sent('POST /api/team/montages')).toEqual({ matchId: 'inferno' })
     expect(await screen.findByText('1 montage ahead', undefined, T)).toBeInTheDocument()
 
     server.on(TEAM_ROUTE, withMontage({ status: { kind: 'making' } }))
@@ -185,15 +185,62 @@ describe('the team on the live site', () => {
     server.on(TEAM_ROUTE, withMontage({ status: { kind: 'failed' } })).on('POST /api/team/montages/v-team/retry', undefined)
     server.tell('team')
     await user.click(await button('Try Inferno 13–7 again'))
-    expect(server.times('POST /api/team/montages/v-team/retry')).toBe(1)
+    await server.sent('POST /api/team/montages/v-team/retry')
 
     server.on(TEAM_ROUTE, withMontage({ status: READY })).on('PUT /api/videos/v-team/post', undefined)
     server.tell('team')
     await user.click(await button('Post to community'))
-    expect(server.asked.find(({ route }) => route === 'PUT /api/videos/v-team/post')?.body).toEqual({ on: true })
+    expect(await server.sent('PUT /api/videos/v-team/post')).toEqual({ on: true })
     await user.click(await button(/^Watch Inferno 13–7, 2 plays, 0:52$/))
     const viewer = await screen.findByRole('dialog', { name: 'Inferno 13–7' })
     expect(viewer.querySelector('video')?.src).toContain('/media/v-team/wide.mp4')
+  })
+
+  it('shows the last three montages, and the rest when asked', async () => {
+    const montages = ['Nuke 13–4', 'Anubis 13–9', 'Inferno 13–7', 'Dust II 13–11', 'Mirage 13–5'].map((title, i) => ({ ...MONTAGE, id: `v-team-${i}`, title, status: READY }))
+    const { user } = await renderLive('/team', serverFor(PLAYER, { [TEAM_ROUTE]: { ...TEAM, montages }, 'GET /api/library': LIBRARY }))
+    const section = await screen.findByRole('region', { name: 'Montages' }, T)
+    const shown = () => within(section).getAllByRole('button', { name: /^Watch / }).map((card) => card.getAttribute('aria-label')?.split(',')[0])
+
+    expect(shown()).toEqual(['Watch Nuke 13–4', 'Watch Anubis 13–9', 'Watch Inferno 13–7'])
+    await user.click(within(section).getByRole('button', { name: 'Show all 5 montages' }))
+    expect(shown()).toHaveLength(5)
+    await user.click(within(section).getByRole('button', { name: 'Show fewer montages' }))
+    expect(shown()).toHaveLength(3)
+  })
+
+  it('gives the link of each player a montage waits for, and a way to make it without them', async () => {
+    const waiting = withMontage({
+      status: READY,
+      players: ['lenqj', 'zyr0', 'd4n', 'mihu'],
+      waitsFor: [
+        { name: 'd4n', claimCode: 'd4ns-plays' },
+        { name: 'mihu', claimCode: 'mihus-plays' },
+      ],
+    })
+    const server = serverFor(PLAYER, { [TEAM_ROUTE]: waiting, 'GET /api/library': LIBRARY, 'POST /api/team/montages': undefined })
+    const { user } = await renderLive('/team/matches/inferno', server)
+    expect(await screen.findByText('Post it once d4n and mihu have theirs', undefined, T)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Post to community' })).toBeDisabled()
+    // d4n was asked into the team; mihu only played with them.
+    await user.click(screen.getByRole('button', { name: 'Copy d4n’s link' }))
+    expect(await navigator.clipboard.readText()).toBe('http://localhost:3000/team/join/d4ns-code')
+    await user.click(screen.getByRole('button', { name: 'Copy mihu’s link' }))
+    expect(await navigator.clipboard.readText()).toBe('http://localhost:3000/claim/mihus-plays')
+
+    server.on(TEAM_ROUTE, { ...waiting, montages: [{ ...MONTAGE, id: 'v-new' }, ...waiting.montages] } satisfies WireTeam)
+    await user.click(screen.getByRole('button', { name: 'Make one without them' }))
+    expect(await server.sent('POST /api/team/montages')).toEqual({ matchId: 'inferno' })
+    expect(await screen.findByText('Next in line', undefined, T)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Make one without/ })).not.toBeInTheDocument()
+  })
+
+  it('makes none without them when that leaves one player', async () => {
+    const waiting = withMontage({ status: READY, playIds: ['v-ace', 'v-d1'], players: ['lenqj', 'd4n'], waitsFor: [{ name: 'd4n' }] })
+    await renderLive('/team', serverFor(PLAYER, { [TEAM_ROUTE]: { ...waiting, plays: { 'v-ace': MINE, 'v-d1': D4NS } }, 'GET /api/library': LIBRARY }))
+    expect(await screen.findByText('Post it once d4n has theirs', undefined, T)).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Montages' })).getByRole('button', { name: 'Copy d4n’s link' })).toHaveTextContent('Copy link')
+    expect(screen.queryByRole('button', { name: /^Make one without/ })).not.toBeInTheDocument()
   })
 
   it('leaves posting to whoever made it', async () => {
@@ -255,7 +302,7 @@ describe('the team on the live site', () => {
     await user.click(within(players).getByRole('button', { name: 'Edit the players' }))
     await user.click(within(players).getByRole('button', { name: 'Remove d4n' }))
     await user.click(within(players).getByRole('button', { name: 'Remove' }))
-    expect(server.times('DELETE /api/team/members/m-3')).toBe(1)
+    await server.sent('DELETE /api/team/members/m-3')
 
     await user.click(within(players).getByRole('button', { name: 'Leave Late Round' }))
     server.on(TEAM_ROUTE, null)
@@ -293,7 +340,7 @@ describe('making a team on the live site', () => {
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Night Shift')
     await user.click(screen.getByRole('button', { name: 'Make the team' }))
     await findHeading('Night Shift is ready')
-    expect(server.asked.find(({ route }) => route === 'POST /api/team')?.body).toEqual({ name: 'Night Shift', tag: 'NGS', players: ['c-1', 'c-2'] })
+    expect(await server.sent('POST /api/team')).toEqual({ name: 'Night Shift', tag: 'NGS', players: ['c-1', 'c-2'] })
     expect(screen.getByText('Invite sent')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Copy mihu’s link' }))
     expect(await navigator.clipboard.readText()).toBe('http://localhost:3000/team/join/mihus-code')

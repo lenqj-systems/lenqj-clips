@@ -89,6 +89,21 @@ export function useLinkSignIn(accept: (provider: ProviderId) => Promise<unknown>
   return { busy, signIn }
 }
 
+/** Asks for the montage of one of the team's matches. It is on its way when the team's montages say so. */
+export function useMakeMontage(matchId: string) {
+  const adapter = useAdapter()
+  const failed = useFailed()
+  const [asking, setAsking] = useState(false)
+  const make = () => {
+    setAsking(true)
+    adapter.team
+      .makeMatchMontage(matchId)
+      .catch(failed('The montage didn’t start. Try again.'))
+      .finally(() => setAsking(false))
+  }
+  return { asking, make }
+}
+
 /** Whether a team video is posted, and the way to post it or take it back; `set` tells the server. */
 export function useTeamPosted(id: string, posted: boolean, set: (id: string, posted: boolean) => Promise<void>) {
   const [on, change] = useSwitch({ of: id, server: posted, change: (next) => set(id, next) })

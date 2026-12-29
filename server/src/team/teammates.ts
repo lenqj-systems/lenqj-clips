@@ -20,6 +20,17 @@ export interface MateRow {
   plays: number | null
 }
 
+/** Someone with plays in a demo's team montage. */
+export interface InMontage {
+  steamId: string
+  name: string
+  /** They have no account yet. */
+  waits: boolean
+  /** The code of the link that gives them their plays. */
+  claimCode?: string | undefined
+  plays: VideoRow[]
+}
+
 /** The job kind for the plays of a demo's teammates. It is about the same demo, after the player's own plays. */
 export const TEAM_JOB = 'team'
 
@@ -167,19 +178,18 @@ export class Teammates {
   }
 
   /**
-   * The team montage of the demo behind a match, once it is out: who has plays in it, its player first, and who of them
-   * has no account yet.
+   * The team montage of the demo behind a match, once it is out, and who has plays in it, its player first.
    */
-  montageOf(match: MatchRow): { video: VideoRow; players: { steamId: string; name: string; waits: boolean; plays: VideoRow[] }[] } | undefined {
+  montageOf(match: MatchRow): { video: VideoRow; players: InMontage[] } | undefined {
     const video = this.#ready(match, TEAM_MONTAGE)
     const owner = this.#players.byId(match.player_id)
     if (!video || !owner) return undefined
-    const mates = this.of(match.id).map(({ steam_id, name }) => {
+    const mates = this.of(match.id).map(({ steam_id, name }): InMontage => {
       const account = this.#players.bySteamId(steam_id)
       const theirs = account && this.#matches.find(account.id, match.checksum)
-      return { steamId: steam_id, name, waits: !hasJoined(account), plays: theirs ? this.#readyPlays(theirs) : [] }
+      return { steamId: steam_id, name, waits: !hasJoined(account), claimCode: theirs?.claim_code ?? undefined, plays: theirs ? this.#readyPlays(theirs) : [] }
     })
-    const own = { steamId: owner.steam_id, name: owner.name, waits: false, plays: this.#readyPlays(match) }
+    const own: InMontage = { steamId: owner.steam_id, name: owner.name, waits: false, plays: this.#readyPlays(match) }
     return { video, players: [own, ...mates].filter(({ plays }) => plays.length > 0) }
   }
 

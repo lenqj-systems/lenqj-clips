@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { pathTo } from '../../../app/features'
 import { destinations } from '../../../config/destinations'
 import { useAdapter } from '../../../data/hooks'
 import type { Team, TeamMontage } from '../../../domain/team'
@@ -10,8 +9,8 @@ import { montageWork, type Underway } from '../../../parts/workStage'
 import { Button } from '../../../ui/Button'
 import { CopyLinkButton } from '../../../ui/CopyLinkButton'
 import { WorkLine } from '../../../ui/WorkRows'
-import { useCopiedLinks, useTeamPosted } from '../hooks'
-import { isYours, postingLine } from '../montage'
+import { useCopiedLinks, useMakeMontage, useTeamPosted } from '../hooks'
+import { isYours, linksToSend, matchWithoutThem, postingLine } from '../montage'
 import styles from './TeamMontageActions.module.css'
 
 interface TeamMontageActionsProps {
@@ -44,33 +43,65 @@ type Out = Extract<TeamMontage['status'], { kind: 'ready' }>
 
 function Ready({ team, montage, status, aside }: TeamMontageActionsProps & { status: Out }) {
   const adapter = useAdapter()
-  const { markCopied, isCopied } = useCopiedLinks()
   const [posted, toggle] = useTeamPosted(montage.id, status.posted, (id, next) => adapter.team.setTeamMontagePosted(id, next))
   const yours = isYours(team, montage)
-  // Waiting for one player only, their link is the next thing to send.
-  const [only, another] = montage.waitsFor
-  const code = another === undefined ? team.members.find((member) => member.name === only)?.inviteCode : undefined
+  const waits = yours && montage.waitsFor.length > 0
 
   return (
     <div className={styles.actions}>
       <div className={styles.buttons}>
         <DownloadButton target={{ kind: 'montage', id: montage.id }} video={status.video} />
-        {yours && montage.waitsFor.length > 0 && <Button disabled>{destinations.get('community').post}</Button>}
-        {yours && montage.waitsFor.length === 0 && <PostButton posted={posted} onToggle={toggle} />}
+        {waits && <Button disabled>{destinations.get('community').post}</Button>}
+        {yours && !waits && <PostButton posted={posted} onToggle={toggle} />}
         {aside}
       </div>
       <div className={styles.standing}>
         <p className={styles.note}>{postingLine(montage, { yours, posted })}</p>
-        {code && (
-          <CopyLinkButton
-            copied={isCopied(code)}
-            url={pathTo('team-join', { code }) ?? '/'}
-            onCopied={() => markCopied(code)}
-            what={`${only}’s link`}
-            size="md"
-          />
+        {waits && (
+          <>
+            <SendLinks team={team} montage={montage} />
+            <WithoutThem team={team} montage={montage} />
+          </>
         )}
       </div>
     </div>
+  )
+}
+
+interface WaitingProps {
+  team: Team
+  montage: TeamMontage
+}
+
+/** The link of each player it waits for: the next thing to send. */
+function SendLinks({ team, montage }: WaitingProps) {
+  const { markCopied, isCopied } = useCopiedLinks()
+  const links = linksToSend(team, montage.waitsFor)
+  return links.map(({ name, path }) => (
+    <CopyLinkButton
+      key={name}
+      copied={isCopied(path)}
+      url={path}
+      onCopied={() => markCopied(path)}
+      what={`${name}’s link`}
+      label={montage.waitsFor.length > 1 ? `${name}’s link` : 'Copy link'}
+      size="md"
+    />
+  ))
+}
+
+/** For when they never come: the same match's montage out of who is in the team. */
+function WithoutThem({ team, montage }: WaitingProps) {
+  const matchId = matchWithoutThem(team, montage)
+  return matchId ? <MakeWithout matchId={matchId} montage={montage} /> : null
+}
+
+function MakeWithout({ matchId, montage }: Pick<WaitingProps, 'montage'> & { matchId: string }) {
+  const { asking, make } = useMakeMontage(matchId)
+  const [only, another] = montage.waitsFor
+  return (
+    <Button variant="text" onClick={make} disabled={asking} className={styles.without}>
+      Make one without {another === undefined ? only?.name : 'them'}
+    </Button>
   )
 }

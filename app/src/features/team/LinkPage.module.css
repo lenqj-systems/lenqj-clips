@@ -3,7 +3,7 @@
   outline: none;
 }
 
-/* A teammate's link and a team's invite: the words on the left, the player's plays on the right. */
+/* A teammate's link and a team's invite: the words on the left, the player's plays on the right. Under them, where there is no room. */
 .page {
   padding-block: 72px 80px;
 }
@@ -71,7 +71,7 @@
   line-height: var(--lead-text);
 }
 
-.playsWide {
+.plays {
   width: 100%;
   justify-self: end;
 }
@@ -79,11 +79,6 @@
 /* Two plays stand larger than three in a row, and still end at the page's edge. */
 ul.two {
   max-width: 536px;
-}
-
-/* Under the words, on a phone. */
-ul.playsBelow {
-  margin-top: 24px;
 }
 
 /* Claimed: the montage, then what to do with it. */
@@ -144,7 +139,7 @@ ul.playsBelow {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .playsWide {
+  .plays {
     max-width: 640px;
     justify-self: start;
   }
@@ -153,6 +148,10 @@ ul.playsBelow {
 @media (max-width: 720px) {
   .page {
     padding-block: 20px 40px;
+  }
+
+  .split {
+    gap: 28px;
   }
 
   .text {
@@ -165,11 +164,6 @@ ul.playsBelow {
 
   ul.two {
     max-width: none;
-  }
-
-  /* A single play leaves room for the sign-in under it. */
-  ul.one {
-    max-width: 200px;
   }
 
   .line {

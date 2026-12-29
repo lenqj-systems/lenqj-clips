@@ -319,8 +319,6 @@ a.matchRow:focus-visible .matchTitle {
 }
 
 .showAll {
-  display: flex;
-  justify-content: center;
   padding-top: 20px;
 }
 

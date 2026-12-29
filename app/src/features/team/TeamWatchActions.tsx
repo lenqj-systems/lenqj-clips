@@ -3,13 +3,12 @@ import { useSessionState } from '../../app/session'
 import type { SlotProps } from '../../app/slots'
 import { useAdapter } from '../../data/hooks'
 import type { Team, TeamMontage } from '../../domain/team'
-import { waitForPlays } from '../../domain/teammates'
 import { DownloadButton } from '../../parts/DownloadButton'
 import { PostButton } from '../../parts/PostButton'
 import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { useCopiedLinks, useInvite, useLinkSignIn, useTeam, useTeamPosted } from './hooks'
 import { readWatchKey } from './items'
-import { isYours } from './montage'
+import { isYours, postingLine } from './montage'
 import { SignInToKeep, WatchRow } from './parts/WatchParts'
 
 /**
@@ -38,7 +37,7 @@ function OutActions({ team, montage, status }: { team: Team; montage: TeamMontag
   const yours = isYours(team, montage)
   const waits = yours && montage.waitsFor.length > 0
   return (
-    <WatchRow note={waits ? waitForPlays(montage.waitsFor) : undefined}>
+    <WatchRow note={waits ? postingLine(montage, { yours, posted }) : undefined}>
       <DownloadButton target={{ kind: 'montage', id: montage.id }} video={status.video} align="end" />
       {yours && !waits && <PostButton posted={posted} onToggle={toggle} />}
     </WatchRow>

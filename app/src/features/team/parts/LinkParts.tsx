@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { providers } from '../../../config/providers'
 import type { TeamPlay } from '../../../domain/teammates'
 import type { ProviderId } from '../../../domain/types'
@@ -6,7 +7,6 @@ import { Button } from '../../../ui/Button'
 import { CardGrid } from '../../../ui/CardGrid'
 import { cx } from '../../../ui/cx'
 import { PlayCard } from '../../../ui/PlayCard'
-import { usePhone } from '../../../ui/useMediaQuery'
 import styles from '../LinkPage.module.css'
 
 interface SignInButtonsProps {
@@ -44,18 +44,26 @@ interface LinkPlaysProps {
   /** Under each card: "Round 17" and "AK-47". */
   facts: (play: TeamPlay) => readonly string[]
   onOpen: (index: number) => void
-  className?: string | undefined
 }
 
-/** A link page's plays, as their 9:16 cards: three in a row, two larger, and one alone as its whole 16:9 frame on a computer. */
-export function LinkPlays({ plays, label, own = true, facts, onOpen, className }: LinkPlaysProps) {
-  const phone = usePhone()
-  if (plays.length === 0) return null
+/** The words and what to do, then the plays: beside them on a computer, under them on a phone. The next step is in sight on both. */
+export function LinkPage({ children, ...plays }: LinkPlaysProps & { children: ReactNode }) {
+  const hasPlays = plays.plays.length > 0
+  return (
+    <div className={cx('page', styles.page, hasPlays && styles.split)}>
+      <div className={styles.text}>{children}</div>
+      {hasPlays && <LinkPlays {...plays} />}
+    </div>
+  )
+}
+
+/** The plays as their 9:16 cards: three in a row, two larger. One alone is its whole 16:9 frame. */
+function LinkPlays({ plays, label, own = true, facts, onOpen }: LinkPlaysProps) {
   const across = Math.min(3, plays.length)
   return (
-    <CardGrid columns={across} phone={across} label={label} className={cx(className, across === 1 && styles.one, across === 2 && styles.two)}>
+    <CardGrid columns={across} phone={across} label={label} className={cx(styles.plays, across === 2 && styles.two)}>
       {plays.map((play, index) => (
-        <PlayCard key={play.id} play={play} facts={facts(play)} frame={own ? 'own' : 'none'} wide={across === 1 && !phone} onOpen={() => onOpen(index)} />
+        <PlayCard key={play.id} play={play} facts={facts(play)} frame={own ? 'own' : 'none'} wide={across === 1} onOpen={() => onOpen(index)} />
       ))}
     </CardGrid>
   )

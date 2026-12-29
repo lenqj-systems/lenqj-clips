@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../app/features'
 import { useUpload } from '../../app/upload'
@@ -28,6 +27,7 @@ import { LowerThird } from '../../ui/LowerThird'
 import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { ResultPill } from '../../ui/ResultPill'
 import { Section } from '../../ui/Section'
+import { ShowAll } from '../../ui/ShowAll'
 import { useMediaQuery, useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useTeam } from './hooks'
@@ -44,7 +44,8 @@ import { TeamMontageCard } from './parts/TeamMontageCard'
 import { TeamPanel } from './parts/TeamPanel'
 import styles from './TeamPage.module.css'
 
-/** How many matches the list shows before "Show all". */
+/** How many show before "Show all": the newest montage and a row under it, so the matches are never far down. */
+const MONTAGES_SHOWN = 3
 const MATCHES_SHOWN = 8
 
 /** From here down the page is one column (TeamPage.module.css). */
@@ -94,67 +95,84 @@ function Overview({ team }: { team: Team }) {
 // ---------------------------------------------------------------------------- montages
 
 function Montages({ team }: { team: Team }) {
-  const viewer = useViewer()
-  const phone = usePhone()
-  const [first, ...rest] = team.montages
-  const next = first ? undefined : montageToMake(team)
-  const you = yourName(team)
+  const [newest] = team.montages
+  const next = newest ? undefined : montageToMake(team)
 
-  /** What every card of a montage has. */
-  const cardOf = (montage: TeamMontage) => {
+  return (
+    <Section title="Montages">
+      {next ? (
+        <NewMontage team={team} match={next.match} plays={next.plays} title={matchTitle(next.match)} sub />
+      ) : newest ? (
+        <div className={styles.montages}>
+          <ShowAll items={team.montages} first={MONTAGES_SHOWN} what="montages">
+            {(shown) => (
+              <>
+                <NewestMontage team={team} montage={newest} />
+                <OlderMontages team={team} montages={shown.slice(1)} />
+              </>
+            )}
+          </ShowAll>
+        </div>
+      ) : (
+        <p className="soft">{noMontages(team)}</p>
+      )}
+    </Section>
+  )
+}
+
+/** What every card of a montage has. */
+function useMontageCard(team: Team) {
+  const viewer = useViewer()
+  return (montage: TeamMontage) => {
     const underway = montage.status.kind !== 'ready'
     const said = [montage.title, count(montage.playIds.length, 'play'), duration(montage.durationSec)].join(', ')
     return {
       picture: montage.picture,
       durationSec: montage.durationSec,
-      you,
+      you: yourName(team),
       ticks: montageCuts(team, montage),
       label: underway ? said : `Watch ${said}`,
       onOpen: () => viewer.open([teamMontageItem(team, montage)], 0),
       underway,
     }
   }
+}
+
+/** The big one, with what can be done with it. */
+function NewestMontage({ team, montage }: { team: Team; montage: TeamMontage }) {
+  const phone = usePhone()
+  const cardOf = useMontageCard(team)
+  const band = (
+    <LowerThird
+      name={team.name}
+      title={montage.title}
+      facts={[count(montage.playIds.length, 'play'), count(montage.players.length, 'player')]}
+      animate={false}
+    />
+  )
 
   return (
-    <Section title="Montages">
-      {next ? (
-        <NewMontage team={team} match={next.match} plays={next.plays} title={matchTitle(next.match)} sub />
-      ) : !first ? (
-        <p className="soft">{noMontages(team)}</p>
-      ) : (
-        <div className={styles.montages}>
-          <div className={styles.lead}>
-            <TeamMontageCard
-              {...cardOf(first)}
-              people={phone ? montagePeople(team, first) : undefined}
-              eager
-              band={
-                phone ? undefined : (
-                  <LowerThird
-                    name={team.name}
-                    title={first.title}
-                    facts={[count(first.playIds.length, 'play'), count(first.players.length, 'player')]}
-                    animate={false}
-                  />
-                )
-              }
-            />
-            {phone && <MontageWords montage={first} lead />}
-            <TeamMontageActions team={team} montage={first} aside={!phone && <span className={styles.made}>{madeLine(first)}</span>} />
-          </div>
-          {rest.length > 0 && (
-            <ul className={styles.others}>
-              {rest.map((montage) => (
-                <li key={montage.id} className={styles.small}>
-                  <TeamMontageCard {...cardOf(montage)} people={montagePeople(team, montage)} size="sm" />
-                  <MontageWords montage={montage} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-    </Section>
+    <div className={styles.lead}>
+      <TeamMontageCard {...cardOf(montage)} people={phone ? montagePeople(team, montage) : undefined} eager band={phone ? undefined : band} />
+      {phone && <MontageWords montage={montage} lead />}
+      <TeamMontageActions team={team} montage={montage} aside={!phone && <span className={styles.made}>{madeLine(montage)}</span>} />
+    </div>
+  )
+}
+
+function OlderMontages({ team, montages }: { team: Team; montages: readonly TeamMontage[] }) {
+  const cardOf = useMontageCard(team)
+  if (montages.length === 0) return null
+
+  return (
+    <ul className={styles.others}>
+      {montages.map((montage) => (
+        <li key={montage.id} className={styles.small}>
+          <TeamMontageCard {...cardOf(montage)} people={montagePeople(team, montage)} size="sm" />
+          <MontageWords montage={montage} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -242,8 +260,6 @@ function Matches({ team, beside = false }: { team: Team; beside?: boolean }) {
   const narrow = useNarrow()
   const tight = useMediaQuery(TIGHT_COLUMN)
   const layout: RowLayout = phone || (beside && tight) ? 'lines' : beside || narrow ? 'columns' : 'dated'
-  const [all, setAll] = useState(false)
-  const shown = all ? team.matches : team.matches.slice(0, MATCHES_SHOWN)
   const order = team.members.map((member) => member.name)
 
   return (
@@ -261,33 +277,28 @@ function Matches({ team, beside = false }: { team: Team; beside?: boolean }) {
         {team.matches.length === 0 ? (
           <p className="soft">They show up here when three or more of you play together</p>
         ) : (
-          <>
-            <div className={cx(styles.table, beside && styles.beside, layout === 'lines' && styles.lines)}>
-              {layout !== 'lines' && (
-                <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
-                  <span className={styles.colMatch}>Match</span>
-                  {layout === 'dated' && <span>Date</span>}
-                  <span>Best player</span>
-                  <span>Plays</span>
-                  <span className={styles.colResult}>Result</span>
-                </div>
-              )}
-              <ul className={styles.matchList}>
-                {shown.map((match) => (
-                  <li key={match.matchId}>
-                    <MatchRow team={team} match={match} order={order} layout={layout} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {team.matches.length > MATCHES_SHOWN && (
-              <div className={styles.showAll}>
-                <Button onClick={() => setAll((was) => !was)} aria-expanded={all}>
-                  {all ? 'Show fewer' : `Show all ${team.matches.length}`}
-                </Button>
+          <ShowAll items={team.matches} first={MATCHES_SHOWN} what="matches" className={styles.showAll}>
+            {(shown) => (
+              <div className={cx(styles.table, beside && styles.beside, layout === 'lines' && styles.lines)}>
+                {layout !== 'lines' && (
+                  <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
+                    <span className={styles.colMatch}>Match</span>
+                    {layout === 'dated' && <span>Date</span>}
+                    <span>Best player</span>
+                    <span>Plays</span>
+                    <span className={styles.colResult}>Result</span>
+                  </div>
+                )}
+                <ul className={styles.matchList}>
+                  {shown.map((match) => (
+                    <li key={match.matchId}>
+                      <MatchRow team={team} match={match} order={order} layout={layout} />
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
-          </>
+          </ShowAll>
         )}
       </div>
     </Section>
