@@ -117,6 +117,8 @@
 .barRows {
   display: grid;
   flex: 1;
+  grid-template-columns: var(--name, 110px) minmax(0, 1fr) 40px minmax(40px, max-content);
+  column-gap: var(--s4);
 }
 
 .bars h2 {
@@ -125,9 +127,9 @@
 
 .bar {
   display: grid;
-  grid-template-columns: var(--name, 110px) minmax(0, 1fr) 40px 40px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--s4);
   padding: 12px 0;
 }
 
@@ -332,9 +334,9 @@
     --pad-phone: 16px 16px 4px;
   }
 
-  .bar {
-    grid-template-columns: var(--name-phone, 84px) minmax(0, 1fr) 36px 36px;
-    gap: var(--s3);
+  .barRows {
+    grid-template-columns: var(--name-phone, 84px) minmax(0, 1fr) 36px minmax(36px, max-content);
+    column-gap: var(--s3);
   }
 
   .barName {

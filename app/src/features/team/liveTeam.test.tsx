@@ -98,7 +98,7 @@ const INVITE: Invite = {
   team: { name: 'Late Round', tag: 'LTR' },
   name: 'lenqj',
   members: [{ name: 'zyr0' }, { name: 'mihu' }],
-  record: { won: 11, lost: 5 },
+  record: { won: 11, lost: 5, drawn: 0 },
   plays: [],
   playCount: 0,
   matches: {},
@@ -121,7 +121,40 @@ describe('the team on the live site', () => {
     expect(won).toHaveAccessibleName(/^Inferno 13–7, Premier vs Night Owls, 20\sDec\. Best player: You, 1\.31\. 3 plays\. Win$/)
     expect(drawn).toHaveAccessibleName(/^Mirage 12–12, Premier, 18\sDec\. Best player: zyr0, 1\.10\. No plays\. Draw$/)
     expect(drawn?.querySelector('img')?.getAttribute('src')).toBeTruthy()
-    expect(within(screen.getByRole('region', { name: 'Last 30 days' })).getAllByText('1–0')).not.toHaveLength(0)
+    const recent = within(screen.getByRole('region', { name: 'Last 30 days' }))
+    expect(recent.getByText('1–0, 1 draw')).toBeInTheDocument()
+    const maps = recent.getAllByRole('listitem').map((row) => row.textContent)
+    expect(maps).toEqual(['Inferno1–0', 'Mirage1 draw'])
+  })
+
+  it('offers the first montage, out of the newest match that can have one', async () => {
+    const server = serverFor(PLAYER, { [TEAM_ROUTE]: TEAM, 'GET /api/library': LIBRARY, 'POST /api/team/montages': undefined })
+    const { user } = await renderLive('/team', server)
+    const offer = within(await screen.findByRole('region', { name: 'Montages' }, T)).getByRole('region', { name: 'Inferno 13–7' })
+    expect(within(offer).getByText('2 plays from 2 players')).toBeInTheDocument()
+
+    server.on(TEAM_ROUTE, withMontage({ status: { kind: 'making' } }))
+    await user.click(within(offer).getByRole('button', { name: 'Make the montage' }))
+    expect(server.asked.find(({ route }) => route === 'POST /api/team/montages')?.body).toEqual({ matchId: 'inferno' })
+    expect(await screen.findByRole('progressbar', { name: 'Making the team montage' }, T)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make the montage' })).not.toBeInTheDocument()
+  })
+
+  it('says what montages wait for while there is none to make', async () => {
+    const [me, zyr0, d4n] = TEAM.members
+    if (!me || !zyr0 || !d4n) throw new Error('the team has three players')
+    const server = serverFor(PLAYER, { [TEAM_ROUTE]: { ...TEAM, members: [me, { ...zyr0, status: 'invited' }, d4n] } satisfies WireTeam })
+    await renderLive('/team', server)
+    expect(await screen.findByText('Montages start once your teammates join', undefined, T)).toBeInTheDocument()
+
+    server.on(TEAM_ROUTE, { ...TEAM, matches: [{ ...INFERNO, coming: true }, MIRAGE] } satisfies WireTeam)
+    server.tell('team')
+    expect(await screen.findByText('Montages start once the plays are in', undefined, T)).toBeInTheDocument()
+
+    server.on(TEAM_ROUTE, { ...TEAM, matches: [MIRAGE] } satisfies WireTeam)
+    server.tell('team')
+    expect(await screen.findByText('Montages take plays from two or more of you', undefined, T)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make the montage' })).not.toBeInTheDocument()
   })
 
   it('says what a new team waits for, with one thing to do', async () => {
@@ -304,7 +337,7 @@ describe('an invite on the live site', () => {
   })
 
   it('can be one of many', async () => {
-    const other: WaitingInvite = { ...WAITING, code: 'other-code', team: { name: 'Night Shift', tag: 'NGS' }, record: { won: 0, lost: 0 } }
+    const other: WaitingInvite = { ...WAITING, code: 'other-code', team: { name: 'Night Shift', tag: 'NGS' }, record: { won: 0, lost: 0, drawn: 0 } }
     await renderLive('/team', serverFor(PLAYER, { [TEAM_ROUTE]: null, [INVITES_ROUTE]: [WAITING, other] }))
     await findHeading('2 teams want you in')
     expect(screen.getByRole('link', { name: /Night Shift/ })).toHaveAttribute('href', '/team/join/other-code')

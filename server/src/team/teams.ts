@@ -1,4 +1,4 @@
-import { autoTag, montageOfMatch, names } from '../contract.ts'
+import { autoTag, montageOfMatch, names, recordOf } from '../contract.ts'
 import type { Invite, MatchFacts, ScoreLine, TeamLine, TeamMember, TeamMontage, TeamPlay, WaitingInvite, WireTeam, WireTeamMatch } from '../contract.ts'
 import { notFound, Refusal } from '../lib/refusal.ts'
 import { matchName, type BoardLine, type Matches, type MatchRow } from '../matches/matches.ts'
@@ -269,7 +269,7 @@ export class Teams {
       code,
       team: { name: team.name, tag: team.tag },
       members: members.filter(({ since }) => since !== null).map(({ name, player }) => ({ name, ...faceOf(player) })),
-      record: { won: games.filter(({ match }) => match.us > match.them).length, lost: games.filter(({ match }) => match.us < match.them).length },
+      record: recordOf(games.map(({ match }) => match)),
     }
   }
 

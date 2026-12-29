@@ -1,6 +1,6 @@
 import { count, shortDate } from '../../domain/format'
 import { cutPoints } from '../../domain/library'
-import { yourName, type Team, type TeamMontage } from '../../domain/team'
+import { yourName, type Team, type TeamMember, type TeamMontage } from '../../domain/team'
 import { waitForPlays } from '../../domain/teammates'
 import { postedLine } from '../../parts/usePosted'
 import { montageWork } from '../../parts/workStage'
@@ -23,9 +23,11 @@ export function montageFacts(montage: TeamMontage, now = Date.now()): [plays: st
   return [count(montage.playIds.length, 'play'), status.kind === 'ready' ? madeLine(montage, now) : montageWork(status, 'team').line]
 }
 
-/** Who is in a team montage, as faces: the team's members in its order. */
-export function montagePeople(team: Pick<Team, 'members'>, montage: Pick<TeamMontage, 'players'>) {
-  return team.members.filter((member) => montage.players.includes(member.name))
+/** Who is in a team montage, as faces: the team's members in its order, then whoever else played with them. */
+export function montagePeople(team: Pick<Team, 'members'>, montage: Pick<TeamMontage, 'players'>): Pick<TeamMember, 'name' | 'avatar'>[] {
+  const members = team.members.filter(({ name }) => montage.players.includes(name))
+  const others = montage.players.filter((name) => !members.some((member) => member.name === name))
+  return [...members, ...others.map((name) => ({ name }))]
 }
 
 /** The marks on a team montage's line: where one play ends and the next begins. None when the page does not have all of its plays. */

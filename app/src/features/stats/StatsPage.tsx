@@ -2,8 +2,9 @@ import { pathTo } from '../../app/features'
 import { useSessionState } from '../../app/session'
 import { together, useLibrary } from '../../data/hooks'
 import { measureOf } from '../../domain/stats'
-import { count, score, shortDate } from '../../domain/format'
+import { count, shortDate } from '../../domain/format'
 import { mapName, matchTitle } from '../../domain/library'
+import { shortRecord } from '../../domain/outcome'
 import type { Match } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Section } from '../../ui/Section'
@@ -81,7 +82,7 @@ export default function StatsPage() {
                   </>
                 ),
                 share,
-                figures: [`${Math.round(share * 100)}%`, score(map.won, map.lost)],
+                figures: [`${Math.round(share * 100)}%`, shortRecord({ ...map, drawn: map.matches - map.won - map.lost })],
               }
             })}
           />

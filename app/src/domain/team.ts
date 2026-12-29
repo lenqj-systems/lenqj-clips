@@ -1,5 +1,5 @@
 // The server goes by the same rules, so this file names the ones it needs in full (server/src/contract.ts).
-import { recordOf } from './outcome.ts'
+import { recordOf, recordText, type MatchRecord } from './outcome.ts'
 import { byHalf, type Half } from './rounds.ts'
 import { MONTAGE_PLAYS, montageLength, type MontageStatus } from './studio.ts'
 import type { MatchFacts, TeamPlay } from './teammates.ts'
@@ -155,7 +155,7 @@ export interface Invite {
   /** Players already in. */
   members: readonly { name: string; avatar?: Picture }[]
   /** The team's last 30 days. */
-  record: { won: number; lost: number }
+  record: MatchRecord
   /** Their best plays from the team's matches, best first: at most three. */
   plays: readonly TeamPlay[]
   /** How many plays they have from the team's matches. */
@@ -287,6 +287,24 @@ export function montageOfMatch<P extends Pick<TeamPlay, 'by' | 'kills' | 'round'
   return new Set(best.map((play) => play.by)).size > 1 ? best.sort((a, b) => a.round - b.round) : []
 }
 
+/** The plays a match's montage would have now: none while they are still being cut. */
+export function montagePlays(team: Pick<Team, 'members' | 'plays'>, match: Pick<TeamMatch, 'plays' | 'coming'>): TeamPlay[] {
+  if (match.coming) return []
+  return montageOfMatch(
+    match.plays.flatMap((ref) => team.plays[ref.playId] ?? []),
+    joinedNames(team),
+  )
+}
+
+/** The newest match a montage can be made of, and the plays it would have. */
+export function montageToMake(team: Pick<Team, 'members' | 'plays' | 'matches'>): { match: TeamMatch; plays: TeamPlay[] } | undefined {
+  for (const match of team.matches) {
+    const plays = montagePlays(team, match)
+    if (plays.length > 0) return { match, plays }
+  }
+  return undefined
+}
+
 // ---------------------------------------------------------------------------- numbers
 
 function pct(part: number, whole: number): number {
@@ -319,11 +337,9 @@ export interface StatTile {
   sub: string
 }
 
-export interface MapRecord {
+export interface MapRecord extends MatchRecord {
   mapId: string
   gameId: string
-  won: number
-  lost: number
   /** Matches won, 0–100. */
   pct: number
   /** Rounds won on each side: "54%". */
@@ -347,8 +363,7 @@ export interface PlayerSummary {
 
 export interface TeamSummary {
   matches: number
-  won: number
-  lost: number
+  record: MatchRecord
   tiles: StatTile[]
   maps: MapRecord[]
   /** Only what there were rounds of. */
@@ -375,7 +390,7 @@ function firstKills(rounds: Rounds) {
 /** What a set of team matches adds up to, for the players named (the team's order). */
 export function summarize(matches: readonly TeamMatch[], players: readonly string[]): TeamSummary {
   const rounds = matches.flatMap((match) => match.rounds)
-  const { won, lost } = recordOf(matches.map((match) => match.score))
+  const record = recordOf(matches.map((match) => match.score))
   const roundsWon = sum(matches.map((match) => match.score.us))
   const pistols = wonOf(bought(rounds, 'pistol'))
   const { ours, theirs } = firstKills(rounds)
@@ -385,7 +400,7 @@ export function summarize(matches: readonly TeamMatch[], players: readonly strin
   const duels = ours.length + theirs.length
 
   const tiles: StatTile[] = [
-    { label: 'Win rate', value: share(won, matches.length), sub: `${won}–${lost}` },
+    { label: 'Win rate', value: share(record.won, matches.length), sub: recordText(record) },
     ...counted(rounds.length, { label: 'Rounds won', value: share(roundsWon, rounds.length), sub: `${roundsWon} of ${rounds.length}` }),
     ...counted(pistols.of, { label: 'Pistol rounds', value: share(pistols.won, pistols.of), sub: `${pistols.won} of ${pistols.of}` }),
     ...counted(duels, { label: 'Opening duels', value: share(ours.length, duels), sub: `${ours.length}–${theirs.length}` }),
@@ -447,7 +462,7 @@ export function summarize(matches: readonly TeamMatch[], players: readonly strin
   })
   summaries.sort((a, b) => b.rating - a.rating)
 
-  return { matches: matches.length, won, lost, tiles, maps, groups, players: summaries }
+  return { matches: matches.length, record, tiles, maps, groups, players: summaries }
 }
 
 /** "1.11": ratings and K–D ratios read with two decimals. */

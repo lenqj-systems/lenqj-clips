@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
-import { score } from '../../../domain/format'
+import { recordText } from '../../../domain/outcome'
 import type { WaitingInvite } from '../../../domain/team'
 import { names } from '../../../domain/teammates'
 import { PageMessage } from '../../../parts/PageMessage'
@@ -52,7 +52,7 @@ function Invites({ invites, children }: { invites: readonly WaitingInvite[]; chi
                   {names(members.map((member) => member.name))} {members.length === 1 ? 'is' : 'are'} in
                 </span>
               </span>
-              {record.won + record.lost > 0 && <span className={styles.record}>{score(record.won, record.lost)}</span>}
+              {record.won + record.lost + record.drawn > 0 && <span className={styles.record}>{recordText(record)}</span>}
               <Icon name="next" size="sm" className={styles.chevron} />
             </Link>
           </li>

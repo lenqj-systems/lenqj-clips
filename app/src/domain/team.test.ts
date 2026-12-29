@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ACE } from '../test/liveData'
 import {
   autoTag,
   draftRecord,
@@ -7,6 +8,7 @@ import {
   likelyPlayers,
   matchTiles,
   montageOfMatch,
+  montageToMake,
   summarize,
   yourName,
   type CandidateMatch,
@@ -14,6 +16,7 @@ import {
   type TeamLine,
   type TeamMatch,
 } from './team'
+import type { TeamPlay } from './teammates'
 
 const line = (name: string, more: Partial<TeamLine> = {}): TeamLine => ({
   name,
@@ -56,8 +59,8 @@ const tile = (tiles: readonly { label: string; value: string; sub?: string }[], 
 describe('what a team’s matches add up to', () => {
   it('counts a draw as neither won nor lost', () => {
     const summary = summarize([match('WWL'), match('WL'), match('LLW')], ['lenqj', 'mihu'])
-    expect(summary).toMatchObject({ matches: 3, won: 1, lost: 1 })
-    expect(tile(summary.tiles, 'Win rate')).toMatchObject({ value: '33%', sub: '1–1' })
+    expect(summary).toMatchObject({ matches: 3, record: { won: 1, lost: 1, drawn: 1 } })
+    expect(tile(summary.tiles, 'Win rate')).toMatchObject({ value: '33%', sub: '1–1, 1 draw' })
     expect(summary.maps).toMatchObject([{ mapId: 'inferno', won: 1, lost: 1 }])
   })
 
@@ -117,6 +120,32 @@ describe('the montage of a match', () => {
   it('is no team montage with one player in it', () => {
     expect(montageOfMatch([play('lenqj', 2), play('lenqj', 14)], ['lenqj', 'mihu'])).toEqual([])
     expect(montageOfMatch([play('lenqj', 2), play('d4n', 14)], ['lenqj', 'mihu'])).toEqual([])
+  })
+})
+
+describe('the montage a team can make next', () => {
+  const play = (id: string, by: string, round: number): TeamPlay => ({ ...ACE, id, by, round, best: false })
+  const inA = play('a1', 'lenqj', 2)
+  const inB = [play('b1', 'lenqj', 4), play('b2', 'mihu', 9)]
+  const team = (coming: boolean) => ({
+    members: [
+      { id: '1', name: 'lenqj', you: true, status: 'joined' as const },
+      { id: '2', name: 'mihu', you: false, status: 'joined' as const },
+    ],
+    plays: Object.fromEntries([inA, ...inB].map((one) => [one.id, one])),
+    matches: [
+      { ...match('W'), matchId: 'a', plays: [{ by: 'lenqj', playId: 'a1', round: 2 }] },
+      { ...match('W'), matchId: 'b', coming, plays: inB.map((one) => ({ by: one.by, playId: one.id, round: one.round })) },
+    ],
+  })
+
+  it('is of the newest match with plays from two of them', () => {
+    const next = montageToMake(team(false))
+    expect([next?.match.matchId, next?.plays.map((one) => one.id)]).toEqual(['b', ['b1', 'b2']])
+  })
+
+  it('waits for plays that are still being cut', () => {
+    expect(montageToMake(team(true))).toBeUndefined()
   })
 })
 

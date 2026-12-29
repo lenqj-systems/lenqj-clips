@@ -1,5 +1,6 @@
 import { pathTo } from '../../../app/features'
-import { count, score } from '../../../domain/format'
+import { count } from '../../../domain/format'
+import { recordText } from '../../../domain/outcome'
 import { TEAM_MAX, type Team, type TeamSummary } from '../../../domain/team'
 import { Facts } from '../../../ui/Facts'
 import { PageHead } from '../../../ui/PageHead'
@@ -11,7 +12,7 @@ import { InviteButton } from './InviteButton'
 interface TeamHeadProps {
   team: Pick<Team, 'name' | 'tag' | 'inviteCode' | 'members'>
   /** What all of its matches add up to. */
-  summary: Pick<TeamSummary, 'matches' | 'won' | 'lost'>
+  summary: Pick<TeamSummary, 'matches' | 'record'>
 }
 
 /** The team's mark, name and record, the invite while there is room, and its pages as tabs. */
@@ -25,7 +26,7 @@ export function TeamHead({ team, summary }: TeamHeadProps) {
         mark={<Crest tag={team.tag} size={phone ? 56 : 72} />}
         aside={size < TEAM_MAX && <InviteButton code={team.inviteCode} />}
       >
-        <Facts facts={[summary.matches > 0 ? [score(summary.won, summary.lost), 'in the last 30 days'] : count(size, 'player')]} />
+        <Facts facts={[summary.matches > 0 ? [recordText(summary.record), 'in the last 30 days'] : count(size, 'player')]} />
       </PageHead>
       <PageTabs
         label="Team"

@@ -54,6 +54,7 @@ export function PlayersPanel({ team, summary }: { team: Team; summary: TeamSumma
           url={pathTo('team-join', { code }) ?? '/'}
           onCopied={() => markCopied(code)}
           what={`${member.name}’s link`}
+          className={styles.send}
         />
       )
     )

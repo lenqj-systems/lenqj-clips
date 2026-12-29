@@ -1,0 +1,43 @@
+/* A montage and what can be done about it: the picture beside the words, above them where there is no room. */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 20px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.card {
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* What can be done with it stands a little apart from what it is. */
+.text > :nth-child(3) {
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .text {
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .make {
+    width: 100%;
+  }
+}

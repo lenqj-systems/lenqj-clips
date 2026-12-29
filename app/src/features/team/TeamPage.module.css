@@ -143,6 +143,9 @@
 }
 
 .mapRows {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(44px, max-content);
+  column-gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -150,8 +153,8 @@
 
 .mapRow {
   display: grid;
-  grid-template-columns: 100px minmax(0, 1fr) 44px;
-  gap: 16px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   min-height: 44px;
   padding: 8px 0;
@@ -212,6 +215,14 @@
   padding: 8px var(--row-bleed);
   border-radius: var(--r-md);
   color: var(--ink);
+}
+
+.beside .matchRow {
+  grid-template-columns: minmax(0, 1fr) 160px 180px 60px;
+}
+
+.lines .matchRow {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 a.matchRow {
@@ -388,9 +399,9 @@ a.matchRow:focus-visible .matchTitle {
     font-size: var(--text-xs);
   }
 
-  .mapRow {
-    grid-template-columns: 84px minmax(0, 1fr) 40px;
-    gap: 12px;
+  .mapRows {
+    grid-template-columns: 84px minmax(0, 1fr) minmax(40px, max-content);
+    column-gap: 12px;
   }
 
   .matches {
@@ -398,7 +409,6 @@ a.matchRow:focus-visible .matchTitle {
   }
 
   .matchRow {
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
     min-height: 64px;
     padding-block: 6px;

@@ -226,9 +226,14 @@
     padding: 20px 16px;
   }
 
+  .maps {
+    grid-template-columns: 108px minmax(0, 1fr) 40px minmax(32px, max-content);
+    column-gap: 12px;
+  }
+
   .mapRow {
-    grid-template-columns: 108px minmax(0, 1fr) 40px 32px;
-    gap: 12px;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     min-height: 60px;
   }
 

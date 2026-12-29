@@ -4,8 +4,9 @@ import { pathTo, signedInHome } from '../../../app/features'
 import { useSessionState } from '../../../app/session'
 import { usePageTitle } from '../../../app/usePageTitle'
 import { useAdapter } from '../../../data/hooks'
-import { count, known, score } from '../../../domain/format'
+import { count, known } from '../../../domain/format'
 import { mapName, matchFacts, matchTitle } from '../../../domain/library'
+import { recordText } from '../../../domain/outcome'
 import type { Invite } from '../../../domain/team'
 import { names, type TeamPlay } from '../../../domain/teammates'
 import { Missing } from '../../../parts/Missing'
@@ -114,10 +115,10 @@ function Invited({ invite, other }: { invite: Invite; other: ReactNode }) {
           <Faces people={members} size={phone ? 32 : 36} />
           <p className={styles.whoText}>
             {names(members.map((member) => member.name))} {members.length === 1 ? 'is' : 'are'} in
-            {record.won + record.lost > 0 && (
+            {record.won + record.lost + record.drawn > 0 && (
               <>
                 <br />
-                {score(record.won, record.lost)} in the last 30 days
+                {recordText(record)} in the last 30 days
               </>
             )}
           </p>

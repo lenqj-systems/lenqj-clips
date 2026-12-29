@@ -21,10 +21,11 @@ There are two builds of the same site:
 - **Sample** (`npm run dev`, `npm run build`): every approved screen, on made-up data kept in memory.
 - **Live** (`npm run dev:live`, `npm run build:live`): real players, demos and videos, from the server in `../server`. It shows only what the server can do. `../server/README.md` says how to run the two together.
 
-Two switches in the address shape the sample (`sampleOptionsFrom` in `src/data/sample/sampleAdapter.ts`):
+Three switches in the address shape the sample (`sampleOptionsFrom` in `src/data/sample/sampleAdapter.ts`):
 
 - `?still` holds the sample demos where they are, for screenshots.
 - `?connect=off` or `?connect=needs-code` opens Linked accounts with Steam not linked, or with a match code that stopped working.
+- `?team=none` or `?team=invited` starts the player without a team, or with an invite that waits for an answer.
 
 ## What is built
 
@@ -40,7 +41,7 @@ Every screen of the approved design, for computers and phones:
 - **Linked accounts and sharing:** Steam and FACEIT, the share panel, auto-posting, a public play page, the player's public page.
 - **The viewer**, which opens any play, montage or clip over the page it is on.
 
-The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays with the teammates' plays and the link that hands them over, the Studio's montages (picking, naming, making, and the list of them), the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
+The live site has the homepage, Steam sign-in, Community with search, top of the week, +rep, follows and comments, My plays with the teammates' plays and the link that hands them over, the team (its page, stats and matches, making one, joining one), the Studio's montages (picking, naming, making, and the list of them), the stats overview and a match's page, sharing, public pages and the viewer. The rest waits for the server: `src/config/site.ts` lists the parts.
 
 ## How it is put together
 

@@ -5,12 +5,12 @@ import { useUpload } from '../../app/upload'
 import { usePageTitle } from '../../app/usePageTitle'
 import { count, duration, known, shortDate } from '../../domain/format'
 import { mapName, matchTitle, sourceName } from '../../domain/library'
-import { OUTCOMES, outcomeOf } from '../../domain/outcome'
+import { OUTCOMES, outcomeOf, recordText, shortRecord } from '../../domain/outcome'
 import {
   bestPlayer,
   decimal,
   joinedNames,
-  montageOfMatch,
+  montageToMake,
   playersWithPlays,
   summarize,
   yourName,
@@ -28,13 +28,14 @@ import { LowerThird } from '../../ui/LowerThird'
 import { Avatar, Frame, Picture } from '../../ui/Picture'
 import { ResultPill } from '../../ui/ResultPill'
 import { Section } from '../../ui/Section'
-import { useNarrow, usePhone } from '../../ui/useMediaQuery'
+import { useMediaQuery, useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
 import { useTeam } from './hooks'
 import { madeLine, montageCuts, montageFacts, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
 import { Faces } from './parts/Faces'
 import { FirstMatch } from './parts/FirstMatch'
+import { NewMontage } from './parts/MontagePanel'
 import { NoTeam } from './parts/NoTeam'
 import { PlayersPanel } from './parts/PlayersPanel'
 import { TeamHead } from './parts/TeamHead'
@@ -45,6 +46,11 @@ import styles from './TeamPage.module.css'
 
 /** How many matches the list shows before "Show all". */
 const MATCHES_SHOWN = 8
+
+/** From here down the page is one column (TeamPage.module.css). */
+const ONE_COLUMN = '(max-width: 900px)'
+/** From here down the column beside the players has no room for a table. */
+const TIGHT_COLUMN = '(max-width: 1240px)'
 
 /** The team: its montages, its players, its last 30 days and its matches. */
 export default function TeamPage() {
@@ -63,18 +69,24 @@ function Overview({ team }: { team: Team }) {
   )
   // Before its first match there is one thing to say and one to do, instead of an empty block for everything to come.
   const started = team.matches.length > 0 || team.montages.length > 0
+  // Until it has a montage, the column beside the players has room for the matches.
+  const oneColumn = useMediaQuery(ONE_COLUMN)
+  const beside = started && team.montages.length === 0 && !oneColumn
 
   return (
     <div className="page">
       <TeamHead team={team} summary={summary} />
       <div className={styles.grid}>
-        <div className={styles.main}>{started ? <Montages team={team} /> : <FirstMatch line="Matches with three or more of you show up here" />}</div>
+        <div className={styles.main}>
+          {started ? <Montages team={team} /> : <FirstMatch line="Matches with three or more of you show up here" />}
+          {beside && <Matches team={team} beside />}
+        </div>
         <div className={styles.aside}>
           <PlayersPanel team={team} summary={summary} />
           {started && <Recent team={team} summary={summary} />}
         </div>
       </div>
-      {started && <Matches team={team} />}
+      {started && !beside && <Matches team={team} />}
     </div>
   )
 }
@@ -85,6 +97,7 @@ function Montages({ team }: { team: Team }) {
   const viewer = useViewer()
   const phone = usePhone()
   const [first, ...rest] = team.montages
+  const next = first ? undefined : montageToMake(team)
   const you = yourName(team)
 
   /** What every card of a montage has. */
@@ -104,7 +117,9 @@ function Montages({ team }: { team: Team }) {
 
   return (
     <Section title="Montages">
-      {!first ? (
+      {next ? (
+        <NewMontage team={team} match={next.match} plays={next.plays} title={matchTitle(next.match)} sub />
+      ) : !first ? (
         <p className="soft">{noMontages(team)}</p>
       ) : (
         <div className={styles.montages}>
@@ -143,12 +158,11 @@ function Montages({ team }: { team: Team }) {
   )
 }
 
-/** Where the first one comes from: a match two of those who are in have plays of. */
+/** Why there is none, and none to make yet. */
 function noMontages(team: Team): string {
-  const joined = joinedNames(team)
-  if (joined.length < 2) return 'Montages start once your teammates join'
-  const canMake = team.matches.some((match) => montageOfMatch(match.plays.flatMap((ref) => team.plays[ref.playId] ?? []), joined).length > 0)
-  return canMake ? 'No montages yet. Make one from a match below.' : 'No montages yet. They take plays from two or more of you.'
+  if (joinedNames(team).length < 2) return 'Montages start once your teammates join'
+  if (team.matches.some((match) => match.coming)) return 'Montages start once the plays are in'
+  return 'Montages take plays from two or more of you'
 }
 
 /** A montage's name and facts under its picture. The big one says how far it is over its buttons. */
@@ -188,9 +202,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
           <div className={styles.results}>
             <div className={styles.resultsHead}>
               <span className={styles.label}>Results</span>
-              <span className={styles.record}>
-                {summary.won}–{summary.lost}
-              </span>
+              <span className={styles.record}>{recordText(summary.record)}</span>
             </div>
             <span aria-hidden="true" className={styles.squares}>
               {oldestFirst.map((match) => (
@@ -210,9 +222,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
                 <li key={map.mapId} className={styles.mapRow}>
                   <span className={styles.mapName}>{mapName(map.gameId, map.mapId)}</span>
                   <Bar pct={map.pct} />
-                  <span className={styles.mapRecord}>
-                    {map.won}–{map.lost}
-                  </span>
+                  <span className={styles.mapRecord}>{shortRecord(map)}</span>
                 </li>
               ))}
             </ul>
@@ -225,11 +235,13 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
 
 // ---------------------------------------------------------------------------- matches
 
-function Matches({ team }: { team: Team }) {
+/** Every match three or more of them played in: across the page, or in the column beside the players. */
+function Matches({ team, beside = false }: { team: Team; beside?: boolean }) {
   const upload = useUpload()
   const phone = usePhone()
-  // Without room for a column of its own, the date goes with where the match was played.
-  const dated = !useNarrow()
+  const narrow = useNarrow()
+  const tight = useMediaQuery(TIGHT_COLUMN)
+  const layout: RowLayout = phone || (beside && tight) ? 'lines' : beside || narrow ? 'columns' : 'dated'
   const [all, setAll] = useState(false)
   const shown = all ? team.matches : team.matches.slice(0, MATCHES_SHOWN)
   const order = team.members.map((member) => member.name)
@@ -250,11 +262,11 @@ function Matches({ team }: { team: Team }) {
           <p className="soft">They show up here when three or more of you play together</p>
         ) : (
           <>
-            <div className={styles.table}>
-              {!phone && (
+            <div className={cx(styles.table, beside && styles.beside, layout === 'lines' && styles.lines)}>
+              {layout !== 'lines' && (
                 <div aria-hidden="true" className={cx(styles.matchRow, styles.matchHead)}>
                   <span className={styles.colMatch}>Match</span>
-                  {dated && <span>Date</span>}
+                  {layout === 'dated' && <span>Date</span>}
                   <span>Best player</span>
                   <span>Plays</span>
                   <span className={styles.colResult}>Result</span>
@@ -263,7 +275,7 @@ function Matches({ team }: { team: Team }) {
               <ul className={styles.matchList}>
                 {shown.map((match) => (
                   <li key={match.matchId}>
-                    <MatchRow team={team} match={match} order={order} phone={phone} dated={dated} />
+                    <MatchRow team={team} match={match} order={order} layout={layout} />
                   </li>
                 ))}
               </ul>
@@ -288,16 +300,21 @@ function against(match: TeamMatch): string {
   return match.opponent ? `${source} vs ${match.opponent.name}` : source
 }
 
+/**
+ * What a match's row has room for: every fact in a column of its own; the date with where it was played; or two lines
+ * and the result.
+ */
+type RowLayout = 'dated' | 'columns' | 'lines'
+
 interface MatchRowProps {
   team: Team
   match: TeamMatch
   order: readonly string[]
-  phone: boolean
-  /** The date has a column of its own. */
-  dated: boolean
+  layout: RowLayout
 }
 
-function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
+function MatchRow({ team, match, order, layout }: MatchRowProps) {
+  const phone = usePhone()
   const best = bestPlayer(match, order)
   const bestMember = best ? team.members.find((member) => member.name === best.name) : undefined
   const bestName = bestMember?.you ? 'You' : (best?.name ?? '')
@@ -323,11 +340,11 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
         </Frame>
         <span className={styles.matchText}>
           <span className={styles.matchTitle}>{title}</span>
-          <Facts facts={dated ? [where] : phone ? [`${where}, ${date}`, plays] : [`${where}, ${date}`]} layout="ends" className={styles.matchMeta} />
+          <Facts facts={known(layout === 'dated' ? where : `${where}, ${date}`, layout === 'lines' && plays)} layout="ends" className={styles.matchMeta} />
         </span>
       </span>
-      {dated && <span className={styles.date}>{date}</span>}
-      {!phone && (
+      {layout === 'dated' && <span className={styles.date}>{date}</span>}
+      {layout !== 'lines' && (
         <>
           <span className={styles.best}>
             {best && bestMember && (
@@ -339,7 +356,7 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
             )}
           </span>
           <span className={styles.plays}>
-            <Faces people={withPlays} you={yourName(team)} size={26} />
+            {withPlays.length > 0 && <Faces people={withPlays} you={yourName(team)} size={26} />}
             <span>{plays}</span>
           </span>
         </>

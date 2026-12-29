@@ -105,7 +105,7 @@ describe('making a team', () => {
     // Who never signed in has no page here.
     expect(team.members[2]).not.toHaveProperty('handle')
     expect(await zyr0.get<WaitingInvite[]>('/api/team/invites')).toEqual([
-      { code: team.members[1]?.inviteCode, team: { name: 'Late Round', tag: 'LTR' }, members: [{ name: 'frostbyte' }], record: { won: 1, lost: 0 } },
+      { code: team.members[1]?.inviteCode, team: { name: 'Late Round', tag: 'LTR' }, members: [{ name: 'frostbyte' }], record: { won: 1, lost: 0, drawn: 0 } },
     ])
     expect(await zyr0.get('/api/team')).toBeNull()
   })
@@ -402,8 +402,7 @@ describe('an invite to a team', () => {
       team: { name: 'Late Round', tag: 'LTR' },
       name: 'mihu',
       members: [{ name: 'frostbyte' }],
-      // A draw is neither.
-      record: { won: 1, lost: 1 },
+      record: { won: 1, lost: 1, drawn: 1 },
       playCount: 3,
       plays: [{ by: 'mihu', round: 9, title: 'Ace with the AK-47' }, { round: 2 }, { round: 12 }],
       accepted: false,

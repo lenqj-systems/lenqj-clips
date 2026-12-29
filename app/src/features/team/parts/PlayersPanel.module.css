@@ -3,6 +3,7 @@
   flex-direction: column;
   margin: -8px;
   padding: 0;
+  container-type: inline-size;
   list-style: none;
 }
 
@@ -63,4 +64,15 @@
 
 .chevron {
   color: var(--ink-muted);
+}
+
+/* Not room for all of it: the button keeps its words, the player their name and numbers. */
+@container (max-width: 360px) {
+  .member .send {
+    padding-inline: 12px;
+  }
+
+  .member .send svg {
+    display: none;
+  }
 }

@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../app/usePageTitle'
 import { shortDate } from '../../domain/format'
 import { mapName, sourceName } from '../../domain/library'
+import { recordText, shortRecord } from '../../domain/outcome'
 import { decimal, summarize, type Team, type TeamMatch } from '../../domain/team'
 import { Missing } from '../../parts/Missing'
 import { Chips, type ChipOption } from '../../ui/Chips'
@@ -106,7 +107,7 @@ function Stats({ team }: { team: Team }) {
                       ) : (
                         <span className={styles.rowSub}>
                           <span className="visually-hidden">Won and lost: </span>
-                          {map.won}–{map.lost}
+                          {recordText(map)}
                         </span>
                       )}
                     </span>
@@ -118,7 +119,7 @@ function Stats({ team }: { team: Team }) {
                     {phone ? (
                       <span className={cx(styles.right, styles.soft)}>
                         <span className="visually-hidden">Won and lost: </span>
-                        {map.won}–{map.lost}
+                        {shortRecord(map)}
                       </span>
                     ) : (
                       <>
