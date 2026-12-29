@@ -4,9 +4,9 @@ import { useSessionState } from '../../app/session'
 import { usePageTitle } from '../../app/usePageTitle'
 import { games } from '../../config/games'
 import { useLibrary } from '../../data/hooks'
-import { won } from '../../domain/stats'
 import { count, duration, score } from '../../domain/format'
 import { matchTitle, playsOf, roundFacts, whereAndWhen } from '../../domain/library'
+import { outcomeOf } from '../../domain/outcome'
 import type { Play } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
 import { Missing } from '../../parts/Missing'
@@ -59,7 +59,6 @@ export default function StatsMatchPage() {
   const player = session.player
   const plays = playsOf(match, lib.plays)
   const average = overview.data?.summary
-  const win = won(match)
   const s = match.stats
   const vsAverage = (id: 'rating' | 'adr' | 'headshots', value: number | undefined): Tile['change'] => {
     const m = measure(id)
@@ -121,7 +120,7 @@ export default function StatsMatchPage() {
 
   return (
     <div className={cx('page', frame.root)}>
-      <PageHead title={matchTitle(match)} back={{ to: stats, label: 'Stats' }} tag={<ResultPill win={win} large />}>
+      <PageHead title={matchTitle(match)} back={{ to: stats, label: 'Stats' }} tag={<ResultPill outcome={outcomeOf(match.score)} large />}>
         {whereAndWhen(match)}
       </PageHead>
       <Tiles tiles={tiles} framed caption={average ? 'Change: this match against your average' : undefined} />

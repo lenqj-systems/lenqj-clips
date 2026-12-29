@@ -1,0 +1,42 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+/* The head is as high with a way on across from it as without. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.head > :not(h2) {
+  margin-block: -8px;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .bare {
+    padding: 0;
+    background: transparent;
+  }
+
+  .bare h2 {
+    font-size: var(--text-title);
+    font-stretch: var(--wide);
+    font-weight: var(--weight-title);
+  }
+}

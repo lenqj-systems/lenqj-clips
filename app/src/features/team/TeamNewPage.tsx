@@ -1,22 +1,26 @@
 import { useId, useState, type FormEvent } from 'react'
 import { pathTo } from '../../app/features'
-import { useSessionState } from '../../app/session'
 import { useAdapter } from '../../data/hooks'
 import { count, known } from '../../domain/format'
 import {
   autoTag,
   cleanTag,
   draftRecord,
+  likelyPlayers,
   TAG_MAX,
+  TEAM_MAX,
   TEAM_MIN_OTHERS,
   TEAM_NAME_MAX,
   type MadeTeam,
   type TeamCandidates,
 } from '../../domain/team'
 import type { Picture } from '../../domain/types'
+import { FirstDemo } from '../../parts/FirstDemo'
 import { Missing } from '../../parts/Missing'
-import { Button, ButtonLink } from '../../ui/Button'
+import { PageMessage } from '../../parts/PageMessage'
 import { useFailed } from '../../parts/useFailed'
+import { Button, ButtonLink } from '../../ui/Button'
+import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { cx } from '../../ui/cx'
 import { Dock } from '../../ui/Dock'
 import { Facts } from '../../ui/Facts'
@@ -24,22 +28,45 @@ import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Picture'
 import { TextField } from '../../ui/TextField'
 import { useNarrow, usePhone } from '../../ui/useMediaQuery'
-import { useCopiedLinks, useTeamCandidates } from './hooks'
-import { CopyLinkButton } from '../../ui/CopyLinkButton'
+import { useCopiedLinks, useTeam, useTeamCandidates } from './hooks'
 import { Crest } from './parts/Crest'
 import { Faces } from './parts/Faces'
 import styles from './TeamNewPage.module.css'
 
-const LEAD = 'Montages and stats from the matches you play together'
-
 /** Make a team: a name, a tag and the players it is made of. Then the invites. */
 export default function TeamNewPage() {
-  const { data, loading, error, retry } = useTeamCandidates()
+  const { data: candidates, loading, error, retry } = useTeamCandidates()
+  const { data: team } = useTeam()
   const [made, setMade] = useState<MadeTeam | null>(null)
 
   if (made) return <Made made={made} />
-  if (data === undefined) return <Missing waiting={loading} error={error} retry={retry} />
-  return <TeamForm candidates={data} onMade={setMade} />
+  if (candidates === undefined) return <Missing waiting={loading} error={error} retry={retry} />
+  if (team) {
+    return (
+      <PageMessage title={`You’re in ${team.name}`} line="Leave it first to make another team" next={{ to: pathTo('team'), label: 'Go to your team' }} />
+    )
+  }
+  if (candidates.candidates.length < TEAM_MIN_OTHERS) return <NobodyYet />
+  return <TeamForm candidates={candidates} onMade={setMade} />
+}
+
+/** A team is made of players the player was in a match with: the demos say who they are. */
+function NobodyYet() {
+  return (
+    <div className={cx('page', styles.page, styles.nobody)}>
+      <Intro line="You pick your teammates from the demos you upload" />
+      <FirstDemo line="Your teammates show up here" />
+    </div>
+  )
+}
+
+function Intro({ line }: { line: string }) {
+  return (
+    <div className={styles.intro}>
+      <h1 className={cx('t-display', styles.title)}>Make a team</h1>
+      <p className={styles.lead}>{line}</p>
+    </div>
+  )
 }
 
 function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: (made: MadeTeam) => void }) {
@@ -47,32 +74,31 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   const failed = useFailed()
   const phone = usePhone()
   const narrow = useNarrow()
-  const { session } = useSessionState()
   const hintId = useId()
 
   const [name, setName] = useState('')
   // The tag follows the name until the player types one of their own.
   const [ownTag, setOwnTag] = useState<string | null>(null)
-  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(candidates.candidates.map((c) => c.name)))
+  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(likelyPlayers(candidates.candidates)))
   const [asking, setAsking] = useState(false)
 
   const trimmed = name.trim()
   const tag = ownTag ?? autoTag(trimmed)
-  const players = candidates.candidates.filter((candidate) => picked.has(candidate.name))
-  const hint = !trimmed ? 'Add a name' : players.length < TEAM_MIN_OTHERS ? 'Pick at least two players' : ''
-
-  const you = { name: candidates.you, avatar: session?.player.avatar }
-  const people = [you, ...players]
+  /** The one it is made with: a tag taken out again goes back to the name's own. */
+  const lastTag = cleanTag(tag) || autoTag(trimmed)
+  const players = candidates.candidates.filter((candidate) => picked.has(candidate.id))
+  const people = [candidates.you, ...players]
+  const hint = missing({ name: trimmed, tag: lastTag, others: players.length })
   const record = draftRecord(
     candidates.matches,
-    people.map((person) => person.name),
+    people.map((person) => person.id),
   )
 
-  const toggle = (player: string) =>
+  const toggle = (id: string) =>
     setPicked((was) => {
       const next = new Set(was)
-      if (next.has(player)) next.delete(player)
-      else next.add(player)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
 
@@ -81,11 +107,7 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
     if (hint || asking) return
     setAsking(true)
     adapter.team
-      .makeTeam({
-        name: trimmed,
-        tag: cleanTag(tag) || autoTag(trimmed),
-        players: players.map((player) => player.name),
-      })
+      .makeTeam({ name: trimmed, tag: lastTag, players: players.map((player) => player.id) })
       .then(onMade, (error: unknown) => {
         setAsking(false)
         failed('The team wasn’t made. Try again.')(error)
@@ -106,12 +128,9 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
   return (
     <form className={cx('page', styles.page, styles.layout)} onSubmit={submit} noValidate>
       <div className={styles.form}>
-        <div className={styles.intro}>
-          <h1 className={cx('t-display', styles.title)}>Make a team</h1>
-          <p className={styles.lead}>{LEAD}</p>
-        </div>
+        <Intro line="Montages and stats from the matches you play together" />
 
-        {narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} compact />}
+        {narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you.name} record={record} compact />}
 
         <div className={styles.fields}>
           <TextField
@@ -137,12 +156,12 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
         <fieldset className={styles.players}>
           <legend className={styles.label}>Players</legend>
           {candidates.candidates.map((candidate) => (
-            <label key={candidate.name} className={styles.player}>
+            <label key={candidate.id} className={styles.player}>
               <input
                 type="checkbox"
                 className={cx('visually-hidden', styles.box)}
-                checked={picked.has(candidate.name)}
-                onChange={() => toggle(candidate.name)}
+                checked={picked.has(candidate.id)}
+                onChange={() => toggle(candidate.id)}
               />
               <Avatar name={candidate.name} picture={candidate.avatar} size={44} />
               <span className={styles.who}>
@@ -169,9 +188,18 @@ function TeamForm({ candidates, onMade }: { candidates: TeamCandidates; onMade: 
         )}
       </div>
 
-      {!narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you} record={record} />}
+      {!narrow && <Preview name={trimmed} tag={tag} people={people} you={candidates.you.name} record={record} />}
     </form>
   )
+}
+
+/** What still keeps the team from being made, or nothing. */
+function missing({ name, tag, others }: { name: string; tag: string; others: number }): string {
+  if (!name) return 'Add a name'
+  if (!tag) return 'Add a tag'
+  if (others < TEAM_MIN_OTHERS) return 'Pick at least two players'
+  if (others > TEAM_MAX - 1) return `A team has up to ${TEAM_MAX} players, you included`
+  return ''
 }
 
 interface PreviewProps {
@@ -189,7 +217,7 @@ function Preview({ name, tag, people, you, record, compact = false }: PreviewPro
   return (
     <aside className={cx(styles.preview, compact && styles.compact)} aria-label="Preview">
       <div className={styles.previewTop}>
-        {name ? <Crest tag={tag} size={compact ? 60 : 88} /> : <span aria-hidden="true" className={styles.crestEmpty} />}
+        {name && tag ? <Crest tag={tag} size={compact ? 60 : 88} /> : <span aria-hidden="true" className={styles.crestEmpty} />}
         <div className={styles.previewName}>
           <p className={cx(styles.teamName, !name && styles.unnamed)}>{name || 'Team name'}</p>
           <Facts facts={known(count(people.length, 'player'), compact && `${count(record.plays, 'play')} in 30 days`)} className={styles.previewSub} />
@@ -251,11 +279,10 @@ function Made({ made }: { made: MadeTeam }) {
 
         <ul className={styles.invites}>
           {made.invites.map((invite) => {
-            const member = made.team.members.find((m) => m.name === invite.name)
             const path = invite.code ? (pathTo('team-join', { code: invite.code }) ?? '/') : undefined
             return (
               <li key={invite.name} className={styles.invite}>
-                <Avatar name={invite.name} picture={member?.avatar} size={44} />
+                <Avatar name={invite.name} picture={invite.avatar} size={44} />
                 <span className={styles.playerName}>{invite.name}</span>
                 {invite.sent || !path ? (
                   <span className={styles.sent}>

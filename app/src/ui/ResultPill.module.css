@@ -1,4 +1,4 @@
-/* Win: Bone Ink. Loss: outlined. Never red, never green. */
+/* Win: Bone Ink. Loss: outlined. Draw: neither, a plain raised pill. Never red, never green. */
 .pill {
   display: inline-flex;
   flex: none;
@@ -19,6 +19,11 @@
 
 .loss {
   box-shadow: inset 0 0 0 1.5px var(--outline);
+  color: var(--ink-soft);
+}
+
+.draw {
+  background: var(--raised);
   color: var(--ink-soft);
 }
 

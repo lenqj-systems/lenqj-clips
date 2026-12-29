@@ -1,14 +1,17 @@
 import { games } from '../../../config/games'
 import { matchTitle } from '../../../domain/library'
+import { outcomeOf, recordOf } from '../../../domain/outcome'
+import type { MontageStatus } from '../../../domain/studio'
 import {
   autoTag,
   cleanTag,
   coverPlay,
+  joinedNames,
+  montageOfMatch,
   TEAM_MATCH_PLAYERS,
   TEAM_MIN_OTHERS,
   TEAM_NAME_MAX,
   teamMontageLength,
-  waitForJoin,
   type Buy,
   type Invite,
   type MemberStatus,
@@ -19,6 +22,7 @@ import {
   type TeamMember,
   type TeamMontage,
   type TeamPlayRef,
+  type WaitingInvite,
 } from '../../../domain/team'
 import {
   bestFirst,
@@ -34,7 +38,7 @@ import {
 import type { Match, Picture, Play } from '../../../domain/types'
 import type { TeamData } from '../../areas/team'
 import type { TeammatesData } from '../../areas/teammates'
-import { Refused } from '../../refused'
+import { Refused, type Reason } from '../../refused'
 import type { SampleContext } from '../context'
 import { SAMPLE_PLAYER_ID } from '../seed'
 import { hash } from '../simulate'
@@ -57,38 +61,41 @@ interface MontageState {
   id: string
   title: string
   matchIds: readonly string[]
-  refs: readonly TeamPlayRef[]
+  refs: readonly Pick<TeamPlayRef, 'by' | 'playId'>[]
   madeAt: string
-  status: 'cutting' | 'ready'
-  /** 0 to 1 while it is cut. */
-  progress: number
+  step: Exclude<MontageStatus['kind'], 'failed'>
 }
+
+/** Where the sample starts: in Late Round, unless the player has no team yet, or was only asked into it. */
+export type SampleTeamStart = 'none' | 'invited'
 
 /**
  * Teams and teammates from memory: both know the same five players. The sample starts with Late Round: zyr0 has an account and is in the team;
  * mihu, kapa and d4n are invited and have not signed up, so their plays wait behind their links.
  * Opening mihu's link and signing in gives mihu his plays and puts him in the team.
  */
-export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammates: TeammatesData } {
+export function createSampleTeam(ctx: SampleContext, start?: SampleTeamStart): { team: TeamData; teammates: TeammatesData } {
   const you = ctx.player.name
   const onPlatform = new Set<string>(SAMPLE_TEAM.onPlatform)
   const posted = new Set<string>()
   const postedAt = new Map<string, string>()
-  let team: TeamState | null = {
+  const lateRound: TeamState = {
     id: SAMPLE_TEAM.id,
     name: SAMPLE_TEAM.name,
     tag: SAMPLE_TEAM.tag,
-    members: SAMPLE_TEAM.roster.map((name) => ({ name, status: name === you || onPlatform.has(name) ? 'joined' : 'invited' })),
+    members: SAMPLE_TEAM.roster.map((name) => ({ name, status: (name === you && !start) || onPlatform.has(name) ? 'joined' : 'invited' })),
   }
+  let team: TeamState | null = start ? null : lateRound
+  /** The team that asked the player in and waits for an answer. */
+  let asking: TeamState | null = start === 'invited' ? lateRound : null
   let montages: MontageState[] = SAMPLE_TEAM_MONTAGES.map((seed) => ({
     id: seed.id,
     title: seed.title,
     matchIds: seed.matchIds,
-    refs: seed.plays.map(([by, playId]) => ({ by, playId, round: 0 })),
+    refs: seed.plays.map(([by, playId]) => ({ by, playId })),
     // "Made today": a little before the sample started.
     madeAt: seed.madeOn ? `${seed.madeOn}T18:00:00.000Z` : new Date(ctx.startedAt - 10 * 60_000).toISOString(),
-    status: 'ready',
-    progress: 1,
+    step: 'ready',
   }))
   /** Someone signed in on the team's own link: the sample has no one new to add, so it only remembers the yes. */
   let openJoined = false
@@ -109,7 +116,7 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
       else later(ctx.tickMs, resolve)
     })
   const answer = <T>(value: T) => Promise.resolve(value)
-  const refuse = (why: string) => Promise.reject(new Error(why))
+  const refuse = (reason: Reason, details?: Refused['details']) => Promise.reject(new Refused(reason, details))
 
   // ------------------------------------------------------------------ demos and their plays
   const matchById = (id: string) => ctx.library().matches.find((match) => match.id === id)
@@ -247,7 +254,7 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
   }
 
   const memberNames = (state: TeamState) => state.members.map((member) => member.name)
-  const invitedNames = (state: TeamState) => state.members.filter((m) => m.status === 'invited').map((m) => m.name)
+  const faceOf = (name: string) => (name === you && ctx.player.avatar ? { avatar: ctx.player.avatar } : {})
 
   const teamMatches = (state: TeamState) => {
     const names = new Set(memberNames(state))
@@ -260,17 +267,20 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
     })
   }
 
+  const playsIn = (tm: TeamMatch): TeamPlay[] => {
+    const match = matchById(tm.matchId)
+    return match ? tm.plays.flatMap((ref) => playOf(match, ref) ?? []) : []
+  }
+
+  const montageStatus = (montage: MontageState): MontageStatus => {
+    if (montage.step === 'ready') return { kind: 'ready', posted: postedAt.has(montage.id) }
+    if (montage.step === 'making') return { kind: 'making' }
+    return { kind: 'waiting', ahead: montages.slice(0, montages.indexOf(montage)).filter((other) => other.step !== 'ready').length }
+  }
+
   const buildTeam = (state: TeamState): Team => {
     const matches = teamMatches(state)
-    const plays: Record<string, TeamPlay> = {}
-    for (const tm of matches) {
-      const match = matchById(tm.matchId)
-      if (!match) continue
-      for (const ref of tm.plays) {
-        const play = playOf(match, ref)
-        if (play) plays[play.id] = play
-      }
-    }
+    const plays = Object.fromEntries(matches.flatMap(playsIn).map((play) => [play.id, play]))
     const order = memberNames(state)
     const list: TeamMontage[] = montages
       .filter((m) => state.id === SAMPLE_TEAM.id || m.id.startsWith('mm-'))
@@ -291,34 +301,35 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
             durationSec: teamMontageLength(inIt),
             picture: cover?.picture ?? { src: '' },
             madeAt: m.madeAt,
-            status: m.status,
-            progress: m.progress,
-            posted: posted.has(m.id),
+            status: montageStatus(m),
             ...(at ? { postedAt: at } : {}),
+            by: you,
+            waitsFor: players.filter((name) => name !== you && !onPlatform.has(name)),
           },
         ]
       })
       .sort((a, b) => b.madeAt.localeCompare(a.madeAt))
-    const members: TeamMember[] = state.members.map((member) => ({
-      name: member.name,
-      ...(member.name === you && ctx.player.avatar ? { avatar: ctx.player.avatar } : {}),
-      you: member.name === you,
-      status: member.status,
-      ...(member.status === 'invited' ? { inviteCode: inviteCode(state.id, member.name) } : {}),
+    const members: TeamMember[] = state.members.map(({ name, status }) => ({
+      id: name,
+      name,
+      ...faceOf(name),
+      you: name === you,
+      status,
+      ...(name === you || onPlatform.has(name) ? { handle: name === you ? ctx.player.id : name.toLowerCase() } : {}),
+      ...(status === 'invited' ? { inviteCode: inviteCode(state.id, name) } : {}),
     }))
-    return { id: state.id, name: state.name, tag: state.tag, members, inviteCode: state.id, matches, plays, montages: list }
+    return { id: state.id, name: state.name, tag: state.tag, members, inviteCode: state.id, lead: true, matches, plays, montages: list }
   }
 
-  const blockedBy = (montage: TeamMontage, state: TeamState) => {
-    const invited = new Set(invitedNames(state))
-    return montage.players.filter((name) => invited.has(name))
-  }
-
-  const record = (state: TeamState) => {
-    const matches = teamMatches(state)
-    const won = matches.filter((m) => m.score.us > m.score.them).length
-    return { won, lost: matches.length - won }
-  }
+  /** What an invite says of the team, besides whoever it is for. */
+  const cardOf = (state: TeamState, wanted: string, name?: string): WaitingInvite => ({
+    code: wanted,
+    team: { name: state.name, tag: state.tag },
+    members: joinedNames(state)
+      .filter((member) => member !== name)
+      .map((member) => ({ name: member, ...faceOf(member) })),
+    record: recordOf(teamMatches(state).map((match) => match.score)),
+  })
 
   // ------------------------------------------------------------------ claims and invites
   const claimOf = (wanted: string): Claim | null => {
@@ -340,21 +351,32 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
     }
   }
 
+  const withIn = (state: TeamState, name: string): TeamState => ({ ...state, members: state.members.map((m) => (m.name === name ? { ...m, status: 'joined' } : m)) })
   const joinPlayer = (name: string) => {
-    onPlatform.add(name)
-    if (team) team = { ...team, members: team.members.map((m) => (m.name === name ? { ...m, status: 'joined' } : m)) }
+    if (name !== you) {
+      onPlatform.add(name)
+      team = team && withIn(team, name)
+    } else if (asking) {
+      team = withIn(asking, you)
+      asking = null
+    }
+  }
+
+  /** What a code opens: a player's own invite, which still shows them their team once they are in, or the team's link. */
+  const findInvite = (wanted: string) => {
+    for (const state of [team, asking]) {
+      const member = state?.members.find(({ name }) => inviteCode(state.id, name) === wanted)
+      if (state && (member || wanted === state.id)) return { state, member }
+    }
+    return undefined
   }
 
   const inviteOf = (wanted: string): Invite | null => {
-    if (!team) return null
-    const state = team
-    const named = state.members.find((m) => m.status === 'invited' && inviteCode(state.id, m.name) === wanted)
-    // Once in, a player's own link still opens their page.
-    const joinedNamed = named ?? state.members.find((m) => m.name !== you && inviteCode(state.id, m.name) === wanted)
-    if (!joinedNamed && wanted !== state.id) return null
-    const built = buildTeam(state)
-    const name = joinedNamed?.name
-    const theirs = name ? Object.values(built.plays).filter((play) => play.by === name) : []
+    const found = findInvite(wanted)
+    if (!found) return null
+    const { state, member } = found
+    const name = member?.name
+    const theirs = name ? teamMatches(state).flatMap(playsIn).filter((play) => play.by === name) : []
     const playedOn = (id: string) => matchById(id)?.playedOn ?? ''
     const best = bestFirst(theirs, playedOn)
       .slice(0, 3)
@@ -365,23 +387,21 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
         return match ? [[match.id, facts(match)] as const] : []
       }),
     )
+    const accepted = member ? member.status === 'joined' : openJoined || (ctx.isSignedIn() && joinedNames(state).includes(you))
+    const blocked = accepted || !ctx.isSignedIn() ? undefined : name !== undefined && name !== you ? 'not-yours' : team ? 'in-a-team' : undefined
     return {
-      code: wanted,
-      team: { name: state.name, tag: state.tag },
+      ...cardOf(state, wanted, name),
       ...(name ? { name } : {}),
-      members: state.members
-        .filter((m) => m.status === 'joined' && m.name !== name)
-        .map((m) => ({ name: m.name, ...(m.name === you && ctx.player.avatar ? { avatar: ctx.player.avatar } : {}) })),
-      record: record(state),
       plays: best,
       playCount: theirs.length,
       matches,
-      accepted: name ? state.members.some((m) => m.name === name && m.status === 'joined') : openJoined,
+      accepted,
+      ...(blocked ? { blocked } : {}),
     }
   }
 
   // ------------------------------------------------------------------ answers
-  const signedIn = () => (ctx.isSignedIn() ? null : refuse('Sign in to see your team.'))
+  const signedIn = () => (ctx.isSignedIn() ? null : refuse('sign-in'))
 
   const teammates: TeammatesData = {
     getMatchTeam(matchId) {
@@ -397,12 +417,12 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
 
     async acceptClaim(wanted) {
       const before = claimOf(wanted)
-      if (!before) throw new Error('This link doesn’t work any more.')
+      if (!before) throw new Refused('not-found')
       await signInDelay()
       joinPlayer(before.name)
       ctx.emit('team')
       const after = claimOf(wanted)
-      if (!after) throw new Error('This link doesn’t work any more.')
+      if (!after) throw new Refused('not-found')
       return after
     },
 
@@ -412,9 +432,9 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
       const claim = claimOf(id.replace(/^claim-/, ''))
       const match = matchById(id.replace(/^tm-/, ''))
       const ofTeam = match && matchTeam(match)
-      if (claim?.state !== 'yours' && !ofTeam?.montage) return refuse('There is no such montage.')
+      if (claim?.state !== 'yours' && !ofTeam?.montage) return refuse('not-found')
       const names = playersWaiting(ofTeam?.mates ?? [])
-      if (next && names.length) return Promise.reject(new Refused('team-waits', { names }))
+      if (next && names.length) return refuse('team-waits', { names })
       if (next) posted.add(id)
       else posted.delete(id)
       ctx.emit('team')
@@ -432,55 +452,67 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
     makeMatchMontage(matchId) {
       const out = signedIn()
       if (out) return out
-      const state = team
-      const match = matchById(matchId)
-      const seed = SAMPLE_TEAM_MATCHES.find((m) => m.id === matchId)
-      if (!state || !match || !seed) return refuse('This match isn’t one of the team’s.')
+      const match = team && teamMatches(team).find((one) => one.matchId === matchId)
+      if (!team || !match) return refuse('not-found')
       const id = `mm-${matchId}`
       if (montages.some((m) => m.id === id || (m.matchIds.length === 1 && m.matchIds[0] === matchId))) return answer(undefined)
-      const names = new Set(memberNames(state))
+      const picked = montageOfMatch(playsIn(match), joinedNames(team))
+      if (picked.length === 0) return refuse('invalid')
       montages = [
         ...montages,
         {
           id,
           title: matchTitle(match),
           matchIds: [matchId],
-          refs: seed.plays.filter(([by]) => names.has(by)).map(([by, playId, round]) => ({ by, playId, round })),
+          refs: picked.map((play) => ({ by: play.by, playId: play.id })),
           madeAt: new Date().toISOString(),
-          status: 'cutting',
-          progress: 0,
+          step: 'waiting',
         },
       ]
       ctx.emit('team')
-      // The cut moves on a quarter a tick; held still, it waits at the start.
-      const step = () => {
-        montages = montages.map((m) => {
-          if (m.id !== id) return m
-          const progress = Math.min(1, m.progress + 0.25)
-          return progress < 1 ? { ...m, progress } : { ...m, progress, status: 'ready', madeAt: new Date().toISOString() }
+      // In line, then being made, then there; held still, it waits in line.
+      const goOn = (after: number, step: MontageState['step']) =>
+        later(after * ctx.tickMs, () => {
+          montages = montages.map((m) => (m.id === id ? { ...m, step } : m))
+          ctx.emit('team')
         })
-        ctx.emit('team')
-        if (montages.some((m) => m.id === id && m.status === 'cutting')) later(ctx.tickMs, step)
+      if (!ctx.paused) {
+        goOn(1, 'making')
+        goOn(4, 'ready')
       }
-      if (!ctx.paused) later(ctx.tickMs, step)
       return answer(undefined)
     },
+
+    // Nothing the pretend server makes ever fails.
+    retryTeamMontage: () => signedIn() ?? refuse('not-failed'),
 
     setTeamMontagePosted(montageId, next) {
       const out = signedIn()
       if (out) return out
-      if (!team) return refuse('Make a team first.')
-      const montage = buildTeam(team).montages.find((m) => m.id === montageId)
-      if (!montage || montage.status !== 'ready') return refuse('There is no such montage.')
-      const waiting = blockedBy(montage, team)
-      if (next && waiting.length) return refuse(waitForJoin(waiting))
-      if (next) {
-        posted.add(montageId)
-        postedAt.set(montageId, new Date().toISOString())
-      } else {
-        posted.delete(montageId)
-        postedAt.delete(montageId)
-      }
+      const montage = team && buildTeam(team).montages.find((m) => m.id === montageId)
+      if (!montage || montage.status.kind !== 'ready') return refuse('not-found')
+      if (next && montage.waitsFor.length) return refuse('team-waits', { names: montage.waitsFor })
+      if (next) postedAt.set(montageId, new Date().toISOString())
+      else postedAt.delete(montageId)
+      ctx.emit('team')
+      return answer(undefined)
+    },
+
+    leaveTeam() {
+      const out = signedIn()
+      if (out) return out
+      if (!team) return refuse('not-found')
+      team = null
+      montages = montages.filter((m) => !m.id.startsWith('mm-'))
+      ctx.emit('team')
+      return answer(undefined)
+    },
+
+    removeMember(memberId) {
+      const out = signedIn()
+      if (out) return out
+      if (memberId === you || !team?.members.some((member) => member.name === memberId)) return refuse('not-found')
+      team = { ...team, members: team.members.filter((member) => member.name !== memberId) }
       ctx.emit('team')
       return answer(undefined)
     },
@@ -490,6 +522,7 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
       if (out) return out
       const matches = ctx.library().matches
       const candidates = MATES.map((name) => ({
+        id: name,
         name,
         onPlatform: onPlatform.has(name),
         together: matches.filter((match) => demoTeam(match).mates.some((mate) => mate.name === name)).length,
@@ -499,54 +532,69 @@ export function createSampleTeam(ctx: SampleContext): { team: TeamData; teammate
         if (!match) return []
         const plays: Record<string, number> = Object.fromEntries(Object.keys(seed.lines).map((name) => [name, 0]))
         seed.plays.forEach(([by]) => (plays[by] = (plays[by] ?? 0) + 1))
-        return [{ matchId: match.id, won: match.score.us > match.score.them, plays }]
+        return [{ matchId: match.id, won: outcomeOf(match.score) === 'win', plays }]
       })
-      return answer({ you, candidates, matches: window })
+      return answer({ you: { id: you, name: you, ...faceOf(you) }, candidates, matches: window })
     },
 
     makeTeam(draft) {
       const out = signedIn()
       if (out) return out
+      if (team) return refuse('in-a-team')
       const name = draft.name.trim().slice(0, TEAM_NAME_MAX)
+      const tag = cleanTag(draft.tag) || autoTag(name)
       const players = draft.players.filter((player) => MATES.includes(player))
-      if (!name) return refuse('Add a name.')
-      if (players.length < TEAM_MIN_OTHERS) return refuse('Pick at least two players.')
+      if (!name || !tag || players.length < TEAM_MIN_OTHERS) return refuse('invalid')
       const slug =
         name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '') || 'team'
       const id = slug === SAMPLE_TEAM.id ? slug : `${slug}-${code(name)}`.slice(0, 40)
-      // A new team: everyone is invited, the player is in. The sample keeps one team a player.
-      const next: TeamState = {
-        id,
-        name,
-        tag: cleanTag(draft.tag) || autoTag(name),
-        members: [{ name: you, status: 'joined' }, ...players.map((player) => ({ name: player, status: 'invited' as const }))],
-      }
-      if (id !== SAMPLE_TEAM.id) montages = montages.filter((m) => !m.id.startsWith('mm-'))
-      team = next
+      // A new team: everyone is invited, the player is in.
+      team = { id, name, tag, members: [{ name: you, status: 'joined' }, ...players.map((player) => ({ name: player, status: 'invited' as const }))] }
       ctx.emit('team')
-      const invites = players.map((player) =>
-        onPlatform.has(player) ? { name: player, sent: true } : { name: player, sent: false, code: inviteCode(id, player) },
-      )
-      return answer({ team: buildTeam(next), invites })
+      const invites = players.map((player) => (onPlatform.has(player) ? { name: player, sent: true } : { name: player, sent: false, code: inviteCode(id, player) }))
+      return answer({ team: { name, tag }, invites })
+    },
+
+    getInvites() {
+      const out = signedIn()
+      if (out) return out
+      return answer(asking && !team ? [cardOf(asking, inviteCode(asking.id, you), you)] : [])
     },
 
     getInvite(wanted) {
       return answer(inviteOf(wanted))
     },
 
-    async acceptInvite(wanted) {
-      const before = inviteOf(wanted)
-      if (!before) throw new Error('This invite doesn’t work any more.')
+    acceptInvite(wanted) {
+      const out = signedIn()
+      if (out) return out
+      const invite = inviteOf(wanted)
+      if (!invite) return refuse('not-found')
+      if (invite.blocked) return refuse(invite.blocked)
+      if (!invite.accepted) joinPlayer(you)
+      ctx.emit('team')
+      return answer(undefined)
+    },
+
+    declineInvite(wanted) {
+      const out = signedIn()
+      if (out) return out
+      if (!asking || findInvite(wanted)?.member?.name !== you) return refuse('not-found')
+      asking = null
+      ctx.emit('team')
+      return answer(undefined)
+    },
+
+    async signInToJoin(wanted) {
+      const invite = inviteOf(wanted)
+      if (!invite) throw new Refused('not-found')
       await signInDelay()
-      if (before.name) joinPlayer(before.name)
+      if (invite.name) joinPlayer(invite.name)
       else openJoined = true
       ctx.emit('team')
-      const after = inviteOf(wanted)
-      if (!after) throw new Error('This invite doesn’t work any more.')
-      return after
     },
   }
 

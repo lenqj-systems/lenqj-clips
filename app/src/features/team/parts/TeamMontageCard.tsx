@@ -26,8 +26,8 @@ interface TeamMontageCardProps {
   /** The broadcast band over the frame: the big card of a page. */
   band?: ReactNode
   size?: 'lg' | 'sm'
-  /** Being cut: the frame waits under a veil. */
-  cutting?: boolean
+  /** Not out yet: the frame waits under a veil. */
+  underway?: boolean
   /** One player's own montage: the off-white keyline. */
   own?: boolean
   eager?: boolean
@@ -45,13 +45,13 @@ export function TeamMontageCard({
   onOpen,
   band,
   size = 'lg',
-  cutting = false,
+  underway = false,
   own = false,
   eager = false,
   className,
 }: TeamMontageCardProps) {
   const phone = usePhone()
-  const open = cutting ? undefined : onOpen
+  const open = underway ? undefined : onOpen
   const frame = (
     <Frame ratio="16 / 9" radius={own ? undefined : 'var(--r-md)'}>
       <Picture picture={picture} alt="" eager={eager} />
@@ -72,7 +72,7 @@ export function TeamMontageCard({
           ))}
         </span>
       )}
-      {cutting && <span aria-hidden="true" className={styles.cutting} />}
+      {underway && <span aria-hidden="true" className={styles.veil} />}
     </Frame>
   )
   const framed = own ? (

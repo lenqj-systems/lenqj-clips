@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../../app/features'
-import { won } from '../../../domain/stats'
 import { shortDate } from '../../../domain/format'
 import { matchTitle } from '../../../domain/library'
+import { OUTCOMES, outcomeOf, type Outcome } from '../../../domain/outcome'
 import type { Match } from '../../../domain/types'
 import { Chips } from '../../../ui/Chips'
 import { cx } from '../../../ui/cx'
@@ -14,6 +14,9 @@ import styles from './ProgressChart.module.css'
 
 const HEIGHT = 220
 const WINDOW = 5
+
+/** What a dot can say, in the legend's order. */
+const LEGEND: readonly Outcome[] = ['win', 'draw', 'loss']
 
 /** The measures every one of these matches carries: a game whose demos lack ADR has no ADR chip. */
 function progressMeasures(matches: readonly Match[]): ProgressMeasure[] {
@@ -35,7 +38,7 @@ function top(value: number, measure: ProgressMeasure): number {
 }
 
 /**
- * Progress: one dot per match, oldest first, filled for a win; the line is the last five matches'
+ * Progress: one dot per match, oldest first, filled for a win and hollow for a loss; the line is the last five matches'
  * average. One measure at a time, on its own scale; the chips switch it. It takes two matches to show
  * any, and more than five to tell the last ones from the first.
  */
@@ -48,6 +51,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
 
   const values = matches.map((match) => measure.read(match.stats) ?? measure.lo)
   const averages = rolling(values)
+  const ended = matches.map((match) => outcomeOf(match.score))
   const n = matches.length
   const line = averages.map((avg, i) => `${(((i + 0.5) / n) * 1000).toFixed(1)},${top(avg, measure).toFixed(1)}`).join(' ')
   const firstFive = averages[WINDOW - 1] ?? 0
@@ -83,14 +87,12 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
       </div>
 
       <div className={styles.legend}>
-        <span className={styles.key}>
-          <span aria-hidden="true" className={styles.won} />
-          Win
-        </span>
-        <span className={styles.key}>
-          <span aria-hidden="true" className={styles.lost} />
-          Loss
-        </span>
+        {LEGEND.filter((outcome) => outcome !== 'draw' || ended.includes('draw')).map((outcome) => (
+          <span key={outcome} className={styles.key}>
+            <span aria-hidden="true" className={cx(styles.mark, styles[outcome])} />
+            {OUTCOMES[outcome]}
+          </span>
+        ))}
         <span className={styles.key}>
           <span aria-hidden="true" className={styles.average} />
           Last {WINDOW} average
@@ -129,7 +131,7 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
         <ol aria-label={`${measure.label} by match, oldest first`} className={styles.columns} style={{ '--points': n } as CSSProperties}>
           {matches.map((match, i) => {
             const y = top(values[i] ?? measure.lo, measure)
-            const win = won(match)
+            const outcome = ended[i] ?? 'draw'
             const title = matchTitle(match)
             const date = shortDate(match.playedOn)
             const value = measure.format(values[i] ?? 0)
@@ -140,10 +142,10 @@ export function ProgressChart({ matches }: { matches: readonly Match[] }) {
                 <Link
                   to={pathTo('stats-match', { matchId: match.id }) ?? '#'}
                   className={styles.hit}
-                  aria-label={`${title}, ${date}, ${measure.label.toLowerCase()} ${value}, ${win ? 'win' : 'loss'}. Open the match`}
+                  aria-label={`${title}, ${date}, ${measure.label.toLowerCase()} ${value}, ${outcome}. Open the match`}
                 >
                   <span aria-hidden="true" className={styles.crosshair} />
-                  <span aria-hidden="true" className={cx(styles.dot, !win && styles.dotLost)} style={{ top: y }} />
+                  <span aria-hidden="true" className={cx(styles.dot, styles[outcome])} style={{ top: y }} />
                   <span aria-hidden="true" className={cx(styles.tip, edge)} style={{ top: y > 100 ? y - 92 : y + 16 }}>
                     <b>{title}</b>
                     <span>{date}</span>

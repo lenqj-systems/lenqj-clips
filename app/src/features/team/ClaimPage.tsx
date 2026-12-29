@@ -16,8 +16,8 @@ import { ButtonLink } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
-import { montageItem, playItem } from '../../viewer/items'
-import { useClaim, useLinkSignIn, useTeamPosted } from './hooks'
+import { montageItem } from '../../viewer/items'
+import { useClaim, useLinkSignIn, usePlayItem, useTeamPosted } from './hooks'
 import { watchMontageItem, watchPlayItem } from './items'
 import styles from './LinkPage.module.css'
 import { BrokenLink, LinkPlays, SignInButtons } from './parts/LinkParts'
@@ -164,14 +164,12 @@ function YourMontage({ claim, montage, onOpen }: { claim: Claim; montage: NonNul
 /** The videos in the viewer. The ones that are in the player's library open as any of theirs, with all there is to do. */
 function useYours(claim: Claim, player: Player) {
   const viewer = useViewer()
+  const toItem = usePlayItem()
   const { data: library } = useLibrary()
   const context = { kind: 'claim', code: claim.code } as const
   const facts = matchFacts(claim.match)
   const match = library?.matches.find((one) => one.id === claim.match.id)
-  const plays = claim.plays.map((play) => {
-    const own = library?.plays[play.id]
-    return own ? playItem(own, match, player) : watchPlayItem(play, facts, context)
-  })
+  const plays = claim.plays.map((play) => toItem(play, facts, context))
 
   const montage = () => {
     if (!claim.montage) return

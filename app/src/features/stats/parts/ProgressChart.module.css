@@ -26,20 +26,27 @@
   gap: 8px;
 }
 
-.won,
-.lost {
+/* How a match ended, in the key and on the plot: full, hollow, and grey for a draw. */
+.mark {
   width: 8px;
   height: 8px;
+  border: 2px solid;
   border-radius: 50%;
 }
 
-.won {
+.win {
+  border-color: var(--ink);
   background: var(--ink);
 }
 
-.lost {
-  border: 2px solid var(--ink-muted);
+.loss {
+  border-color: var(--ink-muted);
   background: var(--surface);
+}
+
+.draw {
+  border-color: var(--ink-muted);
+  background: var(--ink-muted);
 }
 
 .average {
@@ -127,16 +134,11 @@
   left: 50%;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--ink);
+  border-width: 2px;
+  border-style: solid;
   border-radius: 50%;
-  background: var(--ink);
   box-shadow: 0 0 0 2px var(--surface);
   translate: -50% -50%;
-}
-
-.dotLost {
-  border-color: var(--ink-muted);
-  background: var(--surface);
 }
 
 .tip {

@@ -14,6 +14,9 @@ const WORDS: { readonly [reason in Reason]?: (refused: Refused) => string } = {
   'too-many-montages': ({ details }) => `${String(details.limit)} montages at a time. Make more when one is done.`,
   full: () => 'We’re out of room right now. Try again later.',
   'team-waits': ({ details }) => waitForPlays(details.names as readonly string[]),
+  'in-a-team': () => 'You’re in a team already. Leave it first.',
+  'team-full': () => 'The team is full',
+  'not-yours': () => 'This invite is for someone else',
 }
 
 /**

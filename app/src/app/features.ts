@@ -4,6 +4,7 @@ import { createRegistry } from '../config/registry'
 import { longVideos, offered, type Part } from '../config/site'
 import type { Player } from '../domain/types'
 import { NewPlaysBadge } from '../features/plays/NewPlaysBadge'
+import { InvitesBadge } from '../features/team/InvitesBadge'
 import type { IconName } from '../ui/icons'
 import type { FeatureSlots } from './slots'
 
@@ -133,6 +134,7 @@ const PAGES: readonly FeatureDefinition[] = [
     title: 'Team',
     audience: 'signedIn',
     nav: { order: 4, icon: 'flag' },
+    Badge: InvitesBadge,
     slots: { watchActions: lazy(() => import('../features/team/TeamWatchActions')) },
     page: lazy(() => import('../features/team/TeamPage')),
   },

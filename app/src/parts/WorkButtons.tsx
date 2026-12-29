@@ -10,15 +10,15 @@ const WORDS: Readonly<Record<WorkAction, { label: string; accessible: (name: str
   retry: { label: 'Try again', accessible: (name) => `Try ${name} again` },
 }
 
-interface WorkButtonsProps {
+interface WorkButtonsProps<Action extends WorkAction> {
   /** What they are about, for whoever does not see the row. */
   name: string
-  actions: readonly WorkAction[]
-  act: Readonly<Record<WorkAction, () => Promise<void>>>
+  actions: readonly Action[]
+  act: Readonly<Record<Action, () => Promise<void>>>
 }
 
 /** The buttons of a row in progress, the same words wherever something is on its way. */
-export function WorkButtons({ name, actions, act }: WorkButtonsProps) {
+export function WorkButtons<Action extends WorkAction>({ name, actions, act }: WorkButtonsProps<Action>) {
   const failed = useFailed()
   return actions.map((action) => (
     <Button

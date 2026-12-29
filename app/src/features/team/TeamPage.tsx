@@ -1,50 +1,46 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { pathTo } from '../../app/features'
-import { usePageTitle } from '../../app/usePageTitle'
-import { useSessionState } from '../../app/session'
 import { useUpload } from '../../app/upload'
-import { destinations } from '../../config/destinations'
-import { useAdapter } from '../../data/hooks'
-import { amount, count, duration, shortDate, type Fact } from '../../domain/format'
+import { usePageTitle } from '../../app/usePageTitle'
+import { count, duration, known, shortDate } from '../../domain/format'
 import { mapName, matchTitle, sourceName } from '../../domain/library'
+import { OUTCOMES, outcomeOf } from '../../domain/outcome'
 import {
   bestPlayer,
   decimal,
-  isWin,
+  joinedNames,
+  montageOfMatch,
   playersWithPlays,
   summarize,
-  waitForJoin,
+  yourName,
   type Team,
   type TeamMatch,
-  type TeamMember,
   type TeamMontage,
   type TeamSummary,
 } from '../../domain/team'
-import { DownloadButton } from '../../parts/DownloadButton'
 import { Missing } from '../../parts/Missing'
-import { PostButton } from '../../parts/PostButton'
-import { postedLine } from '../../parts/usePosted'
 import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Facts } from '../../ui/Facts'
 import { Icon } from '../../ui/Icon'
 import { LowerThird } from '../../ui/LowerThird'
 import { Avatar, Frame, Picture } from '../../ui/Picture'
+import { ResultPill } from '../../ui/ResultPill'
 import { Section } from '../../ui/Section'
 import { useNarrow, usePhone } from '../../ui/useMediaQuery'
 import { useViewer } from '../../viewer/context'
-import { useCopiedLinks, useTeam, useTeamPosted } from './hooks'
-import { NoTeam } from './parts/NoTeam'
+import { useTeam } from './hooks'
 import { madeLine, montageCuts, montageFacts, montagePeople, teamMontageItem } from './montage'
 import { Bar } from './parts/Bar'
-import { CopyLinkButton } from '../../ui/CopyLinkButton'
 import { Faces } from './parts/Faces'
-import { ResultPill } from '../../ui/ResultPill'
-import { YouTag } from '../../ui/YouTag'
-import { InvitedTag } from './parts/Tags'
+import { FirstMatch } from './parts/FirstMatch'
+import { NoTeam } from './parts/NoTeam'
+import { PlayersPanel } from './parts/PlayersPanel'
 import { TeamHead } from './parts/TeamHead'
+import { TeamMontageActions } from './parts/TeamMontageActions'
 import { TeamMontageCard } from './parts/TeamMontageCard'
+import { TeamPanel } from './parts/TeamPanel'
 import styles from './TeamPage.module.css'
 
 /** How many matches the list shows before "Show all". */
@@ -61,22 +57,24 @@ export default function TeamPage() {
 }
 
 function Overview({ team }: { team: Team }) {
-  const order = team.members.map((member) => member.name)
-  const summary = summarize(team.matches, order)
+  const summary = summarize(
+    team.matches,
+    team.members.map((member) => member.name),
+  )
+  // Before its first match there is one thing to say and one to do, instead of an empty block for everything to come.
+  const started = team.matches.length > 0 || team.montages.length > 0
 
   return (
     <div className="page">
-      <TeamHead team={team} record={summary} />
+      <TeamHead team={team} summary={summary} />
       <div className={styles.grid}>
-        <div className={styles.main}>
-          <Montages team={team} />
-        </div>
+        <div className={styles.main}>{started ? <Montages team={team} /> : <FirstMatch line="Matches with three or more of you show up here" />}</div>
         <div className={styles.aside}>
-          <Players team={team} summary={summary} />
-          <Recent team={team} summary={summary} />
+          <PlayersPanel team={team} summary={summary} />
+          {started && <Recent team={team} summary={summary} />}
         </div>
       </div>
-      <Matches team={team} />
+      {started && <Matches team={team} />}
     </div>
   )
 }
@@ -87,27 +85,33 @@ function Montages({ team }: { team: Team }) {
   const viewer = useViewer()
   const phone = usePhone()
   const [first, ...rest] = team.montages
-  const you = team.members.find((member) => member.you)?.name
-  const open = (montage: TeamMontage) => viewer.open([teamMontageItem(team, montage)], 0)
-  const label = (montage: TeamMontage) =>
-    `Watch ${montage.title}, ${count(montage.playIds.length, 'play')}, ${duration(montage.durationSec)}`
+  const you = yourName(team)
+
+  /** What every card of a montage has. */
+  const cardOf = (montage: TeamMontage) => {
+    const underway = montage.status.kind !== 'ready'
+    const said = [montage.title, count(montage.playIds.length, 'play'), duration(montage.durationSec)].join(', ')
+    return {
+      picture: montage.picture,
+      durationSec: montage.durationSec,
+      you,
+      ticks: montageCuts(team, montage),
+      label: underway ? said : `Watch ${said}`,
+      onOpen: () => viewer.open([teamMontageItem(team, montage)], 0),
+      underway,
+    }
+  }
 
   return (
     <Section title="Montages">
       {!first ? (
-        <p className="soft">No montages yet. Make one from a match below.</p>
+        <p className="soft">{noMontages(team)}</p>
       ) : (
         <div className={styles.montages}>
           <div className={styles.lead}>
             <TeamMontageCard
-              picture={first.picture}
-              durationSec={first.durationSec}
+              {...cardOf(first)}
               people={phone ? montagePeople(team, first) : undefined}
-              you={you}
-              ticks={montageCuts(team, first)}
-              label={label(first)}
-              onOpen={() => open(first)}
-              cutting={first.status === 'cutting'}
               eager
               band={
                 phone ? undefined : (
@@ -121,23 +125,13 @@ function Montages({ team }: { team: Team }) {
               }
             />
             {phone && <MontageWords montage={first} lead />}
-            <LeadActions team={team} montage={first} />
+            <TeamMontageActions team={team} montage={first} aside={!phone && <span className={styles.made}>{madeLine(first)}</span>} />
           </div>
           {rest.length > 0 && (
             <ul className={styles.others}>
               {rest.map((montage) => (
                 <li key={montage.id} className={styles.small}>
-                  <TeamMontageCard
-                    picture={montage.picture}
-                    durationSec={montage.durationSec}
-                    people={montagePeople(team, montage)}
-                    you={you}
-                    ticks={montageCuts(team, montage)}
-                    label={label(montage)}
-                    onOpen={() => open(montage)}
-                    cutting={montage.status === 'cutting'}
-                    size="sm"
-                  />
+                  <TeamMontageCard {...cardOf(montage)} people={montagePeople(team, montage)} size="sm" />
                   <MontageWords montage={montage} />
                 </li>
               ))}
@@ -149,139 +143,46 @@ function Montages({ team }: { team: Team }) {
   )
 }
 
-/** A montage's name and facts under its picture. */
+/** Where the first one comes from: a match two of those who are in have plays of. */
+function noMontages(team: Team): string {
+  const joined = joinedNames(team)
+  if (joined.length < 2) return 'Montages start once your teammates join'
+  const canMake = team.matches.some((match) => montageOfMatch(match.plays.flatMap((ref) => team.plays[ref.playId] ?? []), joined).length > 0)
+  return canMake ? 'No montages yet. Make one from a match below.' : 'No montages yet. They take plays from two or more of you.'
+}
+
+/** A montage's name and facts under its picture. The big one says how far it is over its buttons. */
 function MontageWords({ montage, lead = false }: { montage: TeamMontage; lead?: boolean }) {
+  const [plays, standing] = montageFacts(montage)
+  const elsewhere = lead && montage.status.kind !== 'ready'
   return (
     <span className={styles.words}>
       <span className={lead ? 't-title-sm' : styles.wordsTitle}>{montage.title}</span>
-      <Facts facts={montageFacts(montage)} layout="ends" className={styles.wordsFacts} />
+      <Facts facts={known(plays, !elsewhere && standing)} layout="ends" className={styles.wordsFacts} />
     </span>
   )
 }
 
-function LeadActions({ team, montage }: { team: Team; montage: TeamMontage }) {
-  const adapter = useAdapter()
-  const phone = usePhone()
-  const { markCopied, isCopied } = useCopiedLinks()
-  const [posted, toggle] = useTeamPosted(montage.id, montage.posted, (id, next) => adapter.team.setTeamMontagePosted(id, next))
-
-  if (montage.status === 'cutting') {
-    return <p className={styles.note}>{madeLine(montage)}</p>
-  }
-
-  const invited = team.members.filter((member) => member.status === 'invited' && montage.players.includes(member.name))
-  const only = invited.length === 1 ? invited[0] : undefined
-  const code = only?.inviteCode
-  return (
-    <div className={styles.leadActions}>
-      <div className={styles.buttons}>
-        <DownloadButton target={{ kind: 'montage', id: montage.id }} />
-        {invited.length > 0 ? (
-          <Button disabled>{destinations.get('community').post}</Button>
-        ) : (
-          <PostButton posted={posted} onToggle={toggle} />
-        )}
-        {!phone && <span className={styles.made}>{madeLine(montage)}</span>}
-      </div>
-      {invited.length > 0 ? (
-        <div className={styles.waiting}>
-          <p className={styles.note}>{waitForJoin(invited.map((member) => member.name))}</p>
-          {only && code && (
-            <CopyLinkButton
-              copied={isCopied(code)}
-              url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
-              what={`${only.name}’s link`}
-              size="md"
-            />
-          )}
-        </div>
-      ) : (
-        <p className={styles.note}>{postedLine(posted)}</p>
-      )}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------- players and the last 30 days
-
-function Players({ team, summary }: { team: Team; summary: TeamSummary }) {
-  const { session } = useSessionState()
-  const { markCopied, isCopied } = useCopiedLinks()
-
-  return (
-    <section aria-labelledby="team-players" className={styles.panel}>
-      <h2 id="team-players" className="t-title-sm">
-        Players
-      </h2>
-      <ul className={styles.members}>
-        {team.members.map((member) => {
-          const line = summary.players.find((player) => player.name === member.name)
-          const facts: Fact[] = line ? [[decimal(line.rating), 'rating'], amount(line.plays, 'play')] : ['No matches yet']
-          const body = <MemberBody member={member} facts={facts} />
-          const code = member.inviteCode
-          if (member.status === 'invited') {
-            return (
-              <li key={member.name} className={styles.member}>
-                {body}
-                {code && (
-                  <CopyLinkButton
-                    copied={isCopied(code)}
-                    url={pathTo('team-join', { code }) ?? '/'} onCopied={() => markCopied(code)}
-                    what={`${member.name}’s link`}
-                  />
-                )}
-              </li>
-            )
-          }
-          const handle = member.you && session ? session.player.id : member.name.toLowerCase()
-          return (
-            <li key={member.name}>
-              <Link to={pathTo('profile', { handle }) ?? '/'} className={cx(styles.member, styles.memberLink)}>
-                {body}
-                <Icon name="next" size="sm" className={styles.chevron} />
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-function MemberBody({ member, facts }: { member: TeamMember; facts: readonly Fact[] }) {
-  return (
-    <>
-      <Avatar name={member.name} picture={member.avatar} size={48} className={cx(member.you && styles.ring)} />
-      <span className={styles.memberText}>
-        <span className={styles.memberName}>
-          {member.name}
-          {member.you && <YouTag />}
-          {member.status === 'invited' && <InvitedTag />}
-        </span>
-        <Facts facts={facts} className={styles.memberSub} />
-      </span>
-    </>
-  )
-}
+// ---------------------------------------------------------------------------- the last 30 days
 
 function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
   const oldestFirst = [...team.matches].reverse()
-  const first = oldestFirst[0]
-  const last = oldestFirst[oldestFirst.length - 1]
+  const days = [...new Set([oldestFirst[0], oldestFirst.at(-1)].flatMap((match) => (match ? shortDate(match.playedOn) : [])))]
 
   return (
-    <section aria-labelledby="team-recent" className={styles.panel}>
-      <div className={styles.panelHead}>
-        <h2 id="team-recent" className="t-title-sm">
-          Last 30 days
-        </h2>
-        <Link to={pathTo('team-stats') ?? '/'} className={styles.allStats}>
-          All stats
-          <Icon name="next" size="sm" />
-        </Link>
-      </div>
+    <TeamPanel
+      title="Last 30 days"
+      aside={
+        summary.matches > 0 && (
+          <Link to={pathTo('team-stats') ?? '/'} className={styles.allStats}>
+            All stats
+            <Icon name="next" size="sm" />
+          </Link>
+        )
+      }
+    >
       {summary.matches === 0 ? (
-        <p className="soft">No matches with three or more of you yet</p>
+        <p className="soft">No matches with three or more of you</p>
       ) : (
         <>
           <div className={styles.results}>
@@ -293,15 +194,14 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
             </div>
             <span aria-hidden="true" className={styles.squares}>
               {oldestFirst.map((match) => (
-                <span key={match.matchId} className={cx(styles.square, match.score.us > match.score.them && styles.squareWon)} />
+                <span key={match.matchId} className={cx(styles.square, styles[outcomeOf(match.score)])} />
               ))}
             </span>
-            {first && last && (
-              <div className={styles.dates}>
-                <span>{shortDate(first.playedOn)}</span>
-                <span>{shortDate(last.playedOn)}</span>
-              </div>
-            )}
+            <div className={styles.dates}>
+              {days.map((day) => (
+                <span key={day}>{day}</span>
+              ))}
+            </div>
           </div>
           <div className={styles.maps}>
             <span className={styles.label}>Maps</span>
@@ -319,7 +219,7 @@ function Recent({ team, summary }: { team: Team; summary: TeamSummary }) {
           </div>
         </>
       )}
-    </section>
+    </TeamPanel>
   )
 }
 
@@ -405,13 +305,13 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
     const member = team.members.find((m) => m.name === name)
     return member ? [member] : []
   })
-  const plays = count(match.plays.length, 'play')
+  const plays = match.plays.length > 0 ? count(match.plays.length, 'play') : match.coming ? 'Plays on their way' : 'No plays'
   const title = matchTitle(match)
   const date = shortDate(match.playedOn)
-  const won = match.score.us > match.score.them
+  const outcome = outcomeOf(match.score)
   // A phone names the other team, or where the match was played.
   const where = phone && match.opponent ? `vs ${match.opponent.name}` : against(match)
-  const label = [`${title}, ${against(match)}, ${date}`, best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '', plays, won ? 'Win' : 'Loss']
+  const label = [`${title}, ${against(match)}, ${date}`, best ? `Best player: ${bestName}, ${decimal(best.rating)}` : '', plays, OUTCOMES[outcome]]
     .filter(Boolean)
     .join('. ')
 
@@ -439,13 +339,13 @@ function MatchRow({ team, match, order, phone, dated }: MatchRowProps) {
             )}
           </span>
           <span className={styles.plays}>
-            <Faces people={withPlays} you={team.members.find((m) => m.you)?.name} size={26} />
+            <Faces people={withPlays} you={yourName(team)} size={26} />
             <span>{plays}</span>
           </span>
         </>
       )}
       <span className={styles.colResult}>
-        <ResultPill win={isWin(match.score)} />
+        <ResultPill outcome={outcome} />
       </span>
     </Link>
   )

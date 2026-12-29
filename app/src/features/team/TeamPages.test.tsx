@@ -76,7 +76,7 @@ describe('team', () => {
   })
 
   it('makes a team from a name and at least two players, then hands out the links', async () => {
-    const { user, location } = renderApp('/team/new', { signedIn: true })
+    const { user, location } = renderApp('/team/new', { signedIn: true, team: 'none' })
     expect(await screen.findByRole('heading', { name: 'Make a team' }, T)).toBeInTheDocument()
 
     const make = screen.getByRole('button', { name: 'Make the team' })
@@ -104,7 +104,64 @@ describe('team', () => {
     expect(await screen.findByRole('heading', { name: 'Night Shift' }, T)).toBeInTheDocument()
   })
 
-  it('cuts a montage from a team match', async () => {
+  it('makes the next team once this one is left', async () => {
+    renderApp('/team/new', { signedIn: true })
+    expect(await screen.findByRole('heading', { name: 'You’re in Late Round' }, T)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to your team' })).toHaveAttribute('href', '/team')
+    expect(screen.queryByRole('button', { name: 'Make the team' })).not.toBeInTheDocument()
+  })
+
+  it('asks before a player goes, and does what was asked', async () => {
+    const { user } = renderApp('/team', { signedIn: true })
+    const players = await screen.findByRole('region', { name: 'Players' }, T)
+    const rows = () => within(players).getAllByRole('listitem').map((row) => row.textContent)
+    expect(rows()).toHaveLength(5)
+
+    await user.click(within(players).getByRole('button', { name: 'Edit the players' }))
+    await user.click(within(players).getByRole('button', { name: 'Remove d4n' }))
+    expect(within(players).getByText('Remove d4n?')).toBeInTheDocument()
+    expect(within(players).getByText('Their link stops working')).toBeInTheDocument()
+    await user.click(within(players).getByRole('button', { name: 'Keep' }))
+    expect(rows()).toHaveLength(5)
+
+    await user.click(within(players).getByRole('button', { name: 'Remove d4n' }))
+    await user.click(within(players).getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(rows().join()).not.toContain('d4n')
+
+    await user.click(within(players).getByRole('button', { name: 'Leave Late Round' }))
+    expect(within(players).getByText('Leave Late Round?')).toBeInTheDocument()
+    expect(within(players).getByText('The montages you made go with you')).toBeInTheDocument()
+    await user.click(within(players).getByRole('button', { name: 'Leave' }))
+    expect(await screen.findByRole('heading', { name: 'No team yet' }, T)).toBeInTheDocument()
+    expect(screen.getByText('You left Late Round')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make a team' })).toHaveAttribute('href', '/team/new')
+  })
+
+  it('shows a player the invite that waits for them, wherever they are', async () => {
+    const { user } = renderApp('/community', { signedIn: true, team: 'invited' })
+    const [link] = await screen.findAllByRole('link', { name: /^Team.*1 invite/ }, T)
+    if (!link) throw new Error('There is no way to the team.')
+    await user.click(link)
+
+    expect(await screen.findByRole('heading', { name: 'frostbyte, join Late Round' }, T)).toBeInTheDocument()
+    expect(screen.getByText(/^zyr0 is in/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make your own team' })).toHaveAttribute('href', '/team/new')
+    await user.click(screen.getByRole('button', { name: 'Join the team' }))
+    expect(await screen.findByRole('heading', { name: 'Late Round' }, T)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /1 invite/ })).not.toBeInTheDocument()
+  })
+
+  it('takes a no for an answer', async () => {
+    const { user, location } = renderApp('/team', { signedIn: true, team: 'invited' })
+    await user.click(await screen.findByRole('button', { name: 'Decline' }, T))
+    expect(await screen.findByText('Invite declined', undefined, T)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'No team yet' }, T)).toBeInTheDocument()
+    expect(location().pathname).toBe('/team')
+    expect(screen.queryByRole('link', { name: /1 invite/ })).not.toBeInTheDocument()
+  })
+
+  it('makes a montage from a team match', async () => {
     const { user } = renderApp('/team', { signedIn: true, paused: false, tickMs: 30 })
     expect(await screen.findByRole('heading', { name: 'Late Round' }, T)).toBeInTheDocument()
 
@@ -114,9 +171,9 @@ describe('team', () => {
     await user.click(first)
 
     await user.click(await screen.findByRole('button', { name: 'Make the montage' }, T))
-    expect(await screen.findByRole('progressbar', undefined, T)).toBeInTheDocument()
-    const panel = screen.getByRole('region', { name: /Montage/ })
-    expect(await within(panel).findByRole('button', { name: /Download/ }, T)).toBeInTheDocument()
+    // It is there after a moment, named after its match. liveTeam.test.tsx follows it step by step.
+    expect(await screen.findByRole('button', { name: 'Download' }, T)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Watch Inferno 13–7, 9 plays, / })).toBeInTheDocument()
   })
 
   it('filters the team’s stats by where the matches were played', async () => {

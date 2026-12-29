@@ -1,0 +1,57 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Who can see it, and beside it the link of the one player it waits for. */
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.note {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* On its way: the line over its bar, no wider than it takes to read. */
+.underway {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+}
+
+.underway > :first-child {
+  flex: 0 1 360px;
+}
+
+@media (max-width: 720px) {
+  .buttons > * {
+    flex: 1;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+
+  .standing,
+  .underway {
+    justify-content: space-between;
+  }
+
+  .underway > :first-child {
+    flex: 1;
+  }
+}

@@ -9,6 +9,11 @@
   min-width: 0;
 }
 
+/* Nothing to say there about this match. */
+.part:empty {
+  display: none;
+}
+
 /* The way back sits with the head under it. */
 .back {
   margin-bottom: -28px;
@@ -155,25 +160,15 @@
   gap: 8px;
 }
 
-.make {
+/* What can be done with it stands a little apart from what it is. */
+.montageText > :nth-child(3) {
   margin-top: 8px;
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.note {
+/* Beside the heading of the plays, while there are more to come. */
+.waiting {
   color: var(--ink-muted);
   font-size: var(--text-sm);
-}
-
-/* Cutting: the shared status line and bar, as wide as the board's. */
-.cutting {
-  width: min(100%, 360px);
 }
 
 @media (max-width: 720px) {
@@ -203,14 +198,6 @@
   }
 
   .make {
-    width: 100%;
-  }
-
-  .buttons > * {
-    flex: 1;
-  }
-
-  .buttons button {
     width: 100%;
   }
 }

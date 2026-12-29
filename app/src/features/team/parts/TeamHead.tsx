@@ -1,6 +1,6 @@
 import { pathTo } from '../../../app/features'
-import { score } from '../../../domain/format'
-import type { Team } from '../../../domain/team'
+import { count, score } from '../../../domain/format'
+import { TEAM_MAX, type Team, type TeamSummary } from '../../../domain/team'
 import { Facts } from '../../../ui/Facts'
 import { PageHead } from '../../../ui/PageHead'
 import { PageTabs } from '../../../ui/PageTabs'
@@ -9,17 +9,23 @@ import { Crest } from './Crest'
 import { InviteButton } from './InviteButton'
 
 interface TeamHeadProps {
-  team: Pick<Team, 'name' | 'tag' | 'inviteCode'>
-  record: { won: number; lost: number }
+  team: Pick<Team, 'name' | 'tag' | 'inviteCode' | 'members'>
+  /** What all of its matches add up to. */
+  summary: Pick<TeamSummary, 'matches' | 'won' | 'lost'>
 }
 
-/** The team's mark, name and record, the invite, and its pages as tabs. */
-export function TeamHead({ team, record }: TeamHeadProps) {
+/** The team's mark, name and record, the invite while there is room, and its pages as tabs. */
+export function TeamHead({ team, summary }: TeamHeadProps) {
   const phone = usePhone()
+  const size = team.members.length
   return (
     <>
-      <PageHead title={team.name} mark={<Crest tag={team.tag} size={phone ? 56 : 72} />} aside={<InviteButton code={team.inviteCode} />}>
-        <Facts facts={[[score(record.won, record.lost), 'in the last 30 days']]} />
+      <PageHead
+        title={team.name}
+        mark={<Crest tag={team.tag} size={phone ? 56 : 72} />}
+        aside={size < TEAM_MAX && <InviteButton code={team.inviteCode} />}
+      >
+        <Facts facts={[summary.matches > 0 ? [score(summary.won, summary.lost), 'in the last 30 days'] : count(size, 'player')]} />
       </PageHead>
       <PageTabs
         label="Team"

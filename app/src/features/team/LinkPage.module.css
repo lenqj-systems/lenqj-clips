@@ -1,3 +1,8 @@
+/* It takes the focus only when a pressed button has gone. */
+.focus:focus {
+  outline: none;
+}
+
 /* A teammate's link and a team's invite: the words on the left, the player's plays on the right. */
 .page {
   padding-block: 72px 80px;

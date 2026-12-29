@@ -2,6 +2,13 @@
   padding-top: 64px;
 }
 
+/* Nobody to pick yet: the heading, then the way to bring a match in. */
+.nobody {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
 /* The form on the left, the team as it will look on the right. */
 .layout {
   display: grid;
@@ -342,7 +349,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .form {
+  .form,
+  .nobody {
     gap: 28px;
   }
 

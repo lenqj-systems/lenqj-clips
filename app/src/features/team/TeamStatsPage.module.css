@@ -22,6 +22,11 @@
   margin-top: 28px;
 }
 
+/* The demos do not say who was on which side, or who bought what. */
+.mapsOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* The maps share the height the other panel sets, so both end together. */
 .maps {
   display: grid;

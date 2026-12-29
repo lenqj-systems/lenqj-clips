@@ -68,7 +68,10 @@ describe('over a real connection', () => {
     expect(same.id).toBe(added.id)
     expect(received).toBeLessThanOrEqual(1_500_000)
 
-    const rest = await fetch(`${base}/api/demos/${added.id}/file?offset=${received}`, { method: 'PUT', headers, body: new Uint8Array(file.subarray(received)) })
+    const send = (from: number) => fetch(`${base}/api/demos/${added.id}/file?offset=${from}`, { method: 'PUT', headers, body: new Uint8Array(file.subarray(from)) })
+    let rest = await send(received)
+    // The last of what came may still have been on its way to the disk: the server says where to go on from, and the site does.
+    while (rest.status === 409) rest = await send(((await rest.json()) as { error: { received: number } }).error.received)
     expect(((await rest.json()) as Upload).demo.status.kind).toBe('waiting')
   })
 

@@ -3,6 +3,7 @@
  * their aim, and their friends compared. The server reads all of it from demos; screens only show it.
  * Every number is per game: a CS2 rating never mixes with another game's.
  */
+import { outcomeOf } from './outcome.ts'
 import type { GameId, MapId, Match, Player } from './types'
 
 // ------------------------------------------------------------------ a stretch of matches
@@ -32,7 +33,7 @@ const roundsOf = (match: Played) => match.score.us + match.score.them
 
 /** Whether the player's side won the match. */
 export function won(match: Pick<Match, 'score'>): boolean {
-  return match.score.us > match.score.them
+  return outcomeOf(match.score) === 'win'
 }
 
 /** The headline numbers of these matches, or undefined for none. */

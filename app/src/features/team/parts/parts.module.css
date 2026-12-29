@@ -142,8 +142,8 @@
   background: rgb(246 245 242 / 0.85);
 }
 
-/* A montage being cut: its frame waits under a veil. */
-.cutting {
+/* A montage that is not out yet waits under a veil. */
+.veil {
   position: absolute;
   inset: 0;
   background: var(--veil);

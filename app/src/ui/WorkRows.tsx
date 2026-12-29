@@ -41,6 +41,17 @@ export function WorkRows({ states, meanwhile, children }: WorkRowsProps) {
   )
 }
 
+/** Where one thing is, in a line: over its bar while something moves. */
+export function WorkLine({ state }: { state: WorkState }) {
+  if (state.progress !== undefined) return <Progress label={state.line} figure={state.figure} value={state.progress} />
+  return (
+    <span className={cx(styles.line, state.trouble && styles.trouble)}>
+      {state.trouble && <Icon name="warn" />}
+      {state.line}
+    </span>
+  )
+}
+
 interface WorkRowProps {
   name: string
   /** Under the name: where it comes from, how big it is. */
@@ -71,14 +82,7 @@ export function WorkRow({ name, detail, picture, state, children }: WorkRowProps
         <span className={styles.detail}>{detail}</span>
       </span>
       <span className={styles.state}>
-        {state.progress === undefined ? (
-          <span className={cx(styles.line, state.trouble && styles.trouble)}>
-            {state.trouble && <Icon name="warn" />}
-            {state.line}
-          </span>
-        ) : (
-          <Progress label={state.line} figure={state.figure} value={state.progress} />
-        )}
+        <WorkLine state={state} />
       </span>
       <span className={styles.actions}>{children}</span>
     </li>

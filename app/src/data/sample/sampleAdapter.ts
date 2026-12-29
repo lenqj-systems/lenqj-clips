@@ -39,7 +39,7 @@ import { createSampleSharing } from './areas/sharing'
 import { createSampleSocial } from './areas/social'
 import { createSampleStats } from './areas/stats'
 import { createSampleStudio } from './areas/studio'
-import { createSampleTeam } from './areas/team'
+import { createSampleTeam, type SampleTeamStart } from './areas/team'
 import { createSampleComments } from './comments'
 import type { SampleContext, SampleMontage, SamplePublicVideo } from './context'
 import { cutPlays, hash } from './simulate'
@@ -55,18 +55,23 @@ export interface SampleAdapterOptions {
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
   /** How Steam and FACEIT start: linked (the default), not linked, or needing a new code. */
   connect?: SampleConnectStart
+  /** Before the player is in Late Round: without a team, or only asked in. */
+  team?: SampleTeamStart
 }
 
 /**
  * The sample's settings from a page address, for screenshots: ?still holds every demo where it is,
- * ?connect=off or ?connect=needs-code starts linking there.
+ * ?connect=off or ?connect=needs-code starts linking there, ?team=none or ?team=invited starts before
+ * the player has a team.
  */
 export function sampleOptionsFrom(search: string): SampleAdapterOptions {
   const params = new URLSearchParams(search)
   const connect = params.get('connect')
+  const team = params.get('team')
   return {
     paused: params.has('still'),
     ...(connect === 'off' || connect === 'needs-code' ? { connect } : {}),
+    ...(team === 'none' || team === 'invited' ? { team } : {}),
   }
 }
 
@@ -378,7 +383,7 @@ export function createSampleAdapter(options: SampleAdapterOptions = {}): SampleA
     },
 
     stats: createSampleStats(ctx),
-    ...createSampleTeam(ctx),
+    ...createSampleTeam(ctx, options.team),
     studio: createSampleStudio(ctx),
     plan: createSamplePlan(ctx),
     connections: createSampleConnections(ctx, options.connect),

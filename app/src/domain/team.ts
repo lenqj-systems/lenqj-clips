@@ -1,7 +1,8 @@
 // The server goes by the same rules, so this file names the ones it needs in full (server/src/contract.ts).
+import { recordOf } from './outcome.ts'
 import { byHalf, type Half } from './rounds.ts'
 import { MONTAGE_PLAYS, montageLength, type MontageStatus } from './studio.ts'
-import { names, type MatchFacts, type TeamPlay } from './teammates.ts'
+import type { MatchFacts, TeamPlay } from './teammates.ts'
 import type { GameId, MapId, Picture, Play, Score, SourceId } from './types'
 
 /**
@@ -133,6 +134,16 @@ export interface Team {
   montages: readonly TeamMontage[]
 }
 
+/** What the team calls the signed-in player: their own name, or "mihu (2)" beside another mihu. */
+export function yourName({ members }: Pick<Team, 'members'>): string {
+  return members.find((member) => member.you)?.name ?? ''
+}
+
+/** Everyone who is in, without those who were only asked. */
+export function joinedNames({ members }: { members: readonly Pick<TeamMember, 'name' | 'status'>[] }): string[] {
+  return members.filter((member) => member.status === 'joined').map((member) => member.name)
+}
+
 // ---------------------------------------------------------------------------- links
 
 /** The page a player opens from a team's invite. */
@@ -213,12 +224,6 @@ export const TEAM_DAYS = 30
 export const TAG_MAX = 4
 export const TEAM_NAME_MAX = 24
 
-/** "Post it once d4n joins.": players invited and not in yet. */
-export function waitForJoin(waiting: readonly string[]): string {
-  if (waiting.length === 0) return ''
-  return `Post it once ${names(waiting)} ${waiting.length === 1 ? 'joins' : 'join'}`
-}
-
 /** The players a team is most likely made of: the four the player was with most, and more than once. */
 export function likelyPlayers(candidates: readonly TeamCandidate[]): string[] {
   return candidates
@@ -288,6 +293,12 @@ function pct(part: number, whole: number): number {
   return whole ? Math.round((part / whole) * 100) : 0
 }
 
+/** "54%", or a dash in a table where there was nothing to win. */
+const share = (won: number, of: number) => (of ? `${pct(won, of)}%` : '—')
+
+/** Nothing for what there was none of: a match without clutches, a demo that does not say who was on which side. */
+const counted = <T>(of: number, number: T): T[] => (of > 0 ? [number] : [])
+
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
 
 export interface Rate {
@@ -315,9 +326,9 @@ export interface MapRecord {
   lost: number
   /** Matches won, 0–100. */
   pct: number
-  /** Rounds won on each side, 0–100. */
-  ct: number
-  t: number
+  /** Rounds won on each side: "54%". */
+  ct: string
+  t: string
 }
 
 export interface PlayerSummary {
@@ -340,6 +351,7 @@ export interface TeamSummary {
   lost: number
   tiles: StatTile[]
   maps: MapRecord[]
+  /** Only what there were rounds of. */
   groups: { label: string; rows: Rate[] }[]
   /** Best rating first. */
   players: PlayerSummary[]
@@ -363,38 +375,35 @@ function firstKills(rounds: Rounds) {
 /** What a set of team matches adds up to, for the players named (the team's order). */
 export function summarize(matches: readonly TeamMatch[], players: readonly string[]): TeamSummary {
   const rounds = matches.flatMap((match) => match.rounds)
-  const won = matches.filter((match) => match.score.us > match.score.them).length
+  const { won, lost } = recordOf(matches.map((match) => match.score))
   const roundsWon = sum(matches.map((match) => match.score.us))
   const pistols = wonOf(bought(rounds, 'pistol'))
   const { ours, theirs } = firstKills(rounds)
   const lines = matches.flatMap((match) => Object.values(match.lines))
   const clutchesWon = sum(lines.map((line) => line.clutchesWon))
   const clutches = sum(lines.map((line) => line.clutches))
+  const duels = ours.length + theirs.length
 
   const tiles: StatTile[] = [
-    { label: 'Win rate', value: `${pct(won, matches.length)}%`, sub: `${won}–${matches.length - won}` },
-    { label: 'Rounds won', value: `${pct(roundsWon, rounds.length)}%`, sub: `${roundsWon} of ${rounds.length}` },
-    { label: 'Pistol rounds', value: `${pct(pistols.won, pistols.of)}%`, sub: `${pistols.won} of ${pistols.of}` },
-    { label: 'Opening duels', value: `${pct(ours.length, ours.length + theirs.length)}%`, sub: `${ours.length}–${theirs.length}` },
-    { label: 'Clutches', value: `${pct(clutchesWon, clutches)}%`, sub: `${clutchesWon} of ${clutches}` },
+    { label: 'Win rate', value: share(won, matches.length), sub: `${won}–${lost}` },
+    ...counted(rounds.length, { label: 'Rounds won', value: share(roundsWon, rounds.length), sub: `${roundsWon} of ${rounds.length}` }),
+    ...counted(pistols.of, { label: 'Pistol rounds', value: share(pistols.won, pistols.of), sub: `${pistols.won} of ${pistols.of}` }),
+    ...counted(duels, { label: 'Opening duels', value: share(ours.length, duels), sub: `${ours.length}–${theirs.length}` }),
+    ...counted(clutches, { label: 'Clutches', value: share(clutchesWon, clutches), sub: `${clutchesWon} of ${clutches}` }),
   ]
 
-  const byMap = new Map<string, { gameId: string; n: number; w: number; ctw: number; ctn: number; tw: number; tn: number }>()
-  for (const match of matches) {
-    const entry = byMap.get(match.mapId) ?? { gameId: match.gameId, n: 0, w: 0, ctw: 0, ctn: 0, tw: 0, tn: 0 }
-    const ct = wonOf(onSide(match.rounds, 'CT'))
-    const t = wonOf(onSide(match.rounds, 'T'))
-    entry.n += 1
-    entry.w += match.score.us > match.score.them ? 1 : 0
-    entry.ctw += ct.won
-    entry.ctn += ct.of
-    entry.tw += t.won
-    entry.tn += t.of
-    byMap.set(match.mapId, entry)
-  }
+  const byMap = new Map<string, TeamMatch[]>()
+  for (const match of matches) byMap.set(match.mapId, [...(byMap.get(match.mapId) ?? []), match])
   const maps = [...byMap.entries()]
-    .sort(([a, x], [b, y]) => y.n - x.n || a.localeCompare(b))
-    .map(([mapId, e]) => ({ mapId, gameId: e.gameId, won: e.w, lost: e.n - e.w, pct: pct(e.w, e.n), ct: pct(e.ctw, e.ctn), t: pct(e.tw, e.tn) }))
+    .sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b))
+    .flatMap(([mapId, played]): MapRecord[] => {
+      const [any] = played
+      if (!any) return []
+      const ended = recordOf(played.map((match) => match.score))
+      const side = (which: Side) => wonOf(onSide(played.flatMap((match) => match.rounds), which))
+      const [ct, t] = [side('CT'), side('T')]
+      return [{ mapId, gameId: any.gameId, ...ended, pct: pct(ended.won, played.length), ct: share(ct.won, ct.of), t: share(t.won, t.of) }]
+    })
 
   const buys: [Buy, string][] = [
     ['pistol', 'Pistol rounds'],
@@ -402,12 +411,14 @@ export function summarize(matches: readonly TeamMatch[], players: readonly strin
     ['force', 'Force buy'],
     ['full', 'Full buy'],
   ]
-  const share = (label: string, among: Rounds) => rate(label, wonOf(among).won, among.length)
+  const rateOf = (label: string, among: Rounds) => rate(label, wonOf(among).won, among.length)
   const groups = [
-    { label: 'By side', rows: [share('CT side', onSide(rounds, 'CT')), share('T side', onSide(rounds, 'T'))] },
-    { label: 'After the first kill', rows: [share('Our first kill', ours), share('Their first kill', theirs)] },
-    { label: 'By buy', rows: buys.map(([buy, label]) => share(label, bought(rounds, buy))) },
+    { label: 'By side', rows: [rateOf('CT side', onSide(rounds, 'CT')), rateOf('T side', onSide(rounds, 'T'))] },
+    { label: 'After the first kill', rows: [rateOf('Our first kill', ours), rateOf('Their first kill', theirs)] },
+    { label: 'By buy', rows: buys.map(([buy, label]) => rateOf(label, bought(rounds, buy))) },
   ]
+    .map((group) => ({ ...group, rows: group.rows.filter((row) => row.of > 0) }))
+    .filter((group) => group.rows.length > 0)
 
   const summaries = players.flatMap((name): PlayerSummary[] => {
     const rows = matches.flatMap((match) => {
@@ -436,7 +447,7 @@ export function summarize(matches: readonly TeamMatch[], players: readonly strin
   })
   summaries.sort((a, b) => b.rating - a.rating)
 
-  return { matches: matches.length, won, lost: matches.length - won, tiles, maps, groups, players: summaries }
+  return { matches: matches.length, won, lost, tiles, maps, groups, players: summaries }
 }
 
 /** "1.11": ratings and K–D ratios read with two decimals. */
@@ -456,19 +467,20 @@ export function halvesOf(match: Pick<TeamMatch, 'rounds'>, perHalf: number): (Ha
   })
 }
 
-/** The five numbers at the top of a team match. */
+/** The numbers at the top of a team match: those the demo has. */
 export function matchTiles(match: TeamMatch): { label: string; value: string }[] {
   const lines = Object.values(match.lines)
   const { ours, theirs } = firstKills(match.rounds)
   const ct = wonOf(onSide(match.rounds, 'CT'))
   const t = wonOf(onSide(match.rounds, 'T'))
   const pistols = wonOf(bought(match.rounds, 'pistol'))
+  const clutches = sum(lines.map((line) => line.clutches))
   return [
-    { label: 'Pistol rounds', value: `${pistols.won} of ${pistols.of}` },
-    { label: 'Opening duels', value: `${ours.length}–${theirs.length}` },
-    { label: 'CT side', value: `${ct.won}–${ct.of - ct.won}` },
-    { label: 'T side', value: `${t.won}–${t.of - t.won}` },
-    { label: 'Clutches', value: `${sum(lines.map((line) => line.clutchesWon))} of ${sum(lines.map((line) => line.clutches))}` },
+    ...counted(pistols.of, { label: 'Pistol rounds', value: `${pistols.won} of ${pistols.of}` }),
+    ...counted(ours.length + theirs.length, { label: 'Opening duels', value: `${ours.length}–${theirs.length}` }),
+    ...counted(ct.of, { label: 'CT side', value: `${ct.won}–${ct.of - ct.won}` }),
+    ...counted(t.of, { label: 'T side', value: `${t.won}–${t.of - t.won}` }),
+    ...counted(clutches, { label: 'Clutches', value: `${sum(lines.map((line) => line.clutchesWon))} of ${clutches}` }),
   ]
 }
 
@@ -485,11 +497,6 @@ export function bestPlayer(match: TeamMatch, players: readonly string[]): { name
 export function playersWithPlays(refs: readonly Pick<TeamPlayRef, 'by'>[], players: readonly string[]): string[] {
   const made = new Set(refs.map((ref) => ref.by))
   return players.filter((name) => made.has(name))
-}
-
-/** Whether a match was won. */
-export function isWin(score: Score): boolean {
-  return score.us > score.them
 }
 
 /**

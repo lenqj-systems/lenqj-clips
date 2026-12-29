@@ -1,9 +1,8 @@
-import { mapPicture } from '../../domain/library'
 import type { CommunityFeed, Demo, Library, Session, Showcase } from '../../domain/types'
 import type { DataAdapter, Topic } from '../adapter'
 import { Refused } from '../refused'
 import { Topics } from '../topics'
-import { leaveToSignIn, notYet, part, sharingArea, socialArea, statsArea, studioArea, teammatesArea, type Line } from './areas'
+import { leaveToSignIn, notYet, part, sharingArea, socialArea, statsArea, studioArea, teamArea, teammatesArea, withPicture, type Line } from './areas'
 import { Client } from './client'
 import { LiveUpdates } from './liveUpdates'
 import { Uploads } from './uploads'
@@ -116,10 +115,7 @@ export function createHttpAdapter(): DataAdapter {
     getLibrary: () =>
       own(async () => {
         const { matches, plays } = await client.get<WireLibrary>('/api/library')
-        const library: Library = {
-          matches: matches.map((match) => ({ ...match, picture: match.picture ?? mapPicture(match.gameId, match.mapId) })),
-          plays,
-        }
+        const library: Library = { matches: matches.map(withPicture), plays }
         return library
       }),
     async markSeen(matchId) {
@@ -156,7 +152,7 @@ export function createHttpAdapter(): DataAdapter {
     sharing,
     social: socialArea(line),
     teammates: teammatesArea(line),
-    team: notYet('team'),
+    team: teamArea(line),
     studio: studioArea(line),
     plan: notYet('plan'),
     connections: notYet('connections'),

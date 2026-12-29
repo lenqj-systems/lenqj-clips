@@ -2,21 +2,26 @@
  * The areas of the site the server answers for, one builder each. A new area is one more builder and
  * its line in httpAdapter.ts; until the server has it, `notYet` stands in its place.
  */
+import { mapPicture } from '../../domain/library'
 import type { PageSettings, PublicVideoPage } from '../../domain/sharing'
 import type { ClipThread, Comment, CreatorPage, PublicProfile, SearchResults, WeekTop } from '../../domain/social'
 import type { MatchStatsDetail, StatsOverview } from '../../domain/stats'
 import type { OwnMontage } from '../../domain/studio'
+import type { Invite, MadeTeam, TeamCandidates, WaitingInvite } from '../../domain/team'
 import type { Claim, MatchTeam } from '../../domain/teammates'
-import type { ProviderId } from '../../domain/types'
+import type { Match, Picture, ProviderId } from '../../domain/types'
 import type { Topic } from '../adapter'
 import type { SharingData } from '../areas/sharing'
 import type { SocialData } from '../areas/social'
 import type { StatsData } from '../areas/stats'
 import type { StudioData } from '../areas/studio'
+import type { TeamData } from '../areas/team'
 import type { TeammatesData } from '../areas/teammates'
+import { Refused } from '../refused'
 import type { Client } from './client'
+import { joining } from './joining'
 import { KeptMix } from './keptMix'
-import type { WireSwitch } from './wire'
+import type { WireSwitch, WireTeam } from './wire'
 
 /** What every area works with: the way to ask, and the way to tell the screens that something changed. */
 export interface Line {
@@ -37,6 +42,11 @@ export const part = (id: string) => encodeURIComponent(id)
 export function leaveToSignIn(provider: ProviderId, returnTo: string): Promise<never> {
   window.location.assign(`/auth/${part(provider)}?next=${encodeURIComponent(returnTo)}`)
   return new Promise(() => {})
+}
+
+/** A match without plays has no frame of its own: its map stands in. */
+export function withPicture<M extends Pick<Match, 'gameId' | 'mapId'> & { picture?: Picture }>(match: M): M & { picture: Picture } {
+  return { ...match, picture: match.picture ?? mapPicture(match.gameId, match.mapId) }
 }
 
 const refuse = (what: string) => () => Promise.reject(new Error(`The server does not have this yet: ${what}.`))
@@ -68,6 +78,76 @@ export function teammatesArea({ client, turn }: Line): TeammatesData {
     // Who the plays are for, the server knows from the account: signing in is all there is to it.
     acceptClaim: (code, provider) => leaveToSignIn(provider, `/claim/${part(code)}`),
     setMontagePosted: (id, posted) => turn(`/api/videos/${part(id)}/post`, posted, 'team', 'library', 'community', 'sharing', 'social'),
+  }
+}
+
+export function teamArea({ client, tell, turn, playerId }: Line): TeamData {
+  const inviteAt = (code: string) => `/api/invites/${part(code)}`
+  const invite = async (code: string) => (await client.find<Invite>(inviteAt(code))) ?? null
+  const accept = async (code: string) => {
+    await client.ask(`${inviteAt(code)}/accept`, { method: 'POST' })
+    tell('team')
+  }
+
+  return {
+    async getTeam() {
+      playerId()
+      const team = await client.get<WireTeam | null>('/api/team')
+      return team && { ...team, matches: team.matches.map(withPicture) }
+    },
+    async makeMatchMontage(matchId) {
+      await client.ask('/api/team/montages', { method: 'POST', body: { matchId } })
+      tell('team')
+    },
+    async retryTeamMontage(id) {
+      await client.ask(`/api/team/montages/${part(id)}/retry`, { method: 'POST' })
+      tell('team')
+    },
+    setTeamMontagePosted: (id, posted) => turn(`/api/videos/${part(id)}/post`, posted, 'team', 'library', 'community', 'sharing', 'social'),
+    async leaveTeam() {
+      await client.ask('/api/team/leave', { method: 'POST' })
+      // The montages they made for the team are theirs alone from here on.
+      tell('team', 'studio')
+    },
+    async removeMember(id) {
+      await client.ask(`/api/team/members/${part(id)}`, { method: 'DELETE' })
+      tell('team')
+    },
+
+    async getTeamCandidates() {
+      playerId()
+      return client.get<TeamCandidates>('/api/team/candidates')
+    },
+    async makeTeam(draft) {
+      const made = await client.ask<MadeTeam>('/api/team', { method: 'POST', body: draft })
+      tell('team')
+      return made
+    },
+
+    async getInvites() {
+      playerId()
+      return client.get<readonly WaitingInvite[]>('/api/team/invites')
+    },
+    async getInvite(code) {
+      const found = await invite(code)
+      if (!found || !joining.saidYes(code) || found.accepted || found.blocked) return found
+      try {
+        await accept(code)
+      } catch (error) {
+        // They turned back at the sign-in, or somebody else was quicker: the invite says how it stands.
+        if (!(error instanceof Refused)) throw error
+      }
+      return invite(code)
+    },
+    acceptInvite: accept,
+    async declineInvite(code) {
+      await client.ask(`${inviteAt(code)}/decline`, { method: 'POST' })
+      tell('team')
+    },
+    signInToJoin(code, provider) {
+      joining.sayYes(code)
+      return leaveToSignIn(provider, `/team/join/${part(code)}`)
+    },
   }
 }
 

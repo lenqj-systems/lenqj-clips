@@ -1,0 +1,66 @@
+.members {
+  display: flex;
+  flex-direction: column;
+  margin: -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.member,
+.ask {
+  min-height: 64px;
+  padding: 8px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--r-md);
+}
+
+.link {
+  color: var(--ink);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.link:hover,
+.link:focus-visible {
+  background: var(--tonal-dim);
+}
+
+.ring {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+/* A long name gives way to the tag and the button beside it. */
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts {
+  font-size: var(--text-sm);
+}
+
+.chevron {
+  color: var(--ink-muted);
+}

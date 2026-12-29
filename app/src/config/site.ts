@@ -42,7 +42,7 @@ export type Part =
 /** True in the build that talks to the server (npm run build:live). */
 export const live = import.meta.env.VITE_DATA === 'server'
 
-const LIVE: ReadonlySet<Part> = new Set<Part>(['teammates', 'studio'])
+const LIVE: ReadonlySet<Part> = new Set<Part>(['teammates', 'team', 'studio'])
 
 /** Whether this build has the part. Something that belongs to no part is always there. */
 export function offered(part: Part | undefined): boolean {

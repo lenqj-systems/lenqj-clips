@@ -6,6 +6,7 @@ import { offered } from '../../config/site'
 import { useLibrary } from '../../data/hooks'
 import { count, duration } from '../../domain/format'
 import { matchTitle, whereAndWhen } from '../../domain/library'
+import { outcomeOf, type Outcome } from '../../domain/outcome'
 import { type Edit, emptySlots } from '../../domain/studio'
 import type { Library, Match } from '../../domain/types'
 import { DidNotLoad } from '../../parts/DidNotLoad'
@@ -93,10 +94,8 @@ function EditCard({ edit }: { edit: Edit }) {
   )
 }
 
-function result(match: Match): string {
-  const { us, them } = match.score
-  return us > them ? 'Won' : us < them ? 'Lost' : 'Draw'
-}
+const RESULTS: Readonly<Record<Outcome, string>> = { win: 'Won', loss: 'Lost', draw: 'Draw' }
+const result = (match: Match) => RESULTS[outcomeOf(match.score)]
 
 function MatchCards({ library, picked }: { library: Library; picked: Readonly<Record<string, { killIds: readonly string[] }>> }) {
   const [shown, setShown] = useState(MATCHES_SHOWN)
